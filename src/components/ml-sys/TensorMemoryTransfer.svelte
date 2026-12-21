@@ -11,7 +11,8 @@
     TMA_DESCRIPTOR_SECOND_BOX_START, TMA_DESCRIPTOR_SECOND_COLUMN_OFFSET, TMA_TENSOR_MAP_BYTES,
     TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS, TMA_PAYLOAD_BYTES, TMA_PAYLOAD_KIB,
     TMA_ROW_STRIDE_BYTES, TMA_SAMPLE_ROWS, TMA_SEGMENT_BYTES,
-    TMA_SWIZZLE_BASE_OFFSET, TMA_SWIZZLE_CHUNK_BYTES, TMA_SWIZZLE_DST_ALIGNMENT_BYTES,
+    TMA_SWIZZLE_BASE_OFFSET, TMA_SWIZZLE_BOUNDARY_PATTERN_ROW, TMA_SWIZZLE_BOUNDARY_QUOTIENT, TMA_SWIZZLE_BOUNDARY_ROW,
+    TMA_SWIZZLE_BOUNDARY_SLOT, TMA_SWIZZLE_CHUNK_BYTES, TMA_SWIZZLE_DST_ALIGNMENT_BYTES,
     TMA_SWIZZLE_EXAMPLE_ROWS, TMA_SWIZZLE_LOGICAL_CHUNK,
     TMA_SWIZZLE_PATTERN_BYTES, TMA_SWIZZLE_PATTERN_COUNT, TMA_SWIZZLE_PATTERN_ROWS,
     TMA_SWIZZLE_SLOT_SEQUENCE, TMA_SWIZZLE_SLOTS_PER_ROW, TMA_SWIZZLE_UNSWIZZLED_SLOTS,
@@ -68,10 +69,10 @@
       phoneZh: '一条重复规则找到每行起点',
     },
     {
-      en: 'Host code calls cuTensorMapEncodeTiled to create the opaque tensor map.',
-      phoneEn: 'host CPU code creates tensorMap · opaque 128 B',
-      zh: '主机程序调用 cuTensorMapEncodeTiled，创建不透明的 tensor map。',
-      phoneZh: 'CPU 程序创建 tensorMap · 不透明 128 B',
+      en: 'Host code creates tensorMap; opaque means the program cannot inspect its fields.',
+      phoneEn: 'opaque = program cannot inspect fields',
+      zh: '主机程序创建 tensor map；不透明就是程序看不到内部字段。',
+      phoneZh: '不透明 = 程序看不到内部字段',
     },
     {
       en: 'The first address and full shape locate the whole matrix.',
@@ -164,22 +165,22 @@
       phoneZh: '128 B 行 = 8 小块 × 16 B',
     },
     {
-      en: 'Without swizzle, logical chunk 3 uses slot 3 in every row: the same bank group every time.',
-      phoneEn: 'without: chunk 3 → slot 3 on every row',
-      zh: '不做 swizzle 时，逻辑 3 号块每行都在 3 号槽：总是同一组 bank。',
-      phoneZh: '不做：逻辑 3 号块 → 每行 3 号槽',
+      en: 'Eight readers request chunk 3 together; without swizzle, all reach slot 3 and queue.',
+      phoneEn: '8 readers together → slot 3 → queue',
+      zh: '8 个读取者同时取 3 号块；不做 swizzle 时都到 3 号槽排队。',
+      phoneZh: '8 个读取者同时取 → 3 号槽 → 排队',
     },
     {
-      en: 'Every eight rows repeat: slot = logical chunk XOR (row mod 8), from Ch. 43 Step 4.',
-      phoneEn: '8-row repeat · slot = chunk XOR (row mod 8)',
-      zh: '每 8 行重复：槽号 = 逻辑块号 XOR（行号 mod 8），同第 43 章第 4 步。',
-      phoneZh: '每 8 行重复 · 槽号 = 逻辑块号 XOR（行号 mod 8）',
+      en: 'XOR: different bits give 1, equal bits give 0. Slot = logical chunk XOR (row mod 8).',
+      phoneEn: 'XOR: different = 1, same = 0',
+      zh: 'XOR：不同位得 1，相同位得 0。槽号 = 逻辑块号 XOR（行号 mod 8）。',
+      phoneZh: 'XOR：不同 = 1，相同 = 0',
     },
     {
-      en: 'Rows 0–7 put chunk 3 in all eight slots. Ch. 47 Step 4 must read them with the same 128 B mode.',
-      phoneEn: 'two descriptors · same 128 B mode · done wait first',
-      zh: '第 0–7 行让 3 号块遍历 8 槽。第 47 章第 4 步必须用同样的 128 B 模式读取。',
-      phoneZh: '第 47 章第 4 步 · 同样 128 B 模式 · 先等完成',
+      en: 'Ch. 47 Step 4 WGMMA: new B tile · separate descriptor · same 128 B mode.',
+      phoneEn: 'Ch. 47: new B tile · separate WGMMA 128 B rule',
+      zh: '第 47 章第 4 步 WGMMA：新 B tile · 另一份 descriptor · 同样 128 B 模式。',
+      phoneZh: '第 47 章：新 B tile · WGMMA 另一份 128 B 规则',
     },
   ];
   const steps = [{
@@ -199,8 +200,8 @@
     captionZh: `异步拷贝完成后，后续计算才能读取 tile。`,
     actions: completionActions, desktopH: 560, phoneH: 368,
   }, {
-    caption: `TMA's 128 B swizzle mode moves 16 B chunks to new slots within each row. Chapter 47 Step 4 reads them with the same 128 B mode.`,
-    captionZh: `TMA 的 128 B swizzle 模式把每行的 16 B 小块移到新槽位。第 47 章第 4 步用同样的 128 B 模式读取。`,
+    caption: `TMA's 128 B swizzle mode moves 16 B chunks to new slots within each row. Chapter 47 Step 4 applies that rule to a new B tile.`,
+    captionZh: `TMA 的 128 B swizzle 模式把每行的 16 B 小块移到新槽位。第 47 章第 4 步把同一规则用于新 B tile。`,
     actions: swizzleActions, desktopH: 620, phoneH: 368,
   }];
 
@@ -438,7 +439,7 @@
           {#if hostTensorMapState !== 'hidden'}
             <text x="36" y="178" class="tiny">{t('HOST PROGRAM = CPU CODE', 'HOST PROGRAM = CPU 程序')}</text>
             <text x="36" y="200" class="tiny">cuTensorMapEncodeTiled</text>
-            <text x="36" y="222" class="tiny">→ tensorMap · {t('opaque', '不透明')} {TMA_TENSOR_MAP_BYTES} B</text>
+            <text x="36" y="222" class="tiny">→ tensorMap · {TMA_TENSOR_MAP_BYTES} B · {t('fields hidden', '内部字段不可见')}</text>
           {/if}
         </g>
         {@const origin = descriptorState('origin')}
@@ -647,7 +648,7 @@
         {#if phase === FINAL_PHASE}
           <text x="20" y="508" class="small strong">{t('one instruction ≠ one memory access · separated rows → one 16 KiB tile', '一条指令 ≠ 一次内存访问 · 分开行段 → 一个 16 KiB tile')}</text>
         {/if}
-        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('one instruction describes the tile; the hardware memory-access count is not shown', '一条指令描述整个 tile；图上未显示硬件内存访问次数')}</text>
+        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('memory access = hardware read or write · one instruction can cause many · count not shown', '内存访问 = 硬件读或写 · 一条指令可引起多次 · 未显示次数')}</text>
         <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · no hardware, kernel or model ran', '教学例 · 未运行硬件、kernel 或模型')}</text>
       {:else if step === 2}
         <text x="8" y="24" class="title">{t('One instruction gathers a tile', '一条指令收拢 tile')}</text>
@@ -690,12 +691,12 @@
           {/if}
         </g>
         {#if phase === FINAL_PHASE}
-          <text x="14" y="329" class="tiny">{t('1 instruction ≠ 1 memory access · 128 rows gathered', '一条指令 ≠ 一次内存访问 · 128 行已收拢')}</text>
+          <text x="14" y="329" class="tiny">{t('1 instruction ≠ 1 hardware read/write', '一条指令 ≠ 一次硬件读写')}</text>
         {/if}
         <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
           <rect x="270" y={phase < 2 ? 112 : phase === 2 ? 214 : 289} width="14" height="10" rx="2" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
         </g>
-        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · memory accesses not counted · no GPU ran', '教学例 · 未数内存访问次数 · 未运行 GPU')}</text>
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('access = hardware read/write · not counted · no GPU ran', '访问 = 硬件读或写 · 未数次数 · 未运行 GPU')}</text>
       {/if}
 
       {#if step === 3 && !phone}
@@ -857,52 +858,72 @@
         {@const panelW = phone ? 140 : 330}
         <rect x={leftX} y={panelY} width={panelW} height={phone ? 144 : 252} rx={phone ? 8 : 12} fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
         <text x={leftX + 10} y={panelY + 17} class="boxtitle">{t('WITHOUT SWIZZLE', '不做 SWIZZLE')}</text>
-        <text x={leftX + 10} y={panelY + 34} class="tiny">{t('logical chunk 3 · comparison', '逻辑 3 号块 · 对照')}</text>
+        {#if phase < 1}
+          <text x={leftX + 10} y={panelY + 34} class="tiny">{t('logical chunk 3 · comparison', '逻辑 3 号块 · 对照')}</text>
+        {:else}
+          <g data-mech="reader-queue" data-state="queued" data-values="8|slot-3|same-bank-group|one-after-another">
+            <text x={leftX + 10} y={phone ? panelY + 34 : 455} class="tiny">{phone ? t('8 at once → slot 3 → queue', '8 个同时 → 3 号槽排队') : t('all 8 → slot 3 → same bank group → one-after-another queue', '8 个都到 3 号槽 → 同组 bank → 依次排队')}</text>
+          </g>
+        {/if}
         <g class:current-field={unswizzledState === 'current'} data-mech="unswizzled" data-state={unswizzledState} data-values={TMA_SWIZZLE_UNSWIZZLED_SLOTS.join(',')}>
           {#each TMA_SWIZZLE_EXAMPLE_ROWS as item}
             {@const y = panelY + (phone ? 48 : 52) + item.row * (phone ? 12 : 21)}
-            <text x={leftX + 10} {y} class="mono">r{item.row}</text>
+            <text x={leftX + 10} {y} class="mono">R{item.row}</text>
             <rect x={leftX + (phone ? 34 : 52)} y={y - (phone ? 9 : 13)} width={phone ? 94 : 256} height={phone ? 11 : 17} rx="3" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x={leftX + (phone ? 81 : 180)} {y} class="mono" text-anchor="middle">{phone ? `→ ${TMA_SWIZZLE_LOGICAL_CHUNK}` : `slot ${TMA_SWIZZLE_LOGICAL_CHUNK} · same bank group`}</text>
+            <text x={leftX + (phone ? 81 : 180)} {y} class="mono" text-anchor="middle">{phone ? `r${item.row}→${TMA_SWIZZLE_LOGICAL_CHUNK}` : `r${item.row} → slot ${TMA_SWIZZLE_LOGICAL_CHUNK} · ${t('same bank group', '同组 bank')}`}</text>
           {/each}
         </g>
 
         <rect x={rightX} y={panelY} width={panelW} height={phone ? 144 : 252} rx={phone ? 8 : 12} fill="var(--panel)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
         <text x={rightX + 10} y={panelY + 17} class="boxtitle">{t('128 B SWIZZLE', '128 B SWIZZLE')}</text>
-        <text x={rightX + 10} y={panelY + 34} class="tiny">{phase < 2 ? t('same input order', '同样的输入顺序') : t('slot = 3 XOR row', '槽号 = 3 XOR 行号')}</text>
+        <g data-mech="swizzle-rule" data-state={phase < 2 ? 'waiting' : 'located'} data-values="logical-chunk|row-mod-8">
+          {#if phase < 2}
+            <text x={rightX + 10} y={panelY + 34} class="tiny">{t('same input order', '同样的输入顺序')}</text>
+          {:else}
+            <text x={rightX + 10} y={panelY + 34} class="tiny">{phone ? t('slot=chunk XOR(row mod 8)', '槽号=块号 XOR(行号 mod 8)') : t('slot = logical chunk XOR (row mod 8)', '槽号 = 逻辑块号 XOR（行号 mod 8）')}</text>
+          {/if}
+        </g>
         <g class:current-field={swizzleState === 'current'} data-mech="swizzled" data-state={swizzleState} data-values={visibleSwizzleSlots.join(',')}>
           {#each TMA_SWIZZLE_EXAMPLE_ROWS as item}
             {@const y = panelY + (phone ? 48 : 52) + item.row * (phone ? 12 : 21)}
             <text x={rightX + 10} {y} class="mono">r{item.row}</text>
             <rect x={rightX + (phone ? 34 : 52)} y={y - (phone ? 9 : 13)} width={phone ? 94 : 256} height={phone ? 11 : 17} rx="3" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
-            <text x={rightX + (phone ? 81 : 180)} {y} class="mono" text-anchor="middle">{phone ? `→ ${visibleSwizzleSlots[item.row]}` : phase < 2 ? `slot ${visibleSwizzleSlots[item.row]} · input` : swizzleEquation(item.row, visibleSwizzleSlots[item.row])}</text>
+            <text x={rightX + (phone ? 81 : 180)} {y} class="mono" text-anchor="middle">{phone ? `→ ${visibleSwizzleSlots[item.row]}` : phase < 2 ? `slot ${visibleSwizzleSlots[item.row]} · ${t('input', '输入不变')}` : swizzleEquation(item.row, visibleSwizzleSlots[item.row])}</text>
           {/each}
         </g>
-
         {#if phase === FINAL_PHASE}
           <g class:current-field={phase === FINAL_PHASE} data-mech="swizzle-outcome" data-state="current" data-values={`${TMA_SWIZZLE_PATTERN_BYTES}|${TMA_SWIZZLE_PATTERN_COUNT}|${TMA_PAYLOAD_BYTES}`}>
             {#if phone}
               <text x="6" y="310" class="pt">·</text>
-              <text x="14" y="310" class="mono">{TMA_SWIZZLE_SLOT_SEQUENCE.join(',')} = 8 {t('bank groups', 'bank 组')}</text>
-              <text x="6" y="326" class="pt">·</text>
-              <text x="14" y="326" class="mono">8 {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B · 128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')}</text>
-              <text x="6" y="342" class="pt">·</text>
-              <text x="14" y="342" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → Ch. 47 Step 4</text>
+              <text x="14" y="310" class="mono">128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')} · {TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+              <g data-mech="swizzle-boundary" data-state="located" data-values={`${TMA_SWIZZLE_BOUNDARY_ROW}|${TMA_SWIZZLE_BOUNDARY_PATTERN_ROW}|${TMA_SWIZZLE_BOUNDARY_SLOT}`}>
+                <text x="6" y="326" class="pt">·</text>
+                <text x="14" y="326" class="mono">{t(`r${TMA_SWIZZLE_BOUNDARY_ROW}`, `第 ${TMA_SWIZZLE_BOUNDARY_ROW} 行`)} = {TMA_SWIZZLE_BOUNDARY_QUOTIENT} × 8 + {TMA_SWIZZLE_BOUNDARY_PATTERN_ROW} → {t('mod 8 =', '余')} {TMA_SWIZZLE_BOUNDARY_PATTERN_ROW} → 3 XOR {TMA_SWIZZLE_BOUNDARY_PATTERN_ROW} = {TMA_SWIZZLE_BOUNDARY_SLOT}</text>
+              </g>
+              <g data-mech="chain-recap" data-state="located" data-values="tensorMap|TMA|storage|mbarrier-wait|C0">
+                <text x="6" y="342" class="pt">·</text>
+                <text x="14" y="342" class="mono">tensorMap → TMA → {t('storage', '小存储')} → mbarrier {t('wait', '等待')} → C0</text>
+              </g>
             {:else}
-              <text x="20" y="504" class="pt">·</text>
-              <text x="30" y="504" class="mono">{t('without', '不做')} = {TMA_SWIZZLE_UNSWIZZLED_SLOTS.join(',')} → {t('same bank group on every row', '每行都是同一组 bank')}</text>
-              <text x="20" y="530" class="pt">·</text>
-              <text x="30" y="530" class="mono">{t('with', '做')} = {TMA_SWIZZLE_SLOT_SEQUENCE.join(',')} → {t('all eight bank groups', '遍历全部 8 组 bank')}</text>
-              <text x="20" y="556" class="pt">·</text>
-              <text x="30" y="556" class="mono">{TMA_SWIZZLE_PATTERN_ROWS} {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B · 128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')}</text>
-              <text x="30" y="580" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → Ch. 47 Step 4 · {t('WGMMA descriptor · same 128 B mode · done first', 'WGMMA descriptor · 同样 128 B 模式 · 先等完成')}</text>
+              <text x="20" y="496" class="pt">·</text>
+              <text x="30" y="496" class="mono">{t('without: 8 readers at once → slot 3 · same bank group → one-after-another queue', '不做：8 个读取者同时到 3 号槽 · 同组 bank → 依次排队')}</text>
+              <g data-mech="swizzle-boundary" data-state="located" data-values={`${TMA_SWIZZLE_BOUNDARY_ROW}|${TMA_SWIZZLE_BOUNDARY_PATTERN_ROW}|${TMA_SWIZZLE_BOUNDARY_SLOT}`}>
+                <text x="20" y="522" class="pt">·</text>
+                <text x="30" y="522" class="mono">{t('with', '做 swizzle 后')} = {TMA_SWIZZLE_SLOT_SEQUENCE.join(',')} · {t(`row ${TMA_SWIZZLE_BOUNDARY_ROW}`, `第 ${TMA_SWIZZLE_BOUNDARY_ROW} 行`)}: {TMA_SWIZZLE_BOUNDARY_ROW} = {TMA_SWIZZLE_BOUNDARY_QUOTIENT} × 8 + {TMA_SWIZZLE_BOUNDARY_PATTERN_ROW} → mod 8 = {TMA_SWIZZLE_BOUNDARY_PATTERN_ROW} → 3 XOR {TMA_SWIZZLE_BOUNDARY_PATTERN_ROW} = {TMA_SWIZZLE_BOUNDARY_SLOT}</text>
+              </g>
+              <text x="20" y="548" class="pt">·</text>
+              <text x="30" y="548" class="mono">128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')} · {TMA_SWIZZLE_PATTERN_COUNT} × ({TMA_SWIZZLE_PATTERN_ROWS} × {TMA_SEGMENT_BYTES} B) = {TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+              <g data-mech="chain-recap" data-state="located" data-values="tensorMap|TMA|shared-memory|mbarrier-wait|C0">
+                <text x="20" y="574" class="pt">·</text>
+                <text x="30" y="574" class="mono">tensorMap → TMA → shared memory → mbarrier {t('wait', '等待')} → C0</text>
+              </g>
             {/if}
           </g>
         {/if}
         {#if !phone}
-          <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t(`teaching example · dstMem aligned to ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`)}</text>
+          <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t(`teaching example · dstMem = shared-memory destination address · ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B-aligned · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem = shared-memory 目的地址 · 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`)}</text>
         {/if}
-        <text x={phone ? 150 : 360} y={H - 10} class="footnote" text-anchor="middle">{phone ? t(`teaching example · dstMem ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B-aligned · base = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base = ${TMA_SWIZZLE_BASE_OFFSET}`) : t('no GPU or timing measured · TMA and WGMMA use separate descriptors', '未测 GPU 或耗时 · TMA 和 WGMMA 各用一份 descriptor')}</text>
+        <text x={phone ? 150 : 360} y={H - 10} class="footnote" text-anchor="middle">{phone ? t(`dstMem = small-storage address · ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B-aligned · base = ${TMA_SWIZZLE_BASE_OFFSET}`, `dstMem = 小存储地址 · 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base = ${TMA_SWIZZLE_BASE_OFFSET}`) : t('no GPU or timing measured · TMA and WGMMA use separate descriptors', '未测 GPU 或耗时 · TMA 和 WGMMA 各用一份 descriptor')}</text>
       {/if}
     </svg>
   </div>
@@ -929,6 +950,7 @@
     .viz[data-animation-step="3"] .legend,
     .viz[data-animation-step="4"] .legend { font-size: 12px; }
     .viz[data-animation-step="2"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend) { font-size: 12.1px; }
+    .viz[data-animation-step="4"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .pt) { font-size: 12.1px; }
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 368px; }

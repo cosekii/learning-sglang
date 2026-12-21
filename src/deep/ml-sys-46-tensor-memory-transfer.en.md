@@ -64,11 +64,11 @@ Step 2 introduces the descriptor as a saved addressing rule with base, global sh
 
 ### On the stage
 
-- A **descriptor** is a saved addressing rule. The stage's four-field view is a teaching simplification, not the literal layout of the encoded object. The next blue record names the creator: the **host program**, meaning code running on the CPU, calls `cuTensorMapEncodeTiled`. That call creates `tensorMap`, an opaque 128-byte object. Descriptor is the teaching view; tensorMap is the object consumed by the later PTX instruction.
+- A **descriptor** is a saved addressing rule. The stage's four-field view is a teaching simplification, not the literal layout of the encoded object. The next blue record names the creator: the **host program**, meaning code running on the CPU, calls `cuTensorMapEncodeTiled`. That call creates `tensorMap`, an opaque 128-byte object. **Opaque** means the host program cannot inspect its encoded fields. The host passes `tensorMap` to the later PTX instruction, which consumes it. Descriptor is the teaching view; tensorMap is the encoded object.
 - **B** is the first byte address of `A[0,0]`, symbolic and 16-byte aligned. `globalDim = {4,096, 128}` is the full shape in descriptor order: columns, then rows, measured in elements. It is not the display-order shape `128 × 4,096`.
 - `globalStrides = {8,192 B}` is the full-row jump, derived from `4,096 × 2 B`. It is not the `8,064 B` unselected gap after a selected 128-byte row segment.
 - `boxDim = {64, 128}` is the tile shape in the same column-then-row order. **Tile start** is a separate input, `tensorCoords = {0, 0}`, not a saved global-stride entry. The right panel keeps Step 1's full A and all four sample row segments. The address rule reproduces every original row start.
-- The final blue card keeps the same tensorMap but supplies a second coordinate, `tensorCoords = {64, 0}`. It selects columns 64–127 instead of 0–63. Row 0 now starts at `B + 64 × 2 B = B + 128 B`; later rows still add multiples of the same 8,192 B stride. The desktop and phone both retain this second coordinate in the final and reduced states.
+- The final blue card keeps the same tensorMap but supplies a second coordinate, `tensorCoords = {64, 0}`. It selects columns 64–127 instead of 0–63. Row 0 now starts at `B + 64 × 2 B = B + 128 B`; later rows still add multiples of the same 8,192 B stride. This is another application of the same descriptor, not a new mechanism. The desktop and phone both retain this second coordinate in the final and reduced states.
 - Blue marks one object at a time: the repeated pattern, host creation, origin and shape, stride, tile shape and first coordinate, address rule, then second coordinate. The closing action compares that second coordinate rather than issuing a copy. The lifecycle is constructed; no descriptor was actually encoded and no `cp.async.bulk.tensor` or GPU ran.
 
 ### Formula and symbols
@@ -93,7 +93,7 @@ $$\operatorname{boxStart}(q_1)=B+64e=B+128\ \text{B}$$
 | $q_0$ | First `tensorCoords`, selecting columns 0–63 | Stage: $(0,0)$ |
 | $q_1$ | Second `tensorCoords` under the same tensorMap, selecting columns 64–127 | Final stage card: $(64,0)$ |
 | $\operatorname{boxStart}(q_1)$ | Byte address where the second tile's row 0 starts | $B+64e$ |
-| $c,r$ | Zero-based column and row inside the selected box | $0\le c<64$, $0\le r<128$ |
+| $c,r$ | Zero-based column and row in full A, not box-local coordinates | `globalDim`; the second box starts at $c=64$ |
 | $\operatorname{addr}(c,r)$ | Byte address of one selected value; `address(c,r)` on the stage | This example's non-interleaved, unit-traversal layout |
 | $\operatorname{rowStart}(r)$ | Byte address where selected row $r$ begins; `row start(r)` on the stage | Set $c=0$ in the address rule |
 
@@ -144,7 +144,7 @@ Step 3 introduces the consumer: `cp.async.bulk.tensor` applies the saved descrip
 ### On the stage
 
 - **TMA** is the tile copier: hardware that copies a whole tile by following a saved rule. The stage reuses Step 2's name, **descriptor**, rather than adding a second name for it. The separate tile start remains `(0,0)`. The slide says only **one copy instruction**. The implementation name `cp.async.bulk.tensor` stays in the off-stage source note so TMA is the slide's only new technical name.
-- The first blue object is the saved rule. The instruction then becomes blue and issues **one copy for the whole tile**. It does not issue one instruction per row or per value. **One instruction is not one memory access.** The stage does not show or count the hardware's memory accesses.
+- The first blue object is the saved rule. The instruction then becomes blue and issues **one copy for the whole tile**. It does not issue one instruction per row or per value. **One instruction is not one memory access.** A memory access is one hardware read or write. One program instruction can cause many such accesses; the stage does not show or count them.
 - The same tile packet starts in global memory, moves through the TMA panel, and finishes in small on-chip storage. Global memory is the chip's large storage from Step 1. Small on-chip storage is the destination for later tile calculations. The packet's movement shows direction and location, not a measured hardware timeline.
 - After the gather, the destination holds 128 rows of 128 B, or 16,384 B = 16 KiB. It keeps the same row and column labels. This logical view does not claim a particular physical storage order or an unswizzled layout. It also does not copy the unselected columns inside the 0.992 MiB source address span.
 - The closing line keeps the instruction/access distinction beside the result: separated rows form one 16 KiB tile. This slide does not introduce asynchronous completion, a done signal or permission to read.
@@ -257,17 +257,17 @@ Step 5 opens the physical layout inside that readable tile. The descriptor's 128
 
 ### On the stage
 
-- The only new technical term is **swizzle**: moving chunks to different slots in small on-chip storage while their names and values stay unchanged. A slot is a 16 B storage position and corresponds to a four-bank group: `16 B = 4 banks × 4 B`. Global memory does not change. XOR and `row mod 8` reuse Ch. 43 Step 4; `row mod 8` is the row number inside the repeating eight-row group.
+- The new storage-layout term is **swizzle**: moving chunks to different slots in small on-chip storage while their names and values stay unchanged. A slot is a 16 B storage position and corresponds to a four-bank group: `16 B = 4 banks × 4 B`. Global memory does not change. The stage defines XOR and `row mod 8` locally instead of assuming Ch. 43's draft example: different bits give 1, equal bits give 0, and `row mod 8` is the remainder after division by 8.
 - The top panel names the descriptor's saved mode, **128 B swizzle**. One selected row still contains `64 × 2 B = 128 B`, now divided into eight chunks of 16 B. Their labels run from chunk 0 through chunk 7. This is a storage-position view of the same readable tile, not another copy and not a later reordering after Step 4.
-- The left panel is an explicitly labelled **comparison without swizzle**: logical chunk 3 would occupy slot 3 on every row and therefore use the same bank group every time. The right panel starts with the same input order, then applies the mode. Its records change from slot 3 on every row to `3 XOR row`, so the same logical chunk changes storage position.
-- The final slot sequence in row order is `3, 2, 1, 0, 7, 6, 5, 4`: all eight slots and all eight bank groups appear once. Desktop writes both the before and after sequences and shows the binary substitutions for rows 1, 4 and 7: `011 XOR 001 = 010`, `011 XOR 100 = 111` and `011 XOR 111 = 100`. Phones keep the same records and slot values in compact form.
+- The left panel is an explicitly labelled **comparison without swizzle**. Eight constructed readers R0–R7 request logical chunk 3 from rows 0–7 at the same time. Every request reaches slot 3 and the same four-bank group, so this constructed case forms a one-after-another queue. No cycle count or measured timing is claimed.
+- The right panel starts with the same input order, then applies the mode. Before the chunk-3 substitutions, it keeps the general rule `slot = logical chunk XOR (row mod 8)` in the final and reduced states. The final slot sequence is `3, 2, 1, 0, 7, 6, 5, 4`: all eight slots and bank groups appear once. Desktop shows the binary substitutions for rows 1, 4 and 7; phones keep the same records in compact form. Both viewports evaluate the boundary row: `127 mod 8 = 7`, so `3 XOR 7 = 4`.
 - One eight-row group holds `8 × 128 B = 1,024 B`. Both desktop and phone show `128 ÷ 8 = 16` groups and `16 × 1,024 B = 16,384 B = 16 KiB`; phones abbreviate the second result as 16 KiB without repeating the exact byte count. The values and logical labels have not changed.
-- The closing hand-off names Ch. 47 Step 4's WGMMA descriptor. TMA and WGMMA use separate descriptors for separate instructions, but both must describe the same 128 B physical arrangement. Step 4's done wait still comes before every read. The stage does not show the WGMMA instruction or a mismatch yet.
-- A footnote fixes the constructed destination as **1,024-byte aligned**, so NVIDIA's base offset is 0. This condition is required for the displayed XOR sequence. The final phase moves the blue highlight from the right panel to the newly revealed group and payload account.
+- The closing recap keeps `tensorMap → TMA → shared memory → mbarrier wait → C0`. The hand-off names Ch. 47 Step 4's new constructed B tile and separate WGMMA descriptor, including on the phone action. TMA and WGMMA use separate descriptors for separate instructions, but both must describe the same 128 B physical arrangement. Only that mapping rule carries over; this chapter's A0 tile and C0 do not move into Ch. 47. Step 4's wait still comes before the read. The stage does not show the WGMMA instruction or a mismatch yet.
+- `dstMem` is the shared-memory destination address. A footnote fixes this constructed destination as **1,024-byte aligned**, so NVIDIA's base offset is 0. This condition is required for the displayed XOR sequence. The final phase moves the blue highlight from the right panel to the newly revealed group and payload account.
 
 ### Formula and symbols
 
-The constructed `dstMem` destination is 1,024-byte aligned, so the documented base offset is 0 and the formula needs no additional base term.
+`dstMem` is the shared-memory destination address. This constructed destination is 1,024-byte aligned, so the documented base offset is 0 and the formula needs no additional base term.
 
 $$p(r)=r\bmod8,\qquad s(c,r)=c\mathbin{\mathrm{XOR}}p(r)$$
 
@@ -281,13 +281,13 @@ $$P=N\times A=16\times1{,}024=16{,}384\ \text{B}=16\ \text{KiB}$$
 |---|---|---|
 | $r$ | Logical row in the 128-row tile | Step 1's row labels |
 | $c$ | Logical 16 B chunk number within one row | The stage's chunks 0–7 |
-| $p(r)$ | Row number inside the repeating eight-row group | `row mod 8`, reused from Ch. 43 Step 4 |
+| $p(r)$ | Row number inside the repeating eight-row group | This step's local `row mod 8` remainder definition |
 | $s(c,r)$ | Storage slot holding logical chunk $c$ on row $r$ | The stage's `slot = logical chunk XOR (row mod 8)` |
 | $A$ | Bytes in one eight-row swizzle group | 8 rows × 128 B on the stage |
 | $N$ | Number of groups in the full tile | 128 rows ÷ 8 rows per group on the stage |
 | $P$ | Full tile payload after permutation | Step 3's unchanged 16,384 B |
 
-XOR compares the three-bit chunk and pattern-row numbers bit by bit. It permutes positions; it does not change the values or their logical chunk labels.
+XOR compares corresponding bits: different bits produce 1, and equal bits produce 0. `row mod 8` is the remainder after integer division by 8; the boundary uses `127 = 15 × 8 + 7`. XOR permutes positions without changing values or logical chunk labels.
 
 ### The numbers on the stage
 
@@ -304,7 +304,7 @@ The stage follows logical chunk 3, so $c=3$ and $s(3,r)=3\mathbin{\mathrm{XOR}}r
 | 6 | $3\mathbin{\mathrm{XOR}}6$ | 5 |
 | 7 | $3\mathbin{\mathrm{XOR}}7$ | 4 |
 
-The result is a permutation of slots 0–7, not eight copies of one value. Rows 8–127 repeat the same eight-row group. The payload account is $16\times(8\times128)=16{,}384$ B, matching Steps 1, 3 and 4.
+The result is a permutation of slots 0–7, not eight copies of one value. Rows 8–127 repeat the same eight-row group. The boundary row gives $127\bmod8=7$ and $s(3,127)=3\mathbin{\mathrm{XOR}}7=4$. The payload account is $16\times(8\times128)=16{,}384$ B, matching Steps 1, 3 and 4.
 
 ### Implementation mapping · derived, not drawn
 
@@ -312,7 +312,7 @@ The CUDA field is `swizzle = CU_TENSOR_MAP_SWIZZLE_128B`. This example's inner b
 
 With the source discussion's 4-byte bank granularity, one 16 B chunk covers four banks. **Derived · not drawn:** slot $s$ corresponds to banks $4s$ through $4s+3$. Thus the eight slots represent eight disjoint four-bank groups. The stage names the groups but does not print these bank numbers or claim a cycle count.
 
-Every operation that reads the tile must use the same swizzle mode to recover the intended logical value. The next consumer is Ch. 47 Step 4's WGMMA instruction. Its matrix descriptor is separate from TMA's descriptor, but its 128 B mode must agree with the physical tile written here.
+Every operation must use the swizzle mode that matches the physical tile it reads. Ch. 47 Step 4 starts a new constructed B tile with the same 128 B arrangement. Its WGMMA matrix descriptor is separate from TMA's descriptor and must match that new tile's arrangement, not move this chapter's A0 tile into the example.
 
 ### Source and scope
 
@@ -322,4 +322,4 @@ Every operation that reads the tile must use the same swizzle mode to recover th
 
 ### Next
 
-Ch. 47 Step 4 continues with the same physical tile. A separate WGMMA descriptor repeats the 128 B rule and finds B0=3. A constructed no-swizzle mismatch then reads a different logical chunk and changes the arithmetic result. The chapter remains a draft with no ready navigation successor.
+Ch. 47 Step 4 starts a **new constructed B-tile and scalar example**. It carries over only the 128 B mapping rule. Its scalar `A0=2`, `B0=3` and `C0=4` belong to `D0=A0×B0+C0`; they are not this chapter's A0 tile, independent B0 input or C0 consumer. A separate WGMMA descriptor repeats the 128 B rule and finds the new B0=3. A constructed no-swizzle mismatch then reads a different logical chunk and changes the arithmetic result. This chapter remains a draft with no ready navigation successor.

@@ -237,7 +237,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (phase < 5 && rule?.text) fail(scope, `phase ${phase} address rule revealed early`);
           if (phase < 6 && second?.text) fail(scope, `phase ${phase} second coordinate revealed early`);
           if (phase === FINAL_PHASE) {
-            for (const required of [lang === 'zh' ? '首地址' : 'first address', 'globalDim', 'globalStrides', 'boxDim', 'tensorCoords', 'cuTensorMapEncodeTiled', 'tensorMap', '128 B', width < 600 ? '64,0' : '64, 0', '64–127', 'B + 128 B', width < 600 ? 'address(0,r)' : 'address(c,r)', '8,192 B', '1,040,384 B', lang === 'zh' ? '16 B 的整数倍' : 'multiple of 16 B']) {
+            for (const required of [lang === 'zh' ? '首地址' : 'first address', 'globalDim', 'globalStrides', 'boxDim', 'tensorCoords', 'cuTensorMapEncodeTiled', 'tensorMap', '128 B', width < 600 ? '64,0' : '64, 0', '64–127', 'B + 128 B', width < 600 ? 'address(0,r)' : 'address(c,r)', '8,192 B', '1,040,384 B', lang === 'zh' ? '16 B 的整数倍' : 'multiple of 16 B', ...(width === 1440 ? [lang === 'zh' ? '内部字段不可见' : 'fields hidden'] : [])]) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -279,7 +279,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
           for (const forbidden of ['done-signal', 'reader']) if (state.mechanism.some((m) => m.kind === forbidden)) fail(scope, `phase ${phase} completion mechanism leaked into gather step`);
           if (phase === FINAL_PHASE) {
-            for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', lang === 'zh' ? '一条指令 ≠ 一次内存访问' : width < 600 ? '1 instruction ≠ 1 memory access' : 'one instruction ≠ one memory access', width < 600 ? '(0,0)' : '(0, 0)', '16 KiB', '16,384 B', lang === 'zh' ? '小存储' : width < 600 ? 'SMALL' : 'small', lang === 'zh' ? '分开' : 'separated', lang === 'zh' ? '同样' : 'same']) {
+            for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', lang === 'zh' ? (width < 600 ? '一条指令 ≠ 一次硬件读写' : '一条指令 ≠ 一次内存访问') : width < 600 ? '1 instruction ≠ 1 hardware read/write' : 'one instruction ≠ one memory access', width < 600 ? '(0,0)' : '(0, 0)', '16 KiB', '16,384 B', lang === 'zh' ? '小存储' : width < 600 ? 'SMALL' : 'small', lang === 'zh' ? '分开' : 'separated', lang === 'zh' ? '同样' : 'same']) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -339,6 +339,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           const unswizzled = state.mechanism.find((m) => m.kind === 'unswizzled');
           const swizzled = state.mechanism.find((m) => m.kind === 'swizzled');
           const outcome = state.mechanism.find((m) => m.kind === 'swizzle-outcome');
+          const readerQueue = state.mechanism.find((m) => m.kind === 'reader-queue');
+          const generalRule = state.mechanism.find((m) => m.kind === 'swizzle-rule');
+          const boundary = state.mechanism.find((m) => m.kind === 'swizzle-boundary');
+          const chain = state.mechanism.find((m) => m.kind === 'chain-recap');
           const inputSlots = '3,3,3,3,3,3,3,3';
           const outputSlots = NEGATIVE ? '3,2,1,0,7,6,5,5' : '3,2,1,0,7,6,5,4';
           const expected = {
@@ -355,6 +359,18 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (swizzled?.value !== (phase < 2 ? inputSlots : outputSlots)) fail(scope, `phase ${phase} swizzle slots=${swizzled?.value}, expected ${phase < 2 ? inputSlots : outputSlots}`);
           if (phase < FINAL_PHASE && outcome) fail(scope, `phase ${phase} outcome appeared early`);
           if (phase === FINAL_PHASE && outcome?.value !== '1024|16|16384') fail(scope, `outcome=${outcome?.value}`);
+          if (phase < 1 && readerQueue) fail(scope, `phase ${phase} reader queue appeared before the contention example`);
+          if (phase >= 1 && (readerQueue?.state !== 'queued' || readerQueue?.value !== '8|slot-3|same-bank-group|one-after-another')) {
+            fail(scope, `phase ${phase} reader queue=${readerQueue?.state}/${readerQueue?.value}`);
+          }
+          if (generalRule?.state !== (phase < 2 ? 'waiting' : 'located') || generalRule?.value !== 'logical-chunk|row-mod-8') {
+            fail(scope, `phase ${phase} general rule=${generalRule?.state}/${generalRule?.value}`);
+          }
+          if (phase < FINAL_PHASE && (boundary || chain)) fail(scope, `phase ${phase} boundary or chain appeared early`);
+          if (phase === FINAL_PHASE) {
+            if (boundary?.value !== '127|7|4') fail(scope, `boundary=${boundary?.value}`);
+            if (!chain?.value.endsWith('|mbarrier-wait|C0')) fail(scope, `chain=${chain?.value}`);
+          }
           const currentTargets = state.mechanism.filter((m) => m.state === 'current' && ['row-chunks', 'unswizzled', 'swizzled', 'swizzle-outcome'].includes(m.kind));
           const expectedCurrent = ['row-chunks', 'unswizzled', 'swizzled', 'swizzle-outcome'][phase];
           if (currentTargets.length !== 1 || currentTargets[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} current=${currentTargets.map((m) => m.kind)}, expected ${expectedCurrent}`);
@@ -364,7 +380,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
           if (state.visibleText.includes('CU_TENSOR_MAP')) fail(scope, 'CUDA enum leaked onto the single-term stage');
           if (phase === FINAL_PHASE) {
-            for (const required of ['128 B SWIZZLE', '16 B', '3,2,1,0,7,6,5,4', '1,024 B', '16 KiB', '128 ÷ 8', 'Ch. 47 Step 4', lang === 'zh' ? '同样 128 B 模式' : 'same 128 B mode', lang === 'zh' ? '对照' : 'comparison', lang === 'zh' ? '完成' : 'done', width < 600 ? 'base = 0' : 'base offset = 0']) {
+            for (const required of ['128 B SWIZZLE', '16 B', ...(width < 600 ? [] : ['3,2,1,0,7,6,5,4']), '1,024 B', '16 KiB', '128 ÷ 8', lang === 'zh' ? '第 47 章第 4 步' : width < 600 ? 'Chapter 47 Step 4' : 'Ch. 47 Step 4', '15 × 8 + 7', width < 600 && lang === 'zh' ? '余 7' : 'mod 8 = 7', '3 XOR 7 = 4', 'mbarrier',
+              width < 600 ? (lang === 'zh' ? '槽号=块号 XOR(行号 mod 8)' : 'slot=chunk XOR(row mod 8)') : (lang === 'zh' ? '槽号 = 逻辑块号 XOR（行号 mod 8）' : 'slot = logical chunk XOR (row mod 8)'),
+              lang === 'zh' ? '排队' : 'queue', width < 600 ? (lang === 'zh' ? '128 B 规则' : '128 B rule') : (lang === 'zh' ? '128 B 模式' : 'same 128 B mode'), lang === 'zh' ? '不做 SWIZZLE' : 'WITHOUT SWIZZLE', lang === 'zh' ? '等待' : 'wait', width < 600 ? 'base = 0' : 'base offset = 0']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -545,12 +563,12 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    if (STEP === 2) for (const required of ['globalDim', 'globalStrides', 'boxDim', 'tensorCoords', '128-byte', '16', '8,192', '1,040,384']) {
+    if (STEP === 2) for (const required of ['globalDim', 'globalStrides', 'boxDim', 'tensorCoords', '128-byte', '16', '8,192', '1,040,384', lang === 'zh' ? '看不到' : 'cannot inspect', lang === 'zh' ? '不是 box 内局部坐标' : 'not box-local coordinates']) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     if (STEP === 2 && !record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     if (STEP === 3) {
-      for (const required of ['cp.async.bulk.tensor', 'descriptor', '16,384', '16 KiB', '(0,0)', lang === 'zh' ? '内存访问' : 'memory access']) {
+      for (const required of ['cp.async.bulk.tensor', 'descriptor', '16,384', '16 KiB', '(0,0)', lang === 'zh' ? '内存访问' : 'memory access', lang === 'zh' ? '硬件的一次读或写' : 'hardware read or write']) {
         if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
@@ -564,7 +582,7 @@ async function deepEntry(lang, width, height) {
       if (!record.text.includes(lang === 'zh' ? '已等待' : 'waited')) fail(scope, 'deep completion outcome missing');
     }
     if (STEP === 5) {
-      for (const required of ['CU_TENSOR_MAP_SWIZZLE_128B', '1,024', '16,384', '3, 2, 1, 0, 7, 6, 5, 4', 'WGMMA', lang === 'zh' ? '第 47 章第 4 步' : 'Ch. 47 Step 4', lang === 'zh' ? '两份' : 'separate']) {
+      for (const required of ['CU_TENSOR_MAP_SWIZZLE_128B', '1,024', '16,384', '3, 2, 1, 0, 7, 6, 5, 4', 'WGMMA', 'dstMem', '127', '15 × 8 + 7', lang === 'zh' ? '不同位' : 'different bits', lang === 'zh' ? '依次排队' : 'one-after-another queue', lang === 'zh' ? '第 47 章第 4 步' : 'Ch. 47 Step 4', lang === 'zh' ? '两份' : 'separate']) {
         if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
