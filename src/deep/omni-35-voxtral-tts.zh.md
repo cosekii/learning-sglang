@@ -305,3 +305,46 @@ $$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
 第 8 步把得到的采样变成调用方可见字节。raw PCM16 每采样占两字节，WAV 再加 44 字节头。
 
 出处：`sglang_omni/models/voxtral_tts/vocoder.py:38-110,237-323`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:627-708`；`tests/unit_test/voxtral_tts/test_pipeline.py:296-366`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
+
+## 第 8 步 · PCM16 字节或 WAV 容器
+
+> **一句话：** 一秒单声道 PCM16 有 48,000 字节，实现的 WAV 容器再加 44 字节头。
+
+### 图上是什么
+
+- 这是新的一秒构造字节例，与 fake-codec fixture 分开。两块面板是两种可选响应，不是先后产生的两份输出。
+- 路线 A 流式返回 raw PCM16。一秒有 24,000 个单声道采样，每个占两字节，因此 chunk 总计 `24000×2=48000` 字节。流使用 `audio/pcm`，报告 `X-Sample-Rate:24000`、`X-Channels:1` 和 `X-Bit-Depth:16`。
+- 路线 B 返回一个完整 WAV 文件。同样的 PCM16 payload 放在 44 字节 RIFF/WAVE 头后，得到 `48000+44=48044` 字节。头部由 12 字节 RIFF、24 字节格式 chunk 和 8 字节 data chunk 组成。
+- 收尾回到开场批次：`5×37=185` 个码代表 400 ms 声音。调用方每个新采样只收到一次。码数和字节数都不测量首音延迟。
+
+### 公式
+
+$$B_{\text{PCM}}=n\times c\times\frac{16}{8},\qquad B_{\text{WAV}}=B_{\text{PCM}}+44$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $n$ | 构造片段的采样数 | 24,000 | 24 kHz 下的一秒 |
+| $c$ | 声音通道数 | 1，单声道 | 默认响应 |
+| $16/8$ | 每个 PCM16 采样的字节数 | 2 | 有符号 16 位编码 |
+| $B_{\text{PCM}}$ | raw PCM16 字节数 | 48,000 | `encode_pcm` |
+| $44$ | WAV 容器开销，单位为字节 | 12 + 24 + 8 | `wav_from_pcm16` |
+| $B_{\text{WAV}}$ | WAV 文件字节数 | 48,044 | PCM payload 加头部 |
+
+### 代入图上的数
+
+| 响应 | 代入 | 调用方看到的总数 |
+|---|---|---:|
+| raw PCM16 流 | $24000\times1\times2$ | chunk 共 48,000 字节 |
+| WAV 头 | $12+24+8$ | 44 字节 |
+| 完整 WAV 文件 | $48000+44$ | 48,044 字节 |
+| 开场传输批 | $5\times37$ | 185 码，代表 400 ms |
+
+### 编码边界 · 图外说明
+
+浮点采样先截到 `[-1,1]`，乘 32,767，再转成有符号 16 位整数。raw PCM 没有容器头。图上的 WAV 大小只对应这个实现的 PCM16 writer，不代表所有 WAV 文件或压缩格式。本章没有真正合成这一秒声音。
+
+### 接下来
+
+本章到此结束。读者可以跟随文字和 voice 进入 37 码帧，区分传输和 decode 就绪，解释重读上下文为什么不等于重复输出，并核对调用方的 PCM 或 WAV 字节数。
+
+出处：`sglang_omni/client/audio.py:240-286,371-379,416-460`；`sglang_omni/serve/openai_api.py:2356-2420`；`docs/cookbook/voxtral_tts.md:112-143`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。

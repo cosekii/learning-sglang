@@ -2479,3 +2479,16 @@ if (VOXTRAL_FAKE_CHUNK_SAMPLES.join(',') !== '12,15,3'
   || VOXTRAL_FAKE_TOTAL_SAMPLES !== 30 || VOXTRAL_FAKE_FIRST_SAMPLE !== 33 || VOXTRAL_FADE_SAMPLES !== 240) {
   throw new Error('The public fake codec must emit chunks 12,15,3 totaling 30 samples; first sample 33 and fade length 240');
 }
+
+// Step 8: a separate one-second constructed byte comparison.
+export const VOXTRAL_PCM_BYTES_PER_SAMPLE = 2;
+export const VOXTRAL_CHANNELS = 1;
+export const VOXTRAL_BIT_DEPTH = 16;
+export const VOXTRAL_WAV_HEADER_BYTES = 44;
+export const VOXTRAL_BYTE_EXAMPLE_SAMPLES = VOXTRAL_SAMPLE_RATE;
+export const VOXTRAL_BYTE_EXAMPLE_PCM_BYTES = VOXTRAL_BYTE_EXAMPLE_SAMPLES * VOXTRAL_PCM_BYTES_PER_SAMPLE * VOXTRAL_CHANNELS;
+export const VOXTRAL_BYTE_EXAMPLE_WAV_BYTES = VOXTRAL_BYTE_EXAMPLE_PCM_BYTES + VOXTRAL_WAV_HEADER_BYTES;
+if (VOXTRAL_BYTE_EXAMPLE_PCM_BYTES !== 48_000 || VOXTRAL_BYTE_EXAMPLE_WAV_BYTES !== 48_044
+  || VOXTRAL_BIT_DEPTH !== 8 * VOXTRAL_PCM_BYTES_PER_SAMPLE) {
+  throw new Error('One second of mono PCM16 must be 48000 bytes and 48044 bytes with the 44-byte WAV header');
+}

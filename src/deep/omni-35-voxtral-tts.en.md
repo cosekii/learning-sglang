@@ -305,3 +305,46 @@ The real tokenizer subtracts the two-special-token offset before decoding. Each 
 Step 8 turns the resulting samples into caller-visible bytes. Raw PCM16 uses two bytes per sample, while WAV adds a 44-byte header.
 
 Sources: `sglang_omni/models/voxtral_tts/vocoder.py:38-110,237-323`; `sglang_omni/models/voxtral_tts/audio_tokenizer.py:627-708`; `tests/unit_test/voxtral_tts/test_pipeline.py:296-366`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
+
+## Step 8 · PCM16 bytes or a WAV container
+
+> **In one line:** One second of mono PCM16 contains 48,000 bytes, and the implementation's WAV container adds a 44-byte header.
+
+### On the stage
+
+- This is a new one-second constructed byte example, separate from the fake-codec fixture. The two panels are alternative responses, not two outputs produced one after another.
+- Route A streams raw PCM16. One second has 24,000 mono samples, each occupying two bytes, so the chunks total `24000×2=48000` bytes. The stream uses `audio/pcm` and reports `X-Sample-Rate:24000`, `X-Channels:1` and `X-Bit-Depth:16`.
+- Route B returns one complete WAV file. The same PCM16 payload sits behind a 44-byte RIFF/WAVE header, giving `48000+44=48044` bytes. The header comprises 12 RIFF bytes, 24 format-chunk bytes and eight data-chunk bytes.
+- The closing record returns to the opening batch: `5×37=185` codes represent 400 ms of sound. The caller receives each new sample once. Neither the code count nor the byte count measures first-audio latency.
+
+### Formula
+
+$$B_{\text{PCM}}=n\times c\times\frac{16}{8},\qquad B_{\text{WAV}}=B_{\text{PCM}}+44$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $n$ | Samples in the constructed clip | 24,000 | One second at 24 kHz |
+| $c$ | Audio channels | 1, mono | Default response |
+| $16/8$ | Bytes per PCM16 sample | 2 | Signed 16-bit encoding |
+| $B_{\text{PCM}}$ | Raw PCM16 bytes | 48,000 | `encode_pcm` |
+| $44$ | WAV container overhead in bytes | 12 + 24 + 8 | `wav_from_pcm16` |
+| $B_{\text{WAV}}$ | WAV file bytes | 48,044 | PCM payload plus header |
+
+### The numbers on the stage
+
+| Response | Substitution | Caller-visible total |
+|---|---|---:|
+| Raw PCM16 stream | $24000\times1\times2$ | 48,000 bytes across chunks |
+| WAV header | $12+24+8$ | 44 bytes |
+| Complete WAV file | $48000+44$ | 48,044 bytes |
+| Opening transport batch | $5\times37$ | 185 codes, 400 ms represented |
+
+### Encoding boundary · not drawn
+
+Float samples are clipped to `[-1,1]`, multiplied by 32,767 and converted to signed 16-bit integers. Raw PCM has no container header. The shown WAV size covers this implementation's PCM16 writer, not every possible WAV file or compressed format. No real one-second synthesis runs here.
+
+### Next
+
+This is the chapter close. The reader can now trace text and voice into 37-code frames, separate transport from decode readiness, explain why reread context is not duplicate output, and check the caller's PCM or WAV byte count.
+
+Sources: `sglang_omni/client/audio.py:240-286,371-379,416-460`; `sglang_omni/serve/openai_api.py:2356-2420`; `docs/cookbook/voxtral_tts.md:112-143`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.

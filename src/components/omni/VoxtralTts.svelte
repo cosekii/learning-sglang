@@ -57,9 +57,16 @@
     VOXTRAL_FAKE_FIRST_SAMPLE,
     VOXTRAL_FADE_IN_MS,
     VOXTRAL_FADE_SAMPLES,
+    VOXTRAL_PCM_BYTES_PER_SAMPLE,
+    VOXTRAL_CHANNELS,
+    VOXTRAL_BIT_DEPTH,
+    VOXTRAL_WAV_HEADER_BYTES,
+    VOXTRAL_BYTE_EXAMPLE_SAMPLES,
+    VOXTRAL_BYTE_EXAMPLE_PCM_BYTES,
+    VOXTRAL_BYTE_EXAMPLE_WAV_BYTES,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'voice' | 'codes' | 'feedback' | 'transport' | 'windows' | 'equality';
+  type Scene = 'opening' | 'voice' | 'codes' | 'feedback' | 'transport' | 'windows' | 'equality' | 'response';
   type Step = {
     scene: Scene;
     caption: string;
@@ -136,6 +143,15 @@
     phoneTitle: '12 + 15 + 3 = FULL DECODE',
     phoneTitleZh: '12 + 15 + 3 = 整段 decode',
     phases: ['fixture', 'hold', 'first', 'second', 'eos', 'final', 'question'],
+  }, {
+    scene: 'response',
+    caption: `One second is ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} PCM bytes. WAV adds a ${VOXTRAL_WAV_HEADER_BYTES}-byte header.`,
+    captionZh: `一秒有 ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} 字节 PCM。WAV 再加 ${VOXTRAL_WAV_HEADER_BYTES} 字节头。`,
+    title: 'PCM16 BYTES OR A WAV CONTAINER',
+    titleZh: 'PCM16 字节或 WAV 容器',
+    phoneTitle: '48,000 B PCM · +44 B WAV',
+    phoneTitleZh: '48,000 B PCM · WAV +44 B',
+    phases: ['samples', 'pcm', 'wav', 'headers', 'recap'],
   }];
 
   let step = $state(0);
@@ -178,7 +194,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'equality' ? 470 : cur.scene === 'codes' || cur.scene === 'feedback' || cur.scene === 'transport' || cur.scene === 'windows' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'equality' || cur.scene === 'response' ? 470 : cur.scene === 'codes' || cur.scene === 'feedback' || cur.scene === 'transport' || cur.scene === 'windows' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
@@ -196,6 +212,9 @@
   const backlogWindowCount = $derived(cur.scene !== 'windows' ? 0 : phase >= 5 ? 4 : phase >= 4 ? 2 : 0);
   const fakeChunkCount = $derived(cur.scene !== 'equality' ? 0 : phase >= 5 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const fakeEmittedSamples = $derived(VOXTRAL_FAKE_CHUNK_SAMPLES.slice(0, fakeChunkCount).reduce((sum, count) => sum + count, 0));
+  const pcmBytesVisible = $derived(cur.scene === 'response' && phase >= 1);
+  const wavBytesVisible = $derived(cur.scene === 'response' && phase >= 2);
+  const responseHeadersVisible = $derived(cur.scene === 'response' && phase >= 3);
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
 </script>
 
@@ -207,7 +226,8 @@
       data-semantic-code={semanticCode} data-euler-updates={eulerCount} data-generated-codes={generatedFrameCount}
       data-active-codes={activeCodeCount} data-skipped-requests={skippedRequestCount} data-feedback-visible={feedbackVisible}
       data-transport-pending={transportPending} data-transport-messages={transportMessages}
-      data-backlog-windows={backlogWindowCount} data-fake-chunks={fakeChunkCount} data-fake-emitted-samples={fakeEmittedSamples}>
+      data-backlog-windows={backlogWindowCount} data-fake-chunks={fakeChunkCount} data-fake-emitted-samples={fakeEmittedSamples}
+      data-pcm-bytes={pcmBytesVisible ? VOXTRAL_BYTE_EXAMPLE_PCM_BYTES : 0} data-wav-bytes={wavBytesVisible ? VOXTRAL_BYTE_EXAMPLE_WAV_BYTES : 0} data-response-headers={responseHeadersVisible}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -402,6 +422,33 @@
           <text x={W / 2} y={phone ? 401 : 406} text-anchor="middle" class="result">{t(phone ? `12+15+3=${VOXTRAL_FAKE_TOTAL_SAMPLES}=10×3 · concat=full ✓` : `12 + 15 + 3 = ${VOXTRAL_FAKE_TOTAL_SAMPLES} = 10 × 3 · stream concat = full decode ✓`, phone ? `12+15+3=${VOXTRAL_FAKE_TOTAL_SAMPLES}=10×3 · 拼接=整段 ✓` : `12 + 15 + 3 = ${VOXTRAL_FAKE_TOTAL_SAMPLES} = 10 × 3 · 拼接 = 整段 decode ✓`)}</text>
         </g>
         <text x={W / 2} y={phone ? 446 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('What bytes does the caller receive?', '调用方收到哪些字节？')}</text>
+      {/if}
+
+      {#if cur.scene === 'response'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW 1 s BYTE EXAMPLE · two alternative responses' : 'NEW 1-SECOND CONSTRUCTED BYTE EXAMPLE · two alternative responses, not two sequential outputs', phone ? '新 1 秒字节例 · 两种可选响应' : '新的 1 秒构造字节例 · 两种可选响应，不是先后两份输出')}</text>
+        <g data-pcm-response>
+          <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 320} height={phone ? 140 : 238} rx="8" fill={pcmBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={pcmBytesVisible ? 'var(--gen)' : 'var(--line)'} />
+          <text x={phone ? 30 : 50} y={phone ? 88 : 118} class="small strong">A · STREAM raw PCM16</text>
+          <text x={phone ? 30 : 50} y={phone ? 116 : 154} class="result">24,000 samples × 2 B = {pcmBytesVisible ? '48,000 B' : '…'}</text>
+          <text x={phone ? 30 : 50} y={phone ? 142 : 188} class="code">audio/pcm · 24,000 Hz · 1 ch · 16 bit</text>
+          <text x={phone ? 30 : 50} y={phone ? 166 : 218} class="code">{responseHeadersVisible ? 'X-Sample-Rate: 24000' : 'stream headers: waiting'}</text>
+          <text x={phone ? 30 : 50} y={phone ? 190 : 248} class="code">{responseHeadersVisible ? 'X-Channels: 1 · X-Bit-Depth: 16' : ''}</text>
+          {#if !phone}<text x="50" y="292" class="code">chunks keep the same 48,000 B total</text>{/if}
+        </g>
+        <g data-wav-response>
+          <rect x={phone ? 18 : 370} y={phone ? 216 : 90} width={phone ? 264 : 320} height={phone ? 140 : 238} rx="8" fill={wavBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={wavBytesVisible ? 'var(--gen)' : 'var(--line)'} />
+          <text x={phone ? 30 : 390} y={phone ? 240 : 118} class="small strong">B · NON-STREAM WAV</text>
+          <text x={phone ? 30 : 390} y={phone ? 268 : 154} class="result">48,000 B + 44 B = {wavBytesVisible ? '48,044 B' : '…'}</text>
+          <text x={phone ? 30 : 390} y={phone ? 294 : 188} class="code">RIFF/WAVE header + PCM16 data</text>
+          <text x={phone ? 30 : 390} y={phone ? 318 : 222} class="code">one complete file · audio/wav</text>
+          {#if !phone}<text x="390" y="270" class="code">44 B = RIFF 12 + fmt 24 + data 8</text>{/if}
+        </g>
+        <g data-response-recap opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 368 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 390 : 392} text-anchor="middle" class="result">5 × 37 = 185 codes → 400 ms of sound</text>
+          <text x={W / 2} y={phone ? 410 : 418} text-anchor="middle" class="code">{t(phone ? 'each new sample once · time ≠ latency' : 'caller receives each new sample once · represented time ≠ latency', phone ? '每个新采样一次 · 时长≠延迟' : '调用方每个新采样只收一次 · 代表时长≠延迟')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 446 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('CHAPTER CLOSES · codes → windows → new PCM bytes', '本章收尾 · 码 → 窗口 → 新 PCM 字节')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
