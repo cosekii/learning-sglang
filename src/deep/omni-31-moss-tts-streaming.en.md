@@ -97,7 +97,7 @@ Sources: `sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-465`; `sgla
 
 ### On the stage
 
-- R is ongoing with ten pending frames. It satisfies the ordinary threshold, but it does not join this call.
+- R first receives five more frames. They join the five left from Step 2, giving `5+5=10` pending. R then satisfies the ordinary threshold, but it does not join S's call.
 - S is **done**, meaning generation has finished. A done request with pending frames is due even below its ordinary threshold. S has three pending frames, and `3<join floor 5` makes it a short tail.
 - The special short-tail participant set contains `{S}`. S decodes `T=3` alone, reaching `[5,5,3]=13`. Its pending buffer becomes zero before its slot is released and reset.
 - R remains at `10→10` pending. “Short” means strictly below join floor 5, not below steady 10. The stage footnote also notes that several short tails can share this special set; this example has only S.
@@ -108,12 +108,12 @@ $$\mathrm{done}_S\land p_S>0\quad\Rightarrow\quad S\ \mathrm{is\ due}$$
 
 $$p_S=3<f=5\quad\Rightarrow\quad \mathrm{participants}=\{S\},\quad T=3$$
 
-$$p_R'=p_R=10,\qquad 5+5+3=13$$
+$$p_R=5+5=10,\qquad p_R'=p_R=10,\qquad 5+5+3=13$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---|---:|---|
 | $p_S$ | S's pending final frames | 3 | Constructed arrival D |
-| $p_R,p_R'$ | R's pending frames before and after | 10, 10 | Short-tail isolation |
+| $p_R,p_R'$ | R's pending frames before and after | 10, 10 | Step 2's 5 plus 5 new frames, then short-tail isolation |
 | $f$ | Join floor for the short-tail branch | 5 frames | This step's short-tail rule |
 | $T$ | Frames decoded for S | 3 | Short-tail step |
 | $\mathrm{done}_S$ | Generation has finished for S | True | Constructed arrival D |
@@ -125,6 +125,7 @@ $$p_R'=p_R=10,\qquad 5+5+3=13$$
 | S participant selection | $3<5$ | `{S}` only |
 | S final chunk | $T=3$ | 3 frames |
 | S complete schedule | $5+5+3$ | 13 frames |
+| R before S's tail | $5+5$ | 10 pending |
 | R during S's call | No participant, no consumption | 10 pending before and after |
 | S slot after its buffer empties | Release and reset | Slot 0 becomes free |
 
