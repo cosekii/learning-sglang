@@ -333,7 +333,7 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/using
 - Serial time is now $8+12+1+1=22$ ms. Overlap time is $\max(8,12)+1+1=14$ ms.
 - One red playhead drives the same operation records. $G$ finishes at 8 ms while $M$ continues to 12 ms. Apply shows `mask not ready` from 8–12 ms, runs from 12–13 ms, and then $S$ runs from 13–14 ms.
 - The exposed region grows with the playhead: $8-8=0$, $10-8=2$, then $12-8=4$ ms. The final and reduced-motion views retain the waiting reason and full causal chain.
-- The phone layout keeps the same states, timings and formulas but omits the repeated source footnote.
+- The phone layout keeps the same states, timings and formulas. It omits the repeated source footnote and closing statement; the serial and overlap totals remain in their section headers.
 
 ### Formula and symbols
 

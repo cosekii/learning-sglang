@@ -97,6 +97,8 @@ const probe = `(() => { try {
     clock: playhead ? Number(playhead.dataset.clockMs) : null,
     playheadX: playhead ? Number(playhead.getAttribute('x1')) : null,
     exposedWidth: exposed && visible(exposed) ? Number(exposed.getAttribute('width')) : null,
+    results: [...svg.querySelectorAll('[data-results]')].filter(visible).map((el) => el.dataset.results),
+    exposedTexts: texts.filter((el) => /^(exposed|露出)\\s*=/.test(el.textContent) || /^\\+/.test(el.textContent)).map((el) => el.textContent),
     status: Object.fromEntries(['G','M','A','S'].map((id) => [id, svg.querySelector('[data-overlap-status="' + id + '"],[data-long-overlap-status="' + id + '"]')?.textContent || ''])),
     texts: texts.map((el) => el.textContent).join('|'),
   };
@@ -124,6 +126,8 @@ function checkState(state, wanted, combo, name) {
   check(state.outsidePairs.length === 0 && state.overlapPairs.length === 0, name + ': outside=' + state.outsidePairs.join(',') + ' overlaps=' + state.overlapPairs.join(','));
   check(!state.texts.includes('NaN') && !state.texts.includes('undefined'), name + ': unresolved value');
   if (combo.tab.mobile) check(state.controlsBottom <= 844 && state.controlsBottom > state.captionTop, name + ': controls below first screen ' + state.controlsBottom);
+  const expectResults = negative && state.step === 8 && wanted === 4 ? true : wanted === config.finalPhase;
+  check(state.results.includes('step-' + state.step) === expectResults, name + ': results visibility ' + state.results.join(',') + ', wanted ' + expectResults);
   if (wanted < 2) return;
   const expectedStates = config.states[wanted];
   check(state.clock === config.clocks[wanted], name + ': clock ' + state.clock + ', wanted ' + config.clocks[wanted]);
@@ -135,8 +139,12 @@ function checkState(state, wanted, combo, name) {
   const expectedX = (combo.tab.mobile ? 65 : 170) + config.clocks[wanted] * scale;
   check(Math.abs(state.playheadX - expectedX) < 0.01, name + ': playhead x ' + state.playheadX + ', wanted ' + expectedX);
   if (state.step === 8) {
-    const expectedExposed = Math.max(0, Math.min(config.clocks[wanted], 12) - 8) * scale;
+    const exposedMs = Math.max(0, Math.min(config.clocks[wanted], 12) - 8);
+    const expectedExposed = exposedMs * scale;
     check(Math.abs(state.exposedWidth - expectedExposed) < 0.01, name + ': exposed width ' + state.exposedWidth + ', wanted ' + expectedExposed);
+    check(state.exposedTexts.every((text) => text.endsWith('= ' + exposedMs + ' ms') || text === '+' + exposedMs + ' ms'), name + ': conflicting exposed text ' + state.exposedTexts.join(' | ') + ', wanted only ' + exposedMs + ' ms');
+    check(wanted >= 3 || state.exposedTexts.length === 0, name + ': exposed text appeared before 8 ms');
+    check(wanted < 3 || state.exposedTexts.length > 0, name + ': live exposed value missing');
   }
   if (wanted === config.finalPhase) {
     check(Math.abs(state.operations.G.width - 8 * scale) < 0.01, name + ': final G width');
