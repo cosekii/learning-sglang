@@ -36,9 +36,20 @@
     VOXTRAL_TRANSPORT_MAIN_VALUES,
     VOXTRAL_TRANSPORT_TAIL_VALUES,
     VOXTRAL_TRANSPORT_TAIL_CODES,
+    VOXTRAL_INITIAL_CHUNK_FRAMES,
+    VOXTRAL_CHUNK_FRAMES,
+    VOXTRAL_LEFT_CONTEXT_FRAMES,
+    VOXTRAL_MAX_NEW_FRAMES,
+    VOXTRAL_MAX_WINDOW_FRAMES,
+    VOXTRAL_BACKLOG_FRAMES,
+    VOXTRAL_TEST_INITIAL_FRAMES,
+    VOXTRAL_TEST_CHUNK_FRAMES,
+    VOXTRAL_TEST_CONTEXT_FRAMES,
+    VOXTRAL_BACKLOG_WINDOWS,
+    VOXTRAL_BACKLOG_NEW_FRAMES,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'voice' | 'codes' | 'feedback' | 'transport';
+  type Scene = 'opening' | 'voice' | 'codes' | 'feedback' | 'transport' | 'windows';
   type Step = {
     scene: Scene;
     caption: string;
@@ -97,6 +108,15 @@
     phoneTitle: '4 WAIT · 5 SEND · 2 TAIL',
     phoneTitleZh: '4 等待 · 5 发出 · 2 尾部',
     phases: ['four', 'five', 'tail', 'empty', 'question'],
+  }, {
+    scene: 'windows',
+    caption: `The vocoder waits for ${VOXTRAL_INITIAL_CHUNK_FRAMES}, then ${VOXTRAL_CHUNK_FRAMES}. It rereads ${VOXTRAL_LEFT_CONTEXT_FRAMES} old frames.`,
+    captionZh: `vocoder 先等 ${VOXTRAL_INITIAL_CHUNK_FRAMES} 帧，后等 ${VOXTRAL_CHUNK_FRAMES} 帧。它会重读 ${VOXTRAL_LEFT_CONTEXT_FRAMES} 个旧帧。`,
+    title: 'VOCODER READINESS AND BOUNDED WINDOWS',
+    titleZh: 'vocoder 就绪规则与有界窗口',
+    phoneTitle: '5 FIRST · 25 NEXT · 25 OLD',
+    phoneTitleZh: '首次 5 · 后续 25 · 旧帧 25',
+    phases: ['rules', 'initial', 'steady', 'backlog', 'first-windows', 'last-windows', 'question'],
   }];
 
   let step = $state(0);
@@ -139,7 +159,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'codes' || cur.scene === 'feedback' || cur.scene === 'transport' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'codes' || cur.scene === 'feedback' || cur.scene === 'transport' || cur.scene === 'windows' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
@@ -154,6 +174,7 @@
   const activeCodes = $derived(VOXTRAL_ACTIVE_SEMANTIC_CODES.slice(0, activeCodeCount));
   const transportPending = $derived(cur.scene === 'transport' && phase === 0 ? 4 : 0);
   const transportMessages = $derived(cur.scene !== 'transport' ? 0 : phase === 0 ? 0 : phase === 1 ? 1 : 2);
+  const backlogWindowCount = $derived(cur.scene !== 'windows' ? 0 : phase >= 5 ? 4 : phase >= 4 ? 2 : 0);
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
 </script>
 
@@ -164,7 +185,8 @@
       data-voice-rows={voiceRowCount} data-voice-cache-different={voiceCacheDifferent}
       data-semantic-code={semanticCode} data-euler-updates={eulerCount} data-generated-codes={generatedFrameCount}
       data-active-codes={activeCodeCount} data-skipped-requests={skippedRequestCount} data-feedback-visible={feedbackVisible}
-      data-transport-pending={transportPending} data-transport-messages={transportMessages}>
+      data-transport-pending={transportPending} data-transport-messages={transportMessages}
+      data-backlog-windows={backlogWindowCount}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -301,6 +323,37 @@
           {#if !phone}<text x={W / 2} y="416" text-anchor="middle" class="code">transport threshold is not the vocoder decode threshold</text>{/if}
         </g>
         <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('When does the vocoder decode these frames?', 'vocoder 何时解码这些帧？')}</text>
+      {/if}
+
+      {#if cur.scene === 'windows'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'ready = enough new frames · lead-in = warmup or old' : 'ready = enough new frames to decode · lead-in = warmup or old frames read again for context', phone ? '就绪 = 新帧足够 · 前导 = 热身或旧帧' : '就绪 = 有足够新帧可以解码 · 前导 = 为重读上下文而带入的热身或旧帧')}</text>
+        <g data-vocoder-rules>
+          {#each [
+            { name: 'FIRST', nameZh: '首次', value: VOXTRAL_INITIAL_CHUNK_FRAMES, note: 'ready', noteZh: '就绪' },
+            { name: 'LATER', nameZh: '后续', value: VOXTRAL_CHUNK_FRAMES, note: 'ready', noteZh: '就绪' },
+            { name: 'OLD', nameZh: '旧帧', value: VOXTRAL_LEFT_CONTEXT_FRAMES, note: 'reread', noteZh: '重读' },
+          ] as rule, i}
+            <rect x={phone ? 18 + i * 90 : 30 + i * 225} y={phone ? 64 : 88} width={phone ? 84 : 210} height={phone ? 92 : 118} rx="8" fill={phase >= i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 86 : 114} class="small strong">{t(rule.name, rule.nameZh)} {rule.value}</text>
+            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 112 : 146} class="result">{rule.value} frames</text>
+            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 138 : 176} class="code">{t(rule.note, rule.noteZh)}</text>
+          {/each}
+        </g>
+        <g data-max-window opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 172 : 232} width={phone ? 264 : 660} height={phone ? 54 : 64} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 205 : 271} text-anchor="middle" class="result">{t(phone ? 'max' : 'production max window', phone ? '生产最大窗口' : '生产最大窗口')} = {VOXTRAL_LEFT_CONTEXT_FRAMES} old + {VOXTRAL_MAX_NEW_FRAMES} new = {VOXTRAL_MAX_WINDOW_FRAMES} frames</text>
+        </g>
+        <text x={phone ? 18 : 30} y={phone ? 250 : 326} class="small strong">{t(phone ? `PUBLIC BACKLOG · ${VOXTRAL_BACKLOG_FRAMES} frames · test 2/3/2` : `PUBLIC BACKLOG FIXTURE · ${VOXTRAL_BACKLOG_FRAMES} frames · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`, phone ? `公开 backlog · ${VOXTRAL_BACKLOG_FRAMES} 帧 · 测试 2/3/2` : `公开 backlog fixture · ${VOXTRAL_BACKLOG_FRAMES} 帧 · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`)}</text>
+        <g data-backlog-windows>
+          {#each VOXTRAL_BACKLOG_WINDOWS as size, i}
+            <g data-backlog-window={i} opacity={backlogWindowCount > i ? 1 : 0.12} style="transition: opacity 300ms">
+              <rect x={phone ? 18 + (i % 2) * 138 : 30 + i * 165} y={phone ? 266 + Math.floor(i / 2) * 66 : 344} width={phone ? 126 : 150} height={phone ? 56 : 74} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 288 + Math.floor(i / 2) * 66 : 374} class="result">{size} = {VOXTRAL_TEST_CONTEXT_FRAMES} + {VOXTRAL_BACKLOG_NEW_FRAMES[i]}</text>
+              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 310 + Math.floor(i / 2) * 66 : 400} class="code">window {i} · {VOXTRAL_BACKLOG_NEW_FRAMES[i]} new</text>
+            </g>
+          {/each}
+        </g>
+        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How can reread frames emit their samples only once?', '重读的帧怎样只发一次采样？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>

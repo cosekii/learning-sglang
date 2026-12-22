@@ -215,3 +215,46 @@ The fixture checks only the first codebook column, `[0,1,2,3,4]` and `[5,6]`. Th
 Step 6 opens the vocoder's independent rules: five frames for initial readiness, 25 for later readiness, 25 old frames of context and bounded windows.
 
 Sources: `sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
+
+## Step 6 · Vocoder readiness and bounded windows
+
+> **In one line:** Initial decode waits for five new frames, later decode waits for 25, and each bounded window can reread 25 old frames.
+
+### On the stage
+
+- **Ready** means enough new frames exist to decode. **Lead-in** means warmup or old frames included before the new work so the causal codec has context. It is not emitted again.
+- Production uses three independent values: initial readiness 5, later readiness 25 and left context 25. A full window can contain `25 old + 50 new = 75` frames. The 50-frame limit applies per window, not to the whole final drain.
+- The public backlog fixture deliberately uses smaller test values: initial 2, steady chunk 3 and context 2. Twenty frames pass through windows of `[8,6,8,6]` frames. Each has two lead-in frames and respectively 6, 4, 6 and 4 new frames.
+- The first window's two lead-in frames are warmup. Later windows use old frames. The new counts sum to `6+4+6+4=20`, so the backlog drains without losing or repeating an input frame.
+
+### Formula
+
+$$W_i=L+N_i,\qquad \sum_i N_i=20$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $W_i$ | Frames in backlog window $i$ | 8, 6, 8, 6 | `build_window` and recorded public fixture |
+| $L$ | Lead-in frames in the test | 2 | `left_context_frames=2`, with initial warmup |
+| $N_i$ | New frames committed by window $i$ | 6, 4, 6, 4 | `new_frames` |
+| $25$ | Production steady threshold and old-context cap | 25 each | `chunk_frames`, `left_context_frames` |
+| $50$ | Maximum new frames in one production window | $2\times25$ | `total=min(...emitted+2*chunk_frames)` |
+
+### The numbers on the stage
+
+| Window | Lead-in | New | Total |
+|---|---:|---:|---:|
+| 0 | 2 warmup | 6 | 8 |
+| 1 | 2 old | 4 | 6 |
+| 2 | 2 old | 6 | 8 |
+| 3 | 2 old | 4 | 6 |
+| Sum | Not emitted again | $6+4+6+4=20$ | Backlog drained |
+
+### Source background · not drawn
+
+Readiness uses `new_frames>0` and either `is_final` or the relevant threshold. Therefore a final call can release a shorter tail. The production backlog limit is 75 frames including lead-in; graphs on CUDA are created for that maximum. CPU uses eager window decoding. The first five frames represent 400 ms and 25 represent two seconds, but neither is a delivery-time measurement.
+
+### Next
+
+Step 7 follows a public causal fake codec. Its streamed chunks contain 12, 15 and 3 samples, and their concatenation matches full-utterance decoding.
+
+Sources: `sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`; `tests/unit_test/voxtral_tts/test_pipeline.py:369-403`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.

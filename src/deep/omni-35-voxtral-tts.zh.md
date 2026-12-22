@@ -215,3 +215,46 @@ fixture 只检查第一个码本列 `[0,1,2,3,4]` 和 `[5,6]`。真实消息包�
 第 6 步打开 vocoder 的独立规则：首次五帧就绪，后续 25 帧就绪，重读 25 个旧帧作为上下文，并使用有界窗口。
 
 出处：`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
+
+## 第 6 步 · vocoder 就绪规则与有界窗口
+
+> **一句话：** 首次 decode 等五个新帧，后续等 25 个，每个有界窗口可以重读 25 个旧帧。
+
+### 图上是什么
+
+- **就绪**表示有足够新帧可以 decode。**前导**表示在新工作之前带上的热身或旧帧，为 causal codec 提供上下文，不会再次发出。
+- 生产使用三个独立数值：首次就绪 5、后续就绪 25、左侧上下文 25。一个完整窗口可以包含 `25 旧 + 50 新 = 75 帧`。50 帧上限按窗口计算，不限制整个最终 drain。
+- 公开 backlog fixture 故意使用较小的测试值：首次 2、稳定 chunk 3、上下文 2。20 帧经过 `[8,6,8,6]` 四个窗口。每窗有两个前导帧，新帧分别是 6、4、6、4。
+- 第一窗的两个前导是 warmup，后面的窗口使用旧帧。新帧合计 `6+4+6+4=20`，因此 backlog 全部排空，没有丢失或重复输入帧。
+
+### 公式
+
+$$W_i=L+N_i,\qquad \sum_i N_i=20$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $W_i$ | backlog 第 $i$ 窗的帧数 | 8、6、8、6 | `build_window` 和公开 fixture 记录 |
+| $L$ | 测试中的前导帧数 | 2 | `left_context_frames=2`，首次为 warmup |
+| $N_i$ | 第 $i$ 窗提交的新帧数 | 6、4、6、4 | `new_frames` |
+| $25$ | 生产稳定门槛和旧上下文上限 | 各 25 | `chunk_frames`、`left_context_frames` |
+| $50$ | 一个生产窗口的最大新帧数 | $2\times25$ | `total=min(...emitted+2*chunk_frames)` |
+
+### 代入图上的数
+
+| 窗口 | 前导 | 新帧 | 合计 |
+|---|---:|---:|---:|
+| 0 | 2 个 warmup | 6 | 8 |
+| 1 | 2 个旧帧 | 4 | 6 |
+| 2 | 2 个旧帧 | 6 | 8 |
+| 3 | 2 个旧帧 | 4 | 6 |
+| 求和 | 不再发出 | $6+4+6+4=20$ | backlog 排空 |
+
+### 源码背景 · 图外说明
+
+就绪条件是 `new_frames>0`，并且 `is_final` 为真或达到相应门槛。因此最后一次调用可以释放短尾。生产 backlog 上限含前导共 75 帧；CUDA graph 也按这个最大值创建，CPU 使用 eager 窗口 decode。首次五帧代表 400 ms，25 帧代表两秒，但都不是交付时间测量。
+
+### 接下来
+
+第 7 步跟随公开的 causal fake codec。它的流式 chunk 含 12、15、3 个采样，拼接结果与整段 decode 相同。
+
+出处：`sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`；`tests/unit_test/voxtral_tts/test_pipeline.py:369-403`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。

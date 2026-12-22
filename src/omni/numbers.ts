@@ -2444,3 +2444,21 @@ if (VOXTRAL_TRANSPORT_MAIN_VALUES.length !== VOXTRAL_TRANSPORT_FRAMES
   || VOXTRAL_TRANSPORT_TAIL_VALUES.join(',') !== '5,6' || VOXTRAL_TRANSPORT_TAIL_CODES !== 74) {
   throw new Error('The public transport fixture must send 0 through 4, then tail rows 5 and 6 with 74 codes');
 }
+
+// Step 6: production readiness and the public bounded-backlog fixture.
+export const VOXTRAL_INITIAL_CHUNK_FRAMES = 5;
+export const VOXTRAL_CHUNK_FRAMES = 25;
+export const VOXTRAL_LEFT_CONTEXT_FRAMES = 25;
+export const VOXTRAL_MAX_NEW_FRAMES = 2 * VOXTRAL_CHUNK_FRAMES;
+export const VOXTRAL_MAX_WINDOW_FRAMES = VOXTRAL_LEFT_CONTEXT_FRAMES + VOXTRAL_MAX_NEW_FRAMES;
+export const VOXTRAL_BACKLOG_FRAMES = 20;
+export const VOXTRAL_TEST_INITIAL_FRAMES = 2;
+export const VOXTRAL_TEST_CHUNK_FRAMES = 3;
+export const VOXTRAL_TEST_CONTEXT_FRAMES = 2;
+export const VOXTRAL_BACKLOG_WINDOWS = [8, 6, 8, 6] as const;
+export const VOXTRAL_BACKLOG_NEW_FRAMES = VOXTRAL_BACKLOG_WINDOWS.map((size) => size - VOXTRAL_TEST_CONTEXT_FRAMES);
+if (VOXTRAL_MAX_NEW_FRAMES !== 50 || VOXTRAL_MAX_WINDOW_FRAMES !== 75
+  || VOXTRAL_BACKLOG_NEW_FRAMES.join(',') !== '6,4,6,4'
+  || VOXTRAL_BACKLOG_NEW_FRAMES.reduce((sum, count) => sum + count, 0) !== VOXTRAL_BACKLOG_FRAMES) {
+  throw new Error('Production windows allow 25 old plus 50 new; public backlog windows emit 6,4,6,4 of 20 frames');
+}
