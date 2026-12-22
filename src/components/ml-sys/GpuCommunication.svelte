@@ -158,10 +158,10 @@
         {:else}
           {#each COMM_PARTIAL_TENSORS as tensor, i}
             <g data-mech="all-reduce-tensor" data-id={`gpu-${i}`} data-rank={i} data-state={phase >= 2 ? 'reduced' : 'local'} data-values={COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}>
-              <rect x={18 + (i % 2) * 137} y={70 + Math.floor(i / 2) * 61} width="127" height="55" rx="9" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--accent)'} />
-              <text x={81 + (i % 2) * 137} y={84 + Math.floor(i / 2) * 61} text-anchor="middle" class="small strong">GPU {i} · x{i}</text>
-              <text x={81 + (i % 2) * 137} y={102 + Math.floor(i / 2) * 61} text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}</text>
-              <text x={81 + (i % 2) * 137} y={117 + Math.floor(i / 2) * 61} text-anchor="middle" class="small">{phase >= 2 ? t(`was ${COMM_TENSOR_TEXT(tensor)}`, `原值 ${COMM_TENSOR_TEXT(tensor)}`) : t('local input', '本地输入')}</text>
+              <rect x={18 + (i % 2) * 137} y={70 + Math.floor(i / 2) * 61} width="127" height="58" rx="9" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--accent)'} />
+              <text x={81 + (i % 2) * 137} y={82 + Math.floor(i / 2) * 61} text-anchor="middle" class="small strong">GPU {i} · x{i}</text>
+              <text x={81 + (i % 2) * 137} y={100 + Math.floor(i / 2) * 61} text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}</text>
+              <text x={81 + (i % 2) * 137} y={119 + Math.floor(i / 2) * 61} text-anchor="middle" class="small">{phase >= 2 ? t(`was ${COMM_TENSOR_TEXT(tensor)}`, `原值 ${COMM_TENSOR_TEXT(tensor)}`) : t('local input', '本地输入')}</text>
             </g>
           {/each}
           <g opacity={phase >= 1 ? 1 : 0}>
