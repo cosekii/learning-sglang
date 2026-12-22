@@ -14,9 +14,11 @@
     MOSS_STREAM_MINI_FIRST_CODES,
     MOSS_STREAM_MINI_SECOND_CODES,
     MOSS_STREAM_MINI_CONTROL_ROWS,
+    MOSS_STREAM_MINI_DELAYED_CODES,
+    MOSS_STREAM_RESTORED_CODES,
   } from '../../omni/numbers';
 
-  type Scene = 'cost' | 'controls' | 'sequence';
+  type Scene = 'cost' | 'controls' | 'sequence' | 'restore';
   type Step = {
     scene: Scene;
     caption: string;
@@ -57,6 +59,15 @@
     phoneTitle: 'G → D → D → E',
     phoneTitleZh: 'G → D → D → E',
     phases: ['initial', 'gen', 'delay', 'tail', 'end', 'question'],
+  }, {
+    scene: 'restore',
+    caption: 'Drop the control-only E row, then read each diagonal. Three delayed rows restore two time frames.',
+    captionZh: '去掉只有控制信息的 E 行，再沿斜线读取。三个错峰行还原成两个时间帧。',
+    title: 'REVERSE DELAY · THREE ROWS → TWO FRAMES',
+    titleZh: 'reverse-delay · 三行 → 两帧',
+    phoneTitle: '3 ROWS → 2 FRAMES',
+    phoneTitleZh: '3 行 → 2 帧',
+    phases: ['handoff', 'first-diagonal', 'second-diagonal', 'count', 'question'],
   }];
 
   let step = $state(0);
@@ -99,7 +110,10 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sequence' ? 400 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const H = $derived(phone ? (cur.scene === 'sequence' ? 400 : cur.scene === 'restore' ? 390 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const restoredFrameCount = $derived(cur.scene === 'restore' ? Math.min(phase, MOSS_STREAM_RESTORED_CODES.length) : 0);
+  const restoreCountReady = $derived(cur.scene === 'restore' && phase >= 3);
+  const restoreQuestionReady = $derived(cur.scene === 'restore' && phase >= 4);
   const sequenceCalls = $derived(cur.scene === 'sequence' ? Math.min(phase, 4) : 0);
   const sequenceState = $derived(sequenceCalls === 0 ? { a: 1, d: '∞', active: 1 } : MOSS_STREAM_MINI_CONTROL_ROWS[sequenceCalls - 1]);
   const sequenceRule = $derived(sequenceCalls === 0 || sequenceCalls === 1 ? 'next: G or D' : sequenceCalls === 2 ? 'd=1<2 → D forced' : sequenceCalls === 3 ? 'd=2=N → E forced' : 'next: text outside audio');
@@ -125,7 +139,8 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-ready-rows={readyRows} data-frame-ready={frameReady} data-mini-ready-rows={miniReadyRows}
       data-control-preview={controlPreview} data-control-state={controlState} data-control-edges={controlEdgesReady}
-      data-sequence-calls={sequenceCalls} data-sequence-a={sequenceState.a} data-sequence-d={sequenceState.d} data-sequence-active={sequenceState.active}>
+      data-sequence-calls={sequenceCalls} data-sequence-a={sequenceState.a} data-sequence-d={sequenceState.d} data-sequence-active={sequenceState.active}
+      data-restored-frame-count={restoredFrameCount} data-restore-count-ready={restoreCountReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -192,6 +207,43 @@
         {#if phone}<text x="28" y="359" class="code">{sequenceRule}</text>{/if}
         <text x={W / 2} y={phone ? 374 : 438} text-anchor="middle" class="result" opacity={sequenceQuestionReady ? 1 : 0}>{t(phone ? 'Three rows → two time frames?' : 'How do three delayed rows become two time frames?', phone ? '三行怎样还原成两个时间帧？' : '三个错峰行怎样变成两个时间帧？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed sequence · E row is control only' : 'constructed sequence · the E row carries control only, not a sound frame', phone ? '构造序列 · E 行只有控制信息' : '构造序列 · E 行只有控制信息，不是声音帧')}</text>
+      {:else if cur.scene === 'restore'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('Audio payload = Step 3 rows 0…2 · E is excluded', '声音 payload = 第 3 步的 0…2 行 · 去掉 E')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'restored[t,c]=delayed[t+c,c] · Ch. 28 Step 6' : 'restored[t,c] = delayed[t+c,c] · Ch. 28 Step 6 has the general rule', phone ? 'restored[t,c]=delayed[t+c,c] · 第 28 章第 6 步' : 'restored[t,c] = delayed[t+c,c] · 通用规则见第 28 章第 6 步')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 76 : 102} class="small">{t('P=99 is pad · every restored code here is valid', 'P=99 是 pad · 这里还原出的码都有效')}</text>
+
+        <text x={phone ? 28 : 50} y={phone ? 116 : 142} class="small strong">{t('DELAYED PAYLOAD · L=3,N=2', '错峰 payload · L=3,N=2')}</text>
+        {#each MOSS_STREAM_MINI_DELAYED_CODES as row, r}
+          {#each row as value, c}
+            {@const highlighted = (r === 0 && c === 0 && restoredFrameCount >= 1) || (r === 1 && c === 1 && restoredFrameCount >= 1) || (r === 1 && c === 0 && restoredFrameCount >= 2) || (r === 2 && c === 1 && restoredFrameCount >= 2)}
+            <g data-restore-cell={`${r}-${c}`} opacity={restoredFrameCount === 0 || highlighted ? 1 : 0.28} style="transition: opacity 300ms">
+              <rect x={phone ? 28 + c * 120 : 50 + c * 120} y={phone ? 126 + r * 42 : 158 + r * 58} width={phone ? 108 : 100} height={phone ? 32 : 42} rx="5" fill={highlighted ? 'var(--accent-soft)' : 'var(--bg)'} stroke={highlighted ? 'var(--accent)' : 'var(--line)'} />
+              <text x={phone ? 38 + c * 120 : 60 + c * 120} y={phone ? 147 + r * 42 : 184 + r * 58} class="code">r{r}c{c} = {value === MOSS_STREAM_PAD ? 'P' : value}</text>
+            </g>
+          {/each}
+        {/each}
+
+        {#each MOSS_STREAM_RESTORED_CODES as frame, time}
+          <g data-restored-frame={time} opacity={restoredFrameCount > time ? 1 : 0.12} style="transition: opacity 300ms">
+            <rect x={phone ? 18 : 405} y={phone ? 260 + time * 42 : 174 + time * 88} width={phone ? 264 : 285} height={phone ? 34 : 66} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={phone ? 28 : 423} y={phone ? 281 + time * 42 : 198 + time * 88} class="small strong">frame {time} = [{frame.join(',')}]</text>
+            {#if !phone}<text x="423" y={222 + time * 88} class="code">r{time}c0 + r{time + 1}c1 → same time row</text>{/if}
+          </g>
+        {/each}
+        {#if phone}
+          <text x="28" y="239" class="code">f0: r0c0+r1c1 · f1: r1c0+r2c1</text>
+        {:else}
+          <text x="405" y="142" class="small strong">{t('RESTORED TIME FRAMES', '还原的时间帧')}</text>
+        {/if}
+        <g opacity={restoreCountReady ? 1 : 0} style="transition: opacity 300ms">
+          <text x={W / 2} y={phone ? 326 : 382} text-anchor="middle" class="result">T = L−(N−1) = 3−(2−1) = 2</text>
+          <text x={W / 2} y={phone ? 346 : 410} text-anchor="middle" class="code">{t('pending = [[2,4],[3,5]] · two complete frames', 'pending = [[2,4],[3,5]] · 两个完整时间帧')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 370 : 452} text-anchor="middle" class="result" opacity={restoreQuestionReady ? 1 : 0}>{t('When can those frames become sound?', '这些时间帧何时能变成声音？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'blue = source diagonal · orange = restored frame' : 'blue = source diagonal · orange = restored frame · index transform only', phone ? '蓝 = 源斜线 · 橙 = 还原帧' : '蓝 = 源斜线 · 橙 = 还原帧 · 只做索引变换')}</text>
       {:else}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
         <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('codebook = one audio-choice table · Ch. 32 Step 1', '码本 = 一张声音选择表 · 第 32 章第 1 步')}</text>

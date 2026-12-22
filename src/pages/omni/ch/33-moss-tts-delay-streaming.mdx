@@ -21,6 +21,8 @@ Step 2 maps `audio_assistant_gen_slot_token_id` to G, `audio_assistant_delay_slo
 
 Step 3 applies the control map to a new two-codebook continuation. G writes `[2,pad]`; the first D writes `[3,4]` and changes the countdown from inactive to one. Since `1<2`, the next D is forced and writes `[pad,5]`. At `d=2=N`, E is forced and the record closes (`sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`). The public tests establish the gen mask and the forced-end rule, not this exact four-call sequence. The E row is control only; the audio payload keeps the preceding three audio-code rows (`sglang_omni/models/moss_tts/request_builders.py:616-658`).
 
+Step 4 removes E at the payload boundary, leaving three audio-code rows. `split_moss_audio_segments` restores two rows with `restored[t,c]=delayed[t+c,c]`: `[2,4]` and `[3,5]` (`sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`; `sglang_omni/models/moss_tts/delay_pattern.py:38-60`). The public tests check the same inverse transform, pad-separated runs and empty short-window behavior (`tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`). Ch. 28 Step 6 introduced the general index transform for a different model.
+
 Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -35,6 +37,8 @@ Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. P
 第 2 步把 `audio_assistant_gen_slot_token_id` 缩写为 G，`audio_assistant_delay_slot_token_id` 缩写为 D，`audio_end_token_id` 缩写为 E。runner 的三字段 `delay_state` 保存声音长度、delay 倒计时和声音激活状态。声音激活时只能采样 gen 和 delay slot。`d=N` 时，runner 强制写 `audio_end`，关闭声音状态并把声音长度清零（`sglang_omni/models/moss_tts/model_runner.py:656-679,747-755,821-906`）。公开测试分别检查 gen 行和强制结束（`tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`）。本图三行是为解释 token 构造的示例。
 
 第 3 步把控制地图用在一个新的两码本续写上。G 写 `[2,pad]`；首个 D 写 `[3,4]`，把倒计时从未激活变成 1。因为 `1<2`，下一个 D 被强制，写出 `[pad,5]`。`d=2=N` 时强制写 E，记录关闭（`sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`）。公开测试证明 gen mask 和强制结束规则，不是这段四次调用序列。E 行只有控制信息；声音 payload 保留前面的三条声音码行（`sglang_omni/models/moss_tts/request_builders.py:616-658`）。
+
+第 4 步在 payload 边界去掉 E，留下三条声音码行。`split_moss_audio_segments` 用 `restored[t,c]=delayed[t+c,c]` 还原两行：`[2,4]` 和 `[3,5]`（`sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`；`sglang_omni/models/moss_tts/delay_pattern.py:38-60`）。公开测试检查相同的逆向变换、pad 分隔和短 window 的空结果（`tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`）。第 28 章第 6 步用另一种模型介绍过通用索引变换。
 
 代码出处固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。公开测试只作阅读证据，本章没有运行。
 

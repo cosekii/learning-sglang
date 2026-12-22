@@ -132,3 +132,47 @@ $$a:1\xrightarrow{G}2\xrightarrow{D}3\xrightarrow{D}4\xrightarrow{E}0$$
 第 4 步沿斜线读取三个错峰行，还原 `[2,4]` 和 `[3,5]`，再把这两个时间帧交给流式 scheduler。
 
 出处：`sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`；`tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`；`sglang_omni/models/moss_tts/request_builders.py:616-658`。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。
+
+## 第 4 步 · 沿斜线还原两个时间帧
+
+> **一句话：** 交接时去掉 E，剩下的三个错峰行还原出 `[2,4]` 和 `[3,5]`。
+
+### 图上是什么
+
+- payload 只含第 3 步的前三条声音码行，E 控制行被去掉。每个格子标出错峰行和码本，`P` 是 pad 99 的缩写。
+- 第一条蓝色斜线读 `r0c0=2` 和 `r1c1=4`，得到橙色第 0 帧 `[2,4]`。第二条读 `r1c0=3` 和 `r2c1=5`，得到第 1 帧 `[3,5]`。读一条斜线时，其他格子变淡。
+- 两帧都出现后显示计数 `T=L−(N−1)=3−(2−1)=2`。scheduler 的等待列表是 `[[2,4],[3,5]]`。手机把两条来源公式合在还原帧上方的一行，跨章说明缩写为「第 28 章第 6 步」，字段和值不变。
+
+### 公式
+
+$$T=L-(N-1)=3-(2-1)=2$$
+
+$$F_t[c]=D_{t+c,c}$$
+
+$$F_0=[D_{0,0},D_{1,1}]=[2,4],\qquad F_1=[D_{1,0},D_{2,1}]=[3,5]$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $L$ | 去掉 E 后的错峰行数 | 3 | 第 3 步的交接 |
+| $N$ | 每帧码本数 | 2 | 小例 |
+| $T$ | 还原的候选时间行数 | 2 | $L-(N-1)$ |
+| $D_{r,c}$ | 第 $r$ 行、码本 $c$ 的错峰格 | 上图各值 | 第 3 步 |
+| $F_t[c]$ | 时间 $t$、码本 $c$ 的还原码 | `[2,4]` 和 `[3,5]` | reverse-delay 规则 |
+
+### 代入图上的数
+
+| 还原帧 | 第一码 | 第二码 | 输出 |
+|---|---|---|---|
+| $F_0$ | $D_{0,0}=2$ | $D_{1,1}=4$ | `[2,4]` |
+| $F_1$ | $D_{1,0}=3$ | $D_{2,1}=5$ | `[3,5]` |
+| 计数 | $L=3,N=2$ | $3-(2-1)$ | 两个等待帧 |
+
+### 源码背景 · 图外说明
+
+没有 audio-start 行时，`resolve_audio_payload_bounds` 从首个 gen slot 开始，在 `audio_end` 前结束。`split_moss_audio_segments` 再用同样的斜线 view，只保留所有码都在 `0…audio_pad_code−1` 内的行。全 pad 行会关闭或分隔段落。若 $L-(N-1)\leq0$、矩阵为空或没有有效行，返回空段列表；非矩阵输入抛 `ValueError`。公开测试覆盖普通还原、pad 分隔、短 delay window 和非矩阵拒绝。
+
+### 接下来
+
+第 5 步把三个错峰行逐个交给流式 scheduler。两个还原帧达到教学门槛，在流的 done 事件前解码。
+
+出处：`sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`；`sglang_omni/models/moss_tts/delay_pattern.py:10-80`；`tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`；第 28 章第 6 步。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。

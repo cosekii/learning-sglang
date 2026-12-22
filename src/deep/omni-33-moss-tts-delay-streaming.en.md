@@ -132,3 +132,47 @@ The audio sampling mask uses `a` to decide which codebooks are already active an
 Step 4 reads the three delayed rows on diagonals. It restores `[2,4]` and `[3,5]`, then hands those two frames to the streaming scheduler.
 
 Sources: `sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`; `tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`; `sglang_omni/models/moss_tts/request_builders.py:616-658`. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.
+
+## Step 4 · Diagonal reads restore two time frames
+
+> **In one line:** The handoff drops E, then the three remaining delayed rows restore `[2,4]` and `[3,5]`.
+
+### On the stage
+
+- The payload contains only Step 3's first three audio-code rows. The E control row is excluded. Each grid cell names its delayed row and codebook, with `P` abbreviating pad 99.
+- The first blue diagonal reads `r0c0=2` and `r1c1=4`, producing orange frame zero `[2,4]`. The second reads `r1c0=3` and `r2c1=5`, producing frame one `[3,5]`. Other cells fade while one diagonal is being read.
+- The count appears after both frames: `T=L−(N−1)=3−(2−1)=2`. The scheduler's pending list is `[[2,4],[3,5]]`. On phones, the two source formulas share one line above the restored frames and the cross-chapter gloss is shortened to `Ch. 28 Step 6`; no fields or values change.
+
+### Formula
+
+$$T=L-(N-1)=3-(2-1)=2$$
+
+$$F_t[c]=D_{t+c,c}$$
+
+$$F_0=[D_{0,0},D_{1,1}]=[2,4],\qquad F_1=[D_{1,0},D_{2,1}]=[3,5]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $L$ | Delayed rows after dropping E | 3 | Step 3's handoff |
+| $N$ | Codebooks per frame | 2 | Miniature |
+| $T$ | Restored candidate time rows | 2 | $L-(N-1)$ |
+| $D_{r,c}$ | Delayed cell at row $r$, codebook $c$ | Grid values above | Step 3 |
+| $F_t[c]$ | Restored code at time $t$, codebook $c$ | `[2,4]` and `[3,5]` | Reverse-delay rule |
+
+### The numbers on the stage
+
+| Restored frame | First code | Second code | Output |
+|---|---|---|---|
+| $F_0$ | $D_{0,0}=2$ | $D_{1,1}=4$ | `[2,4]` |
+| $F_1$ | $D_{1,0}=3$ | $D_{2,1}=5$ | `[3,5]` |
+| Count | $L=3,N=2$ | $3-(2-1)$ | Two pending frames |
+
+### Source background · not drawn
+
+`resolve_audio_payload_bounds` starts at the first gen slot when no audio-start row exists and ends before `audio_end`. `split_moss_audio_segments` then uses the same diagonal view and keeps only rows whose codes are all in `0…audio_pad_code−1`. All-pad rows close or separate segments. A short input with $L-(N-1)\leq0$, an empty matrix or no valid row returns no segment; a non-matrix input raises `ValueError`. The public tests cover ordinary reversal, pad-separated runs, a short delay window and non-matrix rejection.
+
+### Next
+
+Step 5 feeds the three delayed rows to the streaming scheduler one at a time. Two restored frames reach the teaching threshold and decode before the stream's done event.
+
+Sources: `sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`; `sglang_omni/models/moss_tts/delay_pattern.py:10-80`; `tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`; Ch. 28 Step 6. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.
