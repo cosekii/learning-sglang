@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-21 · ML-257：逐 rank 的 all-reduce 与 broadcast 张量状态
+
+- **起点与范围**：起点 HEAD＝`f758f4ef6c`，工作树干净。按上一轮报告处理最老开放 P1 **ML-257**，只改 Ch.4 Step 2、Ch.7 Step 3 及其相邻接缝、对应双语 deep／prose、构造常量、生成 transcript、本章定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。两章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-257 留待固定复审。
+- **Ch.4 Step 2**：四张 `GPU i · xi` 卡不再用另一排结果卡替换输入卡。相位 0–1 保留 `[1,1,1,1]` 到 `[4,4,4,4]` 四份输入，相位 2 在同四个 DOM 节点上更新为 `[10,10,10,10]`，并保留旧值。舞台明确写 `conceptual before/after · no communication schedule`，Step 6 仍单独讲 Ring 的发送方、接收方和逐轮日程。Step 3 明确回到 Step 2 前的输入归属，避免把归约结果误读成被撤销。
+- **Ch.7 Step 3**：构造 `X = [1,2,3,4]` 贯穿训练 rank 0 与两个推理接收卡。两个接收区依次显示 `empty → full X → loaded shard`，rank 1 装入 `[1,2]`，rank 2 装入 `[3,4]`。末相保留 `full X received · own shard loaded` 和完整链，TP 1／2 的组大小仍由 `1 + inference TP` 推导。
+- **独立复核与返工**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审指出 Step 2→3 输入回退未命名、两步手机 controls 超出 844 px；后续又检出手机文字碰撞和英文 `loops`／标题碰撞。逐次修复接缝、手机高度、文字间距、标题长度和 loop 位置后，同一 reviewer 终审 **Ch.4 Step 2 与 Ch.7 Step 3 及各自相邻接缝均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml257-collective-audit/report.json` 为 **128 个舞台状态、80 次机制转变、16 个 reduced-motion 状态、16 个双语抽屉状态、32 个相邻步接缝状态，`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、reduced-motion 和双语四宽抽屉。最低可见 SVG 字 **10.9999467 CSS px**，手机 controls 最大底边 **837.546875 < 844**。审计也检查可见 `loops`、颜色变量、持续节点身份、抽屉焦点和 KaTeX／表格容量。`.bot/out/ml257-collective-negative/report.json` 的负控得到 **24 条预期错误状态失败**。
+- **硬门**：最终 build **149 页**；Ch.4／7 transcript 均 **0 flags**，双跑分别同 SHA-256 `fca6a81778d6f89439d26c8d657997c2e83efc93846fb6f7f056da9b74c782be`、`4e303da6fc7440fd60b73d026b3c962056fd60c02c1ba8a33195d105456cae49`；Ch.4 Steps 2／3 与 Ch.7 Step 3 readability 均 **0**；英文章节及中文目标步三宽 mobile 均 **no layout breaks**；ML `deep-check 04／07` 均 **ok**；两章 `zh-check` 均 **all clear**；`git diff --check` 通过。
+- **逐步提交**：`40e816e2bc` 更新 all-reduce 持续张量卡；`fc063d772b` 展示 broadcast 缓冲区与分片；`c1fd9ea23e` 修复输入接缝和 Ch.4 手机布局；`d964f6b1b9` 压缩 Ch.7 手机布局；`0f4512efd5` 与 `ec7014ad59` 分开手机文字行；`8d97b143a1` 清除 loop 与英文标题碰撞。全部已推 origin；一次 rejected push 已按规约 rebase 后重推。
+- **证据边界与剩余**：代表图 `.bot/out/ml257-collective-audit/ch4-zh-390-direct-p2.png` 与 `.bot/out/ml257-collective-audit/ch7-zh-390-direct-p3.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实 GPU／NCCL／分布式权重更新、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-258**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4999/learning-sglang/ml-sys/ch/04-gpu-communication/?step=2` 与 `http://localhost:4999/learning-sglang/ml-sys/ch/07-weight-updates/?step=3`；检查使用本树 4999 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4999`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Ch.4 Step 2（含 Steps 1→2→3） | 四张卡把对应格相加，1＋2＋3＋4＝10，所以每份自己的张量都变成四个 10。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.7 Step 3（含 Steps 2→3→4） | 训练端把 `[1,2,3,4]` 发给两个 worker，worker 1 装入 `[1,2]`，worker 2 装入 `[3,4]`。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-257，Ch.4 Step 2 和 Ch.7 Step 3 都逐 rank 展示张量状态变化。
+general reviewer 终审两步及接缝均 scoped GO：12/12、24/24，三类洞均 0。
+build 149 页，transcript 双跑同 SHA，128 舞台状态、16 reduced、16 抽屉、32 接缝状态全过。
+截图 `.bot/out/ml257-collective-audit/ch7-zh-390-direct-p3.png`；PNG 目检、真实儿童冷读和真实 GPU／分布式传输未运行。
+本地页 `http://localhost:4999/learning-sglang/ml-sys/ch/07-weight-updates/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-21 · Omni Ch.31 Step 3：先后到达与 Step 4 时间回跳
 
 - **起点与范围**：起点 HEAD＝`3be8e4a59c`，工作树干净。接续上一轮已经推送、但尚未收尾的 Step 3 修改。只改本步组件、Step 4 接缝、双语 deep、双语 MDX 和生成 transcript，不改其他章、其他书或 `.bot/memory/`。Ch.31 保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。协调 finding 新增／关闭 **0／0**。
