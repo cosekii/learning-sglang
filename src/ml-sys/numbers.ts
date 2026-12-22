@@ -3460,3 +3460,64 @@ if (CROSS_SOURCE_TOKENS.length !== 3 || CROSS_DECODER_PREFIX.length !== 2
   || CROSS_SECOND_SOFTMAX.weights.map(CROSS_FORMAT).join(',') !== '0.1636,0.1636,0.6728') {
   throw new Error('Cross-attention constructed arithmetic drifted');
 }
+
+// Chapter 51 Step 1: direct packed W4AFp8 allocation against a logical BF16 account.
+export const W4AFP8_SGLANG_COMMIT = LOAD_MODEL_SGLANG_COMMIT;
+export const W4AFP8_E = 2;
+export const W4AFP8_H = 256;
+export const W4AFP8_I = 128;
+export const W4AFP8_TP = 1;
+export const W4AFP8_EP = 1;
+export const W4AFP8_BF16_BYTES = 2;
+export const W4AFP8_CODES_PER_BYTE = 2;
+export const W4AFP8_KIB = 1024;
+
+type W4Shape = readonly [number, number, number];
+const w4Values = ([a, b, c]: W4Shape) => a * b * c;
+
+function makeW4Tensor(id: 'w13' | 'w2', logicalShape: W4Shape) {
+  const packedShape: W4Shape = [logicalShape[0], logicalShape[1], logicalShape[2] / W4AFP8_CODES_PER_BYTE];
+  const logicalValues = w4Values(logicalShape);
+  const bf16Bytes = logicalValues * W4AFP8_BF16_BYTES;
+  const packedBytes = w4Values(packedShape);
+  if (packedBytes * W4AFP8_CODES_PER_BYTE !== logicalValues) throw new Error(`W4AFp8 packing drifted for ${id}`);
+  return {
+    id, logicalShape, packedShape, logicalValues, bf16Bytes, packedBytes,
+    bf16Kib: bf16Bytes / W4AFP8_KIB,
+    packedKib: packedBytes / W4AFP8_KIB,
+  };
+}
+
+export const W4AFP8_TENSORS = [
+  makeW4Tensor('w13', [W4AFP8_E / W4AFP8_EP, 2 * (W4AFP8_I / W4AFP8_TP), W4AFP8_H]),
+  makeW4Tensor('w2', [W4AFP8_E / W4AFP8_EP, W4AFP8_H, W4AFP8_I / W4AFP8_TP]),
+];
+const w13 = W4AFP8_TENSORS[0];
+const w2 = W4AFP8_TENSORS[1];
+const bf16Bytes = w13.bf16Bytes + w2.bf16Bytes;
+const packedBytes = w13.packedBytes + w2.packedBytes;
+const savedBytes = bf16Bytes - packedBytes;
+export const W4AFP8_TOTAL = {
+  logicalValues: w13.logicalValues + w2.logicalValues,
+  bf16Bytes,
+  bf16Kib: bf16Bytes / W4AFP8_KIB,
+  packedBytes,
+  packedKib: packedBytes / W4AFP8_KIB,
+  savedBytes,
+  savedKib: savedBytes / W4AFP8_KIB,
+  savedShare: savedBytes / bf16Bytes,
+  remainingShare: packedBytes / bf16Bytes,
+};
+
+if (w13.logicalShape.join(',') !== '2,256,256' || w13.packedShape.join(',') !== '2,256,128'
+  || w2.logicalShape.join(',') !== '2,256,128' || w2.packedShape.join(',') !== '2,256,64'
+  || w13.bf16Bytes !== 262144 || w13.packedBytes !== 65536
+  || w2.bf16Bytes !== 131072 || w2.packedBytes !== 32768
+  || W4AFP8_TOTAL.logicalValues !== 196608 || W4AFP8_TOTAL.bf16Bytes !== 393216
+  || W4AFP8_TOTAL.packedBytes !== 98304
+  || W4AFP8_TOTAL.savedBytes !== 294912 || W4AFP8_TOTAL.bf16Kib !== 384
+  || W4AFP8_TOTAL.packedKib !== 96
+  || W4AFP8_TOTAL.savedKib !== 288 || W4AFP8_TOTAL.savedShare !== 0.75
+  || W4AFP8_TOTAL.remainingShare !== 0.25) {
+  throw new Error('W4AFp8 direct-allocation account drifted');
+}

@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 1：直接分配 W4 槽，不做 BF16 转换
+
+- **起点与范围**：起点 HEAD＝`049632ddba`，工作树干净。核对 direction／review 后，开放 P0／P1 均已有已推作者修复，等待复审的批次保持原样；按 SOUL 扩展规划到 Ch.51，只交付 Step 1 与全书接线。只改本章规划、roster、组件、构造常量、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。协调 finding 新增／关闭 **0／0**。
+- **选题与设计**：通用 PTQ 仍归第 1 本 Ch.22；本章只讲 W4AFp8 的实现生命期，规划六步为成本与地图→config 路由→create_weights→装入与后处理→apply→同层回顾。两个设计候选在独立目录完成，pstack 角色因配置模型不存在未运行，由 general 同模型补位。以并排持久记录方案 A 为底，保留直接分配、精确形状和独立合计；候选 B 的 192 KiB 混合小计起初并入，独立 reviewer 指出它会被读成运行时转换后已删除，不保留该折中。
+- **机制与来源**：构造 E=2、H=256、I=128、TP=1、EP=1。`unquant.py:1379-1438` 给逻辑 BF16 形状，`w4afp8.py:132-169` 给直接分配的 int8 打包形状，`cutlass_w4a8_moe.py:77-85,109-125` 证明每字节装两个 INT4 编码。两笔独立合计为 `262,144 + 131,072 = 393,216 B = 384 KiB` 和 `65,536 + 32,768 = 98,304 B = 96 KiB`，少 `294,912 B = 288 KiB = 75%`。BF16 只作参照，不表示 SGLang 做转换；scale 和元数据不计入。固定实现为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`，config 交棒另引 `w4afp8.py:93-105`。
+- **舞台与动画**：五相依次展示参照、等待分配 w13、分配 w13、分配 w2 并得到打包合计、计算少用部分，最后交给 config 路由。蓝色只在两个分配相出现；手机和 reduced-motion 都保留 `NO BF16 CONVERSION`、两条记录、独立合计、少用部分和六步地图。Ch. 10 Steps 1、6 只作比例和打包规则回指。
+- **独立复核**：general reviewer 首轮 **NO-GO：7/12、17/24**，指出混合账像运行时转换、一步信息过多、首现已分配、图例无对象、手机缺范围、中文未翻译和 config 出处七项问题。逐项修复后，同一 reviewer 终审 **scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step1-audit/report-s1.json` 为 **10 entries、42 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，M1／S0／F0／X0／H1。覆盖英中桌面、英中 360／390／430 px、direct、全部相位、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml51-step1-negative/report-s1.json` 把可见 w13 负载改成 65,999 B，得到 **34** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **152 页**；transcript 双跑同 SHA-256 `bcf96ec5b2f1e2e3d9f459de4cf0e187b1cd5eb61bf67c05a65339360a2d93b9`，**1 step、0 flags**；Step 1 readability **0**；英文章节与中文 Step 1 三宽 mobile 均 **no layout breaks**；`deep-check 51` **ok（1 step）**；`zh-check` **all clear**；两个课程链接均 HTTP 200；`git diff --check` 通过。首轮 transcript 误用默认 4321，结果未采用；随后全部检查固定使用本树 5124。
+- **提交**：本步教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Show direct W4AFp8 allocation`。
+- **证据边界与剩余**：代表图 `.bot/out/ml51-step1-audit/s1-en-1440-direct-p4.png`、`.bot/out/ml51-step1-audit/s1-zh-390-direct-p4.png` 和 `.bot/out/ml51-step1-audit/s1-deep-zh-390.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 2 的 config 路由，不改本步已审范围。
+- **复看**：`http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=1`；检查使用本树 5124 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5124`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | 两个权重槽直接分好，合起来只占大参照的四分之一。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.51 Step 1，用独立账目讲清直接 W4 分配，不做 BF16 转换。
+general reviewer 终审 scoped GO：12/12、24/24，三类洞均 0。
+build 152 页，transcript 双跑同 SHA；42 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/ml51-step1-audit/s1-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
+本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.33 Step 6：pad 排空短段与下一段 codec reset
 
 - **起点与范围**：起点 HEAD＝`355af19a3f`，工作树干净。接续已推的 Ch.33 前五步，完成规划的最后一步。只改本章组件、构造常量、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.33 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。协调 finding 新增／关闭 **0／0**。

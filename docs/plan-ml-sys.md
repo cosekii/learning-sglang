@@ -36,6 +36,7 @@
 - `tile-data-movement`（第 45–46 章）：第 45 章从一个小矩阵的重复读取开始，推导 tile 复用、算术强度和方形 tile 的读取账，再区分 tile 内复用与跨 CTA 的 L2 复用。第 46 章跟随一个跨步矩形 tile 从 global memory 到 SMEM，讲清 TMA descriptor 怎样保存地址规则并把多维搬运交给硬件。只讲构造算例和公开机制，不声称实际 kernel 性能。
 - `tensor-core-data`（第 47–49 章）：第 47 章固定同一个 `D = A × B + C`，比较 Ampere、Hopper、Blackwell 的输入路径和累计结果位置，再用可手算的 fragment 例子说明指令为何要求特定布局。第 48 章聚焦 Blackwell 的 `tcgen05.mma`，跟随 K 分片累计、CTA 范围和 TMEM 结果映射。第 49 章用 NVFP4 的四个 K 分块和同一个 SFA 字节，连接按块缩放、完整点积、base-tile packing 与 `.warpx4` 复制。只讲固定文档中的数据路径和构造算例，不声称实际 kernel 性能。
 - `model-architecture`（第 50 章）：从 decoder 的 self-attention 看不到 encoder 状态这个问题开始，用同一条构造翻译记录讲 encoder–decoder cross-attention。Q 来自 decoder，K/V 来自 encoder；一个 query 对三个 source 位置产生三个分数和权重，再加权混合 V。最后在 T5 的固定实现中对照复用的 cross-attention K/V 与增长的 self-attention K/V。只讲单头构造算例和缓存路径，不采用来源把不等长输入也写成 `n×n` 的复杂度概括，不声称翻译质量或性能收益。
+- `quantized-execution`（第 51 章）：跟随一个 W4AFp8 MoE 层从配置到计算。先用逻辑 BF16 与直接分配的打包张量对照存储形状，再依次讲配置选方法、`create_weights` 分配槽、checkpoint 装入、`process_weights_after_loading` 准备 scale，以及 `apply` 调用 CUTLASS。只讲固定实现的标准 MoE 路径，不展开 DeepEP、QAT、通用 PTQ、其他量化格式或性能。
 
 ## 章节表
 
@@ -91,6 +92,7 @@
 | 48 | `tensorCoreData` | `blackwell-tcgen05-mma` | 一个 Blackwell tile 怎样累计 | K 分片反复更新同一 TMEM 结果区，`cta_group` 决定使用一个 CTA 还是一对 CTA。 | 一个线程怎样发起整个 tile 的 MMA，结果怎样按 CTA、TLane 和 TCol 放回原逻辑位置？ | 本书第 46–47 章 | 同一固定版本的 `chapter_tensor_cores/index.md`；制作时固定 NVIDIA PTX ISA 版本 | 规划：`accum=0→1` 的 K 分片累计、单线程发起与完成等待、`cta_group::1` 的 M=128／64、`cta_group::2` 的 M=256／128、block-scaled 输入路径；不展开异步协调细节或实际 kernel 性能。 |
 | 49 | `tensorCoreData` | `nvfp4-block-scales` | NVFP4：从 K 分块到 TMEM 字节 | K=64 分成四个 16 元素 scale block；同一个 SFA[64,2] 字节先按 TCol 打包，再复制到四个 TMEM partition。 | 每个 scale factor 乘哪些 K 元素，一个逻辑 scale byte 又怎样得到四个物理地址？ | 本书第 44、47–48 章 | `Awesome/kernels/data_layout.md:228-322`；`mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md` 对应节 | 六步闭环：NVFP4 K 分块→A/B 分别缩放→四块合计 D=100→128×4=512 B 与 base tile→SFA[64,2] 的 offset 10→`.warpx4` 四个副本。只讲 NVFP4 与构造的精确实数算例，不展开 MXFP8、`scale_vec` 指令编码或性能。 |
 | 50 | `modelArchitecture` | `cross-attention` | Cross-attention 读取另一条序列 | decoder 的 self-attention 只看 `<start>, 我`，看不到 `I / like / cats`；cross-attention 用一个 Q 读取三个 encoder K/V，下一步复用它们。 | decoder 怎样读取 encoder 已算好的内容，两次生成又分别复用哪些 K/V？ | 第 1 本 Ch. 2 Steps 1–7、Ch. 3 Steps 1–5 | `Awesome/transformers/attention/cross_attention_en.md:26-42`；Vaswani et al.，Attention Is All You Need，§3.1、§3.2；`huggingface/transformers@53fad641cfdb5105e2470bcf3ef17ea8e25cc300` 的 `models/t5/modeling_t5.py` | 五步闭环：self-attention 的读取缺口→Q/K/V 的各自来源→1×3 分数与 softmax→加权 V 交给 decoder→cross K/V 复用而 self K/V 增长。只讲单头构造算例和 `use_cache=True` 且 encoder 不变的 T5 路径，不展开多头、投影训练、复杂度、翻译质量或实测性能。 |
+| 51 | `quantizedWeights` | `w4afp8-lifecycle` | 一个 W4AFp8 层 | 两个逻辑 expert 投影需要不同的打包槽；同一层再经过配置、分配、装入、scale 准备和 apply。 | W4AFp8 的张量怎样从 checkpoint 里的打包存储变成一次 MoE 计算？ | 本书第 10 章 Steps 1、6（只回指比例和打包规则）；第 29 章 Step 4（expert 计算消费者）；第 41 章 Steps 1–3（未量化加载对照） | `Awesome/sglang/quantization/quantization_architecture_en.md:11-35,135-254`；`sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `layers/quantization/base_config.py`、`w4afp8.py`、`unquant.py`、`model_loader/loader.py`、`layers/moe/fused_moe_triton/layer.py` 与 `layers/moe/cutlass_w4a8_moe.py` | 六步闭环：直接分配的成本与地图→配置选择方法→create_weights 分配槽→model.load_weights 后 process_weights_after_loading 准备 scale→apply 调用 CUTLASS→同层回顾。只讲标准 MoE 路径，不展开 DeepEP、QAT、通用 PTQ、其他格式或性能。 |
 
 ## 来源限制
 
@@ -101,4 +103,4 @@
 
 ## 制作顺序
 
-按 01 → 50 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 51 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
