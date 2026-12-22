@@ -2223,3 +2223,18 @@ if (MOSS_STREAM_RESTORED_CODES.length !== 2
   || MOSS_STREAM_RESTORED_CODES[1].join(',') !== MOSS_STREAM_MINI_SECOND_CODES.join(',')) {
   throw new Error('Reverse delay must restore [2,4] and [3,5] from the three delayed rows');
 }
+export const MOSS_STREAM_TEST_CHUNK_FRAMES = 2;
+export const MOSS_STREAM_FAKE_SAMPLES_PER_FRAME = 4;
+export const MOSS_STREAM_CODEC_OFFSET_COST = 1000;
+export const MOSS_STREAM_FIRST_PCM_VALUES = MOSS_STREAM_RESTORED_CODES.map((frame, time) =>
+  frame.reduce((sum, code) => sum + code, 0) + MOSS_STREAM_CODEC_OFFSET_COST * time);
+export const MOSS_STREAM_FIRST_SAMPLE_COUNT = MOSS_STREAM_RESTORED_CODES.length * MOSS_STREAM_FAKE_SAMPLES_PER_FRAME;
+export const MOSS_STREAM_FIRST_PCM = MOSS_STREAM_FIRST_PCM_VALUES.flatMap((value) =>
+  Array.from({ length: MOSS_STREAM_FAKE_SAMPLES_PER_FRAME }, () => value));
+export const MOSS_STREAM_OFFSET_AFTER_FIRST = MOSS_STREAM_RESTORED_CODES.length;
+export const MOSS_STREAM_FIRST_DECODE_ROWS = MOSS_STREAM_MINI_CODEBOOKS + MOSS_STREAM_RESTORED_CODES.length - 1;
+if (MOSS_STREAM_FIRST_PCM_VALUES.join(',') !== '6,1008' || MOSS_STREAM_FIRST_SAMPLE_COUNT !== 8
+  || MOSS_STREAM_FIRST_PCM.join(',') !== '6,6,6,6,1008,1008,1008,1008'
+  || MOSS_STREAM_OFFSET_AFTER_FIRST !== 2 || MOSS_STREAM_FIRST_DECODE_ROWS !== 3) {
+  throw new Error('Two restored frames must emit eight fake samples with values 6 and 1008 before done');
+}

@@ -16,9 +16,15 @@
     MOSS_STREAM_MINI_CONTROL_ROWS,
     MOSS_STREAM_MINI_DELAYED_CODES,
     MOSS_STREAM_RESTORED_CODES,
+    MOSS_STREAM_TEST_CHUNK_FRAMES,
+    MOSS_STREAM_FAKE_SAMPLES_PER_FRAME,
+    MOSS_STREAM_FIRST_PCM_VALUES,
+    MOSS_STREAM_FIRST_SAMPLE_COUNT,
+    MOSS_STREAM_FIRST_PCM,
+    MOSS_STREAM_OFFSET_AFTER_FIRST,
   } from '../../omni/numbers';
 
-  type Scene = 'cost' | 'controls' | 'sequence' | 'restore';
+  type Scene = 'cost' | 'controls' | 'sequence' | 'restore' | 'stream';
   type Step = {
     scene: Scene;
     caption: string;
@@ -68,6 +74,15 @@
     phoneTitle: '3 ROWS → 2 FRAMES',
     phoneTitleZh: '3 行 → 2 帧',
     phases: ['handoff', 'first-diagonal', 'second-diagonal', 'count', 'question'],
+  }, {
+    scene: 'stream',
+    caption: 'Two restored frames meet the threshold on row two. Their eight fake samples emit before done.',
+    captionZh: '第 2 行凑齐两个还原帧，达到门槛。8 个构造采样先于 done 发出。',
+    title: 'FIRST DECODE BEFORE DONE · 2 FRAMES → 8 SAMPLES',
+    titleZh: 'done 前首次解码 · 2 帧 → 8 个采样',
+    phoneTitle: '2 FRAMES → 8 SAMPLES',
+    phoneTitleZh: '2 帧 → 8 个采样',
+    phases: ['row-zero', 'row-one', 'row-two', 'decode', 'emit', 'question'],
   }];
 
   let step = $state(0);
@@ -110,7 +125,12 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sequence' ? 400 : cur.scene === 'restore' ? 390 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const H = $derived(phone ? (cur.scene === 'sequence' || cur.scene === 'stream' ? 400 : cur.scene === 'restore' ? 390 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const streamPending = $derived(cur.scene === 'stream' && phase === 1 ? 1 : cur.scene === 'stream' && phase === 2 ? 2 : 0);
+  const streamOffset = $derived(cur.scene === 'stream' && phase >= 3 ? MOSS_STREAM_OFFSET_AFTER_FIRST : 0);
+  const streamSampleCount = $derived(cur.scene === 'stream' && phase >= 3 ? MOSS_STREAM_FIRST_SAMPLE_COUNT : 0);
+  const streamEmitted = $derived(cur.scene === 'stream' && phase >= 4);
+  const streamQuestionReady = $derived(cur.scene === 'stream' && phase >= 5);
   const restoredFrameCount = $derived(cur.scene === 'restore' ? Math.min(phase, MOSS_STREAM_RESTORED_CODES.length) : 0);
   const restoreCountReady = $derived(cur.scene === 'restore' && phase >= 3);
   const restoreQuestionReady = $derived(cur.scene === 'restore' && phase >= 4);
@@ -140,7 +160,8 @@
       data-ready-rows={readyRows} data-frame-ready={frameReady} data-mini-ready-rows={miniReadyRows}
       data-control-preview={controlPreview} data-control-state={controlState} data-control-edges={controlEdgesReady}
       data-sequence-calls={sequenceCalls} data-sequence-a={sequenceState.a} data-sequence-d={sequenceState.d} data-sequence-active={sequenceState.active}
-      data-restored-frame-count={restoredFrameCount} data-restore-count-ready={restoreCountReady}>
+      data-restored-frame-count={restoredFrameCount} data-restore-count-ready={restoreCountReady}
+      data-stream-pending={streamPending} data-stream-offset={streamOffset} data-stream-sample-count={streamSampleCount} data-stream-emitted={streamEmitted}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -244,6 +265,40 @@
         </g>
         <text x={W / 2} y={phone ? 370 : 452} text-anchor="middle" class="result" opacity={restoreQuestionReady ? 1 : 0}>{t('When can those frames become sound?', '这些时间帧何时能变成声音？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'blue = source diagonal · orange = restored frame' : 'blue = source diagonal · orange = restored frame · index transform only', phone ? '蓝 = 源斜线 · 橙 = 还原帧' : '蓝 = 源斜线 · 橙 = 还原帧 · 只做索引变换')}</text>
+      {:else if cur.scene === 'stream'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t(phone ? 'delay_window = rows for the next diagonal' : 'delay_window = recent delayed rows used by the next diagonal read', phone ? 'delay_window = 下一次斜线读取的行' : 'delay_window = 给下一条斜线读取使用的近期错峰行')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'pending = frames awaiting decode · threshold 2' : 'pending = restored frames waiting for decode · threshold = 2', phone ? 'pending = 等待解码的帧 · 门槛 2' : 'pending = 等待解码的还原帧 · 门槛 = 2')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 76 : 102} class="small">{t(phone ? 'fake codec: 4/frame · offset = decoded frames' : 'fake codec = 4 samples per frame · slot offset counts decoded frames', phone ? '每帧 4 采样 · offset = 已解码帧数' : 'fake codec = 每帧 4 个采样 · slot offset 记录已解码帧数')}</text>
+
+        {#each MOSS_STREAM_MINI_DELAYED_CODES as row, i}
+          <g data-stream-row={i} opacity={phase >= i ? 1 : 0.16} style="transition: opacity 300ms">
+            <rect x={phone ? 18 : 30} y={phone ? 108 + i * 48 : 142 + i * 68} width={phone ? 264 : 405} height={phone ? 40 : 56} rx="7" fill={phase >= i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 28 : 48} y={phone ? 124 + i * 48 : 165 + i * 68} class="code">r{i} = [{row.map((v) => v === MOSS_STREAM_PAD ? 'P' : v).join(',')}] · {i === 0 ? 'window 1<2' : 'window 2'}</text>
+            <text x={phone ? 28 : 48} y={phone ? 140 + i * 48 : 187 + i * 68} class="small">{i === 0 ? t('no frame yet · at arrival: pending 0', '尚未成帧 · 到达时 pending 0') : i === 1 ? t('restore f0 [2,4] · at arrival: pending 1', '还原 f0 [2,4] · 到达时 pending 1') : t('restore f1 [3,5] · at arrival: pending 2', '还原 f1 [3,5] · 到达时 pending 2')}</text>
+          </g>
+        {/each}
+
+        <g data-stream-state>
+          <rect x={phone ? 18 : 465} y={phone ? 258 : 142} width={phone ? 264 : 225} height={phone ? 96 : 250} rx="8" fill="var(--bg)" stroke="var(--gen)" />
+          <text x={phone ? 28 : 483} y={phone ? 276 : 168} class="small strong">{t('DECODE STATE', '解码状态')}</text>
+          <text x={phone ? 28 : 483} y={phone ? 294 : 196} class="code">pending = {streamPending}</text>
+          <text x={phone ? 28 : 483} y={phone ? 312 : 222} class="code">slot offset = {streamOffset}</text>
+          <text x={phone ? 28 : 483} y={phone ? 330 : 248} class="code">samples = {streamSampleCount}</text>
+          {#if phone}
+            <text x="28" y="348" class="code">{streamEmitted ? 'outbox: 8 samples · done=false' : 'outbox: waiting'}</text>
+          {:else}
+            <text x="483" y="284" class="code">{MOSS_STREAM_FIRST_PCM_VALUES[0]} × 4 = [{MOSS_STREAM_FIRST_PCM.slice(0, 4).join(',')}]</text>
+            <text x="483" y="310" class="code">{MOSS_STREAM_FIRST_PCM_VALUES[1]} × 4</text>
+            <text x="483" y="336" class="code">[{MOSS_STREAM_FIRST_PCM.slice(4).join(',')}]</text>
+            <text x="483" y="372" class="result">{streamEmitted ? 'outbox: 8 samples' : 'outbox: waiting'}</text>
+            <text x="483" y="392" class="small">{t('done = false', 'done = false')}</text>
+          {/if}
+        </g>
+        <text x={W / 2} y={phone ? 374 : 438} text-anchor="middle" class="result" opacity={streamQuestionReady ? 1 : 0}>{t(phone ? 'What if a pad splits the next segment?' : 'What happens when a pad splits the next segment?', phone ? 'pad 分隔下一段时会发生什么？' : 'pad 分隔下一个声音段时会发生什么？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'blue = arrived rows · orange = decoded output' : 'blue = arrived rows · orange = decoded output · constructed fake-codec arithmetic', phone ? '蓝 = 到达行 · 橙 = 解码输出' : '蓝 = 到达行 · 橙 = 解码输出 · 构造 fake-codec 算式')}</text>
       {:else}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
         <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('codebook = one audio-choice table · Ch. 32 Step 1', '码本 = 一张声音选择表 · 第 32 章第 1 步')}</text>

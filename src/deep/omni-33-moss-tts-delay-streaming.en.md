@@ -176,3 +176,45 @@ $$F_0=[D_{0,0},D_{1,1}]=[2,4],\qquad F_1=[D_{1,0},D_{2,1}]=[3,5]$$
 Step 5 feeds the three delayed rows to the streaming scheduler one at a time. Two restored frames reach the teaching threshold and decode before the stream's done event.
 
 Sources: `sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`; `sglang_omni/models/moss_tts/delay_pattern.py:10-80`; `tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`; Ch. 28 Step 6. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.
+
+## Step 5 · Two restored frames decode before done
+
+> **In one line:** Delayed row two completes the second frame, reaches threshold two and emits eight fake samples while `done=false`.
+
+### On the stage
+
+- `delay_window` holds recent delayed rows for the next diagonal read. `pending` holds restored frames waiting for decode. The teaching threshold is two frames, and the public fake codec emits four samples per frame. A slot's **offset** counts frames already decoded in that slot. Phone glosses abbreviate these definitions without changing the records.
+- At `r0=[2,P]`, the window has fewer than two rows, so no frame is restored and pending stays zero. At `r1=[3,4]`, two rows restore `f0=[2,4]`, so pending becomes one. At `r2=[P,5]`, the next two-row window restores `f1=[3,5]`, so pending becomes two.
+- Pending two reaches the threshold. The decode consumes both frames, changes the slot offset from 0 to 2 and produces eight samples. The output values are `6` four times and `1008` four times. The outbox emits them before any done event. The final record has `pending=0`, `slot offset=2` and `done=false`.
+
+### Formula
+
+$$v_t=\operatorname{sum}(F_t)+1000(\mathrm{offset}+t),\qquad t=0,1$$
+
+$$\mathrm{samples}=2\times4=8$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $F_t$ | Restored frame $t$ | `[2,4]`, `[3,5]` | Step 4 |
+| $v_t$ | Fake sample value for frame $t$ | 6, 1008 | Public fake codec rule |
+| $\mathrm{offset}$ | Frames already decoded in this slot | 0 before this call, 2 after | Constructed initial state |
+| $1000$ | Fake codec's per-frame offset contribution | 1000 | Public test fixture |
+| $t$ | Frame index inside the current segment | 0, 1 | Step 4 |
+
+### The numbers on the stage
+
+| Frame | Sum of codes | Offset contribution | Fake value | Repetitions |
+|---|---:|---:|---:|---:|
+| `[2,4]` | $2+4=6$ | $1000(0+0)=0$ | 6 | 4 |
+| `[3,5]` | $3+5=8$ | $1000(0+1)=1000$ | 1008 | 4 |
+| Total | Two frames | $2\times4$ | Eight samples | `done=false` |
+
+### Source background · not drawn
+
+The scheduler appends a delayed row, waits for `N` rows, stacks one diagonal frame and pops the oldest row. Valid frames join `pending`. The participant rule selects a stream when pending reaches its threshold; the step consumes the common prefix, clears it and advances decoder state. Production defaults are initial chunk 4 and steady chunk 16. This slide uses threshold 2 so the entire first decode fits on one stage. The fake codec's four-sample expansion and `1000×frame index` rule come from the public test fixture; these are not real MOSS samples or timing measurements.
+
+### Next
+
+Step 6 inserts an all-pad time frame between two valid frames. The pad drains the first short segment before done, and the next segment starts from a fresh codec offset.
+
+Sources: `sglang_omni/models/moss_tts/streaming_vocoder.py:113-150,244-308,346-403`; `tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121,179-218`; `tests/unit_test/moss_tts/test_delay_pattern.py:23-32`. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.

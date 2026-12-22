@@ -176,3 +176,45 @@ $$F_0=[D_{0,0},D_{1,1}]=[2,4],\qquad F_1=[D_{1,0},D_{2,1}]=[3,5]$$
 第 5 步把三个错峰行逐个交给流式 scheduler。两个还原帧达到教学门槛，在流的 done 事件前解码。
 
 出处：`sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`；`sglang_omni/models/moss_tts/delay_pattern.py:10-80`；`tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`；第 28 章第 6 步。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。
+
+## 第 5 步 · 两个还原帧在 done 前解码
+
+> **一句话：** 第 2 个错峰行凑齐第二帧，达到门槛 2，在 `done=false` 时发出 8 个构造采样。
+
+### 图上是什么
+
+- `delay_window` 保存给下一条斜线读取的近期错峰行，`pending` 保存等待解码的还原帧。教学门槛是 2 帧，公开 fake codec 每帧发 4 个采样。slot 的 **offset** 记录这个 slot 已解码的帧数。手机缩写这些定义，记录不变。
+- `r0=[2,P]` 时，window 少于两行，无法还原帧，pending 为 0。`r1=[3,4]` 时，两行还原 `f0=[2,4]`，pending 变成 1。`r2=[P,5]` 时，下一个两行 window 还原 `f1=[3,5]`，pending 变成 2。
+- pending 2 达到门槛。解码消费两帧，slot offset 从 0 变成 2，产生 8 个采样。输出值是 4 个 `6` 和 4 个 `1008`，在 done 事件前发出。末记录是 `pending=0`、`slot offset=2`、`done=false`。
+
+### 公式
+
+$$v_t=\operatorname{sum}(F_t)+1000(\mathrm{offset}+t),\qquad t=0,1$$
+
+$$\mathrm{samples}=2\times4=8$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $F_t$ | 第 $t$ 个还原帧 | `[2,4]`、`[3,5]` | 第 4 步 |
+| $v_t$ | 第 $t$ 帧的构造采样值 | 6、1008 | 公开 fake codec 规则 |
+| $\mathrm{offset}$ | 当前 slot 已解码帧数 | 调用前 0，调用后 2 | 构造的初始状态 |
+| $1000$ | fake codec 每帧的 offset 增量 | 1000 | 公开测试 fixture |
+| $t$ | 当前段内的帧编号 | 0、1 | 第 4 步 |
+
+### 代入图上的数
+
+| 帧 | 码求和 | offset 增量 | 构造值 | 重复次数 |
+|---|---:|---:|---:|---:|
+| `[2,4]` | $2+4=6$ | $1000(0+0)=0$ | 6 | 4 |
+| `[3,5]` | $3+5=8$ | $1000(0+1)=1000$ | 1008 | 4 |
+| 合计 | 两帧 | $2\times4$ | 8 个采样 | `done=false` |
+
+### 源码背景 · 图外说明
+
+scheduler 追加一个错峰行，等到有 `N` 行后沿斜线组成一帧，再弹出最旧行。有效帧进入 `pending`。参与者规则在 pending 达到门槛时选中这个流，一次 step 消费共同前缀、清掉它并推进解码状态。生产默认首块 4 帧、稳态 16 帧。本图用门槛 2，让第一次解码完整放进一个舞台。fake codec 的每帧 4 采样和 `1000×帧编号` 规则来自公开测试 fixture；它们不是真实 MOSS 采样或计时测量。
+
+### 接下来
+
+第 6 步在两个有效帧之间插入全 pad 时间帧。pad 在 done 前排空第一个短段，下一段从新的 codec offset 开始。
+
+出处：`sglang_omni/models/moss_tts/streaming_vocoder.py:113-150,244-308,346-403`；`tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121,179-218`；`tests/unit_test/moss_tts/test_delay_pattern.py:23-32`。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。
