@@ -95,8 +95,8 @@
     captionZh: '三个占位符接收 voice 向量。voice 也改变缓存键。',
     title: 'THE VOICE CHANGES VECTORS AND THE CACHE KEY',
     titleZh: 'voice 改变向量和缓存键',
-    phoneTitle: 'VOICE → ROWS + CACHE',
-    phoneTitleZh: 'voice → 向量＋缓存键',
+    phoneTitle: 'VOICE + CACHE',
+    phoneTitleZh: 'voice＋缓存键',
     phases: ['ids', 'voice-rows', 'cache', 'question'],
   }, {
     scene: 'codes',
@@ -313,7 +313,28 @@
       <text x={W / 2} y={phone ? 354 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('How does the request choose its voice before making these codes?', '请求生成这些码之前，怎样选择 voice？')}</text>
       {/if}
 
-      {#if cur.scene === 'voice'}
+      {#if cur.scene === 'voice' && phone}
+        <text x="18" y="40" class="small">{t('voice = named style · cache = saved prefill work', 'voice = 指定声音 · cache = 已存 prefill 工作')}</text>
+        <g data-voice-ids>
+          <rect x="18" y="54" width="264" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="72" class="small strong">{t('NEW VOICE FIXTURE · 2 requests, same IDs', '新 voice fixture · 两请求同 ID')}</text>
+          <text x="28" y="91" class="code">[{VOXTRAL_VOICE_IDS.join(',')}]</text>
+          <text x="28" y="108" class="code">3 positions = ID {VOXTRAL_AUDIO_TOKEN_ID}</text>
+        </g>
+        <g data-voice-comparison>
+          {#each [VOXTRAL_DEFAULT_VOICE, VOXTRAL_OTHER_VOICE] as voice, i}
+            <rect x={18 + i * 136} y="124" width="128" height="100" rx="8" fill={voiceCacheDifferent ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={voiceCacheDifferent ? 'var(--gen)' : 'var(--accent)'} />
+            <text x={26 + i * 136} y="142" class="small strong">{voice}</text>
+            <text x={26 + i * 136} y="162" class="code">{phase >= 1 ? `${i === 0 ? 'C' : 'N'}0 · ${i === 0 ? 'C' : 'N'}1 · ${i === 0 ? 'C' : 'N'}2` : 'rows: waiting'}</text>
+            <text x={26 + i * 136} y="184" class="code">{phase >= 2 ? `same IDs + ${i === 0 ? 'C' : 'N'}` : 'cache: waiting'}</text>
+            <text x={26 + i * 136} y="204" class="code">{phase >= 2 ? `${VOXTRAL_VOICE_CACHE_PREFIX}${i === 0 ? 'A' : 'B'}` : ''}</text>
+          {/each}
+        </g>
+        <text x="150" y="242" text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{t('same IDs ≠ same input · different extra_key', '相同 ID 不等于相同输入 · extra_key 不同')}</text>
+        <text x="150" y="270" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('Next: how does one vector make 37 codes?', '下一问：一个向量怎样变成 37 码？')}</text>
+      {/if}
+
+      {#if cur.scene === 'voice' && !phone}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'voice = named style · cache = saved prefill' : 'voice = a named speaker style · cache key = the name used to find saved prefill work', phone ? 'voice = 指定声音风格 · cache 找到已存 prefill' : 'voice = 指定的声音风格 · 缓存键 = 用来找到已保存 prefill 工作的名字')}</text>
         <g data-voice-ids>
           <rect x={phone ? 18 : 30} y={phone ? 62 : 84} width={phone ? 264 : 660} height={phone ? 62 : 72} rx="8" fill="var(--bg)" stroke="var(--line)" />
