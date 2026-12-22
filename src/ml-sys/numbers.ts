@@ -3521,3 +3521,18 @@ if (w13.logicalShape.join(',') !== '2,256,256' || w13.packedShape.join(',') !== 
   || W4AFP8_TOTAL.remainingShare !== 0.25) {
   throw new Error('W4AFp8 direct-allocation account drifted');
 }
+
+// Chapter 51 Step 2: W4AFp8Config.from_config at the pinned SGLang revision.
+const w4afp8QuantMethod = 'w4afp8';
+export const W4AFP8_CONFIG = {
+  quantMethod: w4afp8QuantMethod,
+  checkpointFp8Serialized: w4afp8QuantMethod.includes('fp8'),
+  checkpointW4afp8Serialized: w4afp8QuantMethod.includes('w4afp8'),
+  linearActivationScheme: 'dynamic',
+  moeActivationScheme: 'static',
+};
+
+if (!W4AFP8_CONFIG.checkpointFp8Serialized || !W4AFP8_CONFIG.checkpointW4afp8Serialized
+  || W4AFP8_CONFIG.linearActivationScheme !== 'dynamic' || W4AFP8_CONFIG.moeActivationScheme !== 'static') {
+  throw new Error('W4AFp8 config routing drifted');
+}

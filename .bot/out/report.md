@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 2：config 给 linear 和 MoE 选方法
+
+- **起点与范围**：起点 HEAD＝`b67711c76a`，工作树干净。接续已推的 Ch.51 Step 1，只交付 Step 2 与 Step 1→2 接缝。只改本步组件、构造常量、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`from_config` 从 `quant_method="w4afp8"` 中同时找到 `fp8` 和 `w4afp8`，所以两个 checkpoint 标记都为 true。普通 `LinearBase`（构造 prefix `mlp.q_proj`）得到 `Fp8LinearMethod`，activation scale 在运行时计算；`FusedMoE`（`mlp.experts`）得到 `W4AFp8MoEMethod`，标准 MoE 路径读取 checkpoint 的静态 scale。出处固定到 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `w4afp8.py:77-105,257-289`、`fp8.py:741-788` 和 `base_config.py:278-291`。未展开 ignored 和其他模块分支，不把静态 scale 推广到 DeepEP low-latency。
+- **舞台与动画**：五相依次展示输入、config 字段、linear 路由、MoE 路由和 `create_weights` 交棒。末相与 reduced-motion 保留两个 true 标记的名字推导、两个 prefix、两种方法和标准路径范围。手机也显示 `from_config → W4AFp8Config` 与名字推导。weight block、group size 和 ignored 字段从这张路由图移除，其他路由分支只在 deep 标为未展开。
+- **独立复核**：general reviewer 首轮 **NO-GO：9/12、20/24**，指出标准路径范围、额外 config 字段、手机缺名字推导和中文桌面 previous 缺证据四项。逐项修复后第二轮为 **12/12、23/24**，只剩 deep 符号表的 raw Markdown pipe；修掉并加探针后，同一 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step2-audit/report-s2.json` 为 **14 entries、62 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、五相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。Step 1 回归为 **10 entries、42 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml51-step2-negative/report-s2.json` 把 linear 的可见方法改成 MoE 方法，得到 **52** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **153 页**；transcript 双跑同 SHA-256 `aa33c8da0095a54dddba0b1225f83748e296e8fca05aa7150b6d528ee35874c1`，**2 steps、0 flags**；Step 2 readability **0**；英文章节与中文 Step 2 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（2 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **提交**：本步教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Route W4AFp8 layers by type`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/ml51-step2-audit/s2-zh-390-direct-p1.png`、`s2-zh-390-direct-p3.png`、`s2-zh-390-direct-p4.png` 和 `s2-deep-zh-390.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的 `create_weights`，不改本步已审范围。
+- **复看**：`http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=2`；检查使用本树 5124 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5124`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | 设置让普通计算层在运行时算缩放数，让标准 expert 路径读模型里存好的缩放数。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 先看到打包槽的目标，再看 config 把 MoE 层交给会分配这些槽的方法。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.51 Step 2，演清 config 给 linear 和标准 MoE 选择不同方法。
+general reviewer 终审本步与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0。
+build 153 页，transcript 双跑同 SHA；62 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/ml51-step2-audit/s2-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
+本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.34 Steps 6–7：最终响应与预算截断
 
 - **起点与范围**：起点 HEAD＝`74482aeb12`，工作树干净。接续已推的 Ch.34 前五步，完成本章收尾。只改本章组件、构造常量、双语 deep、双语 MDX、生成 transcript、两份定向审计脚本和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.34 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。协调 finding 新增／关闭 **0／0**。

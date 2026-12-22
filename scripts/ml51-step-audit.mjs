@@ -2,10 +2,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/';
-const OUT = (process.env.OUT || new URL('../.bot/out/ml51-step1-audit/', import.meta.url).pathname).replace(/\/?$/, '/');
+const STEP = Number(process.env.STEP || 1);
+if (STEP !== 1 && STEP !== 2) throw new Error('STEP must be 1 or 2');
+const TOTAL_STEPS = 2;
+const OUT = (process.env.OUT || new URL(`../.bot/out/ml51-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
 const FINAL_PHASE = 4;
-const EXPECTED_COUNTER = '01 / 01';
+const EXPECTED_COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -59,7 +62,7 @@ const stateExpression = `(() => {
   const records = [...fig.querySelectorAll('[data-record]')].filter(shown).map((el) => ({
     id: el.getAttribute('data-record'), state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
     packedShape: el.getAttribute('data-packed-shape'), packedBytes: el.getAttribute('data-packed-bytes'),
-    highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
+    method: el.getAttribute('data-method'), highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
     paint: el.querySelector('text') ? getComputedStyle(el.querySelector('text')).fill : '',
     stroke: el.querySelector('rect') ? getComputedStyle(el.querySelector('rect')).stroke : '',
   }));
@@ -97,7 +100,7 @@ const tensors = [
   { id: 'w2', at: 2, refShape: '[2,256,128]', refBytes: '131072', packedShape: '[2,256,64]', packedBytes: '32768', packedText: '32,768 B', packedKib: '32 KiB' },
 ];
 
-function checkStep(scope, state, width) {
+function checkPayloadStep(scope, state, width) {
   for (const tensor of tensors) {
     const reference = state.records.find((record) => record.id === `${tensor.id}-reference`);
     const expectedReference = `logicalShape=${tensor.refShape};bf16Bytes=${tensor.refBytes};referenceOnly=true`;
@@ -154,17 +157,90 @@ function checkStep(scope, state, width) {
   }
 }
 
-async function stageEntry(lang, width, height, reduced = false) {
-  const scope = `${lang}-${width}-direct${reduced ? '-reduced' : ''}`;
+function checkConfigStep(scope, state, width) {
+  const config = state.records.find((record) => record.id === 'w4afp8-config');
+  const expectedConfigState = state.phase < 1 ? 'waiting' : state.phase === 1 ? 'current' : 'complete';
+  const expectedConfig = state.phase < 1
+    ? 'quantMethod=w4afp8;config=pending'
+    : 'quantMethod=w4afp8;checkpointFp8Serialized=true;checkpointW4afp8Serialized=true;linearActivationScheme=dynamic;moeActivationScheme=static';
+  if (config?.state !== expectedConfigState) fail(scope, `config state=${config?.state}, expected ${expectedConfigState}`);
+  if (config?.value !== expectedConfig) fail(scope, `config values=${config?.value}`);
+  if (config?.highlighted !== (state.phase === 1)) fail(scope, `config highlight=${config?.highlighted}`);
+  if (state.phase >= 1) {
+    for (const required of ['FP8=true', 'W4AFp8=true', 'linear=dynamic', 'moe=static']) {
+      if (!config?.text.includes(required)) fail(scope, `config missing ${required}: ${config?.text}`);
+    }
+    const derivation = scope.startsWith('zh')
+      ? (width < 600 ? '名字含两者' : '名字同时含有')
+      : (width < 600 ? 'both in name' : 'contains both');
+    if (!config?.text.includes(derivation) || !config.text.includes('W4AFp8Config')) fail(scope, `flag derivation or config identity missing: ${config?.text}`);
+  }
+
+  const routes = [
+    { id: 'linear', layer: 'LinearBase', prefix: 'mlp.q_proj', method: 'Fp8LinearMethod', at: 2, scheme: 'dynamic' },
+    { id: 'moe', layer: 'FusedMoE', prefix: 'mlp.experts', method: 'W4AFp8MoEMethod', at: 3, scheme: 'static' },
+  ];
+  for (const route of routes) {
+    const record = state.records.find((item) => item.id === `route-${route.id}`);
+    const expectedState = state.phase < route.at ? 'waiting' : state.phase === route.at ? 'current' : 'complete';
+    const expectedValues = state.phase < route.at
+      ? `layer=${route.layer};prefix=${route.prefix};method=pending`
+      : `layer=${route.layer};prefix=${route.prefix};method=${route.method};activationScheme=${route.scheme}`;
+    if (record?.state !== expectedState) fail(scope, `${route.id} state=${record?.state}, expected ${expectedState}`);
+    if (record?.value !== expectedValues) fail(scope, `${route.id} values=${record?.value}`);
+    if (record?.method !== (state.phase < route.at ? 'pending' : route.method)) fail(scope, `${route.id} method=${record?.method}`);
+    if (record?.highlighted !== (state.phase === route.at)) fail(scope, `${route.id} highlight=${record?.highlighted}`);
+    if (!record?.text.includes(route.layer) || !record.text.includes(route.prefix)) fail(scope, `${route.id} input missing: ${record?.text}`);
+    if (state.phase >= route.at) {
+      const visibleScheme = scope.startsWith('zh') && route.id === 'moe' ? '静态' : route.scheme;
+      for (const required of [route.method, visibleScheme]) {
+        if (!record?.text.includes(required)) fail(scope, `${route.id} missing ${required}: ${record?.text}`);
+      }
+      if (route.id === 'moe') {
+        const standardScope = scope.startsWith('zh') ? (width < 600 ? '标准路径' : '标准 MoE 路径') : (width < 600 ? 'standard' : 'standard MoE path');
+        if (!record?.text.includes(standardScope)) fail(scope, `standard MoE scope missing: ${record?.text}`);
+      }
+    } else if (!record?.text.includes(scope.startsWith('zh') ? '方法：等待' : 'method: pending')) {
+      fail(scope, `${route.id} pending output missing: ${record?.text}`);
+    }
+  }
+
+  const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
+  if (roadmap.length !== 6 || roadmap.filter((record) => record.state === 'implemented').length !== 2 || roadmap.filter((record) => record.state === 'planned').length !== 4) {
+    fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
+  }
+  if (state.visibleText.includes('96 KiB') || state.visibleText.includes('BF16 REFERENCE')) fail(scope, 'Step 1 byte account leaked into config routing');
+  if (state.phase === FINAL_PHASE) {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    const final = state.records.find((record) => record.id === 'routing-final');
+    if (final?.state !== 'complete' || final.value !== 'linearMethod=Fp8LinearMethod;moeMethod=W4AFp8MoEMethod;next=create_weights') {
+      fail(scope, `routing handoff=${final?.state} ${final?.value}`);
+    }
+    for (const required of ['mlp.q_proj', 'mlp.experts', 'Fp8LinearMethod', 'W4AFp8MoEMethod', 'create_weights']) {
+      if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+    }
+  }
+}
+
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   const signatures = new Set();
   try {
-    await page.goto(`${BASE}?step=1`);
+    const initialStep = entry === 'previous' ? STEP - 1 : STEP;
+    await page.goto(`${BASE}?step=${initialStep}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${initialStep}`);
     await sleep(800);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0'`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${initialStep - 1}'`);
+    if (entry === 'previous') {
+      await page.press('ArrowRight');
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}' && document.querySelector('.counter')?.textContent.includes('${EXPECTED_COUNTER}')`);
+    }
     const seen = new Set();
     const started = Date.now();
     while (Date.now() - started < 40000) {
@@ -173,8 +249,14 @@ async function stageEntry(lang, width, height, reduced = false) {
       if (!seen.has(state.phase)) {
         await sleep(400);
         if (NEGATIVE) await page.evaluate(`(() => {
-          for (const el of document.querySelectorAll('[data-record="w13"] text')) {
-            if (el.textContent.includes('65,536 B')) el.textContent = el.textContent.replace('65,536 B', '65,999 B');
+          if (${STEP} === 1) {
+            for (const el of document.querySelectorAll('[data-record="w13"] text')) {
+              if (el.textContent.includes('65,536 B')) el.textContent = el.textContent.replace('65,536 B', '65,999 B');
+            }
+          } else {
+            for (const el of document.querySelectorAll('[data-record="route-linear"] text')) {
+              if (el.textContent.includes('Fp8LinearMethod')) el.textContent = el.textContent.replace('Fp8LinearMethod', 'W4AFp8MoEMethod');
+            }
           }
         })()`);
         state = await page.evaluate(stateExpression);
@@ -191,12 +273,13 @@ async function stageEntry(lang, width, height, reduced = false) {
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) {
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
-        checkStep(scope, state, width);
+        if (STEP === 1) checkPayloadStep(scope, state, width);
+        else checkConfigStep(scope, state, width);
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
-          writeFileSync(`${OUT}s1-${scope}-p${state.phase}.png`, await page.screenshot());
+          writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         }
       }
       if (reduced ? seen.has(FINAL_PHASE) : seen.size === FINAL_PHASE + 1) break;
@@ -216,9 +299,9 @@ async function deepEntry(lang, width, height) {
   const scope = `deep-${lang}-${width}`;
   const page = await browser.tab({ width, height, mobile: width < 600 });
   try {
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await sleep(800);
     await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
     await page.press('D');
@@ -257,20 +340,24 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
-    const expectedHeading = lang === 'zh' ? '第 1 步' : 'Step 1';
+    const expectedHeading = lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`;
     if (record.counter !== EXPECTED_COUNTER || !record.heading?.includes(expectedHeading)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    for (const required of ['W4AFp8', '262,144', '98,304', 'base_config.py']) {
+    const deepRequired = STEP === 1
+      ? ['W4AFp8', '262,144', '98,304', 'base_config.py']
+      : ['W4AFp8', 'from_config', 'LinearBase', 'FusedMoE', 'Fp8LinearMethod', 'W4AFp8MoEMethod', 'dynamic', 'static', 'w4afp8.py:77-91', 'base_config.py:278-291'];
+    for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
+    if (/\|\s*(dynamic|static)\s*\|/.test(record.text)) fail(scope, 'raw Markdown pipe leaked outside the symbol table');
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
-    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s1-${scope}.png`, await page.screenshot());
+    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
     await page.press('Escape');
     await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
     deepEntries.push({ scope, lang, width, height, ...record, tabInside });
@@ -289,6 +376,13 @@ try {
     { lang: 'en', width: 1440, height: 900, reduced: true }, { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
   for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
+  if (STEP > 1) {
+    const previousConfigs = [
+      { lang: 'en', width: 1440, height: 900 }, { lang: 'en', width: 390, height: 844 },
+      { lang: 'zh', width: 1440, height: 900 }, { lang: 'zh', width: 390, height: 844 },
+    ];
+    for (const config of previousConfigs) await stageEntry(config.lang, config.width, config.height, false, 'previous');
+  }
   for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -296,7 +390,7 @@ try {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  base: BASE, capturedAt: new Date().toISOString(), step: 1, totalSteps: 1,
+  base: BASE, capturedAt: new Date().toISOString(), step: STEP, totalSteps: TOTAL_STEPS,
   stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,
@@ -306,6 +400,6 @@ const report = {
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
   stageEntries, deepEntries, failures,
 };
-writeFileSync(`${OUT}report-s1.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

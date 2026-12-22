@@ -8,7 +8,7 @@
   import type { Deep } from '../../deep';
   import {
     W4AFP8_E, W4AFP8_H, W4AFP8_I, W4AFP8_TP, W4AFP8_EP,
-    W4AFP8_TENSORS, W4AFP8_TOTAL, W4AFP8_CODES_PER_BYTE,
+    W4AFP8_TENSORS, W4AFP8_TOTAL, W4AFP8_CODES_PER_BYTE, W4AFP8_CONFIG,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -67,9 +67,51 @@
       },
     ],
   };
+  const configScene: Scene = {
+    caption: 'Config picks FP8 for linear and W4AFp8 for MoE.',
+    captionZh: 'config 给 linear 选 FP8，给 MoE 选 W4AFp8。',
+    title: 'CONFIG ROUTING · TWO LAYER TYPES, TWO METHODS',
+    titleZh: 'CONFIG 路由 · 两类层，两种方法',
+    phoneTitle: 'CONFIG · LINEAR ≠ MOE',
+    phoneTitleZh: 'CONFIG · 两类层选不同方法',
+    desktopH: 520,
+    phoneH: 310,
+    actions: [
+      {
+        en: 'The input names w4afp8; no layer has a method yet.',
+        zh: '输入写着 w4afp8；两层还没有方法。',
+        phoneEn: 'input: w4afp8 · methods pending',
+        phoneZh: '输入 w4afp8 · 等待选方法',
+      },
+      {
+        en: 'from_config sets both checkpoint flags and the two activation schemes.',
+        zh: 'from_config 设置两个 checkpoint 标记和两套 activation 规则。',
+        phoneEn: 'from_config → flags + activation schemes',
+        phoneZh: 'from_config → 标记 + activation 规则',
+      },
+      {
+        en: 'LinearBase receives Fp8LinearMethod with dynamic activation scales.',
+        zh: 'LinearBase 得到 Fp8LinearMethod，activation scale 在运行时算。',
+        phoneEn: 'LinearBase → Fp8LinearMethod · dynamic',
+        phoneZh: 'LinearBase → Fp8LinearMethod · 运行时算 scale',
+      },
+      {
+        en: 'The standard MoE path receives W4AFp8MoEMethod with static checkpoint scales.',
+        zh: '标准 MoE 路径得到 W4AFp8MoEMethod，使用 checkpoint 的静态 scale。',
+        phoneEn: 'standard MoE → W4AFp8MoEMethod · static',
+        phoneZh: '标准 MoE → W4AFp8MoEMethod · 静态 scale',
+      },
+      {
+        en: "Next: the MoE method's create_weights allocates Step 1's slots.",
+        zh: '下一步：MoE 方法的 create_weights 分配第 1 步的槽。',
+        phoneEn: 'Next: MoE create_weights → Step 1 slots',
+        phoneZh: '下一步：MoE create_weights 分配槽',
+      },
+    ],
+  };
   const ROADMAP: RoadmapEntry[] = [
     { id: 'payload', en: '1 PAYLOAD + MAP', zh: '1 成本 + 地图', phoneEn: '1 COST', phoneZh: '1 成本', scene: payloadScene },
-    { id: 'config', en: '2 CONFIG · choose method', zh: '2 CONFIG · 选方法', phoneEn: '2 CONFIG', phoneZh: '2 选方法' },
+    { id: 'config', en: '2 CONFIG · choose method', zh: '2 CONFIG · 选方法', phoneEn: '2 CONFIG', phoneZh: '2 选方法', scene: configScene },
     { id: 'create', en: '3 create_weights · allocate slots', zh: '3 create_weights · 分配槽', phoneEn: '3 CREATE', phoneZh: '3 分配' },
     { id: 'process', en: '4 load + process · prepare scales', zh: '4 装入 + 处理 · 准备 scale', phoneEn: '4 LOAD+', phoneZh: '4 准备' },
     { id: 'apply', en: '5 apply · compute', zh: '5 apply · 计算', phoneEn: '5 APPLY', phoneZh: '5 计算' },
@@ -135,12 +177,38 @@
     `savedBytes=${phase >= 3 ? W4AFP8_TOTAL.savedBytes : 'pending'}`,
     `savedShare=${phase >= 3 ? W4AFP8_TOTAL.savedShare : 'pending'}`,
   ].join(';'));
+  const CONFIG_ROUTES = [
+    { id: 'linear', layer: 'LinearBase', prefix: 'mlp.q_proj', method: 'Fp8LinearMethod', at: 2,
+      scheme: W4AFP8_CONFIG.linearActivationScheme,
+      schemeEn: 'dynamic: compute each activation scale at runtime',
+      schemeZh: 'dynamic：activation scale 在运行时计算',
+      phoneSchemeEn: 'dynamic: scale at runtime', phoneSchemeZh: 'dynamic：运行时算 scale' },
+    { id: 'moe', layer: 'FusedMoE', prefix: 'mlp.experts', method: 'W4AFp8MoEMethod', at: 3,
+      scheme: W4AFP8_CONFIG.moeActivationScheme,
+      schemeEn: 'standard MoE path: read static checkpoint activation scales',
+      schemeZh: '标准 MoE 路径：读取 checkpoint 的静态 activation scale',
+      phoneSchemeEn: 'standard · static', phoneSchemeZh: '标准路径 · 静态' },
+  ];
+  const configState = $derived(phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete');
+  const configValues = $derived(phase < 1
+    ? `quantMethod=${W4AFP8_CONFIG.quantMethod};config=pending`
+    : [`quantMethod=${W4AFP8_CONFIG.quantMethod}`, `checkpointFp8Serialized=${W4AFP8_CONFIG.checkpointFp8Serialized}`,
+      `checkpointW4afp8Serialized=${W4AFP8_CONFIG.checkpointW4afp8Serialized}`,
+      `linearActivationScheme=${W4AFP8_CONFIG.linearActivationScheme}`, `moeActivationScheme=${W4AFP8_CONFIG.moeActivationScheme}`].join(';'));
+  const routeState = (at: number) => phase < at ? 'waiting' : phase === at ? 'current' : 'complete';
+  const routeValues = (route: typeof CONFIG_ROUTES[number]) => phase < route.at
+    ? `layer=${route.layer};prefix=${route.prefix};method=pending`
+    : `layer=${route.layer};prefix=${route.prefix};method=${route.method};activationScheme=${route.scheme}`;
   const panelTop = $derived(phone ? 96 : 126);
   const panelHeight = $derived(phone ? 144 : 214);
   const panelWidth = $derived(phone ? 138 : 330);
   const panelXs = $derived(phone ? [8, 154] : [20, 370]);
   const chainStart = $derived(phone ? 254 : 350);
   const mapStart = $derived(phone ? 270 : 414);
+  const configPanelTop = $derived(phone ? 90 : 112);
+  const configPanelHeight = $derived(phone ? 62 : 110);
+  const routePanelTop = $derived(phone ? 174 : 238);
+  const routePanelHeight = $derived(phone ? 82 : 154);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -149,6 +217,7 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 35 : 650} y={12} />{/if}
       <text x={phone ? 190 : W / 2} y={phone ? 20 : 28} text-anchor="middle" class="boxtitle">{phone ? t(cur.phoneTitle, cur.phoneTitleZh) : t(cur.title, cur.titleZh)}</text>
 
+      {#if step === 0}
       {#if !phone}
         <text x="360" y="50" text-anchor="middle" class="tag">{t(`constructed E=${W4AFP8_E} experts · H=${W4AFP8_H} hidden · I=${W4AFP8_I} intermediate · TP=${W4AFP8_TP}, EP=${W4AFP8_EP}`, `构造 E=${W4AFP8_E} 个 expert · H=${W4AFP8_H} hidden · I=${W4AFP8_I} intermediate · TP=${W4AFP8_TP}、EP=${W4AFP8_EP}`)}</text>
         <text x="360" y="70" text-anchor="middle" class="tag">{t('w13 = fused gate/up · w2 = down · W4 = 4 bits per weight · payload = weight bytes', 'w13 = 合并 gate/up · w2 = down · W4 = 每权重 4 位 · 负载 = 权重字节')}</text>
@@ -225,23 +294,92 @@
           <text x="28" y={chainStart + 48} class="tag">{t('direct allocation, not a runtime conversion · Ch. 10 Steps 1 and 6', '直接分配，不是运行时转换 · Ch. 10 Steps 1、6')}</text>
         {/if}
       </g>
+      {:else}
+        {#if !phone}
+          <text x="360" y="52" text-anchor="middle" class="tag">{t('config = saved quantization choices · method = the implementation one layer uses', 'config = 保存的量化选择 · method = 某一层使用的实现')}</text>
+          <text x="360" y="72" text-anchor="middle" class="tag">{t('dynamic = compute an activation scale at runtime · static = read it from the checkpoint', 'dynamic = 运行时计算 activation scale · static = 从 checkpoint 读取')}</text>
+          <text x="360" y="94" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 3}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {:else}
+          <text x="150" y="40" text-anchor="middle" class="tag">{t('config = choices · method = one layer’s implementation', 'config = 选择 · method = 一层的实现')}</text>
+          <text x="150" y="58" text-anchor="middle" class="tag">{t('dynamic: scale at runtime · static: checkpoint scale', 'dynamic：运行时算 scale · static：读 checkpoint')}</text>
+          <text x="150" y="76" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 3}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {/if}
+
+        <rect x={phone ? 8 : 20} y={configPanelTop} width={phone ? 284 : 680} height={configPanelHeight} rx="12"
+          fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <g data-record="w4afp8-config" data-mech="from-config" data-state={configState} data-values={configValues}
+          class:current-field={phase === 1}>
+          <text x={(phone ? 8 : 20) + 10} y={configPanelTop + 14} class="slab strong small">{phone && phase >= 1 ? 'from_config → W4AFp8Config' : t('from_config INPUT', 'from_config 输入')}</text>
+          <text x={(phone ? 8 : 20) + 10} y={configPanelTop + (phone ? 28 : 32)} class="mono">quant_method = "{W4AFP8_CONFIG.quantMethod}"</text>
+          {#if phase >= 1}
+            <g transition:fade>
+              {#if phone}
+                <text x="18" y={configPanelTop + 42} class="mono">{t('both in name → FP8=true · W4AFp8=true', '名字含两者 → FP8=true · W4AFp8=true')}</text>
+                <text x="18" y={configPanelTop + 55} class="tag">linear=dynamic · moe=static</text>
+              {:else}
+                <text x="390" y={configPanelTop + 14} class="slab strong small">W4AFp8Config</text>
+                <text x="390" y={configPanelTop + 32} class="mono">checkpoint FP8=true · W4AFp8=true</text>
+                <text x="390" y={configPanelTop + 50} class="tag">linear=dynamic · moe=static</text>
+                <text x="30" y={configPanelTop + 90} class="tag">{t('"w4afp8" contains both "fp8" and "w4afp8" → both flags are true', '名字同时含有 "fp8" 和 "w4afp8"，所以两个标记都为 true')}</text>
+              {/if}
+            </g>
+          {:else}
+            <text x={phone ? 18 : 390} y={configPanelTop + (phone ? 42 : 32)} class="tag">{t('config fields: pending', 'config 字段：等待')}</text>
+          {/if}
+        </g>
+
+        {#each CONFIG_ROUTES as route, i}
+          <rect x={panelXs[i]} y={routePanelTop} width={panelWidth} height={routePanelHeight} rx="12"
+            fill="var(--bg)" stroke={phase === route.at ? 'var(--accent)' : 'var(--line)'} />
+          <g data-record={`route-${route.id}`} data-mech="get-quant-method" data-state={routeState(route.at)}
+            data-values={routeValues(route)} data-method={phase >= route.at ? route.method : 'pending'}
+            class:current-field={phase === route.at}>
+            <text x={panelXs[i] + 10} y={routePanelTop + 16} class="slab strong small">{route.layer}</text>
+            <text x={panelXs[i] + 10} y={routePanelTop + 32} class="mono">{phone ? route.prefix : `prefix="${route.prefix}"`}</text>
+            <text x={panelXs[i] + 10} y={routePanelTop + (phone ? 47 : 54)} class="mono">{phone ? 'get_quant_method' : 'get_quant_method(layer, prefix)'}</text>
+            {#if phase >= route.at}
+              <g transition:fade>
+                <text x={panelXs[i] + 10} y={routePanelTop + (phone ? 63 : 82)} class="mono strong">→ {route.method}</text>
+                <text x={panelXs[i] + 10} y={routePanelTop + (phone ? 77 : 106)} class="tag">{phone ? t(route.phoneSchemeEn, route.phoneSchemeZh) : t(route.schemeEn, route.schemeZh)}</text>
+                {#if !phone && route.id === 'moe'}
+                  <text x={panelXs[i] + 10} y={routePanelTop + 132} class="tag">{t('this method owns the next create_weights call', '下一步由这个方法调用 create_weights')}</text>
+                {/if}
+              </g>
+            {:else}
+              <text x={panelXs[i] + 10} y={routePanelTop + (phone ? 63 : 82)} class="tag">{t('method: pending', '方法：等待')}</text>
+            {/if}
+          </g>
+        {/each}
+        <g data-record="routing-final" data-mech="routing-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
+          data-values={`linearMethod=${phase >= 2 ? 'Fp8LinearMethod' : 'pending'};moeMethod=${phase >= 3 ? 'W4AFp8MoEMethod' : 'pending'};next=create_weights`}></g>
+      {/if}
 
       {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP', '六步地图')}</text>{/if}
+
       {#each ROADMAP as entry, i}
         {@const column = phone ? i : i % 2}
         {@const row = phone ? 0 : Math.floor(i / 2)}
-        <g data-record={`roadmap-${entry.id}`} data-state={i === 0 ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i === 0 ? 'implemented' : 'planned'}`}>
+        <g data-record={`roadmap-${entry.id}`} data-state={i <= step ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i <= step ? 'implemented' : 'planned'}`}>
           <text x={phone ? 2 + column * 48 : 45 + column * 350} y={mapStart + (phone ? 0 : 14 + row * 22)} class="tag">{phone ? t(entry.phoneEn, entry.phoneZh) : t(entry.en, entry.zh)}</text>
         </g>
       {/each}
-      <g data-record="allocation-final" data-mech="final-account" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`savedBytes=${W4AFP8_TOTAL.savedBytes};savedShare=${W4AFP8_TOTAL.savedShare};ratioSource=Ch10.1,6;next=config-routing`}></g>
+      {#if step === 0}<g data-record="allocation-final" data-mech="final-account" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`savedBytes=${W4AFP8_TOTAL.savedBytes};savedShare=${W4AFP8_TOTAL.savedShare};ratioSource=Ch10.1,6;next=config-routing`}></g>{/if}
 
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
-        ? t('E2 H256 I128 TP1 EP1 · constructed payload · no GPU ran', '构造 E2 H256 I128 · TP1 EP1 · 只算负载 · 未运行 GPU')
-        : t('constructed E=2, H=256, I=128, TP=1, EP=1 · weight payload only · no model or GPU ran', '构造 E=2、H=256、I=128、TP=1、EP=1 · 只算权重负载 · 未运行模型或 GPU')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
-        ? t('Ch. 10 Steps 1 and 6 · SGLang 09cd930', 'Ch. 10 Steps 1、6 · SGLang 09cd930')
-        : t('SGLang 09cd930 · scales, metadata, latency, VRAM and accuracy outside this step', 'SGLang 09cd930 · scale、元数据、延迟、显存和精度不在本步')}</text>
+      {#if step === 0}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
+          ? t('E2 H256 I128 TP1 EP1 · constructed payload · no GPU ran', '构造 E2 H256 I128 · TP1 EP1 · 只算负载 · 未运行 GPU')
+          : t('constructed E=2, H=256, I=128, TP=1, EP=1 · weight payload only · no model or GPU ran', '构造 E=2、H=256、I=128、TP=1、EP=1 · 只算权重负载 · 未运行模型或 GPU')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+          ? t('Ch. 10 Steps 1 and 6 · SGLang 09cd930', 'Ch. 10 Steps 1、6 · SGLang 09cd930')
+          : t('SGLang 09cd930 · scales, metadata, latency, VRAM and accuracy outside this step', 'SGLang 09cd930 · scale、元数据、延迟、显存和精度不在本步')}</text>
+      {:else}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
+          ? t('two layer types only · no allocation ran', '只演两类层 · 未分配权重')
+          : t('LinearBase + FusedMoE only · other routing branches not drawn', '只演 LinearBase + FusedMoE · 其他路由分支未画')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+          ? t('SGLang 09cd930 · no model or GPU ran', 'SGLang 09cd930 · 未运行模型或 GPU')
+          : t('SGLang 09cd930 · constructed prefixes · no model, weights or GPU ran', 'SGLang 09cd930 · 构造 prefix · 未运行模型、权重或 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
