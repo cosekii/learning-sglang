@@ -9,6 +9,7 @@
   import {
     W4AFP8_E, W4AFP8_H, W4AFP8_I, W4AFP8_TP, W4AFP8_EP,
     W4AFP8_TENSORS, W4AFP8_TOTAL, W4AFP8_CODES_PER_BYTE, W4AFP8_CONFIG,
+    W4AFP8_GROUP_SIZE, W4AFP8_CREATE_SHAPES,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -109,10 +110,70 @@
       },
     ],
   };
+  const createScene: Scene = {
+    caption: 'create_weights registers empty weights and initializes scales.',
+    captionZh: 'create_weights 注册空权重，并初始化 scale。',
+    title: 'CREATE_WEIGHTS · REGISTER SLOTS BEFORE LOADING',
+    titleZh: 'CREATE_WEIGHTS · 加载前注册槽位',
+    phoneTitle: 'EMPTY SLOTS · BEFORE LOADING',
+    phoneTitleZh: '空槽 · 加载前',
+    desktopH: 520,
+    phoneH: 310,
+    actions: [
+      {
+        en: 'The selected MoE method receives two experts and 128-value scale groups.',
+        zh: '选中的 MoE 方法收到两个 expert，每组 128 个权重共享 scale。',
+        phoneEn: 'MoE create_weights · E=2 · group=128',
+        phoneZh: 'MoE create_weights · E=2 · 组=128',
+      },
+      {
+        en: 'w13_weight becomes an empty int8 slot; no checkpoint values have arrived.',
+        zh: 'w13_weight 变成空的 int8 槽；checkpoint 值还没到来。',
+        phoneEn: 'w13_weight → empty int8 slot',
+        phoneZh: 'w13_weight → 空 int8 槽',
+      },
+      {
+        en: "w2_weight becomes an empty int8 slot with Step 1's shape.",
+        zh: 'w2_weight 也变成空的 int8 槽，形状同第 1 步。',
+        phoneEn: 'w2_weight → empty int8 slot · Step 1 shape',
+        phoneZh: 'w2_weight → 空 int8 槽 · 第 1 步形状',
+      },
+      {
+        en: 'w13_weight_scale_inv starts as float32 zeros: 256 ÷ 128 = 2 groups.',
+        zh: 'w13_weight_scale_inv 初始为 float32 零：256÷128=2 组。',
+        phoneEn: 'w13 scale: zeros float32 · 2 groups',
+        phoneZh: 'w13 scale：zeros float32 · 2 组',
+      },
+      {
+        en: 'w2_weight_scale_inv starts as float32 zeros: 128 ÷ 128 = 1 group.',
+        zh: 'w2_weight_scale_inv 初始为 float32 零：128÷128=1 组。',
+        phoneEn: 'w2 scale: zeros float32 · 1 group',
+        phoneZh: 'w2 scale：zeros float32 · 1 组',
+      },
+      {
+        en: 'w13_input_scale starts as BF16 ones, with gate and up values per expert.',
+        zh: 'w13_input_scale 初始为 BF16 一，每个 expert 有 gate、up 两个值。',
+        phoneEn: 'w13 input: ones bf16 · gate + up',
+        phoneZh: 'w13 input：ones bf16 · gate + up',
+      },
+      {
+        en: 'w2_input_scale starts as one BF16 value per expert.',
+        zh: 'w2_input_scale 初始为 BF16 一，每个 expert 一个值。',
+        phoneEn: 'w2 input: ones bf16 · one per expert',
+        phoneZh: 'w2 input：ones bf16 · 每个 expert 一个',
+      },
+      {
+        en: 'Next: loading fills the parameters, then post-processing prepares their scales.',
+        zh: '下一步：加载器填入参数，再由后处理准备 scale。',
+        phoneEn: 'Next: load values → prepare scales',
+        phoneZh: '下一步：填入参数 → 准备 scale',
+      },
+    ],
+  };
   const ROADMAP: RoadmapEntry[] = [
     { id: 'payload', en: '1 PAYLOAD + MAP', zh: '1 成本 + 地图', phoneEn: '1 COST', phoneZh: '1 成本', scene: payloadScene },
     { id: 'config', en: '2 CONFIG · choose method', zh: '2 CONFIG · 选方法', phoneEn: '2 CONFIG', phoneZh: '2 选方法', scene: configScene },
-    { id: 'create', en: '3 create_weights · allocate slots', zh: '3 create_weights · 分配槽', phoneEn: '3 CREATE', phoneZh: '3 分配' },
+    { id: 'create', en: '3 create_weights · allocate slots', zh: '3 create_weights · 分配槽', phoneEn: '3 CREATE', phoneZh: '3 分配', scene: createScene },
     { id: 'process', en: '4 load + process · prepare scales', zh: '4 装入 + 处理 · 准备 scale', phoneEn: '4 LOAD+', phoneZh: '4 准备' },
     { id: 'apply', en: '5 apply · compute', zh: '5 apply · 计算', phoneEn: '5 APPLY', phoneZh: '5 计算' },
     { id: 'recap', en: '6 RECAP · same layer', zh: '6 回顾 · 同一层', phoneEn: '6 RECAP', phoneZh: '6 回顾' },
@@ -199,6 +260,31 @@
   const routeValues = (route: typeof CONFIG_ROUTES[number]) => phase < route.at
     ? `layer=${route.layer};prefix=${route.prefix};method=pending`
     : `layer=${route.layer};prefix=${route.prefix};method=${route.method};activationScheme=${route.scheme}`;
+  const CREATE_GROUPS = [
+    { id: 'w13', records: [
+      { suffix: 'weight', at: 1, shape: shape(W4AFP8_TENSORS[0].packedShape), dtype: 'int8', initializer: 'torch.empty',
+        derivationEn: 'packed shape from Step 1', derivationZh: '第 1 步的打包形状', phoneDetailEn: '', phoneDetailZh: '' },
+      { suffix: 'weight_scale_inv', at: 3, shape: shape(W4AFP8_CREATE_SHAPES.w13WeightScale), dtype: 'float32', initializer: 'torch.zeros',
+        derivationEn: 'H/group = 256 ÷ 128 = 2', derivationZh: 'H/组 = 256 ÷ 128 = 2', phoneDetailEn: '256÷128=2', phoneDetailZh: '256÷128=2' },
+      { suffix: 'input_scale', at: 5, shape: shape(W4AFP8_CREATE_SHAPES.w13InputScale), dtype: 'bfloat16', initializer: 'torch.ones',
+        derivationEn: 'E=2 × gate/up → [2,2]', derivationZh: 'E=2 × gate/up → [2,2]', phoneDetailEn: 'gate+up', phoneDetailZh: 'gate+up' },
+    ] },
+    { id: 'w2', records: [
+      { suffix: 'weight', at: 2, shape: shape(W4AFP8_TENSORS[1].packedShape), dtype: 'int8', initializer: 'torch.empty',
+        derivationEn: 'packed shape from Step 1', derivationZh: '第 1 步的打包形状', phoneDetailEn: '', phoneDetailZh: '' },
+      { suffix: 'weight_scale_inv', at: 4, shape: shape(W4AFP8_CREATE_SHAPES.w2WeightScale), dtype: 'float32', initializer: 'torch.zeros',
+        derivationEn: 'I/group = 128 ÷ 128 = 1', derivationZh: 'I/组 = 128 ÷ 128 = 1', phoneDetailEn: '128÷128=1', phoneDetailZh: '128÷128=1' },
+      { suffix: 'input_scale', at: 6, shape: shape(W4AFP8_CREATE_SHAPES.w2InputScale), dtype: 'bfloat16', initializer: 'torch.ones',
+        derivationEn: 'E=2 × down → [2]', derivationZh: 'E=2 × down → [2]', phoneDetailEn: 'down', phoneDetailZh: 'down' },
+    ] },
+  ];
+  const createValues = (record: typeof CREATE_GROUPS[number]['records'][number]) => phase < record.at
+    ? 'registered=pending'
+    : `registered=true;shape=${record.shape};dtype=${record.dtype};initializer=${record.initializer};checkpointLoaded=false`;
+  const createMethodTop = $derived(phone ? 88 : 108);
+  const createPanelTop = $derived(phone ? 124 : 172);
+  const createPanelHeight = $derived(phone ? 132 : 222);
+  const createRowGap = $derived(phone ? 42 : 70);
   const panelTop = $derived(phone ? 96 : 126);
   const panelHeight = $derived(phone ? 144 : 214);
   const panelWidth = $derived(phone ? 138 : 330);
@@ -294,7 +380,7 @@
           <text x="28" y={chainStart + 48} class="tag">{t('direct allocation, not a runtime conversion · Ch. 10 Steps 1 and 6', '直接分配，不是运行时转换 · Ch. 10 Steps 1、6')}</text>
         {/if}
       </g>
-      {:else}
+      {:else if step === 1}
         {#if !phone}
           <text x="360" y="52" text-anchor="middle" class="tag">{t('config = saved quantization choices · method = the implementation one layer uses', 'config = 保存的量化选择 · method = 某一层使用的实现')}</text>
           <text x="360" y="72" text-anchor="middle" class="tag">{t('dynamic = compute an activation scale at runtime · static = read it from the checkpoint', 'dynamic = 运行时计算 activation scale · static = 从 checkpoint 读取')}</text>
@@ -352,6 +438,49 @@
         {/each}
         <g data-record="routing-final" data-mech="routing-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`linearMethod=${phase >= 2 ? 'Fp8LinearMethod' : 'pending'};moeMethod=${phase >= 3 ? 'W4AFp8MoEMethod' : 'pending'};next=create_weights`}></g>
+      {:else}
+        {#if !phone}
+          <text x="360" y="52" text-anchor="middle" class="tag">{t('scale = multiplier for quantized values · group = 128 weights sharing one scale', 'scale = 还原量化值的乘数 · 每组 128 个权重共享一个 scale')}</text>
+          <text x="360" y="72" text-anchor="middle" class="tag">{t('torch.empty = storage without loaded values · zeros/ones = initial placeholder values · float32 = 32 bits per scale', 'torch.empty = 只有存储、没有加载值 · zeros/ones = 初始占位值 · float32 = 每 scale 32 位')}</text>
+          <text x="360" y="94" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 6}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {:else}
+          <text x="150" y="40" text-anchor="middle" class="tag">{t('scale = restore multiplier · group = 128 weights', 'scale = 还原乘数 · 组 = 128 个权重')}</text>
+          <text x="150" y="58" text-anchor="middle" class="tag">{t('empty = slot only · float32 = 32-bit scales', 'empty = 只有槽 · float32 = 每 scale 32 位')}</text>
+          <text x="150" y="76" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 6}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {/if}
+
+        <rect x={phone ? 8 : 20} y={createMethodTop} width={phone ? 284 : 680} height={phone ? 28 : 48} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <g data-record="create-method" data-mech="selected-create-method" data-state="complete"
+          data-values={`method=W4AFp8MoEMethod.create_weights;E=${W4AFP8_E};H=${W4AFP8_H};I=${W4AFP8_I};group=${W4AFP8_GROUP_SIZE}`}>
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 10 : 18)} class="slab strong small">W4AFp8MoEMethod.create_weights</text>
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 25 : 36)} class="tag">{phone
+            ? t(`Step 2 method · E=2 H=256 I=128 group=${W4AFP8_GROUP_SIZE}`, `第 2 步方法 · E=2 H=256 I=128 组=${W4AFP8_GROUP_SIZE}`)
+            : t(`selected in Step 2 · E=${W4AFP8_E}, H=${W4AFP8_H}, I=${W4AFP8_I}, group=${W4AFP8_GROUP_SIZE} · before model.load_weights`, `第 2 步选中 · E=${W4AFP8_E}、H=${W4AFP8_H}、I=${W4AFP8_I}、组=${W4AFP8_GROUP_SIZE} · 在 model.load_weights 之前`)}</text>
+        </g>
+
+        {#each CREATE_GROUPS as group, i}
+          <rect x={panelXs[i]} y={createPanelTop} width={panelWidth} height={createPanelHeight} rx="12" fill="var(--bg)"
+            stroke={group.records.some((record) => record.at === phase) ? 'var(--accent)' : 'var(--line)'} />
+          {#each group.records as record, j}
+            {@const name = `${group.id}_${record.suffix}`}
+            {@const rowY = createPanelTop + (phone ? 12 : 16) + j * createRowGap}
+            <g data-record={name} data-mech="create-weight-parameter" data-state={routeState(record.at)} data-values={createValues(record)}
+              class:current-field={phase === record.at}>
+              <text x={panelXs[i] + 10} y={rowY} class={phone && record.suffix !== 'weight' ? 'tag strong' : 'mono strong'}>{name}</text>
+              {#if phase >= record.at}
+                <g transition:fade>
+                  <text x={panelXs[i] + 10} y={rowY + (phone ? 13 : 16)} class="mono">{record.initializer} · {record.dtype}</text>
+                  <text x={panelXs[i] + 10} y={rowY + (phone ? 26 : 32)} class={phone ? 'tag' : 'mono'}>{record.shape}{phone && t(record.phoneDetailEn, record.phoneDetailZh) ? ` · ${t(record.phoneDetailEn, record.phoneDetailZh)}` : ''}</text>
+                  {#if !phone}<text x={panelXs[i] + 10} y={rowY + 48} class="tag">{t(record.derivationEn, record.derivationZh)}</text>{/if}
+                </g>
+              {:else}
+                <text x={panelXs[i] + 10} y={rowY + (phone ? 13 : 16)} class="tag">{t('registered: pending', '注册：等待')}</text>
+              {/if}
+            </g>
+          {/each}
+        {/each}
+        <g data-record="create-final" data-mech="create-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
+          data-values={`registered=6;checkpointLoaded=false;next=model.load_weights`}></g>
       {/if}
 
       {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP', '六步地图')}</text>{/if}
@@ -372,13 +501,20 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('Ch. 10 Steps 1 and 6 · SGLang 09cd930', 'Ch. 10 Steps 1、6 · SGLang 09cd930')
           : t('SGLang 09cd930 · scales, metadata, latency, VRAM and accuracy outside this step', 'SGLang 09cd930 · scale、元数据、延迟、显存和精度不在本步')}</text>
-      {:else}
+      {:else if step === 1}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
           ? t('two layer types only · no allocation ran', '只演两类层 · 未分配权重')
           : t('LinearBase + FusedMoE only · other routing branches not drawn', '只演 LinearBase + FusedMoE · 其他路由分支未画')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('SGLang 09cd930 · no model or GPU ran', 'SGLang 09cd930 · 未运行模型或 GPU')
           : t('SGLang 09cd930 · constructed prefixes · no model, weights or GPU ran', 'SGLang 09cd930 · 构造 prefix · 未运行模型、权重或 GPU')}</text>
+      {:else}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
+          ? t('E2 H256 I128 group128 · no checkpoint loaded', 'E2 H256 I128 组128 · 未加载 checkpoint')
+          : t('E=2, H=256, I=128, group=128 · strides, offsets and problem sizes not drawn', 'E=2、H=256、I=128、组=128 · 未画 stride、offset 和 problem size')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+          ? t('SGLang 09cd930 · no checkpoint or GPU ran', 'SGLang 09cd930 · 未加载 checkpoint 或运行 GPU')
+          : t('SGLang 09cd930 · no checkpoint, model or GPU ran', 'SGLang 09cd930 · 未运行 checkpoint、模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

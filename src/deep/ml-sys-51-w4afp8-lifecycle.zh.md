@@ -111,3 +111,61 @@ $$R(\ell,p)=\begin{cases}\texttt{Fp8LinearMethod},&\ell=\texttt{LinearBase}\\\te
 ### 接下来
 
 第 3 步由选出的 `W4AFp8MoEMethod` 调用 `create_weights`，在同一个构造 MoE 层上分配第 1 步的 `w13` 和 `w2` 槽。linear 路由仍是对照路径，不会作为另一个层加入字节账。
+
+## 第 3 步 · `create_weights` 在加载前注册槽位
+
+> **一句话：** 选中的 MoE 方法先注册两个空的 int8 权重、两个 float32 权重 scale 占位和两个 BF16 输入 scale 占位，此时 checkpoint 值还没到来。
+
+### 图上是什么
+
+- 第 2 步的 `W4AFp8MoEMethod` 收到构造输入 `E=2`、`H=256`、`I=128`、`group=128`。一组是共享一个 scale 的 128 个逻辑权重。
+- 六条参数记录都从 `registered: pending` 开始，再逐条出现。`w13_weight` 和 `w2_weight` 使用 `torch.empty` 和 `torch.int8`：存储与形状已经有了，checkpoint 值还没到来。它们的打包形状在第 1 步已经推过，本步不重复字节账。
+- `w13_weight_scale_inv` 和 `w2_weight_scale_inv` 以 `torch.zeros` 和 `torch.float32` 初始化。图上把 `float32` 解释为每个 scale 占 32 位。它们是初始占位，不是 checkpoint 的 scale 值。最后一维分别来自 `256 ÷ 128 = 2` 和 `128 ÷ 128 = 1` 组。
+- `w13_input_scale` 和 `w2_input_scale` 以 `torch.ones` 和 `torch.bfloat16` 初始化。前者为两个 expert 各准备 gate、up 两个值，所以是 `[2,2]`；后者为每个 expert 准备一个 down 值，所以是 `[2]`。后续后处理会替换这些初始值。
+- 蓝色只标当前注册的参数。图上把槽标为加载前，并写明尚未加载 checkpoint。末相和 reduced-motion 都保留选中的方法、六个初始化器、dtype、形状以及加载和后处理的交棒。
+
+### 公式 + 符号表
+
+$$P_{13}=[E,2I,H/2]=[2,256,128],\qquad P_2=[E,H,I/2]=[2,256,64]$$
+$$G_{13}=[E,2I,H/g]=[2,256,2],\qquad G_2=[E,H,I/g]=[2,256,1]$$
+$$A_{13}=[E,2]=[2,2],\qquad A_2=[E]=[2]$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $P_{13},P_2$ | 两个空 int8 权重参数的形状 | 第 1 步的打包形状；`w4afp8.py:145-169` |
+| $G_{13},G_2$ | 两个 float32 权重 scale 占位的形状 | `w4afp8.py:171-196` |
+| $A_{13},A_2$ | 两个 BF16 输入 scale 占位的形状 | `w4afp8.py:198-211` |
+| $E$ | 本地 expert 数 | 与第 1 步相同的构造值 2 |
+| $H$ | hidden size | 构造值 256 |
+| $I$ | 每个分区的 intermediate size | 构造值 128，TP 为 1 |
+| $g$ | 共享一个 scale 的逻辑权重数 | 固定 config 默认值 `group_size=128` |
+
+### 代入图上的数
+
+| 参数 | 初始化器与 dtype | 图上的形状 | 形状来源 |
+|---|---|---|---|
+| `w13_weight` | `torch.empty`，`torch.int8` | `[2,256,128]` | 第 1 步的 `[E,2I,H/2]` |
+| `w2_weight` | `torch.empty`，`torch.int8` | `[2,256,64]` | 第 1 步的 `[E,H,I/2]` |
+| `w13_weight_scale_inv` | `torch.zeros`，`torch.float32` | `[2,256,2]` | $H/g=256/128=2$ |
+| `w2_weight_scale_inv` | `torch.zeros`，`torch.float32` | `[2,256,1]` | $I/g=128/128=1$ |
+| `w13_input_scale` | `torch.ones`，`torch.bfloat16` | `[2,2]` | 两个 expert，各有 gate、up 两项 |
+| `w2_input_scale` | `torch.ones`，`torch.bfloat16` | `[2]` | 两个 expert，各有一项 down |
+
+六行都发生在加载前。空权重没有初始化值，零和一是初始占位。它们都不是 checkpoint 内容，也不是后处理结果。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/layers/moe/fused_moe_triton/layer.py:642-655` 把本地 expert 数、hidden size、分区 intermediate size 和 weight loader 交给选中方法的 `create_weights`。
+- `python/sglang/srt/layers/quantization/w4afp8.py:132-169` 注册两个空 int8 权重；`w4afp8.py:171-196` 注册 float32 零权重 scale；`w4afp8.py:198-211` 注册 BF16 一输入 scale。
+- `python/sglang/srt/layers/quantization/w4afp8.py:38-59` 给出 scale 形状使用的默认值 `group_size=128`。
+- `python/sglang/srt/model_loader/loader.py:1134-1169` 先调用 `model.load_weights`，再调用 `postprocess_weights`；`loader.py:1185-1195` 随后逐模块调用 `process_weights_after_loading`。这些后续工作归下一步，本步没有提前执行。
+
+另有独立的 `data-values` 审计元数据记录六条 `checkpointLoaded=false`。它只是探针元数据，不是图上文字。
+
+**不在本步深入展开：**`GROUP` weight-loader 属性、stride 张量、`expert_offsets`、`problem_sizes1`、`problem_sizes2`、checkpoint 迭代、scale 交错、`apply`、后端选择、DeepEP、其他格式和性能。图上只画六个注册参数，没有画出 `create_weights` 分配的全部执行元数据。本例没有运行 checkpoint、模型或 GPU。
+
+### 接下来
+
+第 4 步先跟随 `model.load_weights` 填入这些参数，再跟随 `process_weights_after_loading`：权重 scale 变成 BF16 并交错排列，两个输入 scale 则变成 FP32 标量最大值。当前的零和一只是加载前状态。

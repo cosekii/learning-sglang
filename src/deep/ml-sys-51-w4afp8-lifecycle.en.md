@@ -111,3 +111,61 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 ### Next
 
 Step 3 calls `create_weights` on the selected `W4AFp8MoEMethod`. The method allocates Step 1's `w13` and `w2` slots on the same constructed MoE layer; the linear route remains a contrasting path, not another layer added to the byte account.
+
+## Step 3 · `create_weights` registers slots before loading
+
+> **In one line:** The selected MoE method registers two empty int8 weights, two float32 weight-scale placeholders and two BF16 input-scale placeholders before any checkpoint values arrive.
+
+### On the stage
+
+- Step 2's `W4AFp8MoEMethod` receives the constructed inputs `E=2`, `H=256`, `I=128` and `group=128`. A group is 128 logical weights that share one scale.
+- The six parameter records begin as `registered: pending` and appear one at a time. `w13_weight` and `w2_weight` use `torch.empty` with `torch.int8`: storage and shape exist, but checkpoint values have not arrived. Their packed shapes are the ones derived in Step 1, so this step does not repeat the byte account.
+- `w13_weight_scale_inv` and `w2_weight_scale_inv` start as `torch.zeros` with `torch.float32`. The stage glosses `float32` as 32 bits per scale. These are initialized placeholders, not checkpoint scale values. Their last dimensions come from `256 ÷ 128 = 2` and `128 ÷ 128 = 1` groups.
+- `w13_input_scale` and `w2_input_scale` start as `torch.ones` with `torch.bfloat16`. The first has gate and up values for each of two experts, hence `[2,2]`; the second has one down value per expert, hence `[2]`. Later post-processing replaces these initial values.
+- Blue marks only the parameter being registered. The stage marks the slots as before loading and says no checkpoint has been loaded. The final and reduced-motion frames retain the selected method, all six initializers, dtypes and shapes, plus the handoff to loading and post-processing.
+
+### Formula and symbols
+
+$$P_{13}=[E,2I,H/2]=[2,256,128],\qquad P_2=[E,H,I/2]=[2,256,64]$$
+$$G_{13}=[E,2I,H/g]=[2,256,2],\qquad G_2=[E,H,I/g]=[2,256,1]$$
+$$A_{13}=[E,2]=[2,2],\qquad A_2=[E]=[2]$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $P_{13},P_2$ | Shapes of the two empty int8 weight parameters | Step 1's packed shapes; `w4afp8.py:145-169` |
+| $G_{13},G_2$ | Shapes of the two float32 weight-scale placeholders | `w4afp8.py:171-196` |
+| $A_{13},A_2$ | Shapes of the two BF16 input-scale placeholders | `w4afp8.py:198-211` |
+| $E$ | Local experts | Constructed value 2, also used in Step 1 |
+| $H$ | Hidden size | Constructed value 256 |
+| $I$ | Intermediate size per partition | Constructed value 128, with TP 1 |
+| $g$ | Logical weights sharing one scale | `group_size=128`, the pinned config default |
+
+### The numbers on the stage
+
+| Parameter | Initializer and dtype | Shape on the stage | Shape source |
+|---|---|---|---|
+| `w13_weight` | `torch.empty`, `torch.int8` | `[2,256,128]` | Step 1's `[E,2I,H/2]` |
+| `w2_weight` | `torch.empty`, `torch.int8` | `[2,256,64]` | Step 1's `[E,H,I/2]` |
+| `w13_weight_scale_inv` | `torch.zeros`, `torch.float32` | `[2,256,2]` | $H/g=256/128=2$ |
+| `w2_weight_scale_inv` | `torch.zeros`, `torch.float32` | `[2,256,1]` | $I/g=128/128=1$ |
+| `w13_input_scale` | `torch.ones`, `torch.bfloat16` | `[2,2]` | Two experts, each with gate and up entries |
+| `w2_input_scale` | `torch.ones`, `torch.bfloat16` | `[2]` | Two experts, one down entry each |
+
+All six rows describe registration before loading. Empty weights have no initialized values; zero and one scales are initial placeholders. None is presented as checkpoint content or as a post-processed result.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/layers/moe/fused_moe_triton/layer.py:642-655` calls the selected method's `create_weights` with the local expert count, hidden size, partitioned intermediate size and weight loader.
+- `python/sglang/srt/layers/quantization/w4afp8.py:132-169` registers the two empty int8 weights; `w4afp8.py:171-196` registers the float32 zero weight scales; `w4afp8.py:198-211` registers the BF16 one input scales.
+- `python/sglang/srt/layers/quantization/w4afp8.py:38-59` supplies the default `group_size=128` used by the scale shapes.
+- `python/sglang/srt/model_loader/loader.py:1134-1169` calls `model.load_weights` before `postprocess_weights`; `loader.py:1185-1195` then invokes each module's `process_weights_after_loading`. That later work is the next step, not something this slide has already performed.
+
+The separate `data-values` audit metadata records `checkpointLoaded=false` for all six records. This is probe metadata, not stage text.
+
+**Not expanded in this deep dive:** the `GROUP` weight-loader attribute, stride tensors, `expert_offsets`, `problem_sizes1`, `problem_sizes2`, checkpoint iteration, scale interleaving, `apply`, backend selection, DeepEP, other formats and performance. The stage draws the six registered parameters, not every execution metadata field allocated by `create_weights`. No checkpoint, model or GPU ran.
+
+### Next
+
+Step 4 follows `model.load_weights` as it fills these parameters, then follows `process_weights_after_loading`: weight scales become BF16 and are interleaved, while the two input scales become FP32 scalar maxima. The current zeros and ones are only the before-loading state.

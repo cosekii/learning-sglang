@@ -3536,3 +3536,19 @@ if (!W4AFP8_CONFIG.checkpointFp8Serialized || !W4AFP8_CONFIG.checkpointW4afp8Ser
   || W4AFP8_CONFIG.linearActivationScheme !== 'dynamic' || W4AFP8_CONFIG.moeActivationScheme !== 'static') {
   throw new Error('W4AFp8 config routing drifted');
 }
+
+// Chapter 51 Step 3: shapes registered by W4AFp8MoEMethod.create_weights.
+export const W4AFP8_GROUP_SIZE = 128;
+export const W4AFP8_CREATE_SHAPES = {
+  w13WeightScale: [w13.logicalShape[0], w13.logicalShape[1], w13.logicalShape[2] / W4AFP8_GROUP_SIZE],
+  w2WeightScale: [w2.logicalShape[0], w2.logicalShape[1], w2.logicalShape[2] / W4AFP8_GROUP_SIZE],
+  w13InputScale: [W4AFP8_E, 2],
+  w2InputScale: [W4AFP8_E],
+};
+
+if (W4AFP8_CREATE_SHAPES.w13WeightScale.join(',') !== '2,256,2'
+  || W4AFP8_CREATE_SHAPES.w2WeightScale.join(',') !== '2,256,1'
+  || W4AFP8_CREATE_SHAPES.w13InputScale.join(',') !== '2,2'
+  || W4AFP8_CREATE_SHAPES.w2InputScale.join(',') !== '2') {
+  throw new Error('W4AFp8 create_weights shapes drifted');
+}

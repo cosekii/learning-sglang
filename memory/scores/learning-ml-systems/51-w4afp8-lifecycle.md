@@ -1,5 +1,20 @@
 # ML Systems 51 · A W4AFp8 layer
 
+## 2026-12-22 Step 3：`create_weights` 在加载前注册槽位（待协调固定复审）
+
+- **范围**：接续已推的 Step 2，只交付 Step 3 与 Step 2→3 接缝，并修正 z2s 中 Step 2 的“草稿”标记；不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。Step 1 的字节账和 Step 2 的 config 路由保持原样。
+- **机制与来源**：`fused_moe_triton/layer.py:642-655` 调用选中方法的 `create_weights`。`w4afp8.py:38-59,132-211` 依次注册 `w13_weight`、`w2_weight` 两个空 int8 权重，`w13_weight_scale_inv=[2,256,2]`、`w2_weight_scale_inv=[2,256,1]` 两个 float32 零权重 scale，以及 `w13_input_scale=[2,2]`、`w2_input_scale=[2]` 两个 BF16 一输入 scale。固定实现为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。`loader.py:1134-1169,1185-1195` 给出后续先加载、再后处理的顺序。
+- **舞台与接缝**：八相从选中方法和六条 pending 记录开始，逐条注册六个参数，最后交给 `model.load_weights`。空权重沿用第 1 步形状；scale 形状由 `256÷128=2`、`128÷128=1` 和 gate/up/down 记录推导。全部记录处于加载前，不把 empty／zeros／ones 当作 checkpoint 内容。stride、offset 和 problem size 在图与 deep 中明确未展开。
+- **独立复核**：general reviewer 首轮 **NO-GO：10/12、22/24**，指出 `Parameter` 和 `float32` 未解释，以及 deep 把 weight-loader 调用参数和探针 `checkpointLoaded=false` 误写成图上文字。修复后第二轮为 **12/12、23/24**，只剩 deep 指向桌面独有位置；改成跨视口表述后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step3-audit/report-s3.json` 为 **14 entries、98 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、八相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。Step 2 回归为 **14 entries、62 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml51-step3-negative/report-s3.json` 把 w13 形状改成 `[2,256,999]`，得到 **86** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **153 页**；transcript 双跑同 SHA-256 `056f49ecfeacc896eb4d8eaa1996e6a2708c157fe15b47da59ade2ab7199d5b5`，**3 steps、0 flags**；Step 3 readability **0**；英文章节与中文 Step 3 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（3 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml51-step3-audit/s3-zh-390-direct-p1.png`、`s3-zh-390-direct-p4.png`、`s3-zh-390-direct-p7.png` 和 `s3-deep-zh-390.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 3 | 12 | 程序先把六个装数字的盒子准备好，再读保存的值。 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 12 | 第 2 步选好方法，第 3 步由同一个方法准备六个空槽和初始 scale。 | 24 | 0 | 0 | 0 |
+
 ## 2026-12-22 Step 2：config 给 linear 和 MoE 选方法（待协调固定复审）
 
 - **范围**：接续已推的 Step 1，只交付 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。Step 1 的字节账和已推作者材料保持不变。

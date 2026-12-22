@@ -3,11 +3,11 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/';
 const STEP = Number(process.env.STEP || 1);
-if (STEP !== 1 && STEP !== 2) throw new Error('STEP must be 1 or 2');
-const TOTAL_STEPS = 2;
+if (![1, 2, 3].includes(STEP)) throw new Error('STEP must be 1, 2 or 3');
+const TOTAL_STEPS = 3;
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml51-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = 4;
+const FINAL_PHASE = STEP === 3 ? 7 : 4;
 const EXPECTED_COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -225,6 +225,65 @@ function checkConfigStep(scope, state, width) {
   }
 }
 
+function checkCreateStep(scope, state, width) {
+  const method = state.records.find((record) => record.id === 'create-method');
+  const expectedMethod = 'method=W4AFp8MoEMethod.create_weights;E=2;H=256;I=128;group=128';
+  if (method?.state !== 'complete' || method.value !== expectedMethod) fail(scope, `create method=${method?.state} ${method?.value}`);
+  const floatGloss = scope.startsWith('zh') ? '每 scale 32 位' : (width < 600 ? '32-bit scales' : '32 bits per scale');
+  if (!state.visibleText.includes(floatGloss)) fail(scope, `float32 gloss missing: ${floatGloss}`);
+  if (state.visibleText.includes('empty int8 Parameter') || state.visibleText.includes('空 int8 Parameter')) fail(scope, 'unexplained Parameter wording remains');
+
+  const parameters = [
+    { id: 'w13_weight', at: 1, shape: '[2,256,128]', dtype: 'int8', initializer: 'torch.empty' },
+    { id: 'w2_weight', at: 2, shape: '[2,256,64]', dtype: 'int8', initializer: 'torch.empty' },
+    { id: 'w13_weight_scale_inv', at: 3, shape: '[2,256,2]', dtype: 'float32', initializer: 'torch.zeros', formula: '256÷128=2' },
+    { id: 'w2_weight_scale_inv', at: 4, shape: '[2,256,1]', dtype: 'float32', initializer: 'torch.zeros', formula: '128÷128=1' },
+    { id: 'w13_input_scale', at: 5, shape: '[2,2]', dtype: 'bfloat16', initializer: 'torch.ones', detail: 'gate' },
+    { id: 'w2_input_scale', at: 6, shape: '[2]', dtype: 'bfloat16', initializer: 'torch.ones', detail: 'down' },
+  ];
+  for (const parameter of parameters) {
+    const record = state.records.find((item) => item.id === parameter.id);
+    const expectedState = state.phase < parameter.at ? 'waiting' : state.phase === parameter.at ? 'current' : 'complete';
+    const expectedValues = state.phase < parameter.at
+      ? 'registered=pending'
+      : `registered=true;shape=${parameter.shape};dtype=${parameter.dtype};initializer=${parameter.initializer};checkpointLoaded=false`;
+    if (record?.state !== expectedState) fail(scope, `${parameter.id} state=${record?.state}, expected ${expectedState}`);
+    if (record?.value !== expectedValues) fail(scope, `${parameter.id} values=${record?.value}`);
+    if (record?.highlighted !== (state.phase === parameter.at)) fail(scope, `${parameter.id} highlight=${record?.highlighted}`);
+    if (!record?.text.includes(parameter.id)) fail(scope, `${parameter.id} name missing: ${record?.text}`);
+    if (state.phase >= parameter.at) {
+      for (const required of [parameter.shape, parameter.dtype, parameter.initializer]) {
+        if (!record?.text.includes(required)) fail(scope, `${parameter.id} missing ${required}: ${record?.text}`);
+      }
+      if (parameter.formula && !record?.text.replace(/\s+/g, '').includes(parameter.formula)) fail(scope, `${parameter.id} formula missing: ${record?.text}`);
+      if (parameter.detail && !record?.text.includes(parameter.detail)) fail(scope, `${parameter.id} detail missing: ${record?.text}`);
+    } else if (!record?.text.includes(scope.startsWith('zh') ? '注册：等待' : 'registered: pending')) {
+      fail(scope, `${parameter.id} pending state missing: ${record?.text}`);
+    }
+  }
+
+  const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
+  if (roadmap.length !== 6 || roadmap.filter((record) => record.state === 'implemented').length !== 3 || roadmap.filter((record) => record.state === 'planned').length !== 3) {
+    fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
+  }
+  if (state.phase === FINAL_PHASE) {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    const final = state.records.find((record) => record.id === 'create-final');
+    if (final?.state !== 'complete' || final.value !== 'registered=6;checkpointLoaded=false;next=model.load_weights') {
+      fail(scope, `create handoff=${final?.state} ${final?.value}`);
+    }
+    for (const parameter of parameters) {
+      const record = state.records.find((item) => item.id === parameter.id);
+      if (record?.state !== 'complete' || !record.value.includes('checkpointLoaded=false')) fail(scope, `${parameter.id} final loaded state=${record?.state} ${record?.value}`);
+    }
+    const handoff = scope.startsWith('zh') ? '下一步' : (width < 600 ? 'Next: load values' : 'model.load_weights');
+    if (!state.visibleText.includes(handoff)) fail(scope, `loading handoff missing: ${handoff}`);
+  }
+}
+
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
   const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
@@ -247,15 +306,19 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       let state = await page.evaluate(stateExpression);
       if (!state) throw new Error('missing figure');
       if (!seen.has(state.phase)) {
-        await sleep(400);
+        await sleep(600);
         if (NEGATIVE) await page.evaluate(`(() => {
           if (${STEP} === 1) {
             for (const el of document.querySelectorAll('[data-record="w13"] text')) {
               if (el.textContent.includes('65,536 B')) el.textContent = el.textContent.replace('65,536 B', '65,999 B');
             }
-          } else {
+          } else if (${STEP} === 2) {
             for (const el of document.querySelectorAll('[data-record="route-linear"] text')) {
               if (el.textContent.includes('Fp8LinearMethod')) el.textContent = el.textContent.replace('Fp8LinearMethod', 'W4AFp8MoEMethod');
+            }
+          } else {
+            for (const el of document.querySelectorAll('[data-record="w13_weight"] text')) {
+              if (el.textContent.includes('[2,256,128]')) el.textContent = el.textContent.replace('[2,256,128]', '[2,256,999]');
             }
           }
         })()`);
@@ -274,7 +337,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
         if (STEP === 1) checkPayloadStep(scope, state, width);
-        else checkConfigStep(scope, state, width);
+        else if (STEP === 2) checkConfigStep(scope, state, width);
+        else checkCreateStep(scope, state, width);
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
@@ -348,7 +412,9 @@ async function deepEntry(lang, width, height) {
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const deepRequired = STEP === 1
       ? ['W4AFp8', '262,144', '98,304', 'base_config.py']
-      : ['W4AFp8', 'from_config', 'LinearBase', 'FusedMoE', 'Fp8LinearMethod', 'W4AFp8MoEMethod', 'dynamic', 'static', 'w4afp8.py:77-91', 'base_config.py:278-291'];
+      : STEP === 2
+        ? ['W4AFp8', 'from_config', 'LinearBase', 'FusedMoE', 'Fp8LinearMethod', 'W4AFp8MoEMethod', 'dynamic', 'static', 'w4afp8.py:77-91', 'base_config.py:278-291']
+        : ['create_weights', 'w13_weight', 'w2_weight', 'w13_weight_scale_inv', 'w2_input_scale', 'torch.empty', 'torch.zeros', 'torch.ones', 'layer.py:642-655', 'loader.py:1134-1169'];
     for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
