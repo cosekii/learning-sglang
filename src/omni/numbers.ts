@@ -2399,3 +2399,24 @@ export const VOXTRAL_VOICE_CACHE_PREFIX = 'voxtral_voice:';
 if (VOXTRAL_VOICE_PLACEHOLDERS !== 3 || VOXTRAL_DEFAULT_VOICE === VOXTRAL_OTHER_VOICE) {
   throw new Error('The public voice fixture must have three ID-24 positions and two distinct voices');
 }
+
+// Step 3: one semantic codebook, 36 acoustic codebooks and seven Euler updates.
+export const VOXTRAL_SEMANTIC_CODEBOOKS = 1;
+export const VOXTRAL_ACOUSTIC_CODEBOOKS = 36;
+export const VOXTRAL_FLOW_TIMESTEPS = 8;
+export const VOXTRAL_EULER_UPDATES = VOXTRAL_FLOW_TIMESTEPS - 1;
+export const VOXTRAL_ACOUSTIC_LEVELS = 21;
+export const VOXTRAL_SPECIAL_TOKEN_OFFSET = 2;
+export const VOXTRAL_SEMANTIC_SCORE_IDS = [2, 3, 4] as const;
+export const VOXTRAL_SEMANTIC_SCORES = [0.1, 0.9, 0.2] as const;
+export const VOXTRAL_SEMANTIC_EXAMPLE_CODE = VOXTRAL_SEMANTIC_SCORE_IDS[
+  VOXTRAL_SEMANTIC_SCORES.indexOf(Math.max(...VOXTRAL_SEMANTIC_SCORES))
+];
+export const VOXTRAL_SAMPLED_EXAMPLE = [0.35, -0.6] as const;
+export const VOXTRAL_ACOUSTIC_EXAMPLE_CODES = VOXTRAL_SAMPLED_EXAMPLE.map((value) =>
+  Math.round(((value + 1) / 2) * (VOXTRAL_ACOUSTIC_LEVELS - 1)) + VOXTRAL_SPECIAL_TOKEN_OFFSET);
+if (VOXTRAL_SEMANTIC_CODEBOOKS + VOXTRAL_ACOUSTIC_CODEBOOKS !== VOXTRAL_CODEBOOKS
+  || VOXTRAL_EULER_UPDATES !== 7 || VOXTRAL_SEMANTIC_EXAMPLE_CODE !== 3
+  || VOXTRAL_ACOUSTIC_EXAMPLE_CODES.join(',') !== '16,6') {
+  throw new Error('The constructed frame must select semantic code 3 and two offset acoustic codes 16 and 6');
+}

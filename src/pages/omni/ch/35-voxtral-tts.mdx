@@ -19,6 +19,8 @@ Step 1 uses the production defaults of 37 codebooks, five transport frames and 1
 
 Step 2 reuses the public voice-cache fixture `[1,25,24,24,24,36,100,25]`. Three ID-24 positions receive rows from the selected voice embedding. Identical IDs with `cheerful_female` and `neutral_female` produce different `extra_key` values, preventing a placeholder-only prefix cache from sharing prefill between voices. The C and N rows on the stage label the two sources; the public test does not print checkpoint vectors (`sglang_omni/models/voxtral_tts/request_builders.py:40-95`; `sglang_omni/models/voxtral_tts/model_runner.py:159-200`; `tests/unit_test/voxtral_tts/test_pipeline.py:120-158`).
 
+Step 3 separates one semantic argmax from 36 flow-matching acoustic codes. Eight timesteps produce seven Euler updates. The constructed semantic scores select code 3; two constructed post-update values quantize to 14 and 4, then receive the implementation's two-ID offset and become 16 and 6. These values explain the rules and are not checkpoint outputs. Acoustic generation still draws noise, so the chapter does not claim identical waveforms across requests (`sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`).
+
 Code references pin to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`. P
 第 1 步使用生产默认值：37 个码本、五帧传输和每秒 12.5 帧。四帧有 `4×37=148` 个码，仍需等待。第五帧凑成 `5×37=185` 个码，交给 generation→vocoder 消息。每帧代表 80 ms，五帧共代表 400 ms 声音。这是 payload 所代表的声音时长，不是实测首音延迟（`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:38-68,109-113,592-608`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`）。
 
 第 2 步复用公开 voice-cache fixture `[1,25,24,24,24,36,100,25]`。三个 ID-24 位置接收所选 voice embedding 的行。`cheerful_female` 和 `neutral_female` 在相同 ID 下产生不同的 `extra_key`，避免只用占位符的 prefix cache 在两个 voice 之间共用 prefill。图上的 C 和 N 行只标记两个来源，公开测试不打印 checkpoint 向量（`sglang_omni/models/voxtral_tts/request_builders.py:40-95`；`sglang_omni/models/voxtral_tts/model_runner.py:159-200`；`tests/unit_test/voxtral_tts/test_pipeline.py:120-158`）。
+
+第 3 步分开一个 semantic argmax 和 36 个 flow-matching acoustic code。八个时间点产生七次 Euler 更新。构造的 semantic 分数选出码 3；两个构造的更新后数值量化成 14 和 4，再加实现的两 ID offset 成为 16 和 6。这些数值解释规则，不是 checkpoint 输出。acoustic 生成仍抽取噪声，因此本章不声称不同请求会得到相同波形（`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`）。
 
 代码出处固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。公开测试只作阅读证据，本章没有运行。
 
