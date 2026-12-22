@@ -155,11 +155,12 @@ The next step adds a failed request. It shows which records enter latency statis
 
 ### On the stage
 
-- A starts at 20 ms and ends at 320 ms, so its E2E is $320-20=300$ ms. B starts at 500 ms and fails at 1,100 ms, so its E2E cell says `no sample`.
-- C starts at 1,060 ms and ends at 1,360 ms; D starts at 1,500 ms and ends at 1,800 ms. Both E2E values are 300 ms. The outcome line reports 3/4 succeeded and one failed.
-- The successful E2E list is `[300, 300, 300] ms`; B is not converted to 0, null or infinity. The median is 300 ms.
-- Throughput uses all 1,800 ms of wall time: 3 successful requests ÷ 1.8 s = 1.67 requests/s.
-- The subtitle defines `E2E = END − START`; phones use the same short rule. All views show the `START`, `END`, `OUTCOME` and `E2E` columns. Phones use 17-unit rows, then reveal the same samples, median, throughput and full-wall-time note.
+- At 500 ms, A already has `START = 20`, `END = 320`, `success` and `E2E = 300`. B has `START = 500`, but its other cells show that it is still waiting. C and D are marked `not sent`.
+- C starts at 1,060 ms. At 1,100 ms, B changes to `failed · terminal` after $1100-500=600$ ms elapsed. `Terminal` means no more events; B's E2E cell says `no sample`. The successful/total record keeps four as the total, while throughput keeps the full wall time as its denominator.
+- C ends at 1,360 ms and adds its 300 ms sample, so the list becomes `[300, 300]`. D starts at 1,500 ms, then ends at 1,800 ms and adds the third sample.
+- Only after D completes does the stage show the final `[300, 300, 300] ms` list and 3/4 succeeded. It then reveals the median, meaning the middle value, as 300 ms; next `wall = 1,800 ms`; and finally $3÷1.8=1.67$ requests/s.
+- Blue rows mark successes, orange rows mark requests still waiting, the red row marks B's failure, and dashed rows have not started. B is never converted to 0, null or infinity.
+- The subtitle defines `E2E = END − START`. All views show the same `START`, `END`, `OUTCOME` and `E2E` records in the same event order. Phones use compact rows and keep the wall time beside the final success count.
 
 ### Formula
 
@@ -169,8 +170,8 @@ $$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
-| $\mathrm{E2E}_i$ | End-to-end latency of request $i$ | Completion timestamp minus actual start timestamp |
-| $t_{\mathrm{end},i}$ | Completion timestamp of request $i$ | 320, 1,100, 1,360 and 1,800 ms in this constructed run |
+| $\mathrm{E2E}_i$ | End-to-end latency of a successful request $i$ | Completion timestamp minus actual start timestamp |
+| $t_{\mathrm{end},i}$ | Terminal timestamp of request $i$: completion for a success, failure for B | 320, 1,100, 1,360 and 1,800 ms in this constructed run |
 | $t_{\mathrm{actual},i}$ | Actual client-side start from Step 4 | 20, 500, 1,060 and 1,500 ms |
 | $N_{\mathrm{success}}$ | The number of successful requests, 3 here | The outcome line |
 | $t_{\mathrm{wall}}$ | Total benchmark wall time, 1.8 s here | The full constructed run, including the failed request’s elapsed time |
@@ -178,11 +179,10 @@ $$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
 
 ### The numbers on the stage
 
-- A: $320-20=300\ \mathrm{ms}$; C: $1360-1060=300\ \mathrm{ms}$; D: $1800-1500=300\ \mathrm{ms}$. B's $1100-500=600\ \mathrm{ms}$ elapsed duration is excluded with its failure.
-- The successful list is $[300,300,300]\ \mathrm{ms}$, so its middle value is $300\ \mathrm{ms}$.
-- $t_{\mathrm{wall}}=1800\ \mathrm{ms}=1.8\ \mathrm{s}$.
-- $\mathrm{throughput}=3÷1.8=1.666\ldots\approx1.67\ \mathrm{requests/s}$.
-- B’s failure adds no numerator and no latency sample. It does not reset or shorten the wall clock.
+- A: $320-20=300\ \mathrm{ms}$; C: $1360-1060=300\ \mathrm{ms}$; D: $1800-1500=300\ \mathrm{ms}$. Each value enters the list only when that request completes.
+- B's terminal timestamp is 1,100 ms, not 600 ms. Its $1100-500=600\ \mathrm{ms}$ is elapsed time before failure, so it supplies no E2E sample.
+- After D completes, the successful list is $[300,300,300]\ \mathrm{ms}$ and its middle value is $300\ \mathrm{ms}$.
+- Next, $t_{\mathrm{wall}}=1800\ \mathrm{ms}=1.8\ \mathrm{s}$. Finally, $\mathrm{throughput}=3÷1.8=1.666\ldots\approx1.67\ \mathrm{requests/s}$. B adds no numerator and no latency sample, but its place in the four-request total and the full wall clock remain.
 
 ### Implementation boundary
 

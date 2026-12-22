@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-22 · ML-261：Ch.38 Step 5 的失败事件与指标顺序
+
+- **起点与范围**：起点 HEAD＝`9f9df3a1d5`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-261**，只改 Ch.38 Step 5 与 Step 4→5→6 接缝、对应双语 deep／prose、生成 transcript、定向审计、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-261 留待固定复审。
+- **失败先于排除**：相位 0 从 A 已成功、B 在 500 ms 启动后等待、C／D 未启动开始。C 在 1,060 ms 启动；B 经过 **600 ms**，在 **1,100 ms** 变成 `failed · terminal`，不再进入延迟样本，但成功数／总数保留四个请求。`terminal` 在舞台上解释为不再有事件。
+- **完成后再算指标**：C 在 1,360 ms 完成，样本由 `[300]` 变为 `[300,300]`；D 在 1,500 ms 启动、1,800 ms 完成，样本变为 `[300,300,300]`。随后依次出现 median（**middle value／中间值**）300 ms、wall 1,800 ms、throughput `3 ÷ 1.8 = 1.67 requests/s`。全部既有数值保持不变，Step 6 继续沿用同一实际启动、发送延迟、3/4 和 wall 记录。
+- **独立终审与冷读**：general reviewer 初审 **10/12、22/24、2 内容洞＋2 中间显示洞 NO-GO**，指出英文 600 ms 含义、wall 先于 median、median 缺白话和英文 deep 分母不清。逐项修复后，同一 reviewer 终审 **Step 5 与 Step 4→5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。R1 为「B 经过 600 ms 失败，所以只用 A、C、D 的 300 ms；四个请求成功三个，整段仍用 1,800 ms」。这是文本与既有证据冷读，真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml261-audit/report.json` 为 **12 entries、92 stage states（含 2 reduced）、78/78 机制转变、`failures=[]`**。覆盖英中桌面、英文 390、中文 360／390／430、direct／previous、全部关键相位和 reduced-motion；direct 覆盖 0–8，previous 覆盖 0、2、5、6、7、8，并逐相核对 START／END／OUTCOME／E2E、样本增长、指标顺序、ARIA、文字几何和首屏。最低可见 SVG 字 **10.760416666666666 CSS px**，手机 controls 最大底边 **837.546875 < 844**。`.bot/out/ml38-audit/ml38-audit-deep-s5.json` 为 **8 个双语抽屉状态、`failures=[]`**，覆盖英中四宽度、焦点、KaTeX 和表格容量。
+- **硬门**：最终 `ready:false` 树上 build **150 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `2e63af219c60ae4d01cdc44fdcc1c41820e3b010648e9c211f2832e56e4fc4ce`；Step 5 readability **0**；英中目标步三宽 mobile 均 **no layout breaks**；ML `deep-check 38` **ok（6 steps）**；`zh-check` **all clear**；`git diff --check` 通过。roster 检查临时置 `ready:true`，已恢复 `ready:false`，transcript 索引未保留临时行。
+- **提交**：教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Sequence failed benchmark outcomes`。
+- **证据边界与剩余**：代表图 `.bot/out/ml261-audit/s5-zh-390-direct-p8.png`，同目录保留 p0、p2、p5、p6、p7、p8 及英中各入口图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针；reviewer 只以 stdout OCR 佐证部分英文文本。真实儿童冷读、固定外部实现的本次复核、真实 benchmark／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout 且目标损坏，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction／review 取最老合格项，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:5004/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=5`；检查使用本树 5004 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5004`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5（ML-261） | B 经过 600 ms 失败，所以只用 A、C、D 的 300 ms；四个请求成功三个，整段仍用 1,800 ms。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5→6 | 先看实际启动，再按完成和失败形成记录，最后把同一批记录交给客户端设置回顾。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-261 作者修复，Ch.38 Step 5 先让 B 在 1,100 ms 失败，再排除其样本，并按 median→wall→throughput 展开。
+general reviewer 终审本步及 Step 4→5→6 scoped GO：12/12、24/24，三类洞均 0。
+build 150 页，transcript 双跑同 SHA；92 舞台状态、78/78 机制转变和 8 抽屉状态全过。
+截图 `.bot/out/ml261-audit/s5-zh-390-direct-p8.png`；PNG 目检、真实儿童冷读和真实 benchmark／GPU 未执行。
+本地页 `http://localhost:5004/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-22 · ML-260：Ch.30 Step 7 的原地拆分与逐组交接
 
 - **起点与范围**：起点 HEAD＝`8d04ddfb9b`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-260**，只改 Ch.30 Step 7、Step 6→7→8 接缝、Step 6 手机布局、对应双语 deep／prose、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-260 留待固定复审。

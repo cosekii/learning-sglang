@@ -9,6 +9,7 @@
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const ms = (value: number) => value.toLocaleString('en-US');
   type Localized = { en: string; zh: string };
   const L = (en: string, zh: string): Localized => ({ en, zh });
   type StepSpec = {
@@ -85,14 +86,19 @@
     captionZh: '三个成功请求进入延迟统计。B 失败后，计时仍继续。',
     title: 'Failures leave the latency list, not the clock', titleZh: '失败不进入延迟列表，但仍占墙钟时间',
     mobileTitle: '3 / 4 succeeded', mobileTitleZh: '4 个请求，3 个成功',
-    subtitle: L('same trace as Step 4 · B fails at 1,100 ms', '与第 4 步相同的 trace · B 在 1,100 ms 失败'),
+    subtitle: L('same trace as Step 4 · outcomes in time order', '与第 4 步相同的 trace · 按时间顺序得出结果'),
     footnote: L('failure ≠ 0, null or ∞ latency', '失败 ≠ 0、null 或 ∞ 延迟'),
     note: L('Throughput divides successful work by the full wall time.', '吞吐量用成功完成量除以整段墙钟时间。'),
     desktopH: 600, phoneH: 640,
     actions: [
-      L(`B fails at ${BENCH_TRACE_END_MS[1]} ms and has no latency sample.`, `B 在 ${BENCH_TRACE_END_MS[1]} ms 失败，没有延迟样本。`),
-      L(`Only ${BENCH_TRACE_SUCCESS_COUNT} of ${BENCH_TRACE_TOTAL_COUNT} requests succeeded; one failed.`, `${BENCH_TRACE_TOTAL_COUNT} 个请求只有 ${BENCH_TRACE_SUCCESS_COUNT} 个成功，1 个失败。`),
-      L(`The successful latencies have median ${BENCH_TRACE_MEDIAN_MS} ms.`, `成功请求的延迟中位数是 ${BENCH_TRACE_MEDIAN_MS} ms。`),
+      L('At 500 ms, A succeeded; B is waiting.', '500 ms 时 A 已成功；B 仍在等待。'),
+      L(`C starts at ${ms(BENCH_TRACE_ACTUAL_MS[2])} ms; B still waits.`, `C 在 ${ms(BENCH_TRACE_ACTUAL_MS[2])} ms 启动；B 仍在等待。`),
+      L(`${BENCH_TRACE_E2E_MS[1]} ms elapsed · B fails at ${ms(BENCH_TRACE_END_MS[1])} ms · no more events`, `B 在 ${ms(BENCH_TRACE_END_MS[1])} ms 失败，历时 ${BENCH_TRACE_E2E_MS[1]} ms；终结后不再有事件。`),
+      L(`C ends at ${ms(BENCH_TRACE_END_MS[2])} ms · two 300 ms samples`, `C 在 ${ms(BENCH_TRACE_END_MS[2])} ms 完成；A、C 各给一个 300 ms 样本。`),
+      L(`D starts at ${ms(BENCH_TRACE_ACTUAL_MS[3])} ms; other outcomes stay.`, `D 在 ${ms(BENCH_TRACE_ACTUAL_MS[3])} ms 启动；其他结果不变。`),
+      L(`D ends at ${ms(BENCH_TRACE_END_MS[3])} ms · three 300 ms samples`, `D 在 ${ms(BENCH_TRACE_END_MS[3])} ms 完成；三个成功请求形成 E2E 列表。`),
+      L(`Median = middle value · [300, 300, 300] → ${BENCH_TRACE_MEDIAN_MS} ms`, `中位数 = 中间值 · [300, 300, 300] → ${BENCH_TRACE_MEDIAN_MS} ms`),
+      L(`Wall time is ${ms(BENCH_TRACE_DURATION_MS)} ms; B did not stop the clock.`, `整段墙钟是 ${ms(BENCH_TRACE_DURATION_MS)} ms；B 没有让计时停止。`),
       L(`Throughput is ${BENCH_TRACE_SUCCESS_COUNT} ÷ 1.8 s = ${BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s.`, `吞吐量是 ${BENCH_TRACE_SUCCESS_COUNT} ÷ 1.8 s = ${BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s。`),
     ],
   }, {
@@ -179,6 +185,16 @@
   const inFlightCounts = [2, 2, 1, 0];
   const openVisible = $derived(BENCH_REQUEST_IDS.map((_, i) => phase >= i + 1));
   const openActiveCounts = [0, 1, 1, 2, 1];
+  const TRACE_START_PHASE = [0, 0, 1, 4];
+  const TRACE_END_PHASE = [0, 2, 3, 5];
+  const traceRow = (i: number, p: number) => ({
+    started: p >= TRACE_START_PHASE[i],
+    ended: p >= TRACE_END_PHASE[i],
+    success: BENCH_TRACE_SUCCESS[i],
+  });
+  const traceSamples = $derived(BENCH_TRACE_E2E_MS.filter((_, i) => BENCH_TRACE_SUCCESS[i] && phase >= TRACE_END_PHASE[i]));
+  const traceSuccessCount = $derived(BENCH_TRACE_SUCCESS.filter((success, i) => success && phase >= TRACE_END_PHASE[i]).length);
+  const traceFailureCount = $derived(BENCH_TRACE_SUCCESS.filter((success, i) => !success && phase >= TRACE_END_PHASE[i]).length);
 </script>
 
 <figure class="viz" data-animation-step={animationStep} data-animation-phase={animationPhase} data-animation-final-phase={animationFinalPhase}>
@@ -186,7 +202,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 14 : 20} y="56" class="label">{step === 4 ? (phone ? t('E2E = END − START · B fails at 1,100 ms', 'E2E = 完成 − 启动 · B 在 1,100 ms 失败') : t('E2E = END − START · same trace as Step 4 · B fails at 1,100 ms', 'E2E = 完成 − 启动 · 与第 4 步相同 · B 在 1,100 ms 失败')) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
+      <text x={phone ? 14 : 20} y="56" class="label">{step === 4 ? (phone ? t('E2E = END − START · in time order', 'E2E = 完成 − 启动 · 按时间顺序') : t('E2E = END − START · same trace as Step 4 · in time order', 'E2E = 完成 − 启动 · 与第 4 步相同 · 按时间顺序')) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}
       {#each kinds as kind, panelIndex}
@@ -295,25 +311,28 @@
           <text x="34" y="98" class="boxtitle">REQ</text>
           <text x="78" y="98" text-anchor="middle" class="boxtitle">{t('START', '启动')}</text>
           <text x="132" y="98" text-anchor="middle" class="boxtitle">END</text>
-          <text x="196" y="98" text-anchor="middle" class="boxtitle">{t('OUTCOME', '结果')}</text>
+          <text x="186" y="98" text-anchor="middle" class="boxtitle">{t('OUTCOME', '结果')}</text>
           <text x="260" y="98" text-anchor="middle" class="boxtitle">E2E</text>
           {#each BENCH_REQUEST_IDS as id, i}
             {@const y = 108 + i * 17}
-            {@const success = BENCH_TRACE_SUCCESS[i]}
-            <rect x="25" y={y} width="250" height="17" rx="4" fill={success ? 'var(--bg)' : 'var(--eos-soft)'} stroke={success ? 'var(--line)' : 'var(--eos)'} />
-            <text x="34" y={y + 12} class="mono">{id}</text>
-            <text x="78" y={y + 12} text-anchor="middle" class="mono">{BENCH_TRACE_ACTUAL_MS[i]}</text>
-            <text data-end={id} x="132" y={y + 12} text-anchor="middle" class="mono">{BENCH_TRACE_END_MS[i]}</text>
-            <text x="196" y={y + 12} text-anchor="middle" class={success ? 'ontime' : 'failure'}>{success ? t('success', '成功') : t('failed', '失败')}</text>
-            <text data-e2e={success ? id : undefined} x="260" y={y + 12} text-anchor="middle" class="mono">{success ? BENCH_TRACE_E2E_MS[i] : t('no sample', '无样本')}</text>
+            {@const row = traceRow(i, phase)}
+            <g data-request-row={id} data-started={row.started} data-terminal={row.ended}>
+              <rect x="25" y={y} width="250" height="17" rx="4"
+                fill={row.ended ? (row.success ? 'var(--accent-soft)' : 'var(--eos-soft)') : row.started ? 'var(--gen-soft)' : 'var(--bg)'}
+                stroke={row.ended ? (row.success ? 'var(--accent)' : 'var(--eos)') : row.started ? 'var(--gen)' : 'var(--line)'}
+                stroke-dasharray={row.started ? undefined : '4 3'} />
+              <text x="34" y={y + 12} class="mono">{id}</text>
+              <text data-start={id} x="78" y={y + 12} text-anchor="middle" class="mono">{row.started ? BENCH_TRACE_ACTUAL_MS[i] : '—'}</text>
+              <text data-end={id} x="132" y={y + 12} text-anchor="middle" class="mono">{row.ended ? BENCH_TRACE_END_MS[i] : '—'}</text>
+              <text data-outcome={id} x="186" y={y + 12} text-anchor="middle" class={row.ended ? (row.success ? 'ontime' : 'failure') : row.started ? 'late' : 'small'}>{!row.started ? t('not sent', '未启动') : !row.ended ? t('waiting', '等待') : row.success ? t('success', '成功') : t('failed · terminal', '失败 · 终结')}</text>
+              <text data-e2e={id} x="260" y={y + 12} text-anchor="middle" class="mono">{row.ended ? (row.success ? BENCH_TRACE_E2E_MS[i] : t('no sample', '无样本')) : '—'}</text>
+            </g>
           {/each}
-          {#if phase >= 1}
-            <text x="150" y="190" text-anchor="middle" class="total" data-metric="outcomes">{BENCH_TRACE_SUCCESS_COUNT} / {BENCH_TRACE_TOTAL_COUNT} {t('succeeded', '成功')} · {BENCH_TRACE_FAILURE_COUNT} {t('failed', '失败')}</text>
-            <text x="150" y="213" text-anchor="middle" class="formula" data-metric={phase >= 2 ? 'median' : 'samples'}>E2E [{BENCH_TRACE_LATENCY_SAMPLES.join(',')}] ms{phase >= 2 ? ` · median ${BENCH_TRACE_MEDIAN_MS} ms` : ''}</text>
-            <text x="150" y="232" text-anchor="middle" class="small">{t('B is excluded, not counted as 0, null or ∞.', 'B 被排除，不记成 0、null 或 ∞。')}</text>
-          {/if}
-          {#if phase >= 3}
-            <text x="150" y="254" text-anchor="middle" class="formula" data-metric="throughput">{BENCH_TRACE_SUCCESS_COUNT} ÷ ({BENCH_TRACE_DURATION_MS} ms ÷ 1000) = {BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s</text>
+          <text x="150" y="190" text-anchor="middle" class="total" data-metric="outcomes">{phase < 5 ? t('so far · ', '目前 · ') : ''}{traceSuccessCount} / {BENCH_TRACE_TOTAL_COUNT} {t('succeeded', '成功')} · {traceFailureCount} {t('failed', '失败')}{phase >= 7 ? t(` · wall = ${ms(BENCH_TRACE_DURATION_MS)} ms`, ` · 墙钟 = ${ms(BENCH_TRACE_DURATION_MS)} ms`) : ''}</text>
+          <text x="150" y="213" text-anchor="middle" class="formula" data-metric="samples">E2E [{traceSamples.join(',')}] ms</text>
+          <text x="150" y="232" text-anchor="middle" class="small">{phase >= 2 ? t('B is excluded, not counted as 0, null or ∞.', 'B 被排除，不记成 0、null 或 ∞。') : t('Only completed successes enter the E2E list.', '只有成功完成的请求进入 E2E 列表。')}</text>
+          {#if phase >= 6}
+            <text x="150" y="254" text-anchor="middle" class="formula" data-metric="median">{t(`median (middle value) = ${BENCH_TRACE_MEDIAN_MS} ms`, `median（中间值）= ${BENCH_TRACE_MEDIAN_MS} ms`)}</text>
           {/if}
         {:else}
         {@const actualX = W * 0.23}
@@ -328,23 +347,26 @@
         <text x={sampleX} y="139" text-anchor="middle" class="boxtitle">E2E</text>
         {#each BENCH_REQUEST_IDS as id, i}
           {@const y = 150 + i * 43}
-          {@const success = BENCH_TRACE_SUCCESS[i]}
-          <rect x="30" y={y} width={W - 60} height="37" rx="6" fill={success ? 'var(--bg)' : 'var(--eos-soft)'} stroke={success ? 'var(--line)' : 'var(--eos)'} />
-          <text x="42" y={y + 25} class="mono">{id}</text>
-          <text x={actualX} y={y + 25} text-anchor="middle" class="mono">{BENCH_TRACE_ACTUAL_MS[i]}</text>
-          <text data-end={id} x={endX} y={y + 25} text-anchor="middle" class="mono">{BENCH_TRACE_END_MS[i]}</text>
-          <text x={outcomeX} y={y + 25} text-anchor="middle" class={success ? 'ontime' : 'failure'}>{success ? t('success', '成功') : t('failed', '失败')}</text>
-          <text data-e2e={success ? id : undefined} x={sampleX} y={y + 25} text-anchor="middle" class="mono">{success ? BENCH_TRACE_E2E_MS[i] : t('no sample', '无样本')}</text>
+          {@const row = traceRow(i, phase)}
+          <g data-request-row={id} data-started={row.started} data-terminal={row.ended}>
+            <rect x="30" y={y} width={W - 60} height="37" rx="6"
+              fill={row.ended ? (row.success ? 'var(--accent-soft)' : 'var(--eos-soft)') : row.started ? 'var(--gen-soft)' : 'var(--bg)'}
+              stroke={row.ended ? (row.success ? 'var(--accent)' : 'var(--eos)') : row.started ? 'var(--gen)' : 'var(--line)'}
+              stroke-dasharray={row.started ? undefined : '4 3'} />
+            <text x="42" y={y + 25} class="mono">{id}</text>
+            <text data-start={id} x={actualX} y={y + 25} text-anchor="middle" class="mono">{row.started ? BENCH_TRACE_ACTUAL_MS[i] : '—'}</text>
+            <text data-end={id} x={endX} y={y + 25} text-anchor="middle" class="mono">{row.ended ? BENCH_TRACE_END_MS[i] : '—'}</text>
+            <text data-outcome={id} x={outcomeX} y={y + 25} text-anchor="middle" class={row.ended ? (row.success ? 'ontime' : 'failure') : row.started ? 'late' : 'small'}>{!row.started ? t('not sent', '未启动') : !row.ended ? t('waiting', '等待') : row.success ? t('success', '成功') : t('failed · terminal', '失败 · 终结')}</text>
+            <text data-e2e={id} x={sampleX} y={y + 25} text-anchor="middle" class="mono">{row.ended ? (row.success ? BENCH_TRACE_E2E_MS[i] : t('no sample', '无样本')) : '—'}</text>
+          </g>
         {/each}
-        {#if phase >= 1}
-          <text x={W / 2} y="365" text-anchor="middle" class="total" data-metric="outcomes">{BENCH_TRACE_SUCCESS_COUNT} / {BENCH_TRACE_TOTAL_COUNT} {t('succeeded', '成功')} · {BENCH_TRACE_FAILURE_COUNT} {t('failed', '失败')}</text>
-          <text x={W / 2} y="397" text-anchor="middle" class="formula" data-metric="samples">E2E = [{BENCH_TRACE_LATENCY_SAMPLES.join(', ')}] ms</text>
-          <text x={W / 2} y="425" text-anchor="middle" class="small">{t('B is excluded, not counted as 0, null or ∞.', 'B 被排除，不记成 0、null 或 ∞。')}</text>
+        <text x={W / 2} y="365" text-anchor="middle" class="total" data-metric="outcomes">{phase < 5 ? t('so far · ', '目前 · ') : ''}{traceSuccessCount} / {BENCH_TRACE_TOTAL_COUNT} {t('succeeded', '成功')} · {traceFailureCount} {t('failed', '失败')}</text>
+        <text x={W / 2} y="397" text-anchor="middle" class="formula" data-metric="samples">E2E = [{traceSamples.join(', ')}] ms</text>
+        <text x={W / 2} y="425" text-anchor="middle" class="small">{phase >= 2 ? t('B is excluded, not counted as 0, null or ∞.', 'B 被排除，不记成 0、null 或 ∞。') : t('Only completed successes enter the E2E list.', '只有成功完成的请求进入 E2E 列表。')}</text>
+        {#if phase >= 6}
+          <text x={W / 2} y="460" text-anchor="middle" class="formula" data-metric={phase >= 7 ? 'wall' : 'median'}>{phase >= 7 ? t(`median (middle value) = ${BENCH_TRACE_MEDIAN_MS} ms · wall = ${ms(BENCH_TRACE_DURATION_MS)} ms`, `median（中间值）= ${BENCH_TRACE_MEDIAN_MS} ms · 墙钟 = ${ms(BENCH_TRACE_DURATION_MS)} ms`) : t(`median (middle value) = ${BENCH_TRACE_MEDIAN_MS} ms`, `median（中间值）= ${BENCH_TRACE_MEDIAN_MS} ms`)}</text>
         {/if}
-        {#if phase >= 2}
-          <text x={W / 2} y="460" text-anchor="middle" class="formula" data-metric="median">median = {BENCH_TRACE_MEDIAN_MS} ms</text>
-        {/if}
-        {#if phase >= 3}
+        {#if phase >= 8}
           <rect x="20" y="482" width={W - 40} height="62" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={W / 2} y="508" text-anchor="middle" class="formula" data-metric="throughput">{BENCH_TRACE_SUCCESS_COUNT} ÷ ({BENCH_TRACE_DURATION_MS} ms ÷ 1000) = {BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s</text>
           <text x={W / 2} y="532" text-anchor="middle" class="small">{t('the full 1,800 ms stays in the denominator', '分母保留完整的 1,800 ms')}</text>
@@ -426,9 +448,10 @@
         {/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note"
+        data-metric={step === 4 && phone && phase >= 8 ? 'throughput' : undefined}
         data-review-check={step === 5 && phone && phase >= 3 ? 'true' : undefined}
         data-visible={step === 5 && phone && phase >= 3 ? 'true' : undefined}>
-        {step === 4 && phone ? t('the full 1,800 ms stays in the denominator', '分母保留完整的 1,800 ms') : step === 5 && phone && phase >= 3 ? t('Cap + trace can combine · no server-speed test', 'cap 可与 trace 同用；未测服务器。') : t(cur.note.en, cur.note.zh)}
+        {step === 4 && phone && phase >= 8 ? `${BENCH_TRACE_SUCCESS_COUNT} ÷ (${BENCH_TRACE_DURATION_MS} ms ÷ 1000) = ${BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s` : step === 4 && phone && phase >= 7 ? t('the full 1,800 ms stays in the denominator', '分母保留完整的 1,800 ms') : step === 5 && phone && phase >= 3 ? t('Cap + trace can combine · no server-speed test', 'cap 可与 trace 同用；未测服务器。') : t(cur.note.en, cur.note.zh)}
       </text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
@@ -459,6 +482,6 @@
     .label, .small, .note { font-size: 11px; }
     .action { font-size: 11px; }
     .boxtitle, .total { font-size: 11px; }
-    .mono { font-size: 10px; }
+    .mono, .failure { font-size: 10px; }
   }
 </style>

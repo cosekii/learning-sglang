@@ -1,5 +1,19 @@
 # 第 38 章评分卡 · 协调固定复审
 
+## 2026-12-22 · lane k2 作者材料 · ML-261 Step 5 事件顺序 scoped GO
+
+**只评 Step 5 与 Step 4→5→6 的作者修复范围，不转成协调 verdict，ML-261 留待固定复审；Ch.38 保持 `ready:false`。** 同一 general reviewer 初审为 **10/12、22/24、2 内容洞＋2 中间显示洞 NO-GO**，修正 600 ms 的英文解释、median→wall→throughput 顺序、median 白话和英文 deep 的两类分母后，终审如下。
+
+| 范围 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 | 结论 |
+|---|---|---:|---:|---:|---:|---:|---|
+| Step 5 | B 经过 600 ms 失败，所以只用 A、C、D 的 300 ms；四个请求成功三个，整段仍用 1,800 ms。 | 12 | 24 | 0 | 0 | 0 | scoped GO |
+| Step 4→5→6 | 先看实际启动，再按完成和失败形成记录，最后把同一批记录交给客户端设置回顾。 | 12 | 24 | 0 | 0 | 0 | scoped GO |
+
+- 相位依次是 A 已成功／B 等待、C 启动、B 在 1,100 ms 失败且历时 600 ms、C 完成、D 启动、D 完成、median（中间值）、wall、throughput。样本依次为 `[300]`、`[300,300]`、`[300,300,300]`；最终 median **300 ms**、wall **1,800 ms**、throughput **1.67 requests/s** 不变。
+- `.bot/out/ml261-audit/report.json` 为 **12 entries、92 stage states（含 2 reduced）、78/78 机制转变、`failures=[]`**。direct 覆盖相位 0–8，previous 覆盖 0、2、5、6、7、8；最低可见 SVG 字 **10.760416666666666 CSS px**，手机 controls 最大底边 **837.546875 < 844**。
+- 最终 build **150 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `2e63af219c60ae4d01cdc44fdcc1c41820e3b010648e9c211f2832e56e4fc4ce`；Step 5 readability **0**；英中目标步三宽 mobile 均 **no layout breaks**；deep-check **ok（6 steps）**；八组双语抽屉状态 `failures=[]`；zh-check **all clear**；`git diff --check` 通过。
+- 代表图 `.bot/out/ml261-audit/s5-zh-390-direct-p8.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、固定外部实现的本次复核、真实 benchmark／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-14 · `5d333c45` · Step 5 的 ML-176 回归 scoped GO
 
 **只评 Step 5 的请求结束时刻、E2E 样本和中位数修复，ML-176 关闭；不扩成其他步或全章 verdict。** 本范围易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

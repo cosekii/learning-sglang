@@ -10,6 +10,7 @@ const browser = await launch({ port: 0 });
 const failures = [];
 const states = [];
 const entries = new Set();
+const finalTexts = new Map();
 let mechanismTransitions = 0;
 let mechanismChecks = 0;
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -60,8 +61,10 @@ const probe = `(() => {
     pageOverflow: document.documentElement.scrollWidth - innerWidth,
     minFont, overlap, outside, overlapPairs,
     texts: texts.map((el) => el.textContent).join('|'),
-    e2eCells: [...svg.querySelectorAll('[data-e2e]')].filter(visible).map((el) => ({ id: el.dataset.e2e, value: el.textContent })),
+    startCells: [...svg.querySelectorAll('[data-start]')].filter(visible).map((el) => ({ id: el.dataset.start, value: el.textContent })),
     endCells: [...svg.querySelectorAll('[data-end]')].filter(visible).map((el) => ({ id: el.dataset.end, value: el.textContent })),
+    outcomeCells: [...svg.querySelectorAll('[data-outcome]')].filter(visible).map((el) => ({ id: el.dataset.outcome, value: el.textContent })),
+    e2eCells: [...svg.querySelectorAll('[data-e2e]')].filter(visible).map((el) => ({ id: el.dataset.e2e, value: el.textContent })),
   };
 })()`;
 
@@ -74,27 +77,68 @@ async function waitFor(page, expression, timeout = 18000) {
   throw new Error(`Timed out: ${expression}`);
 }
 
+const ids = ['A', 'B', 'C', 'D'];
+const actualStarts = [20, 500, 1060, 1500];
+const terminalTimes = [320, 1100, 1360, 1800];
+const startPhases = [0, 0, 1, 4];
+const terminalPhases = [0, 2, 3, 5];
+const succeeded = [true, false, true, true];
+
+function expectedCells(wanted, lang, field) {
+  return ids.map((id, i) => {
+    const started = wanted >= startPhases[i];
+    const terminal = wanted >= terminalPhases[i];
+    let value = '—';
+    if (field === 'start' && started) value = `${actualStarts[i]}`;
+    if (field === 'end' && terminal) value = `${terminalTimes[i]}`;
+    if (field === 'outcome') {
+      if (!started) value = lang === 'zh' ? '未启动' : 'not sent';
+      else if (!terminal) value = lang === 'zh' ? '等待' : 'waiting';
+      else if (succeeded[i]) value = lang === 'zh' ? '成功' : 'success';
+      else value = lang === 'zh' ? '失败 · 终结' : 'failed · terminal';
+    }
+    if (field === 'e2e' && terminal) value = succeeded[i] ? '300' : lang === 'zh' ? '无样本' : 'no sample';
+    return { id, value };
+  });
+}
+
 function checkStage(state, wanted, combo, name) {
   check(state.step === 5 && state.counter === '05/06', `${name} p${wanted}: wrong step ${state.step} ${state.counter}`);
   check(state.phase === wanted, `${name}: wrong phase ${state.phase}, wanted ${wanted}`);
+  check(state.finalPhase === 8, `${name} p${wanted}: final phase ${state.finalPhase}, wanted 8`);
   check(state.language === combo.lang && state.aria === state.caption, `${name} p${wanted}: language or ARIA mismatch`);
   check(!state.captionClipped && state.pageOverflow <= 1, `${name} p${wanted}: caption or page overflow`);
   check(state.minFont >= 10, `${name} p${wanted}: font ${state.minFont}`);
   check(state.overlap === 0 && state.outside === 0, `${name} p${wanted}: overlap=${state.overlap} outside=${state.outside} ${state.overlapPairs.join(',')}`);
   if (combo.tab.mobile) check(state.controlsBottom > 0 && state.controlsBottom <= 844, `${name} p${wanted}: controls bottom ${state.controlsBottom}`);
   check(state.texts.includes(combo.lang === 'zh' ? 'E2E = 完成 − 启动' : 'E2E = END − START'), `${name} p${wanted}: E2E definition missing`);
-  check(JSON.stringify(state.endCells) === JSON.stringify([{ id: 'A', value: '320' }, { id: 'B', value: '1100' }, { id: 'C', value: '1360' }, { id: 'D', value: '1800' }]), `${name} p${wanted}: wrong END cells ${JSON.stringify(state.endCells)}`);
-  if (wanted === 0) check(state.texts.includes(combo.lang === 'zh' ? 'B 在 1,100 ms 失败' : 'B fails at 1,100 ms'), `${name} p0: failure premise missing`);
-  if (wanted >= 1) {
-    check(state.texts.includes('3 / 4') && state.texts.includes(combo.lang === 'zh' ? '成功' : 'succeeded'), `${name} p${wanted}: success count missing`);
-    check(state.texts.includes(combo.tab.mobile ? 'E2E [300,300,300] ms' : 'E2E = [300, 300, 300] ms'), `${name} p${wanted}: wrong latency samples`);
-    check(state.texts.includes(combo.lang === 'zh' ? 'B 被排除，不记成 0、null 或 ∞' : 'B is excluded, not counted as 0, null or ∞'), `${name} p${wanted}: B exclusion missing`);
-    check(JSON.stringify(state.e2eCells) === JSON.stringify([{ id: 'A', value: '300' }, { id: 'C', value: '300' }, { id: 'D', value: '300' }]), `${name} p${wanted}: wrong per-request E2E cells ${JSON.stringify(state.e2eCells)}`);
+  for (const field of ['start', 'end', 'outcome', 'e2e']) {
+    const actual = state[`${field}Cells`];
+    const expected = expectedCells(wanted, combo.lang, field);
+    check(JSON.stringify(actual) === JSON.stringify(expected), `${name} p${wanted}: wrong ${field} cells ${JSON.stringify(actual)}, wanted ${JSON.stringify(expected)}`);
   }
-  if (wanted >= 2) check(state.texts.includes(combo.tab.mobile ? 'median 300 ms' : 'median = 300 ms'), `${name} p${wanted}: wrong median`);
-  if (wanted >= 3) {
-    check(state.texts.includes('3 ÷ (1800 ms ÷ 1000) = 1.67 requests/s'), `${name} p3: throughput changed`);
-    check(state.texts.includes(combo.lang === 'zh' ? '分母保留完整的 1,800 ms' : 'the full 1,800 ms stays in the denominator'), `${name} p3: wall time changed`);
+  const successCount = 1 + (wanted >= 3 ? 1 : 0) + (wanted >= 5 ? 1 : 0);
+  const sampleValues = wanted >= 5 ? [300, 300, 300] : wanted >= 3 ? [300, 300] : [300];
+  const sampleText = combo.tab.mobile ? `E2E [${sampleValues.join(',')}] ms` : `E2E = [${sampleValues.join(', ')}] ms`;
+  check(state.texts.includes(`${successCount} / 4`), `${name} p${wanted}: success/total should be ${successCount}/4`);
+  check(state.texts.includes(sampleText), `${name} p${wanted}: missing ${sampleText}`);
+  if (wanted < 2) {
+    check(!state.texts.includes(combo.lang === 'zh' ? '失败 · 终结' : 'failed · terminal'), `${name} p${wanted}: B failed before 1,100 ms`);
+  } else {
+    check(state.texts.includes(combo.lang === 'zh' ? 'B 被排除，不记成 0、null 或 ∞' : 'B is excluded, not counted as 0, null or ∞'), `${name} p${wanted}: B exclusion missing`);
+  }
+  if (wanted === 2) {
+    check(state.texts.includes(combo.lang === 'zh' ? '历时 600 ms' : '600 ms elapsed') && state.texts.includes('1,100 ms'), `${name} p2: failure timestamp or elapsed time missing`);
+    check(state.texts.includes(combo.lang === 'zh' ? '不再有事件' : 'no more events'), `${name} p2: terminal not explained`);
+  }
+  check(wanted >= 7 || !state.texts.includes(combo.lang === 'zh' ? '墙钟 = 1,800 ms' : 'wall = 1,800 ms'), `${name} p${wanted}: wall time revealed before the median`);
+  check(wanted >= 6 || !state.texts.includes('median'), `${name} p${wanted}: median revealed before all successes complete`);
+  check(wanted >= 8 || !state.texts.includes('1.67 requests/s'), `${name} p${wanted}: throughput revealed before wall time`);
+  if (wanted >= 6) check(state.texts.includes(combo.lang === 'zh' ? '中间值' : 'middle value') && state.texts.includes('300 ms'), `${name} p${wanted}: median or middle-value explanation missing`);
+  if (wanted >= 7) check(state.texts.includes(combo.lang === 'zh' ? '墙钟 = 1,800 ms' : 'wall = 1,800 ms'), `${name} p${wanted}: wall time missing after the median`);
+  if (wanted >= 8) {
+    check(state.texts.includes('3 ÷ (1800 ms ÷ 1000) = 1.67 requests/s'), `${name} p8: throughput changed`);
+    if (!combo.tab.mobile) check(state.texts.includes(combo.lang === 'zh' ? '分母保留完整的 1,800 ms' : 'the full 1,800 ms stays in the denominator'), `${name} p8: wall time changed`);
   }
 }
 
@@ -119,9 +163,8 @@ try {
       await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${entry === 'direct' ? 4 : 3}'`);
       if (entry === 'previous') await page.press('ArrowRight');
       await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '4'`);
-      const wantedPhases = entry === 'direct' ? [0, 1, 2, 3] : [0, 3];
+      const wantedPhases = entry === 'direct' ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 2, 5, 6, 7, 8];
       const signatures = [];
-      let finalText = '';
       for (const wanted of wantedPhases) {
         await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${wanted}'`);
         await sleep(350);
@@ -129,10 +172,11 @@ try {
         states.push({ name, entry, ...state });
         checkStage(state, wanted, combo, name);
         signatures.push([state.texts, ...state.e2eCells.map((cell) => `${cell.id}:${cell.value}`)].join('|'));
-        if (wanted === 3) {
-          if (finalText && finalText !== state.texts) check(false, `${name}: direct and previous final states differ`);
-          finalText = state.texts;
-          writeFileSync(join(out, `${name}-p3.png`), await page.screenshot());
+        if ([0, 2, 5, 6, 7, 8].includes(wanted)) writeFileSync(join(out, `${name}-p${wanted}.png`), await page.screenshot());
+        if (wanted === 8) {
+          const finalKey = `s5-${combo.name}`;
+          if (finalTexts.has(finalKey)) check(finalTexts.get(finalKey) === state.texts, `${name}: direct and previous final states differ`);
+          finalTexts.set(finalKey, state.texts);
         }
       }
       for (let i = 1; i < signatures.length; i++) {
@@ -151,14 +195,14 @@ try {
     await page.goto(base);
     await page.evaluate(`localStorage.setItem('lang', '${combo.lang}'); localStorage.setItem('deep', '0')`);
     await page.goto(`${chapter}?step=5`);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '3'`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '8'`);
     const state = await page.evaluate(probe);
     states.push({ name, entry: 'reduced', ...state });
-    checkStage(state, 3, combo, name);
-    const ordinary = states.find((candidate) => candidate.name === `s5-${combo.name}-direct` && candidate.phase === 3);
+    checkStage(state, 8, combo, name);
+    const ordinary = states.find((candidate) => candidate.name === `s5-${combo.name}-direct` && candidate.phase === 8);
     const withoutLoops = (text = '') => text.replace(/^(loops|循环)\|/, '');
     check(ordinary && withoutLoops(ordinary.texts) === withoutLoops(state.texts), `${name}: reduced final mechanism differs`);
-    writeFileSync(join(out, `${name}-p3.png`), await page.screenshot());
+    writeFileSync(join(out, `${name}-p8.png`), await page.screenshot());
     await page.close();
   }
 } finally {
