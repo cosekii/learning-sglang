@@ -12,6 +12,32 @@
 截图 `.bot/out/ml255-request-audit/s8-zh-390-direct-final-only-p6.png`；PNG 目检、真实儿童冷读和真实服务／GPU 未运行。
 本地页 `http://localhost:4997/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`（server 轮末关闭）。
 
+## lane k1 · 2026-12-21 · Omni Ch.31：MOSS streaming 边界、slot 与逐请求 PCM 全五步
+
+- **起点与范围**：起点 HEAD＝`be0bc4cb7f`，工作树干净。按上一轮 Ch.30 报告写 Ch.31 全五步，并复核 Ch.30 Step 5→Ch.31 Step 1 实际交棒。只新增本章组件、双语 deep、双语 MDX、生成 transcript，并在 `src/omni/numbers.ts` 推导本章常量，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.31 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。协调 finding 新增／关闭 **0／0**。
+- **五步内容**：Step 1 让 R 的首块 override 2 只影响首门槛，首份有序前缀 `[2]` 只消费一次，随后门槛变 10；Step 2 以 R10／S5 组成 `[12,2,5]`，先组批再各消费 5 帧，R 剩 5、S 剩 0；Step 3 用 S 的 done 短尾 `3<5` 只选 S，R 的 10 帧不动；Step 4 引入与 Ch.30 `U=30` 不同的新 `U=8`，两个状态 slot 不足时不做 streaming 调用，释放后没有新输入触发领取，完成时清空 pending 并整段解码 `[8,12]`；Step 5 让 R 的最后 6 帧先排空，随后释放 slot、发结果，R／S／U 分别以 `[2,5,10,6]=23`、`[5,5,3]=13`、`[8]=8` 保留自己的 float32 stereo PCM。明确没有上游重复／缺帧检查器，内部 float32 与 Ch.29 的后续 PCM16 转换不混写。
+- **独立复核与修复**：general reviewer 首轮 NO-GO，指出接缝、`int(2.5)`、Step 2 先消费后组批、`e_S` 类型、U 身份、标题与 pending 终态、slot 释放提前和 PCM 消息顺序八项问题；次轮又指出「21 pending」与后续日程矛盾、Step 2 同时引入两个新词、U 清空后仍写等待、R 清空后仍写等待原因四项问题。逐项修复并补入审计断言后，同一 reviewer 终审 **chapter and handoff scoped GO**：五步及 Ch.30 Step 5→Ch.31 Step 1 各 **12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni31-audit/report-en.json` 为 **35 stage＋20 deep states**，`report-zh.json` 为 **55 stage＋20 deep states**，合计 **90 stage＋40 deep states，failures=[]，M5／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、reduced-motion、双语四宽抽屉和 Ch.30→31 实际章链点击。最低桌面字 **11.000006 CSS px**，最低手机字 **10.760417 CSS px**，手机 controls 最大底边 **842.125 < 844**。探针拒绝先消费后组批、U 清空后残留 pending、R 提前释放及错误等待原因；两种语言的负控均可检出。抽屉检查 KaTeX／表格边界、焦点进入与返回。
+- **硬门**：最终 `ready:false` 树上 build **148 页**；transcript 双跑同 SHA-256 `518612fed3eef9c520f7187bd5a3b1a975079705995183a3bcfe872361e979ec`，**5 steps、0 flags、1,536 词**；五步 readability 均 **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节及中文五步三宽 mobile 均 **no layout breaks**，中文逐步字号门全过；`git diff --check` 通过。transcript 在临时 `ready:true` 时生成，随后恢复 `ready:false`，`transcript/README.md` 未保留索引行。1,536 词低于约 2,000 词警戒线；少讲的是公开测试的实际执行、真实模型／GPU／音质／性能测量和损坏上游输入的恢复，不用补字充数。
+- **证据边界与剩余**：代表图 `.bot/out/omni31-audit/s5-zh-390-direct-p5.png` 与 `.bot/out/omni31-audit/s2-en-1440-direct-p5.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型／GPU／服务器／音频 session、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Ch.31 收束 mossLocal，不虚构下一章问题；下一单元按 direction／review 取最老合格项。
+- **提交**：教程提交 **`b3361b1f04`** 已在 rebase 后推到 origin。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/31-moss-tts-streaming/?step=5`；检查使用本树 4969 preview，轮末已关闭。复看前运行 `npm run build && npx astro preview --background --port 4969`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | R 的前两帧只消费一次，随后门槛变成 10 帧。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2 | R 和 S 各用五个真实帧同批解码，不给 S 补假帧。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3 | S 的最后三帧单独变成声音，R 的十帧继续等待。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4 | 新 U 没有解码 slot，八帧最后一次输出，等待列表清空。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5 | R 的最后六帧先于结果输出，三个请求各收自己的声音。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.30 Step 5→Ch.31 Step 1 | 首份有序前缀只消费一次；全章随后回答各请求怎样保留自己的 PCM。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.31 全五步，讲清首块 override、slot 合批、短尾、slot 不足、最终 drain 和逐请求 PCM。
+general reviewer 终审 chapter and handoff scoped GO：各 12/12、24/24，三类洞均 0。
+build 148 页，transcript 双跑同 SHA，90 stage＋40 deep states、目标检查全过。
+截图 `.bot/out/omni31-audit/s5-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/31-moss-tts-streaming/?step=5`（preview 轮末已关闭）。
+
 ## lane k2 · 2026-12-21 · ML-255：Ch.5 Step 8 的 rid=r0 与 t0 请求记录
 
 - **起点与范围**：起点 HEAD＝`6259bab613`，工作树干净。上一轮已推 `f0e075038d`、`52cbcc9fba`、`ea931247e3`，但尚未留下 ML-255 的复核与完成记录，本轮接续该单元。只改 Ch.5 Step 8、Step 7→8→9 接缝、对应双语 deep／出处和生成 transcript，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-255 留待固定复审。
