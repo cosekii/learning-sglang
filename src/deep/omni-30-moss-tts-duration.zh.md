@@ -131,3 +131,46 @@ $$\Delta_B=N_{D-B}-H=62-50=+12$$
 第 4 步在新的构造运行中去掉模型 stop，让 `max_new_tokens=30` 来结束生成。
 
 出处：`docs/cookbook/moss_tts_local.md:189-215,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:286-303,411-430`；第 29 章第 3 步。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 4 步 · 硬上限结束失控生成
+
+> **一句话：** U 一直没有采样到 `audio_end`，所以 `max_new_tokens=30` 让它在输出 30 帧后结束，第 31 帧不再运行。
+
+### 图上是什么
+
+- **U** 是新的构造请求，带 `tokens=50` 和 `max_new_tokens=30`。50 仍是提示，30 是硬上限。
+- 帧格从 1 填到 29，再填到 30。到 30 时仍没有 `audio_end`；下一相由上限阻止第 31 帧运行。
+- 顺序很重要：先有 30 个 continue 行，再由上限结束生成。结果是 `completion_tokens=30`，不是 31，也不是提示的 50。
+- 末相保留空的 `audio_end` 位置和填满的 30 格。上限是最大值，不是模型必须达到的目标。
+
+### 公式
+
+$$C_U=30,\qquad N_U=C_U=30,\qquad N_{\mathrm{next}}=31\ \text{does not run}$$
+
+$$\mathrm{audio\_end}=\mathrm{not\ sampled},\qquad \mathrm{completion\_tokens}=30$$
+
+| 符号 | 含义 | 本步数值 | 来源 |
+|---|---|---:|---|
+| $C_U$ | 构造请求 U 的硬上限 | 30 帧 | 构造的 `max_new_tokens` |
+| $N_U$ | 输出的 continue 行数 | 30 帧 | $N_U=C_U$ |
+| $N_{\mathrm{next}}$ | 第一个被阻止的下一帧 | 31，不运行 | 硬上限规则 |
+| $H$ | 保持不变的 duration 提示 | 50 帧 | 第 2 步 |
+
+### 代入图上的数
+
+| 对象 | 算式或状态 | 结果 |
+|---|---|---:|
+| 帧计数 | $1\rightarrow29\rightarrow30$ | 30 个输出帧 |
+| 模型 stop | 没有采样到 `audio_end` | 不是结束原因 |
+| 下一帧 | $30+1=31$ | 不运行 |
+| 提示与输出 | 提示 50，上限 30 | 输出 30 帧 |
+
+### 图外背景
+
+`build_sglang_moss_tts_local_request` 把 `max_new_tokens` 传给 `SamplingParams`，并单独登记 `audio_end` 为停止 token。公开指南也提醒，少数失控话语可能一直生成到 `max_new_tokens`。本步用较小的构造上限展示这种结束，不把 30 写成推荐值或实测的失控长度。
+
+### 接下来
+
+第 5 步检查公开默认上限，以及 streaming 在 22,500 帧处的独立校验边界。
+
+出处：`docs/cookbook/moss_tts_local.md:249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:411-430`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。

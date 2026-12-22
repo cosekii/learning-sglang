@@ -131,3 +131,46 @@ The public guide states that duration is a hint and is not an exact clip duratio
 Step 4 removes model stop from a new constructed run and lets `max_new_tokens=30` end it instead.
 
 Sources: `docs/cookbook/moss_tts_local.md:189-215,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:286-303,411-430`; Ch. 29 Step 3. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 4 · The hard cap ends a runaway
+
+> **In one line:** `U` never samples `audio_end`, so `max_new_tokens=30` stops it after 30 emitted frames and before frame 31.
+
+### On the stage
+
+- **`U`** is a new constructed request with `tokens=50` and `max_new_tokens=30`. The 50 remains a hint; the 30 is the hard cap.
+- The frame cells fill from 1 to 29 and then 30. At 30, the run still has no `audio_end`; in the next phase, the cap prevents frame 31 from running.
+- The event order matters: first 30 continue rows exist, then the cap ends generation. The result is `completion_tokens=30`, not 31 and not the hinted 50.
+- The final recap keeps the empty `audio_end` slot and the full 30-cell row visible. The cap is a maximum, not a target the model must reach.
+
+### Formula
+
+$$C_U=30,\qquad N_U=C_U=30,\qquad N_{\mathrm{next}}=31\ \text{does not run}$$
+
+$$\mathrm{audio\_end}=\mathrm{not\ sampled},\qquad \mathrm{completion\_tokens}=30$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $C_U$ | Hard cap for constructed `U` | 30 frames | Constructed `max_new_tokens` |
+| $N_U$ | Emitted continue rows | 30 frames | $N_U=C_U$ |
+| $N_{\mathrm{next}}$ | First forbidden next frame | 31; does not run | Hard-cap rule |
+| $H$ | Duration hint, unchanged | 50 frames | Step 2 |
+
+### The numbers on the stage
+
+| Object | Arithmetic or state | Result |
+|---|---|---:|
+| Frame counter | $1\rightarrow29\rightarrow30$ | 30 output frames |
+| Model stop | No `audio_end` sampled | Not the ending cause |
+| Next frame | $30+1=31$ | Does not run |
+| Hint versus output | Hint 50, cap 30 | 30 emitted frames |
+
+### Source background · not drawn
+
+`build_sglang_moss_tts_local_request` passes `max_new_tokens` into `SamplingParams` and separately registers `audio_end` as a stop token. The public guide also warns that rare runaway utterances can reach `max_new_tokens`. This step uses a small constructed cap to make that ending visible; it does not claim that 30 is a recommended setting or a measured runaway length.
+
+### Next
+
+Step 5 checks the public default cap and the separate streaming validation boundary at 22,500 frames.
+
+Sources: `docs/cookbook/moss_tts_local.md:249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:411-430`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

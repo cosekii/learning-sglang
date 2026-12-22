@@ -1817,6 +1817,13 @@ export const MOSS_DURATION_RUN_B_DELTA = MOSS_DURATION_RUN_B_FRAMES - MOSS_DURAT
 if (MOSS_DURATION_RUN_A_DELTA !== -13 || MOSS_DURATION_RUN_B_DELTA !== 12 || MOSS_DURATION_RUN_A_FRAMES === MOSS_DURATION_TOKENS || MOSS_DURATION_RUN_B_FRAMES === MOSS_DURATION_TOKENS) {
   throw new Error('MOSS duration outcomes must demonstrate that the hint is not an exact frame quota');
 }
+export const MOSS_RUNAWAY_CAP = 30;
+export const MOSS_RUNAWAY_FRAMES = MOSS_RUNAWAY_CAP;
+export const MOSS_RUNAWAY_NEXT_FRAME = MOSS_RUNAWAY_CAP + 1;
+export const MOSS_RUNAWAY_CELLS = Array.from({ length: MOSS_RUNAWAY_CAP }, (_, index) => index + 1);
+if (MOSS_RUNAWAY_FRAMES !== 30 || MOSS_RUNAWAY_NEXT_FRAME !== 31 || MOSS_RUNAWAY_FRAMES >= MOSS_DURATION_TOKENS) {
+  throw new Error('MOSS runaway example must stop at its hard cap rather than its duration hint or audio_end');
+}
 
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;

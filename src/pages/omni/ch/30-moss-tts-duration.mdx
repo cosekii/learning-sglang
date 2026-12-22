@@ -21,6 +21,8 @@ Step 2 uses the public test input `${token:50} hello world` for a new constructe
 
 Step 3 introduces two independent constructed runs, `D-A` and `D-B`, with the same `tokens=50`. `D-A` stops at 37 frames and `D-B` at 62. Both final `audio_end` rows add zero output frames, following Ch. 29 Step 3. Their differences, `37−50=−13` and `62−50=+12`, demonstrate the documentation's rule that duration is a hint rather than an exact clip length. The AR request builder supplies `audio_end` and `max_new_tokens` as stopping inputs; it does not turn `token_count` into an equality check (`docs/cookbook/moss_tts_local.md:333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:286-303,411-430`; Ch. 29 Step 3).
 
+Step 4 uses another independent constructed request `U`, with `tokens=50` and `max_new_tokens=30`. It never samples `audio_end`. The counter reaches 30 continue rows, then the hard cap ends generation before frame 31. The result has 30 output frames, so `max_new_tokens` is a maximum rather than a target and `tokens=50` remains only the hint. The request builder passes the same cap into `SamplingParams` and registers `audio_end` separately (`docs/cookbook/moss_tts_local.md:249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:411-430`).
+
 Code references pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
 
 </details>
@@ -35,6 +37,8 @@ Code references pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df01
 第 2 步为新的构造请求 D 使用公开测试输入 `${token:50} hello world`。`resolve_token_count` 只去掉前缀和开头的空格，得到 `text="hello world"` 和 `token_count=50`。`build_processor_message` 把这两个值作为 `text` 和 `tokens` 传给 `build_user_message`。另一个请求 P 提供普通文本和 `params.token_count=50`，到达相同的两个 processor 字段。0 会被拒绝；未提供数量时得到 `None`，由模型自行选择长度。显式 `token_count`、`duration_tokens` 和 `tokens` 共用一个解析器，但这些例子没有把显式字段与行内前缀混用，所以优先级规则只放在深入讲解（`sglang_omni/models/moss_tts/request_builders.py:279-324`；`sglang_omni/models/moss_tts_local/request_builders.py:158-192,286-324`；`tests/unit_test/moss_tts_local/test_pipeline.py:1121-1137`）。
 
 第 3 步引入两个独立的构造运行 D-A 和 D-B，二者都读 `tokens=50`。D-A 在 37 帧停止，D-B 在 62 帧停止。两次最后的 `audio_end` 行都增加 0 个输出帧，与第 29 章第 3 步相同。`37−50=−13` 和 `62−50=+12` 展示文档的规则：duration 是提示，不是精确的声音长度。AR 请求构造器提供 `audio_end` 和 `max_new_tokens` 作为停止输入，没有把 `token_count` 变成相等检查（`docs/cookbook/moss_tts_local.md:333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:286-303,411-430`；第 29 章第 3 步）。
+
+第 4 步使用另一个独立构造请求 U，带 `tokens=50` 和 `max_new_tokens=30`。它一直没有采样到 `audio_end`。计数达到 30 个 continue 行后，硬上限在第 31 帧之前结束生成。结果有 30 个输出帧，所以 `max_new_tokens` 是最大值而不是目标，`tokens=50` 仍然只是提示。请求构造器把同一个上限传给 `SamplingParams`，并单独登记 `audio_end`（`docs/cookbook/moss_tts_local.md:249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:411-430`）。
 
 本章代码出处固定到 `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
 

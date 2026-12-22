@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { MOSS_DEFAULT_MAX_NEW_TOKENS, MOSS_R_FRAME_COUNT, MOSS_R_CAP_REMAINING, MOSS_STOP_TOKEN, MOSS_DURATION_TOKENS, MOSS_DURATION_PREFIX, MOSS_DURATION_TEXT, MOSS_DURATION_INLINE_INPUT, MOSS_DURATION_STATE_TEXT, MOSS_DURATION_INVALID_COUNT, MOSS_DURATION_RUN_A_FRAMES, MOSS_DURATION_RUN_B_FRAMES, MOSS_DURATION_SCALE_FRAMES, MOSS_DURATION_RUN_A_DELTA, MOSS_DURATION_RUN_B_DELTA } from '../../omni/numbers';
+  import { MOSS_DEFAULT_MAX_NEW_TOKENS, MOSS_R_FRAME_COUNT, MOSS_R_CAP_REMAINING, MOSS_STOP_TOKEN, MOSS_DURATION_TOKENS, MOSS_DURATION_PREFIX, MOSS_DURATION_TEXT, MOSS_DURATION_INLINE_INPUT, MOSS_DURATION_STATE_TEXT, MOSS_DURATION_INVALID_COUNT, MOSS_DURATION_RUN_A_FRAMES, MOSS_DURATION_RUN_B_FRAMES, MOSS_DURATION_SCALE_FRAMES, MOSS_DURATION_RUN_A_DELTA, MOSS_DURATION_RUN_B_DELTA, MOSS_RUNAWAY_CAP, MOSS_RUNAWAY_FRAMES, MOSS_RUNAWAY_NEXT_FRAME, MOSS_RUNAWAY_CELLS } from '../../omni/numbers';
 
-  type Scene = 'map' | 'parse' | 'outcomes';
+  type Scene = 'map' | 'parse' | 'outcomes' | 'cap';
   type Step = {
     scene: Scene;
     caption: string;
@@ -48,6 +48,15 @@
     phoneTitle: '50 → 37 OR 62',
     phoneTitleZh: '50 → 37 或 62',
     phases: ['hint', 'run-a-12', 'run-a-37', 'run-b-50', 'run-b-62', 'compare', 'question'],
+  }, {
+    scene: 'cap',
+    caption: 'U never chooses audio_end. max_new_tokens=30 ends generation at 30 frames; the cap is not a target.',
+    captionZh: 'U 一直没选 audio_end。max_new_tokens=30 在 30 帧强制结束，上限不是目标。',
+    title: 'NO MODEL STOP · THE HARD CAP ENDS U',
+    titleZh: '没有模型 stop · 硬上限结束 U',
+    phoneTitle: '30 EMITTED · 31 BLOCKED',
+    phoneTitleZh: '输出 30 · 阻止 31',
+    phases: ['request', 'first', '29', '30', 'capped', 'recap', 'question'],
   }];
 
   let step = $state(0);
@@ -90,7 +99,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'parse' ? 370 : cur.scene === 'outcomes' ? 360 : 310) : cur.scene === 'parse' ? 560 : 500);
+  const H = $derived(phone ? (cur.scene === 'parse' ? 370 : cur.scene === 'outcomes' ? 360 : cur.scene === 'cap' ? 390 : 310) : cur.scene === 'parse' ? 560 : cur.scene === 'cap' ? 540 : 500);
   const emittedFrames = $derived(phase === 0 ? 0 : MOSS_R_FRAME_COUNT);
   const stopReady = $derived(phase >= 1);
   const capReady = $derived(phase >= 2);
@@ -110,6 +119,10 @@
   const outcomeQuestionReady = $derived(cur.scene === 'outcomes' && phase >= 6);
   const outcomeWidth = (frames: number) => frames * (phone ? 240 : 600) / MOSS_DURATION_SCALE_FRAMES;
   const outcomeX = (frames: number) => (phone ? 30 : 48) + outcomeWidth(frames);
+  const capFrames = $derived(cur.scene !== 'cap' || phase === 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 29 : MOSS_RUNAWAY_FRAMES);
+  const capReached = $derived(cur.scene === 'cap' && phase >= 4);
+  const capRecapReady = $derived(cur.scene === 'cap' && phase >= 5);
+  const capQuestionReady = $derived(cur.scene === 'cap' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -117,7 +130,8 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-r-frames={emittedFrames} data-model-stop={stopReady} data-cap-remaining={capReady ? MOSS_R_CAP_REMAINING : 'pending'} data-duration-map={hintMapReady} data-map-question={questionReady}
       data-parse-stage={cur.scene === 'parse' ? cur.phases[phase] : 'not-applicable'} data-inline-text={parseStateReady ? MOSS_DURATION_STATE_TEXT : 'pending'} data-inline-tokens={parseStateReady ? MOSS_DURATION_TOKENS : 'pending'} data-processor-tokens={parseMessageReady ? MOSS_DURATION_TOKENS : 'pending'} data-parameter-tokens={parseParameterReady ? MOSS_DURATION_TOKENS : 'pending'} data-duration-validation={parseValidationReady ? 'zero-rejected-omitted-none' : 'pending'} data-parse-question={parseQuestionReady}
-      data-outcome-a-frames={outcomeAFrames} data-outcome-b-frames={outcomeBFrames} data-outcome-a-stop={outcomeAStop} data-outcome-b-stop={outcomeBStop} data-outcome-compare={outcomeCompareReady} data-outcome-question={outcomeQuestionReady}>
+      data-outcome-a-frames={outcomeAFrames} data-outcome-b-frames={outcomeBFrames} data-outcome-a-stop={outcomeAStop} data-outcome-b-stop={outcomeBStop} data-outcome-compare={outcomeCompareReady} data-outcome-question={outcomeQuestionReady}
+      data-cap-frames={capFrames} data-cap-reached={capReached} data-cap-next-frame={capReached ? 'not-run-31' : 'pending'} data-cap-recap={capRecapReady} data-cap-question={capQuestionReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       {#if cur.scene === 'map'}
@@ -211,7 +225,7 @@
       </g>
       <text x={W / 2} y={phone ? 338 : 496} text-anchor="middle" class="result" opacity={parseQuestionReady ? 1 : 0}>{t('Does tokens=50 require exactly 50 frames?', 'tokens=50 是否必须生成 50 帧？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('D uses the public test fixture · P is constructed · no model run', 'D 用公开测试 fixture · P 是构造例 · 未运行模型')}</text>
-      {:else}
+      {:else if cur.scene === 'outcomes'}
       {#if phone}
         <text x="18" y="36" class="small">{t('two independent runs · same tokens=50', '两个独立运行 · 同样 tokens=50')}</text>
         <text x="18" y="52" class="small">{t('audio_end adds 0 · bars count emitted frames', 'audio_end 加 0 · 横条只算输出帧')}</text>
@@ -249,6 +263,41 @@
       <text x={W / 2} y={phone ? 292 : 414} text-anchor="middle" class="small strong" opacity={outcomeCompareReady ? 1 : 0}>{t('same hint 50 · 37 ≠ 50 and 62 ≠ 50 · no equality check', '同样提示 50 · 37 ≠ 50，62 ≠ 50 · 没有相等检查')}</text>
       <text x={W / 2} y={phone ? 320 : 456} text-anchor="middle" class="result" opacity={outcomeQuestionReady ? 1 : 0}>{t('What ends generation if the model never chooses stop?', '如果模型一直不选 stop，什么会结束生成？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two constructed outcomes · no model run · not a distribution', '两个构造结果 · 未运行模型 · 不表示分布')}</text>
+      {:else}
+      {#if phone}
+        <text x="18" y="36" class="small">{t('U: tokens=50 · no audio_end in this example', 'U：tokens=50 · 本例没有 audio_end')}</text>
+        <text x="18" y="52" class="small">{t('30 continue rows first · cap blocks 31 next', '先有 30 个 continue 行 · 上限再阻止 31')}</text>
+      {:else}
+        <text x="30" y="56" class="small">{t('U: tokens=50 · max_new_tokens=30 · no audio_end in this example', 'U：tokens=50 · max_new_tokens=30 · 本例没有 audio_end')}</text>
+        <text x="30" y="78" class="small">{t('30 continue rows exist first · the cap blocks frame 31 afterward', '先有 30 个 continue 行 · 随后上限阻止第 31 帧')}</text>
+      {/if}
+
+      <g data-runaway-request>
+        <rect x={phone ? 18 : 30} y={phone ? 66 : 110} width={phone ? 264 : 660} height={phone ? 52 : 70} rx="8" fill="var(--gen-soft)" stroke={phase === 0 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 0 ? 3 : 1} />
+        <text x={phone ? 30 : 48} y={phone ? 84 : 134} class="code">U · tokens=50 · max_new_tokens={MOSS_RUNAWAY_CAP}</text>
+        <text x={phone ? 30 : 48} y={phone ? 102 : 158} class="small">{t('hard cap = maximum generated frames, not a target', '硬上限 = 最大生成帧数，不是目标')}</text>
+      </g>
+
+      <g data-runaway-generation>
+        <rect x={phone ? 18 : 30} y={phone ? 130 : 204} width={phone ? 264 : 660} height={phone ? 126 : 140} rx="8" fill="var(--bg)" stroke={phase >= 1 && phase <= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && phase <= 3 ? 3 : 1} />
+        <text x={phone ? 30 : 48} y={phone ? 148 : 228} class="small strong">{t('GENERATION · CONTINUE EVERY TIME', '生成 · 每次都 CONTINUE')}</text>
+        <text x={phone ? 30 : 48} y={phone ? 172 : 258} class="result">{capFrames} / {MOSS_RUNAWAY_CAP} frames</text>
+        {#each MOSS_RUNAWAY_CELLS as frame, index}
+          <rect data-cap-cell={frame} x={phone ? 30 + (index % 15) * 16 : 48 + index * 20} y={phone ? 190 + Math.floor(index / 15) * 18 : 282} width={phone ? 14 : 18} height={phone ? 14 : 18} rx="2" fill={frame <= capFrames ? 'var(--accent-soft)' : 'var(--bg)'} stroke={frame <= capFrames ? 'var(--accent)' : 'var(--line)'} opacity={frame <= capFrames ? 1 : 0.25} />
+        {/each}
+        <text x={phone ? 30 : 48} y={phone ? 232 : 326} class="small">{capReached ? t('cap reached → next frame does not run', '已到上限 → 下一帧不再运行') : t(`${capFrames} continue rows · audio_end: not sampled`, `${capFrames} 个 continue 行 · audio_end：未采样`)}</text>
+        {#if phone}<text x="30" y="250" class="small">{capReached ? '31: not run' : 'audio_end: none'}</text>{/if}
+      </g>
+
+      <g data-runaway-outcome opacity={capReached ? 1 : 0.14}>
+        <rect x={phone ? 18 : 30} y={phone ? 266 : 366} width={phone ? 264 : 660} height={phone ? 58 : 70} rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+        <text x={phone ? 30 : 48} y={phone ? 288 : 392} class="result">completion_tokens={capReached ? MOSS_RUNAWAY_FRAMES : 'pending'}</text>
+        <text x={phone ? 30 : 48} y={phone ? 310 : 418} class="small">{capReached ? t(`audio_end: none · frame ${MOSS_RUNAWAY_NEXT_FRAME}: not run`, `audio_end：无 · 第 ${MOSS_RUNAWAY_NEXT_FRAME} 帧：不运行`) : t('waiting for the cap event', '等待上限事件')}</text>
+      </g>
+
+      <text x={W / 2} y={phone ? 340 : 466} text-anchor="middle" class="small strong" opacity={capRecapReady ? 1 : 0}>{t('hint 50 ≠ required output · cap 30 → 30 emitted · no audio_end', '提示 50 ≠ 必须输出 · 上限 30 → 输出 30 · 无 audio_end')}</text>
+      <text x={W / 2} y={phone ? 364 : 502} text-anchor="middle" class="result" opacity={capQuestionReady ? 1 : 0}>{t('How large is the default cap, and what changes for streaming?', '默认上限多大，streaming 又改变了什么？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed cap example · no model run · 30 is not a recommendation', '构造上限例 · 未运行模型 · 30 不是推荐值')}</text>
       {/if}
     </svg>
   </div>
