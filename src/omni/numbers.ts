@@ -2111,3 +2111,6 @@ if (MOSS_DELAY_NAMESPACE_INPUT !== 'moss-tts:7' || MOSS_DELAY_DIGEST_HEX.join(' 
   || MOSS_DELAY_SAMPLING_SEED !== 1246815780 || MOSS_DELAY_SAMPLING_SEED_HEX !== '4a50e624') {
   throw new Error('BLAKE2b(moss-tts:7) must produce sampling_seed 1246815780 after the low-31-bit mask');
 }
+export const MOSS_DELAY_NEIGHBOR_SEED_BEFORE = 22;
+export const MOSS_DELAY_NEIGHBOR_SEED_AFTER = 999;
+export const MOSS_DELAY_CONSTRUCTED_SCORES = [0, 0] as const;

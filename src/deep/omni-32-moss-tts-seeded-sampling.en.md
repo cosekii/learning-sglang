@@ -92,3 +92,50 @@ $$s_A=I\mathbin{\&}\texttt{0x7fffffff}=\texttt{0x4a50e624}=1246815780$$
 Step 3 moves A from physical row 0 to row 1. The derived seed, generation step, positions and constructed scores must remain attached to A rather than its storage slot.
 
 Sources: `sglang_omni/sampling/seed.py:15-34`; `sglang_omni/models/moss_tts/request_builders.py:58-70,120-121,429-439,480-484,886-916`; `tests/unit_test/moss_tts/test_pipeline.py:2125-2134`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 3 · The physical batch row is not the sampling key
+
+> **In one line:** A moves from row 0 to row 1 beside B while its derived seed, logical positions and constructed score row stay fixed.
+
+### On the stage
+
+- A **physical batch row** is the tensor slot holding a request for one call. It is storage, not the logical sampling position from Step 1. The two panels are independent constructed runs, not a request moving inside one live batch.
+- Run 1 stores A at row 0. Run 2 stores B at row 0 and A at row 1. B has internal seed 22 and its own state, outside A's key.
+- A keeps `sampling_seed=1246815780`, `g=5`, positions 165 through 197 and constructed scores `[0,0]`. The final checklist compares each value on both sides. The only changed field is `A.physical_row: 0→1`.
+- The score row is an explicit fixed input. This comparison does not assert that a real batched forward pass must produce identical logits.
+
+### Formula
+
+$$\mathrm{row}_A:0\longrightarrow1$$
+
+$$K_A=(s_A,g,c,t),\qquad \mathrm{row}_A\notin K_A$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $\mathrm{row}_A$ | A's physical tensor slot | 0 alone, 1 beside B | Constructed run layouts |
+| $s_A$ | A's internal request seed | 1246815780 | Step 2 |
+| $g$ | A's logical generation step | 5 | Step 1 |
+| $c$ | Channel within that generation step | Text or audio codebook | Step 1 |
+| $t$ | Original vocabulary token ID | 12 or 13 next step | Compact candidate fixture |
+| $K_A$ | Preview of A's sampling key | No physical-row field | Runner's seed and position rules |
+
+### The numbers on the stage
+
+| A field | Run 1 | Run 2 | Changed? |
+|---|---:|---:|---|
+| Physical row | 0 | 1 | Yes |
+| Internal seed | 1246815780 | 1246815780 | No |
+| Generation step | 5 | 5 | No |
+| Text and audio positions | 165–197 | 165–197 | No |
+| Constructed scores | `[0,0]` | `[0,0]` | No |
+| B's internal seed | Absent | 22, outside A's key | Not an A input |
+
+### Source background · not drawn
+
+The runner gathers `sampling_seed` and `generation_steps` from each request object. Its position formulas use those request values, not the request's list index. The public sampler test changes the other row's seed and confirms that the observed row keeps its token. That is sampler-level neighbor independence, not a whole-model end-to-end test. Step 4 evaluates A's compact candidate choice explicitly.
+
+### Next
+
+Step 4 opens the key preview. A's seed and position 165 join original token IDs 12 and 13 in the seeded Gumbel calculation, producing a numeric winner in both runs.
+
+Sources: `sglang_omni/models/moss_tts/request_builders.py:62-70`; `sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `tests/unit_test/moss_tts/test_pipeline.py:2091-2122`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

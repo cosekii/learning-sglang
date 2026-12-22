@@ -20,9 +20,12 @@
     MOSS_DELAY_DIGEST_INTEGER_HEX,
     MOSS_DELAY_SAMPLING_SEED,
     MOSS_DELAY_SAMPLING_SEED_HEX,
+    MOSS_DELAY_NEIGHBOR_SEED_BEFORE,
+    MOSS_DELAY_NEIGHBOR_SEED_AFTER,
+    MOSS_DELAY_CONSTRUCTED_SCORES,
   } from '../../omni/numbers';
 
-  type Scene = 'positions' | 'seed';
+  type Scene = 'positions' | 'seed' | 'row';
   type Step = {
     scene: Scene;
     caption: string;
@@ -54,6 +57,15 @@
     phoneTitle: '7 → 1246815780',
     phoneTitleZh: '7 → 1246815780',
     phases: ['public', 'input', 'digest', 'mask', 'boundary', 'question'],
+  }, {
+    scene: 'row',
+    caption: 'A moves from row 0 to row 1 beside B. Its seed, positions, and scores stay identical.',
+    captionZh: 'A 与 B 同批时从行 0 移到行 1。它的 seed、位置和分数保持不变。',
+    title: 'PHYSICAL ROW 0 → 1 · KEY FIELDS FIXED',
+    titleZh: '物理行 0 → 1 · 键字段不变',
+    phoneTitle: 'ROW CHANGES · KEY DOES NOT',
+    phoneTitleZh: '行改变 · key 不变',
+    phases: ['rows', 'seed-fixed', 'positions-fixed', 'scores-fixed', 'record', 'question'],
   }];
 
   let step = $state(0);
@@ -97,7 +109,7 @@
   const finalPhase = $derived(cur.phases.length - 1);
   const show = (at: number) => (phase >= at ? 1 : 0);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(cur.scene === 'seed' ? (phone ? 520 : 500) : (phone ? 420 : 500));
+  const H = $derived(cur.scene === 'seed' ? (phone ? 520 : 500) : cur.scene === 'row' ? (phone ? 580 : 500) : (phone ? 420 : 500));
   const alonePositions = $derived(phase >= 1 ? MOSS_DELAY_ALONE_POSITION_COUNT : 0);
   const neighborPositions = $derived(phase >= 2 ? MOSS_DELAY_CHANNELS : 0);
   const besidePositions = $derived(phase >= 3 ? MOSS_DELAY_BATCH_POSITION_COUNT : neighborPositions);
@@ -108,6 +120,11 @@
   const seedResultReady = $derived(cur.scene === 'seed' && phase >= 3);
   const seedBoundaryReady = $derived(cur.scene === 'seed' && phase >= 4);
   const seedQuestionReady = $derived(cur.scene === 'seed' && phase >= 5);
+  const rowSeedReady = $derived(cur.scene === 'row' && phase >= 1);
+  const rowPositionsReady = $derived(cur.scene === 'row' && phase >= 2);
+  const rowScoresReady = $derived(cur.scene === 'row' && phase >= 3);
+  const rowRecordReady = $derived(cur.scene === 'row' && phase >= 4);
+  const rowQuestionReady = $derived(cur.scene === 'row' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -115,7 +132,8 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-alone-positions={alonePositions} data-neighbor-positions={neighborPositions} data-beside-positions={besidePositions}
       data-a-text-position={compareReady ? MOSS_DELAY_TEXT_POSITION : 'pending'} data-audio-position-start={compareReady ? MOSS_DELAY_FIRST_AUDIO_POSITION : 'pending'} data-audio-position-end={compareReady ? MOSS_DELAY_LAST_AUDIO_POSITION : 'pending'}
-      data-seed-input={seedInputReady ? MOSS_DELAY_NAMESPACE_INPUT : 'pending'} data-seed-digest={digestReady ? MOSS_DELAY_DIGEST_HEX.join(' ') : 'pending'} data-sampling-seed={seedResultReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-seed-boundary={seedBoundaryReady ? 'missing-random-invalid-rejected' : 'pending'}>
+      data-seed-input={seedInputReady ? MOSS_DELAY_NAMESPACE_INPUT : 'pending'} data-seed-digest={digestReady ? MOSS_DELAY_DIGEST_HEX.join(' ') : 'pending'} data-sampling-seed={seedResultReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-seed-boundary={seedBoundaryReady ? 'missing-random-invalid-rejected' : 'pending'}
+      data-row-seed={rowSeedReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-row-positions={rowPositionsReady ? `${MOSS_DELAY_TEXT_POSITION}-${MOSS_DELAY_LAST_AUDIO_POSITION}` : 'pending'} data-row-scores={rowScoresReady ? MOSS_DELAY_CONSTRUCTED_SCORES.join(',') : 'pending'} data-row-record={rowRecordReady ? 'physical-row-excluded' : 'pending'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -213,6 +231,49 @@
         <text x={W / 2} y={phone ? 442 : 452} text-anchor="middle" class="result" opacity={seedQuestionReady ? 1 : 0}>{t('What else besides position keys A’s draw?', '除了位置，还有什么进入 A 的抽取键？')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'seed=0 is valid · missing is different' : 'seed=0 is valid · missing seed is not seed=0', phone ? 'seed=0 合法 · 缺少 seed 不等于 0' : 'seed=0 合法 · 缺少 seed 不等于 seed=0')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'digest arithmetic from pinned source · no model run' : 'Digest recomputed from the pinned source algorithm · no model run', phone ? '按固定源码重算 digest · 未运行模型' : '按固定源码算法重算 digest · 未运行模型')}</text>
+      {:else if cur.scene === 'row'}
+        {#if phone}
+          <text x="18" y="36" class="small">{t('physical row = tensor storage slot', '物理行 = tensor 存储槽')}</text>
+          <text x="18" y="52" class="small">{t('sampling position = key coordinate, not that slot', '采样位置 = 键坐标，不是存储槽')}</text>
+        {:else}
+          <text x="30" y="56" class="small">{t('physical batch row = the tensor slot holding a request · not its sampling position', '物理 batch 行 = 保存请求的 tensor 槽位 · 不是它的采样位置')}</text>
+          <text x="30" y="78" class="small">{t('two independent constructed runs · A’s seed, step, positions and scores stay attached to A', '两个独立构造运行 · A 的 seed、步骤、位置和分数始终跟随 A')}</text>
+        {/if}
+
+        {#each [0, 1] as run}
+          {@const x = phone ? 18 : run === 0 ? 30 : 375}
+          {@const y = phone ? run === 0 ? 78 : 228 : 110}
+          {@const w = phone ? 264 : 315}
+          <g data-row-run={run === 0 ? 'alone' : 'beside'}>
+            <rect {x} {y} width={w} height={phone ? 140 : 210} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 14} y={y + (phone ? 17 : 25)} class="small strong">{run === 0 ? t('RUN 1 · A AT ROW 0', '运行 1 · A 在行 0') : t('RUN 2 · A AT ROW 1', '运行 2 · A 在行 1')}</text>
+            {#if run === 1}
+              <rect x={x + 14} y={y + (phone ? 27 : 43)} width={w - 28} height={phone ? 22 : 34} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={x + 24} y={y + (phone ? 43 : 66)} class="code">row 0 · B · seed = {MOSS_DELAY_NEIGHBOR_SEED_BEFORE}</text>
+            {/if}
+            <rect x={x + 14} y={phone ? y + (run === 0 ? 27 : 53) : y + (run === 0 ? 43 : 85)} width={w - 28} height={phone ? 22 : 34} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + 24} y={phone ? y + (run === 0 ? 43 : 69) : y + (run === 0 ? 66 : 108)} class="code">row {run} · A</text>
+            <g opacity={rowSeedReady ? 1 : 0.12}>
+              <text x={x + 24} y={phone ? y + (run === 0 ? 66 : 92) : y + (run === 0 ? 98 : 140)} class="code">seed={MOSS_DELAY_SAMPLING_SEED} · g={MOSS_DELAY_GENERATION_STEP}</text>
+            </g>
+            <g opacity={rowPositionsReady ? 1 : 0.12}>
+              <text x={x + 24} y={phone ? y + (run === 0 ? 88 : 114) : y + (run === 0 ? 126 : 168)} class="code">positions={MOSS_DELAY_TEXT_POSITION}…{MOSS_DELAY_LAST_AUDIO_POSITION}</text>
+            </g>
+            <g opacity={rowScoresReady ? 1 : 0.12}>
+              <text x={x + 24} y={phone ? y + (run === 0 ? 110 : 136) : y + (run === 0 ? 154 : 196)} class="code">scores=[{MOSS_DELAY_CONSTRUCTED_SCORES.join(',')}]</text>
+            </g>
+          </g>
+        {/each}
+
+        <g data-row-record opacity={rowRecordReady ? 1 : 0} style="transition: opacity 300ms">
+          <text x={W / 2} y={phone ? 394 : 350} text-anchor="middle" class="result">A.physical_row: 0 → 1</text>
+          <text x={W / 2} y={phone ? 418 : 378} text-anchor="middle" class="code">seed {MOSS_DELAY_SAMPLING_SEED} = {MOSS_DELAY_SAMPLING_SEED} · g {MOSS_DELAY_GENERATION_STEP} = {MOSS_DELAY_GENERATION_STEP}</text>
+          <text x={W / 2} y={phone ? 442 : 404} text-anchor="middle" class="code">{t(phone ? `positions ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} unchanged · scores [0,0] unchanged` : `positions ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} = ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} · scores [0,0] = [0,0]`, phone ? `位置 ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} 不变 · 分数 [0,0] 不变` : `位置 ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} = ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} · 分数 [0,0] = [0,0]`)}</text>
+          <text x={W / 2} y={phone ? 466 : 430} text-anchor="middle" class="small strong">{t('physical row is not in A’s key · B stays outside it', '物理行不在 A 的键里 · B 也在键外')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 496 : 458} text-anchor="middle" class="result" opacity={rowQuestionReady ? 1 : 0}>{t('Which token does that key choose?', '这个键会选中哪个 token？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'independent runs · not a move inside one batch' : 'Independent runs, not a request moving inside one live batch', phone ? '独立运行 · 不是同一 batch 内移动' : '独立运行，不是请求在同一个运行中 batch 内移动')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'fixed scores · not a forward-pass promise' : 'Fixed score inputs, not a promise about batched forward logits', phone ? '固定分数 · 不保证 batch 前向 logits' : '固定分数输入，不保证 batch 前向会产生相同 logits')}</text>
       {/if}
     </svg>
   </div>

@@ -19,6 +19,8 @@ Step 1 defines a sampling position as the integer supplied for one channel's dra
 
 Step 2 derives A's internal seed. The builder accepts a non-negative integer from `tts_params.seed`, falling back to `params.seed`, and rejects negative, non-integer and boolean values (`sglang_omni/models/moss_tts/request_builders.py:429-439,480-484`). For public seed 7, `derive_sampling_seed("moss-tts", 7)` hashes the string `"moss-tts:7"` with BLAKE2b, reads eight digest bytes in little-endian order and applies `0x7fffffff` (`sglang_omni/sampling/seed.py:15-34`; `sglang_omni/models/moss_tts/request_builders.py:58-70,886-916`). The resulting integer is `0x1533f131ca50e624`, so the masked value is `0x4a50e624 = 1246815780`. An omitted seed instead draws a fresh internal value from four OS-random bytes. The boundary does not make zero invalid.
 
+Step 3 changes only A's physical storage slot. A occupies row 0 alone and row 1 beside B, whose internal seed is 22. A retains internal seed 1246815780, generation step 5, positions 165 through 197 and constructed scores `[0,0]`. The runner gathers those seed and step values from the request object rather than deriving them from its list index (`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`). The public sampler test likewise changes only the other row's seed and observes no change in the target row (`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`). These are independent constructed runs with fixed score inputs, not a claim about forward-logit equality.
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. P
 第 1 步把采样位置定义为一次生成步骤中，一路 channel 抽取时使用的整数。文本位置是 `g × (32 + 1)`，声音码本 `k` 的位置是 `g × 33 + k + 1`（`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`；`sglang_omni/models/moss_tts/sampler.py:182-250`）。所以 `g=5` 时，A 在两次运行中都使用文本位置 165 和声音位置 166–197。A 单独有 33 个位置，加入 B 后共有 66 个。固定形状 graph 先计算全部 32 路声音位置，再应用 Delay mask；eager 路径只采样符合条件的条目。全活跃 fixture 让本章不必展开 Delay 状态机。
 
 第 2 步推导 A 的内部 seed。构造器从 `tts_params.seed` 接收非负整数，缺省时回退到 `params.seed`，并拒绝负数、非整数和 bool（`sglang_omni/models/moss_tts/request_builders.py:429-439,480-484`）。公开 seed 为 7 时，`derive_sampling_seed("moss-tts", 7)` 用 BLAKE2b 散列字符串 `"moss-tts:7"`，按 little-endian 读取 8 个 digest 字节，再应用 `0x7fffffff`（`sglang_omni/sampling/seed.py:15-34`；`sglang_omni/models/moss_tts/request_builders.py:58-70,886-916`）。得到的整数是 `0x1533f131ca50e624`，mask 后为 `0x4a50e624 = 1246815780`。缺少 seed 则改用 4 个 OS 随机字节生成新的内部值。这条边界没有把 0 变成非法值。
+
+第 3 步只改变 A 的物理存储槽。A 单独时位于行 0，与 B 同批时位于行 1，B 的内部 seed 是 22。A 保持内部 seed 1246815780、生成步骤 5、位置 165–197 和构造分数 `[0,0]`。runner 从请求对象读取 seed 和步骤，不从列表编号推导（`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`）。公开采样测试同样只改变另一行的 seed，目标行结果不变（`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`）。这些是用固定分数输入的独立构造运行，不是对前向 logits 相等的保证。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。公开测试只作阅读证据，本章没有运行。
 
