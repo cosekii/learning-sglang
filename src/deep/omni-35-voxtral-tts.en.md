@@ -93,10 +93,10 @@ Sources: `sglang_omni/models/voxtral_tts/request_builders.py:40-95`; `sglang_omn
 
 ### On the stage
 
-- A **semantic code** can stop generation. The 36 **acoustic codes** carry sound detail. **Argmax** means choosing the entry with the largest score. An **Euler update** is one small move from noise toward the acoustic values.
+- A **hidden state** is the backbone vector that feeds both generation branches. A **semantic code** can stop generation. The 36 **acoustic codes** carry sound detail. **Argmax** means choosing the entry with the largest score. An **Euler update** is one small move from noise toward the acoustic values.
 - The semantic panel uses constructed scores `2:0.1, 3:0.9, 4:0.2`. The largest belongs to ID 3, so the semantic code is 3. This example explains the selection rule; it is not checkpoint output.
-- The acoustic panel starts with noise and eight timesteps. Adjacent timestep pairs give `8−1=7` updates. The displayed sampled values `0.35` and `−0.6` are two constructed values after those updates.
-- Quantization maps them to levels 14 and 4 among 21 levels. The implementation adds two to avoid the special-token IDs, giving acoustic codes 16 and 6. Only two of the 36 positions are shown. The final card combines one semantic code with 36 acoustic codes into a 37-code frame.
+- The acoustic panel first shows constructed noise `x₀=−0.6`, then the same record after seven updates as `x₇=0.35`. Eight timesteps give `8−1=7` adjacent updates. The animation changes that value's record rather than revealing only a final result.
+- Quantization substitutes `round(((0.35+1)÷2)×20)=14`. The implementation adds two because IDs 0 and 1 are reserved for special tokens, giving acoustic code 16. Only one of the 36 positions is shown. The final card combines one semantic code with 36 acoustic codes into a 37-code frame.
 
 ### Formula
 
@@ -106,9 +106,9 @@ $$s=\arg\max_i \ell_i,\qquad a=\operatorname{round}\left(\frac{x+1}{2}(L-1)\righ
 |---|---|---:|---|
 | $\ell_i$ | Score for semantic ID $i$ | 0.1, 0.9, 0.2 for IDs 2, 3, 4 | Constructed scores |
 | $s$ | Selected semantic code | 3 | `semantic_logit.argmax` |
-| $x$ | Sampled acoustic value after seven updates | 0.35 and −0.6, two shown | Constructed post-update values |
+| $x$ | Sampled acoustic value after seven updates | 0.35, one shown | Constructed post-update value |
 | $L$ | Number of acoustic quantization levels | 21 | `acoustic_codebook_size` |
-| $a$ | Offset acoustic code | 16 and 6, two shown | Quantization plus special-token offset |
+| $a$ | Offset acoustic code | 16, one shown | Quantization plus special-token offset |
 | $2$ | Number of reserved special tokens | `empty_audio`, `end_audio` | `AudioSpecialTokens` |
 
 ### The numbers on the stage
@@ -118,16 +118,15 @@ $$s=\arg\max_i \ell_i,\qquad a=\operatorname{round}\left(\frac{x+1}{2}(L-1)\righ
 | Semantic scores 0.1, 0.9, 0.2 | Choose the largest | Semantic code 3 |
 | Eight timesteps | Count adjacent updates | $8−1=7$ |
 | Sampled 0.35 | $\operatorname{round}(0.675\times20)+2$ | Acoustic code 16 |
-| Sampled −0.6 | $\operatorname{round}(0.2\times20)+2$ | Acoustic code 6 |
 | One semantic + 36 acoustic | Concatenate | One 37-code frame |
 
 ### Source background · not drawn
 
-The acoustic transformer draws fresh Gaussian noise for each frame, applies classifier-free guidance during the seven updates, clamps the sampled values to `[-1,1]`, then quantizes and adds the offset. The constructed post-update values explain only the final arithmetic; they do not claim that a checkpoint or a seeded run produces them. Temperature zero fixes semantic decoding but does not remove this acoustic noise.
+The acoustic transformer draws fresh Gaussian noise for each frame, applies classifier-free guidance during the seven updates, clamps the sampled values to `[-1,1]`, then quantizes and adds the offset. The constructed start and end values explain only the final arithmetic; they do not claim that a checkpoint or a seeded run produces them. Temperature zero fixes semantic decoding but does not remove this acoustic noise.
 
 ### Next
 
-Step 4 gives the semantic code to SGLang's stopping path while all 37 code embeddings feed the next step. EOS, finished and retracted rows leave no output.
+Step 4 starts a new async fixture with semantic codes 11, 22 and 33. It gives the semantic code to SGLang's stopping path while all 37 code embeddings feed the next step.
 
 Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`; `sglang_omni/models/voxtral_tts/audio_tokenizer.py:592-652`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
 

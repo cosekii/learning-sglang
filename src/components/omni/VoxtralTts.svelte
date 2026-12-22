@@ -106,7 +106,7 @@
     titleZh: '一个隐藏状态变成 37 个码',
     phoneTitle: `1 + ${VOXTRAL_ACOUSTIC_CODEBOOKS} = ${VOXTRAL_CODEBOOKS} CODES`,
     phoneTitleZh: `1 + ${VOXTRAL_ACOUSTIC_CODEBOOKS} = ${VOXTRAL_CODEBOOKS} 码`,
-    phases: ['hidden', 'semantic', 'flow', 'quantize', 'frame', 'question'],
+    phases: ['hidden', 'semantic', 'noise', 'flow', 'quantize', 'frame', 'question'],
   }, {
     scene: 'feedback',
     caption: 'Active rows feed all 37 codes forward. The semantic code can stop them.',
@@ -194,15 +194,15 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'equality' || cur.scene === 'response' ? 470 : cur.scene === 'codes' || cur.scene === 'feedback' || cur.scene === 'transport' || cur.scene === 'windows' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'equality' ? 500 : cur.scene === 'codes' || cur.scene === 'response' ? 470 : cur.scene === 'feedback' || cur.scene === 'transport' || cur.scene === 'windows' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
   const voiceCacheDifferent = $derived(cur.scene === 'voice' && phase >= 2);
   const semanticCode = $derived(cur.scene === 'codes' && phase >= 1 ? VOXTRAL_SEMANTIC_EXAMPLE_CODE : 'pending');
-  const eulerCount = $derived(cur.scene === 'codes' && phase >= 2 ? VOXTRAL_EULER_UPDATES : 0);
-  const acousticExampleVisible = $derived(cur.scene === 'codes' && phase >= 3);
-  const generatedFrameCount = $derived(cur.scene === 'codes' && phase >= 4 ? VOXTRAL_CODEBOOKS : 0);
+  const eulerCount = $derived(cur.scene === 'codes' && phase >= 3 ? VOXTRAL_EULER_UPDATES : 0);
+  const acousticExampleVisible = $derived(cur.scene === 'codes' && phase >= 4);
+  const generatedFrameCount = $derived(cur.scene === 'codes' && phase >= 5 ? VOXTRAL_CODEBOOKS : 0);
   const activeCodeCount = $derived(cur.scene !== 'feedback' ? 0 : phase >= 4 ? 3 : phase >= 2 ? 2 : 1);
   const skippedRequestCount = $derived(cur.scene === 'feedback' && phase >= 3 ? VOXTRAL_SKIPPED_REQUESTS : 0);
   const feedbackVisible = $derived(cur.scene === 'feedback' && phase >= 1);
@@ -291,28 +291,32 @@
 
       {#if cur.scene === 'codes'}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'semantic = stop · acoustic = sound detail' : 'semantic code = the code that can stop generation · acoustic codes = 36 values carrying sound detail', phone ? 'semantic = 停止码 · acoustic = 声音细节码' : 'semantic code = 可以停止生成的码 · acoustic code = 携带声音细节的 36 个码')}</text>
+        <g data-hidden-state>
+          <rect x={phone ? 18 : 30} y={phone ? 56 : 82} width={phone ? 264 : 660} height={phone ? 52 : 56} rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={W / 2} y={phone ? 79 : 107} text-anchor="middle" class="result">backbone → hidden state h</text>
+          <text x={W / 2} y={phone ? 97 : 128} text-anchor="middle" class="code">{t('one vector feeds both branches below', '同一个向量交给下面两条分支')}</text>
+        </g>
         <g data-semantic-branch>
-          <rect x={phone ? 18 : 30} y={phone ? 64 : 88} width={phone ? 264 : 320} height={phone ? 100 : 190} rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={phone ? 30 : 50} y={phone ? 86 : 114} class="small strong">1 SEMANTIC · argmax = largest score</text>
-          <text x={phone ? 30 : 50} y={phone ? 110 : 144} class="code">{VOXTRAL_SEMANTIC_SCORE_IDS.map((id, i) => `${id}:${VOXTRAL_SEMANTIC_SCORES[i]}`).join(' · ')}</text>
-          <text x={phone ? 30 : 50} y={phone ? 136 : 174} class="result">{phase >= 1 ? `argmax → semantic code ${VOXTRAL_SEMANTIC_EXAMPLE_CODE}` : t('semantic code: waiting', 'semantic code：等待')}</text>
-          {#if !phone}<text x="50" y="214" class="code">constructed scores · 1 of 1 shown</text>{/if}
+          <rect x={phone ? 18 : 30} y={phone ? 120 : 152} width={phone ? 264 : 320} height={phone ? 100 : 150} rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 30 : 50} y={phone ? 142 : 176} class="small strong">1 SEMANTIC · argmax = largest score</text>
+          <text x={phone ? 30 : 50} y={phone ? 166 : 208} class="code">{VOXTRAL_SEMANTIC_SCORE_IDS.map((id, i) => `${id}:${VOXTRAL_SEMANTIC_SCORES[i]}`).join(' · ')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 188 : 240} class="result">{phase >= 1 ? `argmax → semantic code ${VOXTRAL_SEMANTIC_EXAMPLE_CODE}` : t('semantic code: waiting', 'semantic code：等待')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 208 : 278} class="code">constructed scores · 1 of 1 shown</text>
         </g>
         <g data-acoustic-branch>
-          <rect x={phone ? 18 : 370} y={phone ? 176 : 88} width={phone ? 264 : 320} height={phone ? 150 : 190} rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={phone ? 30 : 390} y={phone ? 198 : 114} class="small strong">36 ACOUSTIC · noise → Euler updates</text>
-          <text x={phone ? 30 : 390} y={phone ? 220 : 144} class="code">8 timesteps − 1 = {eulerCount || '…'} updates</text>
-          <text x={phone ? 30 : 390} y={phone ? 242 : 174} class="code">{phase >= 2 ? `sampled ${VOXTRAL_SAMPLED_EXAMPLE.join(', ')} · 2 of 36` : t('noise: waiting', '噪声：等待')}</text>
-          <text x={phone ? 30 : 390} y={phone ? 266 : 204} class="code">{acousticExampleVisible ? `round to ${VOXTRAL_ACOUSTIC_LEVELS} levels → 14, 4` : t('quantization: waiting', '量化：等待')}</text>
-          <text x={phone ? 30 : 390} y={phone ? 290 : 230} class="result">{acousticExampleVisible ? `+${VOXTRAL_SPECIAL_TOKEN_OFFSET} → [${VOXTRAL_ACOUSTIC_EXAMPLE_CODES.join(',')}]` : ''}</text>
-          {#if !phone}<text x="390" y="258" class="code">constructed after the updates</text>{/if}
+          <rect x={phone ? 18 : 370} y={phone ? 232 : 152} width={phone ? 264 : 320} height={phone ? 130 : 150} rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 30 : 390} y={phone ? 254 : 176} class="small strong">36 ACOUSTIC · 8 timesteps − 1 = 7 updates</text>
+          <text x={phone ? 30 : 390} y={phone ? 278 : 208} class="code">{phase === 2 ? `x₀ = ${VOXTRAL_SAMPLED_EXAMPLE[1]} · noise` : phase >= 3 ? `x₀ = ${VOXTRAL_SAMPLED_EXAMPLE[1]} → ${eulerCount} updates → x₇ = ${VOXTRAL_SAMPLED_EXAMPLE[0]}` : t('noise: waiting', '噪声：等待')}</text>
+          <text x={phone ? 30 : 390} y={phone ? 302 : 238} class="code">{acousticExampleVisible ? `round((0.35 + 1) ÷ 2 × ${VOXTRAL_ACOUSTIC_LEVELS - 1}) = 14` : t('quantization: waiting', '量化：等待')}</text>
+          <text x={phone ? 30 : 390} y={phone ? 326 : 268} class="result">{acousticExampleVisible ? `14 + ${VOXTRAL_SPECIAL_TOKEN_OFFSET} = ${VOXTRAL_ACOUSTIC_EXAMPLE_CODES[0]} · IDs 0,1 reserved` : ''}</text>
+          <text x={phone ? 30 : 390} y={phone ? 350 : 290} class="code">constructed value · 1 of 36 shown</text>
         </g>
-        <g data-generated-frame opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 338 : 300} width={phone ? 264 : 660} height={phone ? 58 : 96} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={W / 2} y={phone ? 372 : 344} text-anchor="middle" class="result">{VOXTRAL_SEMANTIC_CODEBOOKS} semantic + {VOXTRAL_ACOUSTIC_CODEBOOKS} acoustic = {generatedFrameCount || '…'} codes</text>
-          {#if !phone}<text x={W / 2} y="374" text-anchor="middle" class="code">one frame → next-step feedback and the vocoder</text>{/if}
+        <g data-generated-frame opacity={phase >= 5 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 374 : 322} width={phone ? 264 : 660} height={phone ? 44 : 94} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y={phone ? 401 : 360} text-anchor="middle" class="result">{VOXTRAL_SEMANTIC_CODEBOOKS} semantic + {VOXTRAL_ACOUSTIC_CODEBOOKS} acoustic = {generatedFrameCount || '…'} codes</text>
+          {#if !phone}<text x={W / 2} y="390" text-anchor="middle" class="code">one frame → next-step feedback and the vocoder</text>{/if}
         </g>
-        <text x={W / 2} y={phone ? 424 : 458} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Which code stops a row, and which codes feed the next step?', '哪个码停止一行，哪些码喂给下一步？')}</text>
+        <text x={W / 2} y={phone ? 442 : 458} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which code stops a row in a new async fixture?', '新的 async fixture 中，哪个码停止一行？')}</text>
       {/if}
 
       {#if cur.scene === 'feedback'}

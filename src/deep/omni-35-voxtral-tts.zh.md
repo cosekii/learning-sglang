@@ -93,10 +93,10 @@ $$E_{p_i}\leftarrow V_{\text{voice}}[i],\qquad k=\text{"voxtral\_voice:"}+\opera
 
 ### 图上是什么
 
-- **semantic code** 可以停止生成。36 个 **acoustic code** 携带声音细节。**argmax** 是选出分数最大的一项。**Euler 更新**是让噪声向 acoustic 数值移动的一小步。
+- **hidden state** 是 backbone 交给两条生成分支的向量。**semantic code** 可以停止生成。36 个 **acoustic code** 携带声音细节。**argmax** 是选出分数最大的一项。**Euler 更新**是让噪声向 acoustic 数值移动的一小步。
 - semantic 面板使用构造分数 `2:0.1, 3:0.9, 4:0.2`。最大分数属于 ID 3，所以 semantic code 是 3。这个例子解释选择规则，不是 checkpoint 输出。
-- acoustic 面板从噪声和八个时间点开始。相邻时间点组成 `8−1=7` 次更新。图上的采样值 `0.35` 和 `−0.6` 是更新后的两个构造值。
-- 量化把它们映射到 21 级中的 14 和 4。实现再加 2 避开特殊 token ID，得到 acoustic code 16 和 6。这里只画 36 个位置中的两个。末卡把一个 semantic code 和 36 个 acoustic code 合成一帧 37 码。
+- acoustic 面板先展示构造噪声 `x₀=−0.6`，再把同一条记录变成七次更新后的 `x₇=0.35`。八个时间点形成 `8−1=7` 次相邻更新。动画改变这个值的记录，不只揭示最终结果。
+- 量化代入 `round(((0.35+1)÷2)×20)=14`。实现再加 2，因为 ID 0 和 1 留给特殊 token，得到 acoustic code 16。这里只画 36 个位置中的一个。末卡把一个 semantic code 和 36 个 acoustic code 合成一帧 37 码。
 
 ### 公式
 
@@ -106,9 +106,9 @@ $$s=\arg\max_i \ell_i,\qquad a=\operatorname{round}\left(\frac{x+1}{2}(L-1)\righ
 |---|---|---:|---|
 | $\ell_i$ | semantic ID $i$ 的分数 | ID 2、3、4 分别为 0.1、0.9、0.2 | 构造分数 |
 | $s$ | 选中的 semantic code | 3 | `semantic_logit.argmax` |
-| $x$ | 七次更新后的 acoustic 采样值 | 画出 0.35 和 −0.6 两个 | 构造的更新后数值 |
+| $x$ | 七次更新后的 acoustic 采样值 | 画出 0.35 一个 | 构造的更新后数值 |
 | $L$ | acoustic 量化级数 | 21 | `acoustic_codebook_size` |
-| $a$ | 加 offset 后的 acoustic code | 画出 16 和 6 两个 | 量化加特殊 token offset |
+| $a$ | 加 offset 后的 acoustic code | 画出 16 一个 | 量化加特殊 token offset |
 | $2$ | 保留的特殊 token 数 | `empty_audio`、`end_audio` | `AudioSpecialTokens` |
 
 ### 代入图上的数
@@ -118,16 +118,15 @@ $$s=\arg\max_i \ell_i,\qquad a=\operatorname{round}\left(\frac{x+1}{2}(L-1)\righ
 | semantic 分数 0.1、0.9、0.2 | 选最大项 | semantic code 3 |
 | 八个时间点 | 数相邻更新 | $8−1=7$ |
 | 采样值 0.35 | $\operatorname{round}(0.675\times20)+2$ | acoustic code 16 |
-| 采样值 −0.6 | $\operatorname{round}(0.2\times20)+2$ | acoustic code 6 |
 | 一个 semantic + 36 个 acoustic | 拼接 | 一帧 37 码 |
 
 ### 源码背景 · 图外说明
 
-acoustic transformer 每帧重新抽取 Gaussian 噪声，在七次更新中应用 classifier-free guidance，把采样值截到 `[-1,1]`，再量化并加 offset。构造的更新后数值只解释最后的算术，不声称 checkpoint 或某个 seed 会产生它们。temperature 为零固定 semantic decode，却不会去掉 acoustic 噪声。
+acoustic transformer 每帧重新抽取 Gaussian 噪声，在七次更新中应用 classifier-free guidance，把采样值截到 `[-1,1]`，再量化并加 offset。构造的起点和终值只解释最后的算术，不声称 checkpoint 或某个 seed 会产生它们。temperature 为零固定 semantic decode，却不会去掉 acoustic 噪声。
 
 ### 接下来
 
-第 4 步把 semantic code 交给 SGLang 的停止路径，同时把全部 37 个码的 embedding 喂给下一步。EOS、finished 和 retracted 行不留下输出。
+第 4 步另起 async fixture，使用 semantic code 11、22、33。semantic code 进入 SGLang 停止路径，全部 37 个码的 embedding 喂给下一步。
 
 出处：`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:592-652`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
 
