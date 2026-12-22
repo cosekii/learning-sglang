@@ -18,6 +18,7 @@ export const omniParts: Part[] = [
   { id: 'mossLocal', title: 'MOSS-TTS-Local, one request', blurb: 'Follow prompt rows through local decisions, codec frames, waveform samples and PCM bytes.', titleZh: 'MOSS-TTS-Local：一个请求', blurbZh: '跟着 prompt 行经过局部决策、codec 帧、波形采样和 PCM 字节。' },
   { id: 'mossDelay', title: 'MOSS-TTS, seeded sampling', blurb: 'Keep one request’s draw fixed while its physical batch row changes.', titleZh: 'MOSS-TTS：复现采样选择', blurbZh: '物理 batch 行改变时，保持一个请求的采样选择不变。' },
   { id: 'mossSound', title: 'MOSS-TTS, delayed rows to sound', blurb: 'Restore time frames, stream complete segments and reset codec state between them.', titleZh: 'MOSS-TTS：错峰行变成声音', blurbZh: '还原时间帧，流式解码完整段落，再在段落之间重置 codec 状态。' },
+  { id: 'mossListen', title: 'MOSS-Transcribe-Diarize, one recording', blurb: 'Turn audio into continuous embeddings, then stream speaker-labelled timestamped text.', titleZh: 'MOSS-Transcribe-Diarize：一段录音', blurbZh: '把声音变成连续向量，再流式输出带说话人和时间戳的文字。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -54,6 +55,7 @@ export const omniChapters: Chapter[] = [
   { part: 'mossLocal', slug: '31-moss-tts-streaming', title: 'MOSS-TTS-Local: cross stream boundaries', hook: 'Batch slots, drain short tails and preserve each request’s PCM identity.', titleZh: 'MOSS-TTS-Local：跨过流式边界', hookZh: '合批 slot、排空短尾块，并保留每个请求的 PCM 身份。', ready: false },
   { part: 'mossDelay', slug: '32-moss-tts-seeded-sampling', title: 'MOSS-TTS: repeat a sampling choice', hook: 'Follow public seed 7 through 33 positions, a seeded choice and graph replay.', titleZh: 'MOSS-TTS：复现一次采样选择', hookZh: '跟随公开 seed 7 走过 33 个位置、一次 seeded 选择和 graph replay。', ready: false },
   { part: 'mossSound', slug: '33-moss-tts-delay-streaming', title: 'MOSS-TTS: delay rows to streamed sound', hook: 'Control tokens stagger the codes; diagonals restore frames before streaming decode and segment resets.', titleZh: 'MOSS-TTS：错峰行变成流式声音', hookZh: '控制 token 错峰写码，斜线还原时间帧，再流式解码并在段落间重置状态。', ready: false },
+  { part: 'mossListen', slug: '34-moss-transcribe-diarize', title: 'MOSS-Transcribe-Diarize: recording to labelled text', hook: 'One 360-second recording becomes 4,500 embeddings, then two speaker-labelled timestamped segments.', titleZh: 'MOSS-Transcribe-Diarize：录音变成带标签的文字', hookZh: '一段 360 秒录音变成 4,500 个向量，再输出两条带说话人和时间戳的片段。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

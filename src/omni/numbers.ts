@@ -2264,3 +2264,22 @@ if (MOSS_STREAM_SEGMENTED_TIME_FRAMES.length !== 3
   || MOSS_STREAM_SEGMENT_SAMPLE_COUNT !== 8) {
   throw new Error('Pad must drain A at offset 0 and reset B to offset 0 for fresh values 6 and 8');
 }
+
+// MOSS-Transcribe-Diarize, pinned to sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe.
+export const MOSS_DIA_SOURCE_SHA = '867003445d86fd83cfa543b5fb546e1b35681cfe';
+export const MOSS_DIA_SAMPLE_RATE = 16_000;
+export const MOSS_DIA_DURATION_S = 360;
+export const MOSS_DIA_SHORT_DURATION_S = 6;
+export const MOSS_DIA_MIN_TOKENS = 512;
+export const MOSS_DIA_TOKENS_PER_AUDIO_SECOND = 10;
+export const MOSS_DIA_DEFAULT_BUDGET = Math.max(
+  MOSS_DIA_MIN_TOKENS,
+  Math.ceil(MOSS_DIA_DURATION_S * MOSS_DIA_TOKENS_PER_AUDIO_SECOND),
+);
+export const MOSS_DIA_SHORT_BUDGET = Math.max(
+  MOSS_DIA_MIN_TOKENS,
+  Math.ceil(MOSS_DIA_SHORT_DURATION_S * MOSS_DIA_TOKENS_PER_AUDIO_SECOND),
+);
+if (MOSS_DIA_DEFAULT_BUDGET !== 3600 || MOSS_DIA_SHORT_BUDGET !== 512) {
+  throw new Error('Duration-scaled budgets must be 3600 tokens for 360 seconds and 512 for 6 seconds');
+}

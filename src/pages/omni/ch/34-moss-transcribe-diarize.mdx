@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 34-moss-transcribe-diarize
+---
+import MossTranscribeDiarize from '../../../components/omni/MossTranscribeDiarize.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-34-moss-transcribe-diarize');
+
+<MossTranscribeDiarize client:load {...omniNeighbors('34-moss-transcribe-diarize')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter opens a new constructed MOSS-Transcribe-Diarize request. Its 360-second recording and 4,500 audio embeddings are derived from public implementation rules; the two opening markup rows reuse a public parser fixture. No model, server, GPU, recognition-quality or latency measurement runs in this chapter.
+
+Step 1 omits request `max_new_tokens` and uses the stock duration-scaled default. The implementation computes `max(min(model_default,512),ceil(duration_s×10))`, giving `max(512,360×10)=3600` for the constructed recording and `max(512,6×10)=512` for the six-second comparison. The cap covers generated markup and words; it is not an audio-length or output-count promise. Public tests also cover zero duration, the 51.2/52-second boundary, explicit request values and operator-fixed defaults (`sglang_omni/models/moss_transcribe_diarize/request_builders.py:53-74,585-632`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:452-521,550-590`).
+
+Code references pin to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`. Public tests are read as evidence, not run in this chapter.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章另起一个 MOSS-Transcribe-Diarize 构造请求。360 秒录音和 4,500 个声音向量按公开实现规则推导；开头的两行标记文本复用公开 parser fixture。本章不运行模型、服务器或 GPU，也不测量识别质量或延迟。
+
+第 1 步不填写请求的 `max_new_tokens`，使用默认的时长缩放规则。实现计算 `max(min(model_default,512),ceil(duration_s×10))`，因此构造录音得到 `max(512,360×10)=3600`，六秒对照得到 `max(512,6×10)=512`。这个上限覆盖生成的标记和文字，不表示声音长度，也不保证写满。公开测试还覆盖零时长、51.2／52 秒边界、显式请求值和 operator 固定默认值（`sglang_omni/models/moss_transcribe_diarize/request_builders.py:53-74,585-632`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:452-521,550-590`）。
+
+代码出处固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。公开测试只作阅读证据，本章没有运行。
+
+</details>

@@ -1,0 +1,145 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    MOSS_DIA_DURATION_S,
+    MOSS_DIA_SHORT_DURATION_S,
+    MOSS_DIA_DEFAULT_BUDGET,
+    MOSS_DIA_SHORT_BUDGET,
+    MOSS_DIA_TOKENS_PER_AUDIO_SECOND,
+  } from '../../omni/numbers';
+
+  type Scene = 'budget';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+    phases: readonly string[];
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'budget',
+    caption: `A ${MOSS_DIA_DURATION_S}-second recording gets ${MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} output tokens. Six seconds still gets ${MOSS_DIA_SHORT_BUDGET}.`,
+    captionZh: `${MOSS_DIA_DURATION_S} 秒录音有 ${MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} 个输出 token。6 秒录音仍有 ${MOSS_DIA_SHORT_BUDGET} 个。`,
+    title: 'DURATION SETS ROOM FOR WORDS, SPEAKERS AND TIMES',
+    titleZh: '声音长度决定文字、说话人和时间戳的空间',
+    phoneTitle: `${MOSS_DIA_DURATION_S} s → ${MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} TOKENS`,
+    phoneTitleZh: `${MOSS_DIA_DURATION_S} 秒 → ${MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} token`,
+    phases: ['recording', 'route', 'budget', 'comparison', 'question'],
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  let reducedMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_MS = 1500, REST_MS = 2400;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = cur.phases.length;
+    phase = 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(cur.phases.length - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? 390 : 500);
+  const budgetVisible = $derived(phase >= 2);
+  const comparisonVisible = $derived(phase >= 3);
+  const questionVisible = $derived(phase >= 4);
+  const route = ['audio', 'vectors', 'prefill', 'decode', 'response'];
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
+      data-scene={cur.scene} data-budget={budgetVisible ? MOSS_DIA_DEFAULT_BUDGET : 0} data-comparison={comparisonVisible}>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+
+      {#if cur.scene === 'budget'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW RECORDING · max_new_tokens omitted' : 'NEW CONSTRUCTED RECORDING · one request, max_new_tokens omitted', phone ? '新构造录音 · 未填 max_new_tokens' : '新构造录音 · 一个请求，未填写 max_new_tokens')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 60 : 80} class="small">{t('budget = most output tokens the model may write', '预算 = 模型最多写出的输出 token 数')}</text>
+
+        <g data-route>
+          {#each route as name, i}
+            <rect x={phone ? 18 + i * 54 : 30 + i * 132} y={phone ? 76 : 100} width={phone ? 48 : 116} height={phone ? 42 : 58} rx="7"
+              fill={phase >= Math.min(i + 1, 1) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= Math.min(i + 1, 1) ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 42 + i * 54 : 88 + i * 132} y={phone ? 101 : 135} text-anchor="middle" class="code">{name}</text>
+          {/each}
+        </g>
+
+        <g data-budget-card opacity={budgetVisible ? 1 : 0.25} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 136 : 184} width={phone ? 264 : 660} height={phone ? 100 : 126} rx="9" fill="var(--bg)" stroke={budgetVisible ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 30 : 50} y={phone ? 158 : 210} class="small strong">{t('THIS RECORDING · stock duration-scaled default', '这段录音 · 默认按声音长度计算')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 184 : 240} class="result">max({MOSS_DIA_SHORT_BUDGET}, {MOSS_DIA_DURATION_S} × {MOSS_DIA_TOKENS_PER_AUDIO_SECOND}) = {MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} tokens</text>
+          <text x={phone ? 30 : 50} y={phone ? 207 : 268} class="code">{t('room for [time][speaker] words [time]', '容纳 [时间][说话人] 文字 [时间]')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 226 : 292} class="code">{t('a cap, not a promise to write 3,600', '这是上限，不保证一定写满 3,600')}</text>
+        </g>
+
+        <g data-budget-comparison opacity={comparisonVisible ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 250 : 334} width={phone ? 264 : 660} height={phone ? 76 : 72} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 30 : 50} y={phone ? 274 : 360} class="result">{MOSS_DIA_SHORT_DURATION_S} s → max({MOSS_DIA_SHORT_BUDGET}, {MOSS_DIA_SHORT_DURATION_S * MOSS_DIA_TOKENS_PER_AUDIO_SECOND}) = {MOSS_DIA_SHORT_BUDGET} tokens</text>
+          <text x={phone ? 30 : 50} y={phone ? 300 : 388} class="small">{t('3,600 is about 7× 512; long meetings need more markup and words', '3,600 约为 512 的 7 倍；长会议需要更多标记和文字')}</text>
+        </g>
+
+        <text x={W / 2} y={phone ? 350 : 440} text-anchor="middle" class="result" opacity={questionVisible ? 1 : 0}>{t('What fills the audio side of this prompt?', '这个 prompt 的声音一侧装有什么？')}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · no model run' : 'Constructed duration example · public budget rule · no model run', phone ? '构造例 · 未运行模型' : '构造时长例 · 公开预算规则 · 未运行模型')}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .footnote { font-size: 12px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .result { font-size: 11px; }
+    .code { font-size: 10px; }
+    .footnote { font-size: 11px; }
+    :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+  }
+</style>
