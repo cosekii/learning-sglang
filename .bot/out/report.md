@@ -1,3 +1,28 @@
+## lane k2 · 2026-12-22 · ML Systems Ch.51 Steps 4–5：权重 scale 重排与输入 scale 最大值
+
+- **起点与范围**：起点 HEAD＝`41b973995d`，工作树干净。接续已推的 Ch.51 Step 3，交付 Step 4 的加载与权重 scale 重排、Step 5 的输入 scale 全张量最大值，以及 Step 3→4→5 接缝。只改本章规划与 z2s 对照、组件、构造常量、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`loader.py:1134-1169,1185-1195` 先 `model.load_weights`，再逐模块后处理。`w4afp8.py:112-128,257-270` 把 `w13_weight_scale_inv` 从 `float32 [2,256,2]` 转成 `bfloat16 [2,2,256]`，把 `w2_weight_scale_inv` 从 `float32 [2,256,1]` 转成 `bfloat16 [2,1,256]`。`w4afp8.py:271-284` 对两个输入张量各取全局最大值，得到 `float32 [0.75]` 和 `float32 [0.5]`。固定实现为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。所有 checkpoint 数值均为构造例，未读取真实 checkpoint。
+- **拆分与动画**：独立 reviewer 首轮指出权重 scale 重排和输入 scale 最大值是两条独立规则，因此原 Step 4 拆成两步，apply 顺延为规划中的 Step 6，地图改为七步。Step 4 保留两条打包 int8 权重记录，加载相先给 `rows [[1,2],[3,4]]`，处理后才补 `groups [[1,3],[2,4]]`。Step 5 只演全张量最大值；双语 deep 补全零得到 FP32 零、空张量报错的图外边界。
+- **独立复核**：general reviewer 首轮 **NO-GO：8/12、18/24**；拆分并补齐权重记录、顺序输入、手机范围、零／空输入边界和 transcript 后，第二轮 Step 4 为 **12/12、23/24**，只剩 deep 把未画输入张量写成图上内容。修正后，同一 reviewer 终审 **Step 4、Step 5、Step 3→4、Step 4→5 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：Step 4 `.bot/out/ml51-step4-audit/report-s4.json` 为 **14 entries、62 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**；Step 5 `.bot/out/ml51-step5-audit/report-s5.json` 为 **14 entries、50 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。两步最低桌面／手机字均为 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。Step 3 回归为 **14 entries、98 stage states＋8 deep states、`failures=[]`**。Step 4／5 负控分别得到 **76／38** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **153 页**；transcript 双跑同 SHA-256 `f49add2787cb5c42beec264c58906d295507117845e6c7319b5748947d3a3bdb`，**5 steps、0 flags**；Steps 4／5 readability 均 **0**；英文章节与中文 Steps 4／5 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（5 steps）**；`zh-check` **all clear**；两个课程链接均 HTTP 200；`git diff --check` 通过。
+- **提交**：本批教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Prepare W4AFp8 scales after loading`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/ml51-step4-audit/s4-zh-390-direct-p2.png`、`.bot/out/ml51-step4-audit/s4-zh-390-direct-p4.png` 和 `.bot/out/ml51-step5-audit/s5-zh-390-direct-p3.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 6 的 `apply`，不改本批已审范围。
+- **复看**：`http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=4` 与 `?step=5`；检查使用本树 5124 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5124`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 4 | 加载器填满六个盒子，再把两张权重 scale 表换成 16 位，并把 group 排到 row 前。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5 | 每张输入表只留下最大的数，各存成一个值。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 第 3 步准备六个盒子，第 4 步填满它们并重排两张权重 scale 表。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步装入两张输入表，第 5 步各留最大的数。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.51 Steps 4–5，分开演清权重 scale 重排和输入 scale 最大值。
+general reviewer 终审两步与 Step 3→4→5 接缝均 scoped GO：12/12、24/24，三类洞均 0。
+build 153 页，transcript 双跑同 SHA；62＋50 舞台状态、16 抽屉状态与目标硬门全过。
+截图 `.bot/out/ml51-step4-audit/s4-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
+本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 3：`create_weights` 在加载前注册槽位
 
 - **起点与范围**：起点 HEAD＝`7c874daaee`，工作树干净。接续已推的 Ch.51 Step 2，只交付 Step 3 与 Step 2→3 接缝，并修正 z2s 中 Step 2 的“草稿”标记。只改本步组件、构造常量、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。

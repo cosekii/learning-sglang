@@ -7,7 +7,7 @@
 - The example fixes `E=2` local experts, `H=256` hidden values, `I=128` intermediate values, TP 1 and EP 1. The two tensors are `w13`, the fused gate/up projection, and `w2`, the down projection. These dimensions are constructed for exact arithmetic, not read from a checkpoint.
 - The left panel is only an unquantized BF16 reference account. It does not become the right panel. The right panel allocates W4 storage directly, so there is no BF16-to-INT4 conversion arrow.
 - First `w13` gains its packed shape and byte field. Then `w2` gains its packed fields. Separate totals show `262,144 + 131,072 = 393,216 B = 384 KiB` for the BF16 reference and `65,536 + 32,768 = 98,304 B = 96 KiB` for direct packed allocation. The final saving is 288 KiB, or 75% of the reference payload. There is no running BF16-to-W4 account.
-- `torch.int8` is only the storage container. Each byte holds two INT4 codes, so the packed last axis has half as many elements. Blue marks only the allocation being revealed. The final and reduced-motion frames keep both records, every shape and byte calculation, the separate reference and packed totals, the saving and the six-step map. Ch. 10 Steps 1 and 6 already supplied the generic 75% ratio and packing rule; this step applies those rules to W4AFp8's direct allocations.
+- `torch.int8` is only the storage container. Each byte holds two INT4 codes, so the packed last axis has half as many elements. Blue marks only the allocation being revealed. The final and reduced-motion frames keep both records, every shape and byte calculation, the separate reference and packed totals, the saving and the seven-step map. Ch. 10 Steps 1 and 6 already supplied the generic 75% ratio and packing rule; this step applies those rules to W4AFp8's direct allocations.
 
 ### Formula and symbols
 
@@ -168,4 +168,102 @@ The separate `data-values` audit metadata records `checkpointLoaded=false` for a
 
 ### Next
 
-Step 4 follows `model.load_weights` as it fills these parameters, then follows `process_weights_after_loading`: weight scales become BF16 and are interleaved, while the two input scales become FP32 scalar maxima. The current zeros and ones are only the before-loading state.
+Step 4 follows `model.load_weights` as it fills these parameters, then follows `process_weights_after_loading` as the two weight scales become BF16 and change from row-major to group-major layout. Step 5 separately reduces the two input-scale tensors. The current zeros and ones are only the before-loading state.
+
+## Step 4 · Loading fills the slots; post-processing prepares weight scales
+
+> **In one line:** The loader fills all six parameters, then post-processing converts and reorders only the two weight-scale tensors.
+
+### On the stage
+
+- The first frame shows the four records used in this step: two packed weights and two weight-scale tensors. The packed-weight panel shows `w13_weight` and `w2_weight` with their int8 dtypes, exact Step 1 shapes and `values: pending`. `model.load_weights` then fills all six parameters with a constructed checkpoint fixture. Both weight rows change to `values loaded` while keeping the same dtype and shape; this step does not pack them again. The same load call also fills the two input-scale tensors, whose loaded records return in Step 5.
+- The weight-scale panel processes `w13_weight_scale_inv` first. Its loaded shape is `[E,R,G]=[2,256,2]`, where `R=256` output rows and `G=2` scale groups. The loaded phase shows the order input `rows [[1,2],[3,4]]` before processing. Post-processing then converts the values to BF16, changes the layout to `[E,G,R]=[2,2,256]` and appends `groups [[1,3],[2,4]]`. The same four values move. Phones abbreviate the completed fixture as `1,2|3,4 → 1,3|2,4`.
+- `w2_weight_scale_inv` follows the same dtype and axis rule. Its `[2,256,1]` input has one group, so it becomes `[2,1,256]` without changing row order.
+- Blue marks one load or scale operation at a time. The final and reduced-motion frames keep both packed-weight records, both before-and-after weight-scale shapes, the order fixture and the handoff to input-scale maxima.
+
+### Formula and symbols
+
+For one expert, let $S_{r,g}$ be the loaded weight scale at output row $r$ and scale group $g$. The pinned interleave produces $I$:
+
+$$I_{g,r}=S_{r,g},\qquad S\in\mathbb{R}^{R\times G},\quad I\in\mathbb{R}^{G\times R}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $S_{r,g}$ | Loaded scale for row $r$ and group $g$ of one expert | The weight-scale panel |
+| $I_{g,r}$ | The same scale after interleaving | `interleave_scales` and the order fixture |
+| $R$ | Output rows in one expert's projection | 256 for both constructed projections |
+| $G$ | Scale groups per row axis | $256/128=2$ for `w13`; $128/128=1$ for `w2` |
+
+### The numbers on the stage
+
+| Record | Loaded checkpoint fixture | Post-processed result |
+|---|---|---|
+| `w13_weight`, `w2_weight` | Packed int8 values in `[2,256,128]` and `[2,256,64]` | Same dtype and shape; values loaded once, with no repacking |
+| `w13_weight_scale_inv` | `float32 [2,256,2]` | `bfloat16 [2,2,256]`; row/group axes exchange |
+| Order fixture | Rows `[[1,2],[3,4]]` | Groups `[[1,3],[2,4]]` |
+| `w2_weight_scale_inv` | `float32 [2,256,1]` | `bfloat16 [2,1,256]`; one group preserves row order |
+
+The order fixture demonstrates permutation, not measured checkpoint scales.
+
+**Not drawn in Step 4:** the two input-scale tensors and their values. They remain loaded and unprocessed until Step 5.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/model_loader/loader.py:1134-1169` calls `model.load_weights` before `postprocess_weights`; `loader.py:1185-1195` invokes `process_weights_after_loading` on each module with a quantization method.
+- `python/sglang/srt/layers/quantization/w4afp8.py:112-128` defines the reshape and permutation in `interleave_scales`. With a last axis below four, alignment is one, giving the row-to-group rule drawn here.
+- `python/sglang/srt/layers/quantization/w4afp8.py:257-270` converts both weight scales to BF16 and interleaves them. The same function's input-scale work belongs to Step 5.
+
+**Not expanded in this deep dive:** checkpoint file iteration and weight-loader callbacks, numeric conversion error, the dispatcher's dtype settings, execution metadata, `apply`, CUTLASS, DeepEP, other quantization formats and performance. No real checkpoint, model, kernel or GPU ran.
+
+### Next
+
+Step 5 leaves the packed weights and prepared weight scales in place. It applies one separate rule to the two loaded input-scale tensors: keep each tensor's global maximum as one FP32 value.
+
+## Step 5 · Each input-scale tensor keeps one FP32 maximum
+
+> **In one line:** The two loaded input-scale tensors independently become `float32 [0.75]` and `float32 [0.5]` through whole-tensor maxima.
+
+### On the stage
+
+- The context strip preserves Step 4's result: six parameters are loaded, both weight scales are prepared and the packed weights are unchanged. This step starts with the two input-scale tensors already loaded; it does not repeat loading or interleaving.
+- The constructed `w13_input_scale` has shape `[2,2]` and values `[[0.25,0.5],[0.75,0.125]]`. The first processing phase takes the maximum across both experts and both gate/up entries. The result is `max = 0.75` and `FP32 [0.75]`.
+- The constructed `w2_input_scale` has shape `[2]` and values `[0.5,0.25]`. The second processing phase applies the same whole-tensor rule and produces `max = 0.5` and `FP32 [0.5]`.
+- Phones omit leading zeroes in the arrays only to fit. Both phone and desktop frames state that `max` covers the whole tensor. Blue marks one input tensor at a time. The final and reduced-motion frames retain both input arrays, both maxima, both one-element outputs and the handoff to `apply`.
+
+### Formula and symbols
+
+$$A_{13}=\max_{e,j}x_{e,j},\qquad A_2=\max_e y_e$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $x_{e,j}$ | Loaded `w13` input scale for expert $e$ and gate/up entry $j$ | The constructed $2\times2$ array |
+| $y_e$ | Loaded `w2` input scale for expert $e$ | The constructed two-entry array |
+| $A_{13},A_2$ | One FP32 maximum for each whole input-scale tensor | The two result rows |
+| $e$ | Expert index | The constructed values have $E=2$ |
+| $j$ | Gate or up entry within `w13_input_scale` | The two columns of the constructed array |
+
+### The numbers on the stage
+
+| Record | Loaded checkpoint fixture | Post-processed result |
+|---|---|---|
+| `w13_input_scale` | `[[0.25,0.5],[0.75,0.125]]`, shape `[2,2]` | $\max(0.25,0.5,0.75,0.125)=0.75$, then `float32 [0.75]` |
+| `w2_input_scale` | `[0.5,0.25]`, shape `[2]` | $\max(0.5,0.25)=0.5$, then `float32 [0.5]` |
+
+The input arrays are constructed. All six values are exactly representable in BF16, so the displayed maxima do not hide a rounding decision.
+
+**Derived · not drawn:** an all-zero input-scale tensor produces `FP32 [0]`. This constructed fixture has `E=2`, so it is non-empty. The pinned `.max()` has no empty-input default scalar; an empty tensor raises an error instead of producing `[0]`.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:271-284` takes each input tensor's global maximum, converts it to FP32 and stores it as a one-element Parameter on the same device as `w2_weight`.
+- `python/sglang/srt/layers/quantization/w4afp8.py:257-270` has already prepared the weight scales in Step 4. The older article's per-expert and BF16 input-scale wording does not match this pinned implementation.
+
+**Not expanded in this deep dive:** empty-tensor handling by callers, numeric conversion error, dispatcher dtype settings, execution metadata, `apply`, CUTLASS, DeepEP, other formats and performance. No real checkpoint, model, kernel or GPU ran.
+
+### Next
+
+Step 6 calls `apply` on the same layer. It consumes the packed weights and all four prepared scale tensors in one standard MoE computation.

@@ -3,11 +3,11 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/';
 const STEP = Number(process.env.STEP || 1);
-if (![1, 2, 3].includes(STEP)) throw new Error('STEP must be 1, 2 or 3');
-const TOTAL_STEPS = 3;
+if (![1, 2, 3, 4, 5].includes(STEP)) throw new Error('STEP must be 1, 2, 3, 4 or 5');
+const TOTAL_STEPS = 5;
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml51-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = STEP === 3 ? 7 : 4;
+const FINAL_PHASE = STEP === 5 ? 3 : STEP === 4 ? 4 : STEP === 3 ? 7 : 4;
 const EXPECTED_COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -130,7 +130,7 @@ function checkPayloadStep(scope, state, width) {
   ].join(';');
   if (total?.value !== expectedTotal) fail(scope, `total values=${total?.value}, expected ${expectedTotal}`);
   const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
-  if (roadmap.length !== 6 || roadmap.filter((record) => record.state === 'implemented').length !== 1 || roadmap.filter((record) => record.state === 'planned').length !== 5) {
+  if (roadmap.length !== 7 || roadmap.filter((record) => record.state === 'implemented').length !== 1 || roadmap.filter((record) => record.state === 'planned').length !== 6) {
     fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
   }
   if (!state.visibleText.includes(scope.startsWith('zh') ? '直接分配' : 'direct allocation')) fail(scope, 'direct-allocation disclaimer missing');
@@ -206,7 +206,7 @@ function checkConfigStep(scope, state, width) {
   }
 
   const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
-  if (roadmap.length !== 6 || roadmap.filter((record) => record.state === 'implemented').length !== 2 || roadmap.filter((record) => record.state === 'planned').length !== 4) {
+  if (roadmap.length !== 7 || roadmap.filter((record) => record.state === 'implemented').length !== 2 || roadmap.filter((record) => record.state === 'planned').length !== 5) {
     fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
   }
   if (state.visibleText.includes('96 KiB') || state.visibleText.includes('BF16 REFERENCE')) fail(scope, 'Step 1 byte account leaked into config routing');
@@ -263,7 +263,7 @@ function checkCreateStep(scope, state, width) {
   }
 
   const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
-  if (roadmap.length !== 6 || roadmap.filter((record) => record.state === 'implemented').length !== 3 || roadmap.filter((record) => record.state === 'planned').length !== 3) {
+  if (roadmap.length !== 7 || roadmap.filter((record) => record.state === 'implemented').length !== 3 || roadmap.filter((record) => record.state === 'planned').length !== 4) {
     fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
   }
   if (state.phase === FINAL_PHASE) {
@@ -281,6 +281,128 @@ function checkCreateStep(scope, state, width) {
     }
     const handoff = scope.startsWith('zh') ? '下一步' : (width < 600 ? 'Next: load values' : 'model.load_weights');
     if (!state.visibleText.includes(handoff)) fail(scope, `loading handoff missing: ${handoff}`);
+  }
+}
+
+function checkProcessStep(scope, state, width) {
+  const loader = state.records.find((record) => record.id === 'load-weights');
+  const expectedLoaderState = state.phase < 1 ? 'waiting' : state.phase === 1 ? 'current' : 'complete';
+  const expectedLoaderValues = `${state.phase < 1 ? 'checkpointLoaded=false' : 'checkpointLoaded=true'};parameters=6;packedWeightShapes=unchanged`;
+  if (loader?.state !== expectedLoaderState || loader.value !== expectedLoaderValues) fail(scope, `loader=${loader?.state} ${loader?.value}`);
+  if (loader?.highlighted !== (state.phase === 1)) fail(scope, `loader highlight=${loader?.highlighted}`);
+  if (state.phase >= 1) {
+    for (const required of ['6', scope.startsWith('zh') ? '已装入' : 'loaded', 'int8']) {
+      if (!loader?.text.includes(required)) fail(scope, `loader missing ${required}: ${loader?.text}`);
+    }
+  }
+
+  for (const tensor of tensors) {
+    const record = state.records.find((item) => item.id === `loaded-${tensor.id}-weight`);
+    const expectedState = state.phase < 1 ? 'waiting' : 'complete';
+    const expectedValues = `checkpointLoaded=${state.phase >= 1};dtype=int8;shape=${tensor.packedShape};repacked=false`;
+    if (record?.state !== expectedState || record.value !== expectedValues) fail(scope, `${tensor.id} weight=${record?.state} ${record?.value}`);
+    if (!record?.text.includes('int8') || !record.text.includes(tensor.packedShape)) fail(scope, `${tensor.id} weight identity missing: ${record?.text}`);
+    const expectedValueText = state.phase < 1
+      ? (scope.startsWith('zh') ? '等待加载' : 'values: pending')
+      : (scope.startsWith('zh') ? '已装入' : 'loaded');
+    if (!record?.text.includes(expectedValueText)) fail(scope, `${tensor.id} weight load state missing: ${record?.text}`);
+  }
+
+  const weightScales = [
+    { id: 'w13', at: 2, before: '[2,256,2]', after: '[2,2,256]', layout: 'interleaved' },
+    { id: 'w2', at: 3, before: '[2,256,1]', after: '[2,1,256]', layout: 'single-group' },
+  ];
+  for (const scale of weightScales) {
+    const record = state.records.find((item) => item.id === `process-${scale.id}-weight-scale`);
+    const expectedState = state.phase < scale.at ? 'waiting' : state.phase === scale.at ? 'current' : 'complete';
+    const expectedValues = state.phase < 1
+      ? 'checkpointLoaded=false;processed=false'
+      : state.phase < scale.at
+        ? `checkpointLoaded=true;processed=false;dtype=float32;shape=${scale.before}`
+        : `checkpointLoaded=true;processed=true;dtype=bfloat16;beforeShape=${scale.before};afterShape=${scale.after};layout=${scale.layout}`;
+    if (record?.state !== expectedState || record.value !== expectedValues) fail(scope, `${scale.id} weight scale=${record?.state} ${record?.value}, expected ${expectedState} ${expectedValues}`);
+    if (record?.highlighted !== (state.phase === scale.at)) fail(scope, `${scale.id} weight-scale highlight=${record?.highlighted}`);
+    if (!record?.text.includes(scale.before)) fail(scope, `${scale.id} loaded shape missing: ${record?.text}`);
+    if (state.phase >= scale.at) {
+      for (const required of ['BF16', scale.after]) {
+        if (!record?.text.includes(required)) fail(scope, `${scale.id} processed result missing ${required}: ${record?.text}`);
+      }
+    }
+  }
+  const w13Weight = state.records.find((record) => record.id === 'process-w13-weight-scale');
+  if (state.phase === 1) {
+    const beforeExample = width < 600 ? 'rows 1,2|3,4' : 'rows [[1,2],[3,4]] · before interleave';
+    if (!w13Weight?.text.includes(beforeExample)) fail(scope, `loaded order input missing: ${w13Weight?.text}`);
+  }
+  if (state.phase >= 2) {
+    const orderExample = width < 600 ? '1,2|3,4 → 1,3|2,4' : 'rows [[1,2],[3,4]] → groups [[1,3],[2,4]]';
+    if (!w13Weight?.text.includes(orderExample)) fail(scope, `interleave example missing: ${w13Weight?.text}`);
+  }
+  const w2Weight = state.records.find((record) => record.id === 'process-w2-weight-scale');
+  if (state.phase >= 3 && !w2Weight?.text.includes(scope.startsWith('zh') ? '行序不变' : 'same row order')) fail(scope, `single-group order missing: ${w2Weight?.text}`);
+
+  const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
+  if (roadmap.length !== 7 || roadmap.filter((record) => record.state === 'implemented').length !== 4 || roadmap.filter((record) => record.state === 'planned').length !== 3) {
+    fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
+  }
+  if (state.phase === FINAL_PHASE) {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    const final = state.records.find((record) => record.id === 'process-final');
+    if (final?.state !== 'complete' || final.value !== 'checkpointLoaded=true;packedWeights=int8;preparedScales=2;next=input-scales') fail(scope, `process handoff=${final?.state} ${final?.value}`);
+    for (const tensor of tensors) {
+      const record = state.records.find((item) => item.id === `loaded-${tensor.id}-weight`);
+      if (record?.state !== 'complete' || !record.text.includes(tensor.packedShape)) fail(scope, `${tensor.id} final packed-weight record missing`);
+    }
+    for (const required of ['int8', '[2,2,256]', '[2,1,256]', scope.startsWith('zh') ? '下一步' : 'Next', scope.startsWith('zh') ? '输入 scale' : 'input-scale']) {
+      if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+    }
+  }
+}
+
+function checkInputStep(scope, state, width) {
+  const context = state.records.find((record) => record.id === 'input-step-context');
+  if (context?.value !== 'checkpointLoaded=true;weightScalesPrepared=2;next=input-scale-max') fail(scope, `input context=${context?.value}`);
+  const inputScales = [
+    { id: 'w13', at: 1, values: '0.25,0.5|0.75,0.125', max: '0.75', fullText: '[[0.25,0.5],[0.75,0.125]]', phoneText: '[[.25,.5],[.75,.125]]', beforeShape: '[2,2]' },
+    { id: 'w2', at: 2, values: '0.5,0.25', max: '0.5', fullText: '[0.5,0.25]', phoneText: '[.5,.25]', beforeShape: '[2]' },
+  ];
+  for (const scale of inputScales) {
+    const record = state.records.find((item) => item.id === `process-${scale.id}-input-scale`);
+    const expectedState = state.phase < scale.at ? 'waiting' : state.phase === scale.at ? 'current' : 'complete';
+    const expectedValues = state.phase < scale.at
+      ? `checkpointLoaded=true;processed=false;values=${scale.values}`
+      : `checkpointLoaded=true;processed=true;max=${scale.max};dtype=float32;shape=[1]`;
+    if (record?.state !== expectedState || record.value !== expectedValues) fail(scope, `${scale.id} input scale=${record?.state} ${record?.value}, expected ${expectedState} ${expectedValues}`);
+    if (record?.highlighted !== (state.phase === scale.at)) fail(scope, `${scale.id} input-scale highlight=${record?.highlighted}`);
+    if (!record?.text.includes(`loaded ${scale.beforeShape}`)) fail(scope, `${scale.id} loaded shape missing: ${record?.text}`);
+    if (!record?.text.includes(width < 600 ? scale.phoneText : scale.fullText)) fail(scope, `${scale.id} loaded values missing: ${record?.text}`);
+    if (state.phase >= scale.at) {
+      for (const required of [`max = ${scale.max}`, `FP32 [${scale.max}]`]) {
+        if (!record?.text.includes(required)) fail(scope, `${scale.id} maximum result missing ${required}: ${record?.text}`);
+      }
+    }
+  }
+  const wholeTensorScope = scope.startsWith('zh')
+    ? (width < 600 ? '全张量最大值' : '整个输入 scale 张量里的最大值')
+    : (width < 600 ? 'largest of all scales' : 'whole input-scale tensor');
+  if (!state.visibleText.includes(wholeTensorScope)) fail(scope, `whole-tensor scope missing: ${wholeTensorScope}`);
+  const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
+  if (roadmap.length !== 7 || roadmap.filter((record) => record.state === 'implemented').length !== 5 || roadmap.filter((record) => record.state === 'planned').length !== 2) {
+    fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
+  }
+  if (state.phase === FINAL_PHASE) {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    const final = state.records.find((record) => record.id === 'input-process-final');
+    if (final?.state !== 'complete' || final.value !== 'checkpointLoaded=true;packedWeights=int8;preparedScales=4;next=apply') fail(scope, `input handoff=${final?.state} ${final?.value}`);
+    for (const required of ['0.75', '0.5', scope.startsWith('zh') ? '下一步' : 'Next', 'apply']) {
+      if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+    }
   }
 }
 
@@ -316,9 +438,17 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const el of document.querySelectorAll('[data-record="route-linear"] text')) {
               if (el.textContent.includes('Fp8LinearMethod')) el.textContent = el.textContent.replace('Fp8LinearMethod', 'W4AFp8MoEMethod');
             }
-          } else {
+          } else if (${STEP} === 3) {
             for (const el of document.querySelectorAll('[data-record="w13_weight"] text')) {
               if (el.textContent.includes('[2,256,128]')) el.textContent = el.textContent.replace('[2,256,128]', '[2,256,999]');
+            }
+          } else if (${STEP} === 4) {
+            for (const el of document.querySelectorAll('[data-record="loaded-w13-weight"] text')) {
+              if (el.textContent.includes('[2,256,128]')) el.textContent = el.textContent.replace('[2,256,128]', '[2,256,999]');
+            }
+          } else {
+            for (const el of document.querySelectorAll('[data-record="process-w13-input-scale"] text')) {
+              if (el.textContent.includes('max = 0.75')) el.textContent = el.textContent.replace('max = 0.75', 'max = 0.99');
             }
           }
         })()`);
@@ -338,7 +468,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         }
         if (STEP === 1) checkPayloadStep(scope, state, width);
         else if (STEP === 2) checkConfigStep(scope, state, width);
-        else checkCreateStep(scope, state, width);
+        else if (STEP === 3) checkCreateStep(scope, state, width);
+        else if (STEP === 4) checkProcessStep(scope, state, width);
+        else checkInputStep(scope, state, width);
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
@@ -414,7 +546,11 @@ async function deepEntry(lang, width, height) {
       ? ['W4AFp8', '262,144', '98,304', 'base_config.py']
       : STEP === 2
         ? ['W4AFp8', 'from_config', 'LinearBase', 'FusedMoE', 'Fp8LinearMethod', 'W4AFp8MoEMethod', 'dynamic', 'static', 'w4afp8.py:77-91', 'base_config.py:278-291']
-        : ['create_weights', 'w13_weight', 'w2_weight', 'w13_weight_scale_inv', 'w2_input_scale', 'torch.empty', 'torch.zeros', 'torch.ones', 'layer.py:642-655', 'loader.py:1134-1169'];
+        : STEP === 3
+          ? ['create_weights', 'w13_weight', 'w2_weight', 'w13_weight_scale_inv', 'w2_input_scale', 'torch.empty', 'torch.zeros', 'torch.ones', 'layer.py:642-655', 'loader.py:1134-1169']
+          : STEP === 4
+            ? ['model.load_weights', 'w13_weight_scale_inv', 'w2_weight_scale_inv', 'w13_weight', 'w2_weight', 'interleave_scales', 'loader.py:1134-1169', 'w4afp8.py:257-270']
+            : ['w13_input_scale', 'w2_input_scale', '0.75', '0.5', lang === 'zh' ? '图外推导' : 'Derived', 'w4afp8.py:271-284'];
     for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

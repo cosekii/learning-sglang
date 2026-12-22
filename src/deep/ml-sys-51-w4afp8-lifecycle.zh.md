@@ -7,7 +7,7 @@
 - 本例固定 `E=2` 个本地 expert、`H=256` 个 hidden 值、`I=128` 个 intermediate 值，TP 和 EP 都为 1。`w13` 是合并的 gate/up 投影，`w2` 是 down 投影。这些尺寸只为手算构造，不是从 checkpoint 读出的。
 - 左栏只是未量化的 BF16 参照账，不会变成右栏。右栏直接分配 W4 存储，所以没有 BF16→INT4 的转换箭头。
 - 先给 `w13` 填入打包形状和字节数，再给 `w2` 填入打包字段。两笔独立合计分别是：BF16 参照 `262,144 + 131,072 = 393,216 B = 384 KiB`，直接打包 `65,536 + 32,768 = 98,304 B = 96 KiB`。最终少 288 KiB，即参照负载的 75%。图上没有从 BF16 到 W4 的连续转换账。
-- `torch.int8` 只是存储容器。每字节装两个 INT4 编码，所以打包后的最后一维减半。蓝色只标当前分配的记录。末相和 reduced-motion 都保留两条记录、全部形状与算式、独立的参照与打包合计、少用部分和六步地图。Ch. 10 Steps 1、6 已经给出通用的 75% 比例和打包规则；本步把规则用于 W4AFp8 的直接分配。
+- `torch.int8` 只是存储容器。每字节装两个 INT4 编码，所以打包后的最后一维减半。蓝色只标当前分配的记录。末相和 reduced-motion 都保留两条记录、全部形状与算式、独立的参照与打包合计、少用部分和七步地图。Ch. 10 Steps 1、6 已经给出通用的 75% 比例和打包规则；本步把规则用于 W4AFp8 的直接分配。
 
 ### 公式 + 符号表
 
@@ -168,4 +168,102 @@ $$A_{13}=[E,2]=[2,2],\qquad A_2=[E]=[2]$$
 
 ### 接下来
 
-第 4 步先跟随 `model.load_weights` 填入这些参数，再跟随 `process_weights_after_loading`：权重 scale 变成 BF16 并交错排列，两个输入 scale 则变成 FP32 标量最大值。当前的零和一只是加载前状态。
+第 4 步先跟随 `model.load_weights` 填入这些参数，再跟随 `process_weights_after_loading`：两个权重 scale 变成 BF16，并从 row 在前改成 group 在前。第 5 步再单独处理两个输入 scale 张量。当前的零和一只是加载前状态。
+
+## 第 4 步 · 加载器填满槽位，后处理准备权重 scale
+
+> **一句话：** 加载器填满六个参数，后处理再转换并重排两个权重 scale 张量。
+
+### 图上是什么
+
+- 第一相画出本步使用的四条记录：两个打包权重和两个权重 scale 张量。打包权重栏列出 `w13_weight` 和 `w2_weight` 的 int8 dtype、第 1 步的准确形状和 `values: pending`。随后，`model.load_weights` 用构造的 checkpoint 数据填满六个参数。两条权重记录变成 `values loaded`，dtype 和形状不变，本步不会再次打包。同一次加载也填入两个输入 scale 张量；它们的加载记录在第 5 步出现。
+- 权重 scale 栏先处理 `w13_weight_scale_inv`。加载后的形状是 `[E,R,G]=[2,256,2]`，其中 `R=256` 个输出 row，`G=2` 个 scale group。加载相先显示顺序输入 `rows [[1,2],[3,4]]`。后处理再把值转成 BF16，把布局改成 `[E,G,R]=[2,2,256]`，并补上 `groups [[1,3],[2,4]]`。同样四个值只换位置。手机把完成后的例子缩写为 `1,2|3,4 → 1,3|2,4`，数值不变。
+- `w2_weight_scale_inv` 使用相同的 dtype 和轴规则。输入 `[2,256,1]` 只有一个 group，所以输出是 `[2,1,256]`，row 的顺序不变。
+- 蓝色每次只标一个加载或 scale 操作。末相和 reduced-motion 都保留两条打包权重记录、两组权重 scale 的前后形状、顺序例和输入 scale 最大值的交棒。
+
+### 公式 + 符号表
+
+对一个 expert，令 $S_{r,g}$ 表示输出 row $r$、scale group $g$ 的已加载权重 scale。固定实现的交错操作得到 $I$：
+
+$$I_{g,r}=S_{r,g},\qquad S\in\mathbb{R}^{R\times G},\quad I\in\mathbb{R}^{G\times R}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $S_{r,g}$ | 一个 expert 中 row $r$、group $g$ 的已加载 scale | 权重 scale 栏 |
+| $I_{g,r}$ | 交错后的同一个 scale | `interleave_scales` 和顺序例 |
+| $R$ | 一个 expert 投影的输出 row 数 | 两个构造投影都为 256 |
+| $G$ | row 轴上的 scale group 数 | `w13` 为 $256/128=2$；`w2` 为 $128/128=1$ |
+
+### 代入图上的数
+
+| 记录 | 构造的加载值 | 后处理结果 |
+|---|---|---|
+| `w13_weight`、`w2_weight` | `[2,256,128]` 和 `[2,256,64]` 的打包 int8 值 | dtype 和形状不变，值只装入一次，不重新打包 |
+| `w13_weight_scale_inv` | `float32 [2,256,2]` | `bfloat16 [2,2,256]`，row 和 group 轴交换 |
+| 顺序例 | rows `[[1,2],[3,4]]` | groups `[[1,3],[2,4]]` |
+| `w2_weight_scale_inv` | `float32 [2,256,1]` | `bfloat16 [2,1,256]`，单 group 保持行序 |
+
+顺序例只演示位置变化，不是实测 checkpoint scale。
+
+**本步不画：**两个输入 scale 张量及其数值。它们保持已装入、未处理，交给第 5 步。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/model_loader/loader.py:1134-1169` 先调用 `model.load_weights`，再调用 `postprocess_weights`；`loader.py:1185-1195` 对带量化方法的每个模块调用 `process_weights_after_loading`。
+- `python/sglang/srt/layers/quantization/w4afp8.py:112-128` 给出 `interleave_scales` 的 reshape 和轴交换。最后一维小于四时 alignment 为一，对应图上的 row→group 规则。
+- `python/sglang/srt/layers/quantization/w4afp8.py:257-270` 把两个权重 scale 转成 BF16 并交错排列。同一个函数处理输入 scale 的部分归第 5 步。
+
+**不在本步深入展开：**checkpoint 文件迭代和 weight-loader 回调、数值转换误差、dispatcher 的 dtype 设置、执行元数据、`apply`、CUTLASS、DeepEP、其他量化格式和性能。本例没有读取真实 checkpoint，也没有运行模型、kernel 或 GPU。
+
+### 接下来
+
+第 5 步保留打包权重和备好的权重 scale，只对两个已装入的输入 scale 张量使用另一条规则：各留一个 FP32 全局最大值。
+
+## 第 5 步 · 每个输入 scale 张量只留一个 FP32 最大值
+
+> **一句话：** 两个已装入的输入 scale 张量分别通过全张量最大值，变成 `float32 [0.75]` 和 `float32 [0.5]`。
+
+### 图上是什么
+
+- 顶部记录保留第 4 步的结果：六个参数已装入，两个权重 scale 已备好，打包权重不变。本步从两个输入 scale 张量已装入的状态开始，不重复加载或交错。
+- 构造的 `w13_input_scale` 形状为 `[2,2]`，值为 `[[0.25,0.5],[0.75,0.125]]`。第一个处理相取两个 expert 和 gate/up 两项中的最大值，得到 `max = 0.75` 和 `FP32 [0.75]`。
+- 构造的 `w2_input_scale` 形状为 `[2]`，值为 `[0.5,0.25]`。第二个处理相使用同一个全张量规则，得到 `max = 0.5` 和 `FP32 [0.5]`。
+- 手机为了放下数组只省略小数点前的零。手机和桌面都写明 max 覆盖整个张量。蓝色每次只标一个输入张量。末相和 reduced-motion 都保留两个输入数组、两个最大值、两个单值输出和 `apply` 交棒。
+
+### 公式 + 符号表
+
+$$A_{13}=\max_{e,j}x_{e,j},\qquad A_2=\max_e y_e$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $x_{e,j}$ | expert $e$ 的 gate/up 第 $j$ 项 `w13` 输入 scale | 构造的 $2\times2$ 数组 |
+| $y_e$ | expert $e$ 的 `w2` 输入 scale | 构造的两项数组 |
+| $A_{13},A_2$ | 每个完整输入 scale 张量归成的一个 FP32 最大值 | 两条结果行 |
+| $e$ | expert 下标 | 构造值有 $E=2$ |
+| $j$ | `w13_input_scale` 内的 gate 或 up 项 | 构造数组的两列 |
+
+### 代入图上的数
+
+| 记录 | 构造的加载值 | 后处理结果 |
+|---|---|---|
+| `w13_input_scale` | `[[0.25,0.5],[0.75,0.125]]`，形状 `[2,2]` | $\max(0.25,0.5,0.75,0.125)=0.75$，再得到 `float32 [0.75]` |
+| `w2_input_scale` | `[0.5,0.25]`，形状 `[2]` | $\max(0.5,0.25)=0.5$，再得到 `float32 [0.5]` |
+
+输入数组是构造值。这六个输入 scale 都能在 BF16 中精确表示，所以图上最大值没有隐藏舍入选择。
+
+**图外推导：**全零输入 scale 张量会得到 `FP32 [0]`。本例构造了 `E=2`，所以输入非空。固定实现的 `.max()` 没有空输入默认标量；空张量会报错，不会得到 `[0]`。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:271-284` 对每个输入张量取全局最大值，转成 FP32，再各存成与 `w2_weight` 同设备的一元素 Parameter。
+- `python/sglang/srt/layers/quantization/w4afp8.py:257-270` 已在第 4 步备好权重 scale。旧文章按 expert 聚合、输入 scale 保持 BF16 的说法不符合这份固定实现。
+
+**不在本步深入展开：**调用方如何处理空张量、数值转换误差、dispatcher 的 dtype 设置、执行元数据、`apply`、CUTLASS、DeepEP、其他格式和性能。本例没有读取真实 checkpoint，也没有运行模型、kernel 或 GPU。
+
+### 接下来
+
+第 6 步在同一个层上调用 `apply`，把打包权重和四个备好的 scale 张量用于一次标准 MoE 计算。

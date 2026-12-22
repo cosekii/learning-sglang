@@ -3552,3 +3552,30 @@ if (W4AFP8_CREATE_SHAPES.w13WeightScale.join(',') !== '2,256,2'
   || W4AFP8_CREATE_SHAPES.w2InputScale.join(',') !== '2') {
   throw new Error('W4AFp8 create_weights shapes drifted');
 }
+
+// Chapter 51 Step 4: pinned post-load shapes and a small constructed scale fixture.
+export const W4AFP8_PROCESS_SHAPES = {
+  w13WeightScale: [W4AFP8_E, W4AFP8_H / W4AFP8_GROUP_SIZE, 2 * W4AFP8_I],
+  w2WeightScale: [W4AFP8_E, W4AFP8_I / W4AFP8_GROUP_SIZE, W4AFP8_H],
+  w13InputScale: [1],
+  w2InputScale: [1],
+};
+export const W4AFP8_INTERLEAVE_BEFORE = [[1, 2], [3, 4]];
+export const W4AFP8_INTERLEAVE_AFTER = [
+  [W4AFP8_INTERLEAVE_BEFORE[0][0], W4AFP8_INTERLEAVE_BEFORE[1][0]],
+  [W4AFP8_INTERLEAVE_BEFORE[0][1], W4AFP8_INTERLEAVE_BEFORE[1][1]],
+];
+const w13InputValues = [[0.25, 0.5], [0.75, 0.125]];
+const w2InputValues = [0.5, 0.25];
+export const W4AFP8_INPUT_SCALE_EXAMPLES = {
+  w13: { values: w13InputValues, max: Math.max(...w13InputValues.flat()) },
+  w2: { values: w2InputValues, max: Math.max(...w2InputValues) },
+};
+
+if (W4AFP8_PROCESS_SHAPES.w13WeightScale.join(',') !== '2,2,256'
+  || W4AFP8_PROCESS_SHAPES.w2WeightScale.join(',') !== '2,1,256'
+  || W4AFP8_INTERLEAVE_AFTER.map((row) => row.join(',')).join(';') !== '1,3;2,4'
+  || W4AFP8_INPUT_SCALE_EXAMPLES.w13.max !== 0.75
+  || W4AFP8_INPUT_SCALE_EXAMPLES.w2.max !== 0.5) {
+  throw new Error('W4AFp8 post-load scale processing drifted');
+}

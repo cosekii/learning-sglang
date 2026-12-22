@@ -9,7 +9,8 @@
   import {
     W4AFP8_E, W4AFP8_H, W4AFP8_I, W4AFP8_TP, W4AFP8_EP,
     W4AFP8_TENSORS, W4AFP8_TOTAL, W4AFP8_CODES_PER_BYTE, W4AFP8_CONFIG,
-    W4AFP8_GROUP_SIZE, W4AFP8_CREATE_SHAPES,
+    W4AFP8_GROUP_SIZE, W4AFP8_CREATE_SHAPES, W4AFP8_PROCESS_SHAPES,
+    W4AFP8_INTERLEAVE_BEFORE, W4AFP8_INTERLEAVE_AFTER, W4AFP8_INPUT_SCALE_EXAMPLES,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -170,13 +171,92 @@
       },
     ],
   };
+  const weightProcessScene: Scene = {
+    caption: 'Loading fills six slots; post-processing prepares two weight-scale tensors.',
+    captionZh: '加载填满六槽，再备好两个权重 scale 张量。',
+    title: 'LOAD + PROCESS · PREPARE WEIGHT SCALES, NOT THE WEIGHTS',
+    titleZh: '加载 + 后处理 · 准备权重 scale，不动权重',
+    phoneTitle: 'LOAD → WEIGHT SCALES',
+    phoneTitleZh: '加载 → 权重 scale',
+    desktopH: 520,
+    phoneH: 310,
+    actions: [
+      {
+        en: "Step 3's six parameters wait for the constructed checkpoint values.",
+        zh: '第 3 步的六个参数等待构造的 checkpoint 值。',
+        phoneEn: 'six parameters · waiting for checkpoint values',
+        phoneZh: '六个参数 · 等待 checkpoint 值',
+      },
+      {
+        en: 'model.load_weights fills all six; the packed weight shapes stay unchanged.',
+        zh: 'model.load_weights 填满六个；打包权重形状不变。',
+        phoneEn: 'load six parameters · packed shapes unchanged',
+        phoneZh: '装入六个参数 · 打包形状不变',
+      },
+      {
+        en: 'w13 weight scales become BF16, with group columns before rows.',
+        zh: 'w13 权重 scale 变成 BF16，group 列排到 row 前。',
+        phoneEn: 'w13 weight scales → BF16 · groups before rows',
+        phoneZh: 'w13 权重 scale → BF16 · group 在前',
+      },
+      {
+        en: 'w2 weight scales become BF16; one group preserves row order.',
+        zh: 'w2 权重 scale 变成 BF16；单 group 保持行序。',
+        phoneEn: 'w2 weight scales → BF16 · same row order',
+        phoneZh: 'w2 权重 scale → BF16 · 行序不变',
+      },
+      {
+        en: 'Next: reduce each input-scale tensor to its largest value.',
+        zh: '下一步：每个输入 scale 张量只留最大值。',
+        phoneEn: 'Next: input-scale maxima',
+        phoneZh: '下一步：输入 scale → 全张量最大值',
+      },
+    ],
+  };
+  const inputProcessScene: Scene = {
+    caption: 'Each input-scale tensor becomes one FP32 maximum.',
+    captionZh: '每个输入 scale 张量只留下一个 FP32 最大值。',
+    title: 'INPUT SCALES · ONE MAXIMUM PER TENSOR',
+    titleZh: '输入 scale · 每个张量一个最大值',
+    phoneTitle: 'INPUT SCALES → ONE MAX EACH',
+    phoneTitleZh: '输入 scale → 各留最大值',
+    desktopH: 520,
+    phoneH: 310,
+    actions: [
+      {
+        en: "Step 4 loaded both input-scale tensors; their maxima are still pending.",
+        zh: '第 4 步已装入两个输入 scale 张量，最大值还没算。',
+        phoneEn: 'two loaded tensors · maxima pending',
+        phoneZh: '两个已装入张量 · 等待最大值',
+      },
+      {
+        en: 'The largest w13 input scale, 0.75, becomes one FP32 value.',
+        zh: 'w13 输入 scale 的最大值 0.75 变成一个 FP32 值。',
+        phoneEn: 'w13 input max 0.75 → FP32 [0.75]',
+        phoneZh: 'w13 输入最大值 0.75 → FP32 [0.75]',
+      },
+      {
+        en: 'The largest w2 input scale, 0.5, becomes one FP32 value.',
+        zh: 'w2 输入 scale 的最大值 0.5 变成一个 FP32 值。',
+        phoneEn: 'w2 input max 0.5 → FP32 [0.5]',
+        phoneZh: 'w2 输入最大值 0.5 → FP32 [0.5]',
+      },
+      {
+        en: 'Next: apply consumes packed weights and four prepared scale tensors.',
+        zh: '下一步：apply 使用打包权重和四个备好的 scale 张量。',
+        phoneEn: 'Next: apply → packed weights + four scale tensors',
+        phoneZh: '下一步：apply → 打包权重 + 四个 scale 张量',
+      },
+    ],
+  };
   const ROADMAP: RoadmapEntry[] = [
     { id: 'payload', en: '1 PAYLOAD + MAP', zh: '1 成本 + 地图', phoneEn: '1 COST', phoneZh: '1 成本', scene: payloadScene },
-    { id: 'config', en: '2 CONFIG · choose method', zh: '2 CONFIG · 选方法', phoneEn: '2 CONFIG', phoneZh: '2 选方法', scene: configScene },
-    { id: 'create', en: '3 create_weights · allocate slots', zh: '3 create_weights · 分配槽', phoneEn: '3 CREATE', phoneZh: '3 分配', scene: createScene },
-    { id: 'process', en: '4 load + process · prepare scales', zh: '4 装入 + 处理 · 准备 scale', phoneEn: '4 LOAD+', phoneZh: '4 准备' },
-    { id: 'apply', en: '5 apply · compute', zh: '5 apply · 计算', phoneEn: '5 APPLY', phoneZh: '5 计算' },
-    { id: 'recap', en: '6 RECAP · same layer', zh: '6 回顾 · 同一层', phoneEn: '6 RECAP', phoneZh: '6 回顾' },
+    { id: 'config', en: '2 CONFIG · choose method', zh: '2 CONFIG · 选方法', phoneEn: '2 CONF', phoneZh: '2 选方法', scene: configScene },
+    { id: 'create', en: '3 create_weights · allocate slots', zh: '3 create_weights · 分配槽', phoneEn: '3 MAKE', phoneZh: '3 分配', scene: createScene },
+    { id: 'weight-scales', en: '4 load + process · weight scales', zh: '4 装入 + 处理 · 权重 scale', phoneEn: '4 LOAD', phoneZh: '4 权重', scene: weightProcessScene },
+    { id: 'input-scales', en: '5 input scales · whole-tensor max', zh: '5 输入 scale · 全张量最大值', phoneEn: '5 MAX', phoneZh: '5 最大', scene: inputProcessScene },
+    { id: 'apply', en: '6 apply · compute', zh: '6 apply · 计算', phoneEn: '6 APPLY', phoneZh: '6 计算' },
+    { id: 'recap', en: '7 RECAP · same layer', zh: '7 回顾 · 同一层', phoneEn: '7 END', phoneZh: '7 回顾' },
   ];
   const steps = ROADMAP.flatMap((entry) => entry.scene ? [entry.scene] : []);
 
@@ -285,16 +365,49 @@
   const createPanelTop = $derived(phone ? 124 : 172);
   const createPanelHeight = $derived(phone ? 132 : 222);
   const createRowGap = $derived(phone ? 42 : 70);
+  const processRow1 = $derived(createPanelTop + (phone ? 28 : 44));
+  const processRow2 = $derived(createPanelTop + (phone ? 86 : 126));
+  const inputRow = $derived(createPanelTop + (phone ? 32 : 60));
   const panelTop = $derived(phone ? 96 : 126);
   const panelHeight = $derived(phone ? 144 : 214);
   const panelWidth = $derived(phone ? 138 : 330);
   const panelXs = $derived(phone ? [8, 154] : [20, 370]);
   const chainStart = $derived(phone ? 254 : 350);
-  const mapStart = $derived(phone ? 270 : 414);
+  const mapStart = $derived(phone ? 270 : cur.desktopH - 106);
+  const mapGap = 16;
   const configPanelTop = $derived(phone ? 90 : 112);
   const configPanelHeight = $derived(phone ? 62 : 110);
   const routePanelTop = $derived(phone ? 174 : 238);
   const routePanelHeight = $derived(phone ? 82 : 154);
+  const processShapes = {
+    w13Before: shape(W4AFP8_CREATE_SHAPES.w13WeightScale),
+    w13After: shape(W4AFP8_PROCESS_SHAPES.w13WeightScale),
+    w2Before: shape(W4AFP8_CREATE_SHAPES.w2WeightScale),
+    w2After: shape(W4AFP8_PROCESS_SHAPES.w2WeightScale),
+  };
+  const matrixText = (rows: readonly (readonly number[])[]) => `[${rows.map((row) => `[${row.join(',')}]`).join(',')}]`;
+  const shortMatrixText = (rows: readonly (readonly number[])[]) => matrixText(rows).replaceAll('0.', '.');
+  const interleaveBeforeText = matrixText(W4AFP8_INTERLEAVE_BEFORE);
+  const interleaveAfterText = matrixText(W4AFP8_INTERLEAVE_AFTER);
+  const w13InputText = matrixText(W4AFP8_INPUT_SCALE_EXAMPLES.w13.values);
+  const w2InputText = `[${W4AFP8_INPUT_SCALE_EXAMPLES.w2.values.join(',')}]`;
+  const processWeightValues = (id: 'w13' | 'w2') => {
+    const at = id === 'w13' ? 2 : 3;
+    const beforeShape = id === 'w13' ? processShapes.w13Before : processShapes.w2Before;
+    const afterShape = id === 'w13' ? processShapes.w13After : processShapes.w2After;
+    if (phase < 1) return 'checkpointLoaded=false;processed=false';
+    if (phase < at) return `checkpointLoaded=true;processed=false;dtype=float32;shape=${beforeShape}`;
+    return `checkpointLoaded=true;processed=true;dtype=bfloat16;beforeShape=${beforeShape};afterShape=${afterShape};layout=${id === 'w13' ? 'interleaved' : 'single-group'}`;
+  };
+  const processInputValues = (id: 'w13' | 'w2') => {
+    const at = id === 'w13' ? 1 : 2;
+    if (phase < at) return `checkpointLoaded=true;processed=false;values=${id === 'w13' ? '0.25,0.5|0.75,0.125' : '0.5,0.25'}`;
+    return `checkpointLoaded=true;processed=true;max=${W4AFP8_INPUT_SCALE_EXAMPLES[id].max};dtype=float32;shape=[1]`;
+  };
+  const INPUT_PROCESS_RECORDS = [
+    { id: 'w13', at: 1, beforeShape: shape(W4AFP8_CREATE_SHAPES.w13InputScale), example: W4AFP8_INPUT_SCALE_EXAMPLES.w13 },
+    { id: 'w2', at: 2, beforeShape: shape(W4AFP8_CREATE_SHAPES.w2InputScale), example: W4AFP8_INPUT_SCALE_EXAMPLES.w2 },
+  ] as const;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -438,7 +551,7 @@
         {/each}
         <g data-record="routing-final" data-mech="routing-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`linearMethod=${phase >= 2 ? 'Fp8LinearMethod' : 'pending'};moeMethod=${phase >= 3 ? 'W4AFp8MoEMethod' : 'pending'};next=create_weights`}></g>
-      {:else}
+      {:else if step === 2}
         {#if !phone}
           <text x="360" y="52" text-anchor="middle" class="tag">{t('scale = multiplier for quantized values · group = 128 weights sharing one scale', 'scale = 还原量化值的乘数 · 每组 128 个权重共享一个 scale')}</text>
           <text x="360" y="72" text-anchor="middle" class="tag">{t('torch.empty = storage without loaded values · zeros/ones = initial placeholder values · float32 = 32 bits per scale', 'torch.empty = 只有存储、没有加载值 · zeros/ones = 初始占位值 · float32 = 每 scale 32 位')}</text>
@@ -481,15 +594,128 @@
         {/each}
         <g data-record="create-final" data-mech="create-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`registered=6;checkpointLoaded=false;next=model.load_weights`}></g>
+      {:else if step === 3}
+        {#if !phone}
+          <text x="360" y="52" text-anchor="middle" class="tag">{t('interleave = reorder the same scale values · group = weights sharing one scale', 'interleave = 重排同一批 scale · group = 共享一个 scale 的权重')}</text>
+          <text x="360" y="72" text-anchor="middle" class="tag">{t('BF16 = 16 bits per scale · loading fills values; it does not pack weights again', 'BF16 = 每 scale 16 位 · 加载只填值，不重新打包权重')}</text>
+          <text x="360" y="94" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 3}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {:else}
+          <text x="150" y="40" text-anchor="middle" class="tag">{t('interleave: rows → groups · same values', 'interleave：行 → 组 · 数值不变')}</text>
+          <text x="150" y="58" text-anchor="middle" class="tag">{t('BF16 16 bits · no weight repacking', 'BF16 16 位 · 权重不重新打包')}</text>
+          <text x="150" y="76" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 3}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {/if}
+
+        <rect x={phone ? 8 : 20} y={createMethodTop} width={phone ? 284 : 680} height={phone ? 28 : 48} rx="12" fill="var(--bg)"
+          stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <g data-record="load-weights" data-mech="model-load-weights" data-state={routeState(1)}
+          data-values={phase < 1 ? 'checkpointLoaded=false;parameters=6;packedWeightShapes=unchanged' : 'checkpointLoaded=true;parameters=6;packedWeightShapes=unchanged'}
+          class:current-field={phase === 1}>
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 10 : 18)} class="slab strong small">model.load_weights</text>
+          {#if phase >= 1}
+            <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 25 : 36)} class="tag">{phone
+              ? t('6 parameters loaded · weights stay int8', '6 个参数已装入 · 权重仍为 int8')
+              : t('6 parameters loaded · w13_weight and w2_weight stay int8 with Step 1 shapes', '6 个参数已装入 · w13_weight、w2_weight 仍为第 1 步形状的 int8')}</text>
+          {:else}
+            <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 25 : 36)} class="tag">{t('Step 3 slots · checkpoint values pending', '第 3 步的槽 · 等待 checkpoint 值')}</text>
+          {/if}
+        </g>
+
+        <rect x={panelXs[0]} y={createPanelTop} width={panelWidth} height={createPanelHeight} rx="12" fill="var(--bg)"
+          stroke={phase === 2 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={panelXs[0] + 10} y={createPanelTop + (phone ? 12 : 16)} class="slab strong small">{phone ? t('WEIGHT SCALES', '权重 scale') : t('WEIGHT SCALES · rows → groups', '权重 SCALE · 行 → 组')}</text>
+        <g data-record="process-w13-weight-scale" data-mech="interleave-weight-scale" data-state={routeState(2)} data-values={processWeightValues('w13')}
+          class:current-field={phase === 2}>
+          <text x={panelXs[0] + 10} y={processRow1} class={phone ? 'tag strong' : 'mono strong'}>w13_weight_scale_inv</text>
+          <text x={panelXs[0] + 10} y={processRow1 + (phone ? 13 : 16)} class={phone ? 'tag' : 'mono'}>float32 {processShapes.w13Before}</text>
+          {#if phase >= 2}
+            <text x={panelXs[0] + 10} y={processRow1 + (phone ? 26 : 32)} class={phone ? 'tag' : 'mono'} transition:fade>→ BF16 {processShapes.w13After}</text>
+          {:else}
+            <text x={panelXs[0] + 10} y={processRow1 + (phone ? 26 : 32)} class="tag">{t('process: pending', '等待处理')}</text>
+          {/if}
+          {#if phase >= 1}
+            <text x={panelXs[0] + 10} y={processRow1 + (phone ? 39 : 48)} class="tag">{phase >= 2
+              ? (phone ? `1,2|3,4 → 1,3|2,4` : `rows ${interleaveBeforeText} → groups ${interleaveAfterText}`)
+              : (phone ? `rows 1,2|3,4` : `rows ${interleaveBeforeText} · before interleave`)}</text>
+          {/if}
+        </g>
+        <g data-record="process-w2-weight-scale" data-mech="interleave-weight-scale" data-state={routeState(3)} data-values={processWeightValues('w2')}
+          class:current-field={phase === 3}>
+          <text x={panelXs[0] + 10} y={processRow2} class={phone ? 'tag strong' : 'mono strong'}>w2_weight_scale_inv</text>
+          <text x={panelXs[0] + 10} y={processRow2 + (phone ? 13 : 16)} class={phone ? 'tag' : 'mono'}>float32 {processShapes.w2Before}</text>
+          {#if phase >= 3}
+            <g transition:fade>
+              <text x={panelXs[0] + 10} y={processRow2 + (phone ? 26 : 32)} class={phone ? 'tag' : 'mono'}>→ BF16 {processShapes.w2After}</text>
+              <text x={panelXs[0] + 10} y={processRow2 + (phone ? 39 : 48)} class="tag">{t('one group → same row order', '一个 group → 行序不变')}</text>
+            </g>
+          {:else}
+            <text x={panelXs[0] + 10} y={processRow2 + (phone ? 26 : 32)} class="tag">{t('process: pending', '等待处理')}</text>
+          {/if}
+        </g>
+
+        <rect x={panelXs[1]} y={createPanelTop} width={panelWidth} height={createPanelHeight} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={panelXs[1] + 10} y={createPanelTop + (phone ? 12 : 16)} class="slab strong small">{phone ? t('PACKED WEIGHTS', '打包权重') : t('PACKED WEIGHTS · loaded once, never repacked here', '打包权重 · 只装入，不在此重新打包')}</text>
+        {#each W4AFP8_TENSORS as tensor, i}
+          {@const rowY = i === 0 ? processRow1 : processRow2}
+          <g data-record={`loaded-${tensor.id}-weight`} data-mech="packed-weight-loading" data-state={phase < 1 ? 'waiting' : 'complete'}
+            data-values={`checkpointLoaded=${phase >= 1};dtype=int8;shape=${shape(tensor.packedShape)};repacked=false`}>
+            <text x={panelXs[1] + 10} y={rowY} class="mono strong">{tensor.id}_weight</text>
+            <text x={panelXs[1] + 10} y={rowY + (phone ? 13 : 16)} class={phone ? 'tag' : 'mono'}>int8 {shape(tensor.packedShape)}</text>
+            <text x={panelXs[1] + 10} y={rowY + (phone ? 26 : 32)} class="tag">{phase >= 1
+              ? (phone ? t('loaded · no repack', '已装入 · 不重打包') : t('values loaded · no post-load repacking', '值已装入 · 后处理不重新打包'))
+              : t('values: pending', '等待加载')}</text>
+          </g>
+        {/each}
+        <g data-record="process-final" data-mech="process-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
+          data-values={`checkpointLoaded=${phase >= 1};packedWeights=int8;preparedScales=${phase === FINAL_PHASE ? 2 : 'pending'};next=input-scales`}></g>
+      {:else}
+        {#if !phone}
+          <text x="360" y="52" text-anchor="middle" class="tag">{t('max = largest value across the whole input-scale tensor', 'max = 整个输入 scale 张量里的最大值')}</text>
+          <text x="360" y="72" text-anchor="middle" class="tag">{t('FP32 = 32 bits per scale · output shape [1] = one value per input tensor', 'FP32 = 每 scale 32 位 · 输出形状 [1] = 每个输入张量一个值')}</text>
+          <text x="360" y="94" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 2}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {:else}
+          <text x="150" y="40" text-anchor="middle" class="tag">{t('max = largest of all scales', 'max = 全张量最大值')}</text>
+          <text x="150" y="58" text-anchor="middle" class="tag">{t('FP32 32 bits · [1] = one value', 'FP32 32 位 · [1] = 一个值')}</text>
+          <text x="150" y="76" text-anchor="middle" class="legend">{#if phase >= 1 && phase <= 2}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {/if}
+        <rect x={phone ? 8 : 20} y={createMethodTop} width={phone ? 284 : 680} height={phone ? 28 : 48} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <g data-record="input-step-context" data-state="complete" data-values="checkpointLoaded=true;weightScalesPrepared=2;next=input-scale-max">
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 10 : 18)} class="slab strong small">{t('STEP 4 · LOAD + WEIGHT SCALES COMPLETE', '第 4 步 · 加载和权重 scale 已完成')}</text>
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 25 : 36)} class="tag">{phone
+            ? t('2 inputs loaded · weights unchanged', '两个输入已装入 · 权重不变')
+            : t('two loaded input-scale tensors · packed weights unchanged', '两个输入 scale 张量已装入 · 打包权重不变')}</text>
+        </g>
+        {#each INPUT_PROCESS_RECORDS as record, i}
+          <rect x={panelXs[i]} y={createPanelTop} width={panelWidth} height={createPanelHeight} rx="12" fill="var(--bg)"
+            stroke={phase === record.at ? 'var(--accent)' : 'var(--line)'} />
+          <text x={panelXs[i] + 10} y={createPanelTop + (phone ? 12 : 16)} class="slab strong small">{phone ? t('INPUT · max', '输入 · 最大值') : t('LOADED INPUT · whole-tensor max', '已装入输入 · 全张量最大值')}</text>
+          <g data-record={`process-${record.id}-input-scale`} data-mech="max-input-scale" data-state={routeState(record.at)} data-values={processInputValues(record.id)}
+            class:current-field={phase === record.at}>
+            <text x={panelXs[i] + 10} y={inputRow} class={phone ? 'tag strong' : 'mono strong'}>{record.id}_input_scale</text>
+            <text x={panelXs[i] + 10} y={inputRow + (phone ? 13 : 16)} class={phone ? 'tag' : 'mono'}>loaded {record.beforeShape}</text>
+            <text x={panelXs[i] + 10} y={inputRow + (phone ? 26 : 32)} class={phone ? 'tag' : 'mono'}>{phone
+              ? (record.id === 'w13' ? shortMatrixText(record.example.values) : w2InputText.replaceAll('0.', '.'))
+              : (record.id === 'w13' ? w13InputText : w2InputText)}</text>
+            {#if phase >= record.at}
+              <g transition:fade>
+                <text x={panelXs[i] + 10} y={inputRow + (phone ? 39 : 48)} class="mono">max = {record.example.max}</text>
+                <text x={panelXs[i] + 10} y={inputRow + (phone ? 52 : 64)} class="mono">→ FP32 [{record.example.max}]</text>
+              </g>
+            {:else}
+              <text x={panelXs[i] + 10} y={inputRow + (phone ? 39 : 48)} class="tag">{t('max: pending', '等待最大值')}</text>
+            {/if}
+          </g>
+        {/each}
+        <g data-record="input-process-final" data-mech="input-process-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
+          data-values={`checkpointLoaded=true;packedWeights=int8;preparedScales=${phase === FINAL_PHASE ? 4 : 'pending'};next=apply`}></g>
       {/if}
 
-      {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP', '六步地图')}</text>{/if}
+      {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SEVEN-STEP MAP', '七步地图')}</text>{/if}
 
       {#each ROADMAP as entry, i}
         {@const column = phone ? i : i % 2}
         {@const row = phone ? 0 : Math.floor(i / 2)}
         <g data-record={`roadmap-${entry.id}`} data-state={i <= step ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i <= step ? 'implemented' : 'planned'}`}>
-          <text x={phone ? 2 + column * 48 : 45 + column * 350} y={mapStart + (phone ? 0 : 14 + row * 22)} class="tag">{phone ? t(entry.phoneEn, entry.phoneZh) : t(entry.en, entry.zh)}</text>
+          <text x={phone ? 2 + column * 43 : 45 + column * 350} y={mapStart + (phone ? 0 : 14 + row * mapGap)} class="tag">{phone ? t(entry.phoneEn, entry.phoneZh) : t(entry.en, entry.zh)}</text>
         </g>
       {/each}
       {#if step === 0}<g data-record="allocation-final" data-mech="final-account" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`savedBytes=${W4AFP8_TOTAL.savedBytes};savedShare=${W4AFP8_TOTAL.savedShare};ratioSource=Ch10.1,6;next=config-routing`}></g>{/if}
@@ -508,13 +734,20 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('SGLang 09cd930 · no model or GPU ran', 'SGLang 09cd930 · 未运行模型或 GPU')
           : t('SGLang 09cd930 · constructed prefixes · no model, weights or GPU ran', 'SGLang 09cd930 · 构造 prefix · 未运行模型、权重或 GPU')}</text>
-      {:else}
+      {:else if step === 2}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
           ? t('E2 H256 I128 group128 · no checkpoint loaded', 'E2 H256 I128 组128 · 未加载 checkpoint')
           : t('E=2, H=256, I=128, group=128 · strides, offsets and problem sizes not drawn', 'E=2、H=256、I=128、组=128 · 未画 stride、offset 和 problem size')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('SGLang 09cd930 · no checkpoint or GPU ran', 'SGLang 09cd930 · 未加载 checkpoint 或运行 GPU')
           : t('SGLang 09cd930 · no checkpoint, model or GPU ran', 'SGLang 09cd930 · 未运行 checkpoint、模型或 GPU')}</text>
+      {:else}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
+          ? t('constructed values · no real checkpoint ran', '构造值 · 未读取真实 checkpoint')
+          : t('constructed checkpoint values · standard MoE only · dispatcher setup not drawn', '构造 checkpoint 值 · 只讲标准 MoE · 未画 dispatcher 设置')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+          ? t('SGLang 09cd930 · no model or GPU ran', 'SGLang 09cd930 · 未运行模型或 GPU')
+          : t('SGLang 09cd930 · no checkpoint, model, kernel or GPU ran', 'SGLang 09cd930 · 未读取 checkpoint、运行模型、kernel 或 GPU')}</text>
       {/if}
     </svg>
   </div>
