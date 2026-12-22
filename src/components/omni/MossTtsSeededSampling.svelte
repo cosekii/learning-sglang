@@ -22,7 +22,6 @@
     MOSS_DELAY_SAMPLING_SEED_HEX,
     MOSS_DELAY_NEIGHBOR_SEED_BEFORE,
     MOSS_DELAY_NEIGHBOR_SEED_AFTER,
-    MOSS_DELAY_CONSTRUCTED_SCORES,
     MOSS_DELAY_CANDIDATES,
     MOSS_DELAY_WINNER,
     MOSS_DELAY_UINT32_MAX,
@@ -51,8 +50,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
     scene: 'positions',
-    caption: 'Two requests have 66 sampling positions at g=5. A owns positions 165–197 in both runs.',
-    captionZh: 'g=5 时，两个请求共有 66 个采样位置。两次运行中，A 都使用位置 165–197。',
+    caption: 'When B joins, A’s draws must still belong to A. At g=5, A owns 165–197 and B adds 33.',
+    captionZh: 'B 加入后，A 的抽取仍要属于 A。g=5 时，A 用 165–197，B 再加 33 个位置。',
     title: '2 REQUESTS × 33 POSITIONS = 66',
     titleZh: '2 个请求 × 33 个位置 = 66',
     phoneTitle: '2 × 33 = 66 POSITIONS',
@@ -60,8 +59,8 @@
     phases: ['definitions', 'alone', 'neighbor', 'beside', 'compare', 'question'],
   }, {
     scene: 'seed',
-    caption: 'Both runs hash "moss-tts:7" and keep 31 bits. A gets sampling_seed 1246815780; B is excluded.',
-    captionZh: '两次运行都散列 "moss-tts:7"，保留低 31 位。A 得到 sampling_seed 1246815780，B 不参与。',
+    caption: 'Both runs hash "moss-tts:7" into A’s seed 1246815780. B keeps its own seed 22.',
+    captionZh: '两次运行都把 "moss-tts:7" 散列成 A 的 seed 1246815780。B 保留自己的 seed 22。',
     title: 'PUBLIC 7 → INTERNAL 1246815780',
     titleZh: '公开 7 → 内部 1246815780',
     phoneTitle: '7 → 1246815780',
@@ -69,13 +68,13 @@
     phases: ['public', 'input', 'digest', 'mask', 'boundary', 'question'],
   }, {
     scene: 'row',
-    caption: 'A moves from row 0 to row 1 beside B. Its seed, positions, and scores stay identical.',
-    captionZh: 'A 与 B 同批时从行 0 移到行 1。它的 seed、位置和分数保持不变。',
+    caption: 'A moves from row 0 to row 1 beside B. Its seed, generation step, and positions stay identical.',
+    captionZh: 'A 与 B 同批时从行 0 移到行 1。它的 seed、生成步骤和位置保持不变。',
     title: 'PHYSICAL ROW 0 → 1 · KEY FIELDS FIXED',
     titleZh: '物理行 0 → 1 · 键字段不变',
     phoneTitle: 'ROW CHANGES · KEY DOES NOT',
     phoneTitleZh: '行改变 · key 不变',
-    phases: ['rows', 'seed-fixed', 'positions-fixed', 'scores-fixed', 'record', 'question'],
+    phases: ['rows', 'row-change', 'seed-fixed', 'positions-fixed', 'record', 'question'],
   }, {
     scene: 'choice',
     caption: "Hashing A's seed, position 165, and original IDs selects token 13 in both runs.",
@@ -148,9 +147,9 @@
   const seedResultReady = $derived(cur.scene === 'seed' && phase >= 3);
   const seedBoundaryReady = $derived(cur.scene === 'seed' && phase >= 4);
   const seedQuestionReady = $derived(cur.scene === 'seed' && phase >= 5);
-  const rowSeedReady = $derived(cur.scene === 'row' && phase >= 1);
-  const rowPositionsReady = $derived(cur.scene === 'row' && phase >= 2);
-  const rowScoresReady = $derived(cur.scene === 'row' && phase >= 3);
+  const rowChangeReady = $derived(cur.scene === 'row' && phase >= 1);
+  const rowSeedReady = $derived(cur.scene === 'row' && phase >= 2);
+  const rowPositionsReady = $derived(cur.scene === 'row' && phase >= 3);
   const rowRecordReady = $derived(cur.scene === 'row' && phase >= 4);
   const rowQuestionReady = $derived(cur.scene === 'row' && phase >= 5);
   const hashReady = $derived(cur.scene === 'choice' && phase >= 1);
@@ -172,7 +171,7 @@
       data-alone-positions={alonePositions} data-neighbor-positions={neighborPositions} data-beside-positions={besidePositions}
       data-a-text-position={compareReady ? MOSS_DELAY_TEXT_POSITION : 'pending'} data-audio-position-start={compareReady ? MOSS_DELAY_FIRST_AUDIO_POSITION : 'pending'} data-audio-position-end={compareReady ? MOSS_DELAY_LAST_AUDIO_POSITION : 'pending'}
       data-seed-input={seedInputReady ? MOSS_DELAY_NAMESPACE_INPUT : 'pending'} data-seed-digest={digestReady ? MOSS_DELAY_DIGEST_HEX.join(' ') : 'pending'} data-sampling-seed={seedResultReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-seed-boundary={seedBoundaryReady ? 'missing-random-invalid-rejected' : 'pending'}
-      data-row-seed={rowSeedReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-row-positions={rowPositionsReady ? `${MOSS_DELAY_TEXT_POSITION}-${MOSS_DELAY_LAST_AUDIO_POSITION}` : 'pending'} data-row-scores={rowScoresReady ? MOSS_DELAY_CONSTRUCTED_SCORES.join(',') : 'pending'} data-row-record={rowRecordReady ? 'physical-row-excluded' : 'pending'}
+      data-row-physical={rowChangeReady ? 1 : 0} data-row-seed={rowSeedReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-row-positions={rowPositionsReady ? `${MOSS_DELAY_TEXT_POSITION}-${MOSS_DELAY_LAST_AUDIO_POSITION}` : 'pending'} data-row-record={rowRecordReady ? 'physical-row-excluded' : 'pending'}
       data-hash-12={hashReady ? MOSS_DELAY_CANDIDATES[0].hash : 'pending'} data-hash-13={hashReady ? MOSS_DELAY_CANDIDATES[1].hash : 'pending'} data-choice-winner={choiceReady ? MOSS_DELAY_WINNER.tokenId : 'pending'} data-choice-neighbor-seed={neighborChanged ? MOSS_DELAY_NEIGHBOR_SEED_AFTER : MOSS_DELAY_NEIGHBOR_SEED_BEFORE}
       data-replay-alone-pad={replayPadReady ? MOSS_DELAY_ALONE_PAD_ROWS : 'pending'} data-replay-beside-pad={replayPadReady ? MOSS_DELAY_BESIDE_PAD_ROWS : 'pending'} data-replay-run={replayRunReady ? 'bucket-2-complete' : 'pending'} data-replay-winner={replaySliceReady ? MOSS_DELAY_WINNER.tokenId : 'pending'} data-e2e-boundary={replayBoundaryReady ? 'identical-scores-required' : 'pending'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
@@ -181,11 +180,11 @@
       {#if cur.scene === 'positions'}
         {#if phone}
           <text x="18" y="36" class="small">{t('32 audio-choice tables + 1 text choice', '32 张声音选择表 + 1 个文本选择')}</text>
-          <text x="18" y="52" class="small">{t('position = number fed into one choice’s draw', 'position = 交给一次选择抽取的数字')}</text>
-          <text x="18" y="68" class="small">g = {t('current generation counter', '当前生成计数')}</text>
+          <text x="18" y="52" class="small">{t('position = one draw’s input number', 'position = 一次抽取的输入数字')}</text>
+          <text x="18" y="68" class="small">{t('key = draw inputs · g = generation counter', 'key = 抽取输入 · g = 生成计数')}</text>
         {:else}
           <text x="30" y="56" class="small">{t('MOSS-TTS has 32 audio-choice tables plus one text choice', 'MOSS-TTS 有 32 张声音选择表和 1 个文本选择')}</text>
-          <text x="30" y="78" class="small">{t('position = the number fed into one choice’s draw · g = current generation counter', 'position = 交给一次选择抽取的数字 · g = 当前生成计数')}</text>
+          <text x="30" y="78" class="small">{t('position = one draw’s input number · key = all inputs to that draw · g = generation counter', 'position = 一次抽取的输入数字 · key = 这次抽取的全部输入 · g = 生成计数')}</text>
         {/if}
 
         {#each [0, 1] as run}
@@ -227,16 +226,15 @@
           <text x={W / 2} y={phone ? 288 : 422} text-anchor="middle" class="code">audio: {MOSS_DELAY_TEXT_POSITION} + (0 + 1) … {MOSS_DELAY_TEXT_POSITION} + (31 + 1) = {MOSS_DELAY_FIRST_AUDIO_POSITION}…{MOSS_DELAY_LAST_AUDIO_POSITION}</text>
         </g>
         <text x={W / 2} y={phone ? 302 : 452} text-anchor="middle" class="result" opacity={questionReady ? 1 : 0}>{t('Which request owns each draw?', '每次抽取属于哪个请求？')}</text>
-        {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('MOSS-TTS: 32 audio + text = 33 · Ch. 29 Step 1, Local: 12 + text = 13', 'MOSS-TTS：32 声音 + 文本 = 33 · 第 29 章第 1 步 Local：12 + 文本 = 13')}</text>{/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'all-active · MOSS 33 · Local 13 (Ch. 29 Step 1)' : 'Constructed all-active state · B has its own key, introduced next', phone ? '全活跃构造 · MOSS 33 · Local 13（第29章第1步）' : '构造的全活跃状态 · B 使用自己的键，下一步介绍')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'all-active = every choice may draw · B has own key' : 'all-active = every choice may draw · B has its own key', phone ? '全活跃 = 每个选择都可抽取 · B 有自己的键' : '全活跃 = 每个选择都可抽取 · B 有自己的键')}</text>
       {:else if cur.scene === 'seed'}
         {#if phone}
-          <text x="18" y="36" class="small">{t('public seed = request number', '公开 seed = 请求数字')}</text>
-          <text x="18" y="52" class="small">{t('sampling_seed = A’s draw number', 'sampling_seed = A 的抽取数字')}</text>
-          <text x="18" y="68" class="small">{t('10→8 bytes · little first · keep 31 bits', '10→8 字节 · little 先读 · 保留 31 位')}</text>
+          <text x="18" y="36" class="small">{t('public seed = request input · s = draw number', '公开 seed = 请求输入 · s = 抽取数字')}</text>
+          <text x="18" y="52" class="small">{t('BLAKE2b = fixed hash recipe · digest = output bytes', 'BLAKE2b = 固定散列配方 · digest = 输出字节')}</text>
+          <text x="18" y="68" class="small">{t('little = lowest byte first · keep low 31 bits', 'little = 最低字节先读 · 保留低 31 位')}</text>
         {:else}
-          <text x="30" y="56" class="small">{t('public seed = request number · sampling_seed = A’s number for its draws', '公开 seed = 请求数字 · sampling_seed = A 用来抽取的数字')}</text>
-          <text x="30" y="78" class="small">{t('BLAKE2b: 10 input bytes → 8 digest bytes · little: lowest byte first · keep low 31 bits', 'BLAKE2b：10 字节输入 → 8 字节 digest · little：最低字节先读 · 保留低 31 位')}</text>
+          <text x="30" y="56" class="small">{t('public seed = request input · sampling_seed = A’s number for its draws', '公开 seed = 请求输入 · sampling_seed = A 用来抽取的数字')}</text>
+          <text x="30" y="78" class="small">{t('BLAKE2b = fixed hash recipe · digest = its output bytes · little = lowest byte first · keep low 31 bits', 'BLAKE2b = 固定散列配方 · digest = 输出字节 · little = 最低字节先读 · 保留低 31 位')}</text>
         {/if}
 
         {#each [0, 1] as run}
@@ -248,26 +246,26 @@
             <text x={x + 10} y={y + (phone ? 13 : 25)} class="small strong">{run === 0 ? t(phone ? 'RUN 1 · A' : 'RUN 1 · A ALONE', phone ? '运行 1 · A' : '运行 1 · 只有 A') : t(phone ? 'RUN 2 · B+A' : 'RUN 2 · B + A', phone ? '运行 2 · B+A' : '运行 2 · B 和 A')}</text>
             {#if run === 1}
               <rect x={x + 10} y={y + (phone ? 20 : 42)} width={w - 20} height={phone ? 16 : 30} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={x + 16} y={y + (phone ? 32 : 63)} class="code">B · {t('outside', '不参与')}</text>
+              <text x={x + 16} y={y + (phone ? 32 : 63)} class="code">B · {t('own seed', '自己的 seed')} = {MOSS_DELAY_NEIGHBOR_SEED_BEFORE}</text>
             {/if}
             <text x={x + 16} y={y + (phone ? run === 0 ? 34 : 50 : run === 0 ? 65 : 94)} class="code">A · seed = {MOSS_DELAY_PUBLIC_SEED}</text>
             <g opacity={seedResultReady ? 1 : 0.12} style="transition: opacity 300ms">
               <rect x={x + 10} y={phone ? y + (run === 0 ? 44 : 54) : y + (run === 0 ? 82 : 104)} width={w - 20} height={phone ? 16 : 28} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={x + 16} y={y + (phone ? run === 0 ? 56 : 66 : run === 0 ? 101 : 123)} class="code">s = {MOSS_DELAY_SAMPLING_SEED}</text>
+              <text x={x + 16} y={y + (phone ? run === 0 ? 56 : 66 : run === 0 ? 101 : 123)} class="code">s = {seedResultReady ? MOSS_DELAY_SAMPLING_SEED : '?'}</text>
             </g>
           </g>
         {/each}
 
-        <g data-seed-input opacity={seedInputReady ? 1 : 0.14}>
-          <text x={W / 2} y={phone ? 174 : 292} text-anchor="middle" class="code">input = "moss-tts" + ":" + "{MOSS_DELAY_PUBLIC_SEED}" = "{MOSS_DELAY_NAMESPACE_INPUT}"</text>
+        <g data-seed-input>
+          <text x={W / 2} y={phone ? 174 : 292} text-anchor="middle" class="code">input = "moss-tts" + ":" + "{MOSS_DELAY_PUBLIC_SEED}"{seedInputReady ? ` = "${MOSS_DELAY_NAMESPACE_INPUT}"` : ''}</text>
         </g>
-        <g data-seed-digest opacity={digestReady ? 1 : 0.14}>
-          <text x={W / 2} y={phone ? 194 : 318} text-anchor="middle" class="code">D = BLAKE2b(input, 8) = {MOSS_DELAY_DIGEST_HEX.join(' ')}</text>
-          <text x={W / 2} y={phone ? 214 : 344} text-anchor="middle" class="code">int.from_bytes(D, "little") = 0x{MOSS_DELAY_DIGEST_INTEGER_HEX}</text>
+        <g data-seed-digest>
+          <text x={W / 2} y={phone ? 194 : 318} text-anchor="middle" class="code">D = BLAKE2b(input, 8) = {digestReady ? MOSS_DELAY_DIGEST_HEX.join(' ') : '?'}</text>
+          <text x={W / 2} y={phone ? 214 : 344} text-anchor="middle" class="code">int.from_bytes(D, "little") = {digestReady ? `0x${MOSS_DELAY_DIGEST_INTEGER_HEX}` : '?'}</text>
         </g>
-        <g data-seed-result opacity={seedResultReady ? 1 : 0.14}>
-          <text x={W / 2} y={phone ? 234 : 370} text-anchor="middle" class="code">integer &amp; 0x7fffffff = 0x{MOSS_DELAY_SAMPLING_SEED_HEX}</text>
-          <text x={W / 2} y={phone ? 254 : 396} text-anchor="middle" class="result">sampling_seed = {MOSS_DELAY_SAMPLING_SEED}</text>
+        <g data-seed-result>
+          <text x={W / 2} y={phone ? 234 : 370} text-anchor="middle" class="code">integer &amp; 0x7fffffff = {seedResultReady ? `0x${MOSS_DELAY_SAMPLING_SEED_HEX}` : '?'}</text>
+          <text x={W / 2} y={phone ? 254 : 396} text-anchor="middle" class="result">sampling_seed = {seedResultReady ? MOSS_DELAY_SAMPLING_SEED : '?'}</text>
         </g>
         <text x={W / 2} y={phone ? 274 : 424} text-anchor="middle" class="small" opacity={seedBoundaryReady ? 1 : 0}>{t(phone ? 'missing → fresh random · invalid → rejected' : 'missing seed → fresh random · invalid seed → rejected', phone ? '缺少 → 新随机数 · 非法 → 拒绝' : '缺少 seed → 新随机数 · 非法 seed → 拒绝')}</text>
         <text x={W / 2} y={phone ? 298 : 452} text-anchor="middle" class="result" opacity={seedQuestionReady ? 1 : 0}>{t('Does A’s physical batch row change that key?', 'A 的物理 batch 行会改变那个键吗？')}</text>
@@ -279,7 +277,7 @@
           <text x="18" y="52" class="small">{t('sampling position = key coordinate, not that slot', '采样位置 = 键坐标，不是存储槽')}</text>
         {:else}
           <text x="30" y="56" class="small">{t('physical batch row = the tensor slot holding a request · not its sampling position', '物理 batch 行 = 保存请求的 tensor 槽位 · 不是它的采样位置')}</text>
-          <text x="30" y="78" class="small">{t('two independent constructed runs · A’s seed, step, positions and scores stay attached to A', '两个独立构造运行 · A 的 seed、步骤、位置和分数始终跟随 A')}</text>
+          <text x="30" y="78" class="small">{t('two independent constructed runs · A’s seed, step and positions stay attached to A', '两个独立构造运行 · A 的 seed、步骤和位置始终跟随 A')}</text>
         {/if}
 
         {#each [0, 1] as run}
@@ -301,28 +299,25 @@
             <g opacity={rowPositionsReady ? 1 : 0.12}>
               <text x={x + 16} y={phone ? y + (run === 0 ? 72 : 92) : y + (run === 0 ? 126 : 168)} class="code">p={MOSS_DELAY_TEXT_POSITION}…{MOSS_DELAY_LAST_AUDIO_POSITION}</text>
             </g>
-            <g opacity={rowScoresReady ? 1 : 0.12}>
-              <text x={x + 16} y={phone ? y + (run === 0 ? 92 : 112) : y + (run === 0 ? 154 : 196)} class="code">scores=[{MOSS_DELAY_CONSTRUCTED_SCORES.join(',')}]</text>
-            </g>
           </g>
         {/each}
 
+        <text x={W / 2} y={phone ? 206 : 350} text-anchor="middle" class="result">A.physical_row: {rowChangeReady ? 1 : 0}</text>
         <g data-row-record opacity={rowRecordReady ? 1 : 0} style="transition: opacity 300ms">
-          <text x={W / 2} y={phone ? 206 : 350} text-anchor="middle" class="result">A.physical_row: 0 → 1</text>
           <text x={W / 2} y={phone ? 228 : 378} text-anchor="middle" class="code">{t(phone ? 's same · g=5 same' : `seed ${MOSS_DELAY_SAMPLING_SEED} = ${MOSS_DELAY_SAMPLING_SEED} · g ${MOSS_DELAY_GENERATION_STEP} = ${MOSS_DELAY_GENERATION_STEP}`, phone ? 's 相同 · g=5 相同' : `seed ${MOSS_DELAY_SAMPLING_SEED} = ${MOSS_DELAY_SAMPLING_SEED} · g ${MOSS_DELAY_GENERATION_STEP} = ${MOSS_DELAY_GENERATION_STEP}`)}</text>
-          <text x={W / 2} y={phone ? 250 : 404} text-anchor="middle" class="code">{t(phone ? `p=${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} · scores [0,0]` : `positions ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} = ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} · scores [0,0] = [0,0]`, phone ? `p=${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} · 分数 [0,0]` : `位置 ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} = ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} · 分数 [0,0] = [0,0]`)}</text>
+          <text x={W / 2} y={phone ? 250 : 404} text-anchor="middle" class="code">{t(phone ? `p=${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION}` : `positions ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} = ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION}`, phone ? `p=${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION}` : `位置 ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION} = ${MOSS_DELAY_TEXT_POSITION}…${MOSS_DELAY_LAST_AUDIO_POSITION}`)}</text>
           <text x={W / 2} y={phone ? 272 : 430} text-anchor="middle" class="small strong">{t('physical row is not in A’s key · B stays outside it', '物理行不在 A 的键里 · B 也在键外')}</text>
         </g>
         <text x={W / 2} y={phone ? 296 : 458} text-anchor="middle" class="result" opacity={rowQuestionReady ? 1 : 0}>{t('Which token does that key choose?', '这个键会选中哪个 token？')}</text>
         {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Independent runs, not a request moving inside one live batch', '独立运行，不是请求在同一个运行中 batch 内移动')}</text>{/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'independent runs · fixed scores, no forward promise' : 'Fixed score inputs, not a promise about batched forward logits', phone ? '独立运行 · 固定分数，不保证前向 logits' : '固定分数输入，不保证 batch 前向会产生相同 logits')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'independent runs · A’s fields stay with A' : 'A’s request fields come from A, not its storage slot', phone ? '独立运行 · A 的字段跟随 A' : 'A 的请求字段来自 A，不来自它的存储槽')}</text>
       {:else if cur.scene === 'choice'}
         {#if phone}
-          <text x="18" y="36" class="small">{t('original ID = candidate’s full-vocabulary number', '原始 ID = 候选在完整词表中的编号')}</text>
-          <text x="18" y="52" class="small">{t('G = seeded nudge added to each score', 'G = 加到每个分数上的 seeded 扰动')}</text>
+          <text x="18" y="36" class="small">{t('original ID = vocabulary number · G = score nudge', '原始 ID = 词表编号 · G = 分数扰动')}</text>
+          <text x="18" y="52" class="small">{t('h = mixed number · u = h scaled 0…1 · ln = log rule', 'h = 混合后的数 · u = h 缩放到 0…1 · ln = 对数规则')}</text>
         {:else}
-          <text x="30" y="56" class="small">{t('original token ID = candidate’s number in the full vocabulary · local column = its short-list slot', '原始 token ID = 候选在完整词表中的编号 · 局部列 = 它在短列表中的槽位')}</text>
-          <text x="30" y="78" class="small">{t('G = seeded nudge added to each score · larger score + nudge wins', 'G = 加到每个分数上的 seeded 扰动 · 分数加扰动后较大者获胜')}</text>
+          <text x="30" y="56" class="small">{t('original token ID = full-vocabulary number · local column = short-list slot · G = score nudge', '原始 token ID = 完整词表编号 · 局部列 = 短列表槽位 · G = 分数扰动')}</text>
+          <text x="30" y="78" class="small">{t('h = fixed mixer’s output · u = h scaled to 0…1 · ln = log rule · larger score + nudge wins', 'h = 固定混合器的输出 · u = h 缩放到 0…1 · ln = 对数规则 · 分数加扰动后较大者获胜')}</text>
         {/if}
 
         {#each MOSS_DELAY_CANDIDATES as candidate, i}
@@ -347,7 +342,7 @@
         {/each}
 
         <g opacity={hashReady ? 1 : 0.12}>
-          <text x={W / 2} y={phone ? 184 : 356} text-anchor="middle" class="code">{phone ? `h_t = MurmurHash(${MOSS_DELAY_SAMPLING_SEED},${MOSS_DELAY_TEXT_POSITION},t)` : `h_t = MurmurHash32(${MOSS_DELAY_SAMPLING_SEED}, ${MOSS_DELAY_TEXT_POSITION}, t), t ∈ {12,13}`}</text>
+          <text x={W / 2} y={phone ? 184 : 356} text-anchor="middle" class="code">{phone ? `h_t = fixed mixer(${MOSS_DELAY_SAMPLING_SEED},${MOSS_DELAY_TEXT_POSITION},t)` : `h_t = fixed mixer(${MOSS_DELAY_SAMPLING_SEED}, ${MOSS_DELAY_TEXT_POSITION}, t), t ∈ {12,13}`}</text>
         </g>
         <g opacity={noiseReady ? 1 : 0.12}>
           <text x={W / 2} y={phone ? 206 : 380} text-anchor="middle" class="code">u = h / {MOSS_DELAY_UINT32_MAX} · G = −ln(−ln u)</text>
@@ -373,11 +368,11 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'test IDs 12,13 · standard-library arithmetic' : 'Standard-library arithmetic from the pinned algorithm · no kernel or model run', phone ? '测试 ID 12、13 · 标准库重算' : '按固定算法用标准库重算 · 未运行 kernel 或模型')}</text>
       {:else if cur.scene === 'replay'}
         {#if phone}
-          <text x="18" y="36" class="small">{t('default profile + all-audio route', '默认配置 + 全音频路线')}</text>
-          <text x="18" y="52" class="small">{t('pad = zero row · all-active: text + 32 audio choices', 'pad = 零行 · 全活跃：文本 + 32 路声音可选')}</text>
+          <text x="18" y="36" class="small">{t('raw = real request rows · bucket = graph batch size', 'raw = 真实请求行 · bucket = graph 批大小')}</text>
+          <text x="18" y="52" class="small">{t('pad = zero row · all-active = all may draw', 'pad = 零行 · 全活跃 = 都可抽取')}</text>
         {:else}
-          <text x="30" y="56" class="small">{t('bucket = batch size the graph remembers · pad row = zero-filled unused slot, not a request', 'bucket = graph 记住的批大小 · pad 行 = 补零的未用槽位，不是请求')}</text>
-          <text x="30" y="78" class="small">{t('default profile + all-audio route enable this graph · all-active makes text + 32 audio choices eligible', '默认配置 + 全音频路线允许这个 graph · 全活跃让文本 + 32 路声音都能被选择')}</text>
+          <text x="30" y="56" class="small">{t('raw = real request rows · bucket = batch size the graph remembers · pad = zero unused row', 'raw = 真实请求行 · bucket = graph 记住的批大小 · pad = 补零的未用行')}</text>
+          <text x="30" y="78" class="small">{t('all-active = every text and audio choice may draw', '全活跃 = 每个文本和声音选择都可抽取')}</text>
         {/if}
 
         {#each [0, 1] as run}
@@ -390,31 +385,31 @@
             <rect {x} {y} width={w} height={phone ? 120 : 190} rx="10" fill="var(--bg)" stroke="var(--accent)" />
             <text x={x + 10} y={y + (phone ? 13 : 25)} class="small strong">{run === 0 ? t(phone ? 'RUN 1 · A' : 'RUN 1 · A ALONE', phone ? '运行 1 · A' : '运行 1 · 只有 A') : t(phone ? 'RUN 2 · B+A' : 'RUN 2 · B + A', phone ? '运行 2 · B+A' : '运行 2 · B 和 A')}</text>
             <text x={x + 10} y={y + (phone ? 31 : 55)} class="code">raw={run + 1} · bucket={MOSS_DELAY_GRAPH_BUCKET}</text>
-            <g opacity={replayCopyReady ? 1 : 0.1}>
-              <text x={x + 10} y={y + (phone ? 49 : 90)} class="code">s=[{seeds.join(',')}]</text>
-              <text x={x + 10} y={y + (phone ? 67 : 120)} class="code">g=[{stepsBuffer.join(',')}]</text>
+            <g>
+              <text x={x + 10} y={y + (phone ? 49 : 90)} class="code">s=[{replayCopyReady ? seeds.join(',') : '?,?'}]</text>
+              <text x={x + 10} y={y + (phone ? 67 : 120)} class="code">g=[{replayCopyReady ? stepsBuffer.join(',') : '?,?'}]</text>
             </g>
-            <g opacity={replayPadReady ? 1 : 0.1}>
-              <text x={x + 10} y={y + (phone ? 85 : 150)} class="code">pad={MOSS_DELAY_GRAPH_BUCKET}−{run + 1}={run === 0 ? MOSS_DELAY_ALONE_PAD_ROWS : MOSS_DELAY_BESIDE_PAD_ROWS}</text>
+            <g>
+              <text x={x + 10} y={y + (phone ? 85 : 150)} class="code">pad={replayPadReady ? `${MOSS_DELAY_GRAPH_BUCKET}−${run + 1}=${run === 0 ? MOSS_DELAY_ALONE_PAD_ROWS : MOSS_DELAY_BESIDE_PAD_ROWS}` : '?'}</text>
             </g>
-            <g opacity={replaySliceReady ? 1 : 0.1}>
-              <text x={x + 10} y={y + (phone ? 107 : 176)} class="result">{phone ? `[:${run + 1}] A: token ${MOSS_DELAY_WINNER.tokenId}` : `rows[:${run + 1}] → ${run === 0 ? 'A' : 'B,A'} · ${run === 0 ? 'token' : 'A: token'} ${MOSS_DELAY_WINNER.tokenId}`}</text>
+            <g>
+              <text x={x + 10} y={y + (phone ? 107 : 176)} class="result">{phone ? `[:${run + 1}] A: token ${replaySliceReady ? MOSS_DELAY_WINNER.tokenId : '?'}` : `rows[:${run + 1}] → ${run === 0 ? 'A' : 'B,A'} · ${run === 0 ? 'token' : 'A: token'} ${replaySliceReady ? MOSS_DELAY_WINNER.tokenId : '?'}`}</text>
             </g>
           </g>
         {/each}
 
-        <g opacity={replayRunReady ? 1 : 0.12}>
-          <text x={W / 2} y={phone ? 210 : 336} text-anchor="middle" class="code">{t(phone ? 'copy → zero pad → replay → slice raw rows' : 'copy current inputs → zero unused rows → graph.replay() → slice raw rows', phone ? '复制 → 补零 → replay → 切真实行' : '复制当前输入 → 给未用行补零 → graph.replay() → 切真实请求行')}</text>
-          <text x={W / 2} y={phone ? 232 : 362} text-anchor="middle" class="code">position inside replay: {MOSS_DELAY_GENERATION_STEP} × {MOSS_DELAY_CHANNELS} = {MOSS_DELAY_TEXT_POSITION}</text>
+        <g>
+          <text x={W / 2} y={phone ? 210 : 336} text-anchor="middle" class="code">{t(phone ? `copy → zero pad → ${replayRunReady ? 'replay' : 'waiting'} → ${replaySliceReady ? 'slice raw' : 'raw pending'}` : `copy current inputs → zero unused rows → ${replayRunReady ? 'graph.replay()' : 'waiting'} → ${replaySliceReady ? 'slice raw rows' : 'raw rows pending'}`, phone ? `复制 → 补零 → ${replayRunReady ? 'replay' : '等待'} → ${replaySliceReady ? '切真实行' : '真实行待切'}` : `复制当前输入 → 给未用行补零 → ${replayRunReady ? 'graph.replay()' : '等待'} → ${replaySliceReady ? '切真实请求行' : '真实请求行待切'}`)}</text>
+          <text x={W / 2} y={phone ? 232 : 362} text-anchor="middle" class="code">position inside replay: {MOSS_DELAY_GENERATION_STEP} × {MOSS_DELAY_CHANNELS} = {replayRunReady ? MOSS_DELAY_TEXT_POSITION : '?'}</text>
         </g>
         <g data-replay-boundary opacity={replayBoundaryReady ? 1 : 0} style="transition: opacity 300ms">
           <text x={W / 2} y={phone ? 250 : 404} text-anchor="middle" class="small strong">{t('same key + same scores → token 13 in both replays', '相同键和分数 → 两次 replay 都是 token 13')}</text>
           <text x={W / 2} y={phone ? 272 : 432} text-anchor="middle" class="small">{t(phone ? 'batch/device/kernel can change model scores' : 'batch shape, device or kernels can change the model’s candidate scores', phone ? 'batch/device/kernel 可改变模型分数' : 'batch 形状、device 或 kernel 可能改变模型给候选的分数')}</text>
           <text x={W / 2} y={phone ? 294 : 460} text-anchor="middle" class="result">{t('whole-audio equality is not guaranteed', '不保证整段音频相等')}</text>
-          <text x={W / 2} y={phone ? 318 : 490} text-anchor="middle" class="small strong">{t('sampler choice repeats · audio needs identical scores', '采样选择可复现 · 音频相同需要相同分数')}</text>
+          <text x={W / 2} y={phone ? 318 : 490} text-anchor="middle" class="small strong">{t(phone ? 'rows → runner · Delay/waveform not drawn' : 'rows → MOSS-TTS runner · Delay and waveform are not drawn', phone ? '行 → runner · Delay/波形未画' : '行 → MOSS-TTS runner · Delay 和波形未画')}</text>
         </g>
         {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('CPU fallback can differ from the GPU sampler', 'CPU fallback 与 GPU 采样器可能选出不同结果')}</text>{/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'CPU differs · public CUDA test unread' : 'Public CUDA replay test read, not run · no latency or waveform claim', phone ? 'CPU 结果可能不同 · 公开 CUDA 测试未运行' : '阅读公开 CUDA replay 测试但未运行 · 无延迟或波形声明')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'CPU can differ · CUDA test read, not run' : 'Public CUDA replay test read, not run · no latency or waveform claim', phone ? 'CPU 可能不同 · CUDA 测试已读未跑' : '阅读公开 CUDA replay 测试但未运行 · 无延迟或波形声明')}</text>
       {/if}
     </svg>
   </div>

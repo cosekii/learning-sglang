@@ -21,6 +21,31 @@ build 149 页，transcript 双跑同 SHA；174 舞台状态、120 次机制转�
 截图 `.bot/out/ml258-overlap-audit/s8-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实 GPU／XGrammar 运行未执行。
 本地页 `http://localhost:5001/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=8`（server 轮末关闭）。
 
+## lane k1 · 2026-12-21 · Omni Ch.32：seeded 选择、batch 行与 graph replay 全五步收尾
+
+- **起点与范围**：起点 HEAD＝`0ec9f8256f`，工作树干净。接续本章已推的五个逐步提交，完成尚未评审的 Ch.32 收尾。只改本章组件、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.32 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **五步修复**：Step 1 先说明 B 加入后抽取仍须属于 A，并解释 position、key 和 all-active；Step 2 把公开 seed 限定为请求输入，给 B 独立的 22，输入、digest、mask 和结果逐相计算，不再把公开 seed 写成请求编号；Step 3 删除提前出现的分数行，让同一条 `A.physical_row` 从 0 变为 1；Step 4 用白话解释 fixed mixer、`h`、`u`、`ln` 和 `G`，补齐 clamp 符号、空集合范围与教程本地并列顺序；Step 5 让缓冲区、pad、replay 和 token 从占位符变成计算值，并写明切片行回到 MOSS-TTS runner，Delay 与波形不在本章展开。英文手机脚注改为 CPU **can differ**、CUDA 测试 **read, not run**。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出 B 的键、seed 范围、提前出现的 scores、Steps 2／3／5 缺机制动画、Step 4 符号与并列边界、Step 5 消费者和手机证据措辞等问题。修复后第二轮只剩 Step 3 一处 scores 残留和 Step 4 手机抽屉溢出；再次修复后，同一 reviewer 终审 **五步及 Steps 1→2→3→4→5 全链 scoped GO：各 12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **动画与呈现**：reviewer 的完整矩阵为 **M5／S0／F0／X0**，覆盖英中桌面、中文 390 px、direct／previous、全部相位和 reduced-motion。Step 2 依次得到输入、digest 与内部 seed；Step 3 同一记录变行号；Step 5 依次填缓冲区、补零、replay、切片并得到 token 13。27 个 direct／previous 场景无布局、ARIA、入口或 reduced-motion 失败，最低可见字 **10.61 CSS px**，中文 390 px controls 最大底边 **788.9 < 844**。双语 360／390／430 px 抽屉最终均 `aria-expanded=true`，`.deep-body` 和两张表的横向溢出均为 0，焦点进入与返回通过。
+- **硬门**：最终 `ready:false` 树上 build **149 页**；transcript 双跑同 SHA-256 `3ffcd078263884fd4f6c2e52158323c053f57b4a8c2b6e1a44aa0129666fe07c`，**5 steps、0 flags**；五步 readability 均 **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节及中文五步三宽 mobile 均 **no layout breaks**，中文逐步字号门全过；`git diff --check` 通过。transcript 在临时 `ready:true` 时生成，随后恢复 `ready:false`，索引未新增。
+- **证据边界与剩余**：代表图 `.bot/out/omni32-audit/s5-zh-390-final.png`，机制前图 `s5-zh-390-early.png`，前步进入图 `s5-zh-390-previous.png` 均已生成。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 CUDA／Python 测试、真实模型／GPU／音频、辅助技术和全站回归未运行；固定实现 checkout 不在本目录，未重跑其实现测试。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:4972/learning-sglang/omni/ch/32-moss-tts-seeded-sampling/?step=5`；检查使用本树 4972 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 4972`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | B 加入后，A 仍用自己的 33 个抽取位置，B 再带 33 个。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2 | A 的 7 变成相同的大抽取数，B 保留 22。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3 | A 换了行号，抽取输入不变。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4 | 13 的最后分数更大，所以 A 两次都选 13。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5 | 保存的 graph 补齐空行，A 仍得到 13。 | 12 | 24 | 0 | 0 | 0 |
+| Steps 1→2→3→4→5 | A 换行或 graph 补空行时，输入和 token 13 都不变。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.32 全五步收尾，讲清 seed、batch 行和 graph replay 的身份链。
+general reviewer 终审五步与全链 scoped GO：各 12/12、24/24，三类洞均 0，M5／S0／F0／X0。
+build 149 页，transcript 双跑同 SHA，目标检查与双语手机抽屉全过。
+截图 `.bot/out/omni32-audit/s5-zh-390-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／CUDA 未运行。
+本地页 `http://localhost:4972/learning-sglang/omni/ch/32-moss-tts-seeded-sampling/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-257：逐 rank 的 all-reduce 与 broadcast 张量状态
 
 - **起点与范围**：起点 HEAD＝`f758f4ef6c`，工作树干净。按上一轮报告处理最老开放 P1 **ML-257**，只改 Ch.4 Step 2、Ch.7 Step 3 及其相邻接缝、对应双语 deep／prose、构造常量、生成 transcript、本章定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。两章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-257 留待固定复审。

@@ -4,10 +4,9 @@
 
 ### On the stage
 
-- MOSS-TTS has 32 audio-choice tables plus one text choice. A **sampling position** is the integer fed into one choice's draw at the current generation counter `g`.
+- The caption sets the ownership problem: adding B must not make A use B's draw. MOSS-TTS has 32 audio-choice tables plus one text choice. A **sampling position** is one draw's input number at generation counter `g`; a **key** contains all inputs to that draw.
 - Run 1 places A at physical row 0 and leaves row 1 empty. Its 33 positions are `1 text + 32 audio = 33`. Run 2 places B at row 0 and A at row 1, producing `2 × 33 = 66` positions.
-- The equality record keeps A's range unchanged in both runs: text 165 and audio 166 through 197. B has its own request state and key. The stage does not derive a position from the physical batch row.
-- The footnote distinguishes MOSS-TTS's 33 channels from MOSS-TTS-Local's 13 channels in Ch. 29 Step 1. The constructed all-active state makes every choice eligible; it is not a claim about every Delay state.
+- The equality record keeps A's range unchanged in both runs: text 165 and audio 166 through 197. The footnote defines **all-active** as every choice being allowed to draw and gives B its own key. The stage does not derive a position from the physical batch row.
 
 ### Formula
 
@@ -52,9 +51,9 @@ Sources: `sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `sglang_
 
 ### On the stage
 
-- **Public `seed`** is request input. **`sampling_seed`** is the internal integer attached to A's later draws. The request builder stores them in different fields.
-- The derivation joins the model namespace and public value into the ten-byte string `"moss-tts:7"`. BLAKE2b writes an eight-byte digest. The reader interprets it least-significant byte first and keeps the low 31 bits. Both run cards receive `1246815780`; B has no arrow into the input. Phone cards abbreviate `sampling_seed` as `s`.
-- The boundary row separates an omitted seed from invalid input. Omission draws a fresh value from `os.urandom(4)`, so there is no fixed internal seed to display. A negative, non-integer, or boolean seed raises `ValueError`. Zero is valid and does not mean omission.
+- **Public `seed`** is request input, not a request identifier. **`sampling_seed`** is the internal integer attached to A's later draws. The request builder stores them in different fields. B keeps its own seed 22 and does not enter A's derivation.
+- The stage calls BLAKE2b a fixed hash recipe and the digest its output bytes. The derivation joins the model namespace and public value into the ten-byte string `"moss-tts:7"`. BLAKE2b writes an eight-byte digest. The reader interprets it least-significant byte first and keeps the low 31 bits. The input, digest and result change from placeholders to their computed values in order. Both run cards receive `1246815780`; phone cards abbreviate `sampling_seed` as `s`.
+- The boundary row separates an omitted seed from invalid input. Zero is valid and does not mean omission.
 
 ### Formula
 
@@ -80,29 +79,26 @@ $$s_A=I\mathbin{\&}\texttt{0x7fffffff}=\texttt{0x4a50e624}=1246815780$$
 | Integer interpretation | Least-significant byte first | `0x1533f131ca50e624` |
 | Mask | Keep the low 31 bits | `0x4a50e624` |
 | Internal seed | Hexadecimal to decimal | 1246815780 |
-| Omitted seed | Four fresh OS-random bytes, then the same mask | Fresh value, not shown |
-| `seed=-1`, `7.0`, or `true` | Validation | `ValueError` |
 
 ### Source background · not drawn
 
-`tts_params.seed` takes precedence; otherwise `params.seed` supplies the public integer. Validation runs before request construction. MOSS-TTS calls `derive_sampling_seed("moss-tts", public_seed)`, not the helper that masks a public seed directly. A public zero is valid because the validator rejects only negative integers. Distinct large public integers can collide after hashing and masking; uniqueness is not part of the guarantee.
+`tts_params.seed` takes precedence; otherwise `params.seed` supplies the public integer. Validation runs before request construction. An omitted seed draws a fresh value from `os.urandom(4)` and applies the same mask, so there is no fixed internal seed to display. `seed=-1`, `7.0`, or `true` raises `ValueError`. MOSS-TTS calls `derive_sampling_seed("moss-tts", public_seed)`, not the helper that masks a public seed directly. A public zero is valid because the validator rejects only negative integers. Distinct large public integers can collide after hashing and masking; uniqueness is not part of the guarantee.
 
 ### Next
 
-Step 3 moves A from physical row 0 to row 1. The derived seed, generation step, positions and constructed scores must remain attached to A rather than its storage slot.
+Step 3 moves A from physical row 0 to row 1. The derived seed, generation step and positions must remain attached to A rather than its storage slot.
 
 Sources: `sglang_omni/sampling/seed.py:15-34`; `sglang_omni/models/moss_tts/request_builders.py:58-70,120-121,429-439,480-484,886-916`; `tests/unit_test/moss_tts/test_pipeline.py:2125-2134`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 
 ## Step 3 · The physical batch row is not the sampling key
 
-> **In one line:** A moves from row 0 to row 1 beside B while its derived seed, logical positions and constructed score row stay fixed.
+> **In one line:** A moves from row 0 to row 1 beside B while its derived seed, generation step and logical positions stay fixed.
 
 ### On the stage
 
 - A **physical batch row** is the tensor slot holding a request for one call. It is storage, not the logical sampling position from Step 1. The two panels are independent constructed runs, not a request moving inside one live batch.
 - Run 1 stores A at row 0. Run 2 stores B at row 0 and A at row 1. B has internal seed 22 and its own state, outside A's key.
-- A keeps `sampling_seed=1246815780`, `g=5`, positions 165 through 197 and constructed scores `[0,0]`. Phone cards abbreviate `sampling_seed` as `s` and positions as `p`; `g` remains `g`. The final checklist compares each value on both sides. The only changed field is `A.physical_row: 0→1`.
-- The score row is an explicit fixed input. This comparison does not assert that a real batched forward pass must produce identical logits.
+- One persistent A record changes `physical_row` from 0 to 1. A keeps `sampling_seed=1246815780`, `g=5` and positions 165 through 197. Phone cards abbreviate `sampling_seed` as `s` and positions as `p`; `g` remains `g`. The final checklist compares each value on both sides. The only changed field is `A.physical_row`.
 
 ### Formula
 
@@ -127,12 +123,11 @@ $$K_A=(s_A,g,c,t),\qquad \mathrm{row}_A\notin K_A$$
 | Internal seed | 1246815780 | 1246815780 | No |
 | Generation step | 5 | 5 | No |
 | Text and audio positions | 165–197 | 165–197 | No |
-| Constructed scores | `[0,0]` | `[0,0]` | No |
 | B's internal seed | Absent | 22, outside A's key | Not an A input |
 
 ### Source background · not drawn
 
-The runner gathers `sampling_seed` and `generation_steps` from each request object. Its position formulas use those request values, not the request's list index. The public sampler test changes the other row's seed and confirms that the observed row keeps its token. That is sampler-level neighbor independence, not a whole-model end-to-end test. Step 4 evaluates A's compact candidate choice explicitly with original IDs 12 and 13, which are not drawn on this slide.
+The runner gathers `sampling_seed` and `generation_steps` from each request object. Its position formulas use those request values, not the request's list index. The public sampler test changes the other row's seed and confirms that the observed row keeps its token. That is sampler-level neighbor independence, not a whole-model end-to-end test. Step 4 introduces the two candidate scores and evaluates A's compact choice with original IDs 12 and 13.
 
 ### Next
 
@@ -146,8 +141,8 @@ Sources: `sglang_omni/models/moss_tts/request_builders.py:62-70`; `sglang_omni/m
 
 ### On the stage
 
-- An **original token ID** is the candidate's vocabulary ID. The compact input stores IDs 12 and 13 in local columns 0 and 1, but the hash uses 12 and 13 rather than those column numbers. Phone cards shorten local column to `col`. Both constructed post-filter scores are zero.
-- Each lane computes `h`, then `u=h/4294967295`, then `G=-ln(-ln u)`. The source calls `G` seeded Gumbel noise. It is a reproducible nudge added to the candidate's score. The source clamps the inner logarithm at its uint32 endpoints before applying the outer logarithm.
+- An **original token ID** is the candidate's vocabulary ID. The compact input stores IDs 12 and 13 in local columns 0 and 1, but the hash uses 12 and 13 rather than those column numbers. Phone cards shorten local column to `col`. Both constructed post-filter scores are zero, and `G` is the nudge added to a score.
+- The stage calls MurmurHash32 a fixed mixer. Its output is `h`; `u` scales `h` into the range 0 through 1, and `ln` is the log rule that shapes the nudge. Each lane computes `h`, then `u=h/4294967295`, then `G=-ln(-ln u)`. The source calls `G` seeded Gumbel noise and clamps the inner logarithm at its uint32 endpoints before applying the outer logarithm.
 - ID 12 has adjusted score `0 + 0.051295944996`; ID 13 has `0 + 0.086752752713`. The larger value belongs to local column 1, which maps back to original token ID 13.
 - Run 1 selects token 13. Run 2 initially gives B internal seed 22, then changes it to 999. A's seed, position, candidate IDs, scores, hashes and result stay unchanged.
 
@@ -173,6 +168,8 @@ $$j=\operatorname{argmax}(z_{12},z_{13})=1,\qquad \mathrm{token}=[12,13][j]=13$$
 | $h_t$ | uint32 Murmur hash | See the candidate table | $(s_A,p,t)$ |
 | $u_t$ | Hash scaled into the unit interval | See the candidate table | $h_t/4294967295$ |
 | $\ell_t$ | Clamped $\ln u_t$ | Endpoint-limited | Source clamp rule |
+| $\ell_{\min}$ | Lower clamp | Formula above | Source clamp |
+| $\ell_{\max}$ | Upper clamp | Formula above | Source clamp |
 | $G_t$ | Seeded Gumbel noise | See the candidate table | $-\ln(-\ell_t)$ |
 | $z_t$ | Adjusted score | See the candidate table | Constructed score 0 plus $G_t$ |
 | $j$ | Winning local column | 1 | $\operatorname{argmax}$ |
@@ -192,6 +189,8 @@ The text defaults are temperature 1.5, `top_p=1` and `top_k=50`. With two candid
 
 The CUDA compact helper hashes original vocabulary IDs and maps the selected local column back to them. The public parity test compares compact candidates against a full-vocabulary row. A separate endpoint test covers `UINT32_MAX`, whose logarithm receives the upper cap shown here. Temperature at most zero or a fully masked probability row instead uses greedy `argmax`; those branches are outside this stochastic example.
 
+This fixture always has two candidates, so no empty-set winner is defined here. In the tutorial's `numbers.ts` reduction, `candidate.adjusted > best.adjusted` keeps the earlier candidate on a tie. If both adjusted scores were equal, ID 12 would win that tutorial reduction. This is the local example's stable ordering, not a claim about CUDA, device or version tie-breaking.
+
 ### Next
 
 Step 5 puts A's seed and generation step into a captured bucket-2 graph. A alone needs one zero pad row, while A beside B needs none. Replay and raw-row slicing preserve the selected token without turning the result into an end-to-end audio guarantee.
@@ -204,9 +203,9 @@ Sources: `sglang_omni/models/moss_tts/model_runner.py:855-965`; `sglang_omni/mod
 
 ### On the stage
 
-- A **bucket** is the batch size the graph remembers. A **pad row** is a zero-filled unused slot, not a request. The default sampling profile and all-audio route make this graph eligible. A separate constructed all-active state makes the text choice and every audio choice eligible, so A's sampled text reaches the output row.
-- Run 1 copies seeds `[1246815780,0]` and generation steps `[5,0]` into static buffers, so `2−1=1` row is zero padding. Run 2 copies `[999,1246815780]` and `[5,5]`, so `2−2=0` rows are padding. Phone cards write these buffers as `s` and `g`. B's changed seed stays in B's slot.
-- Each run copies current inputs, zeroes unused rows, calls `graph.replay()`, and slices only raw request rows. The captured sampler derives A's text position again as `5×33=165`. Run 1 returns `rows[:1]` with A's token 13. Run 2 returns `rows[:2]` with B then A, and A still has token 13.
+- **Raw rows** are real request rows before graph padding. A **bucket** is the batch size the graph remembers. A **pad row** is a zero-filled unused slot, not a request. The constructed all-active state makes every text and audio choice eligible, so A's sampled text reaches the output row.
+- The buffers and results change from placeholders to computed values. Run 1 copies seeds `[1246815780,0]` and generation steps `[5,0]` into static buffers, so `2−1=1` row is zero padding. Run 2 copies `[999,1246815780]` and `[5,5]`, so `2−2=0` rows are padding. Phone cards write these buffers as `s` and `g`. B's changed seed stays in B's slot.
+- Each run copies current inputs, zeroes unused rows, calls `graph.replay()`, and slices only raw request rows. The captured sampler derives A's text position again as `5×33=165`. Run 1 returns `rows[:1]` with A's token 13. Run 2 returns `rows[:2]` with B then A, and A still has token 13. The sliced rows return to the MOSS-TTS runner; later Delay handling and waveform production are explicitly not drawn.
 - The closing boundary separates two claims. The seeded choice repeats when its key and scores match. Whole-audio equality also needs identical prepared inputs and model scores; batch shape, device or kernels can change those values. There is no next-chapter question.
 
 ### Formula
