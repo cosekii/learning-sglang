@@ -347,8 +347,8 @@
         </g>
         <g data-skipped-requests>
           <rect x={phone ? 18 : 450} y={phone ? 246 : 88} width={phone ? 264 : 240} height={phone ? 90 : 250} rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} style="transition: fill 300ms, stroke 300ms" />
-          <text x={phone ? 30 : 470} y={phone ? 268 : 116} class="small strong">{phase >= 3 ? 'SKIPPED · B + C' : 'B · ACTIVE'}</text>
-          <text x={phone ? 30 : 470} y={phone ? 290 : 150} class="code">{phase >= 3 ? 'B: 11 → EOS · C: finished/retracted' : 'B · semantic 11 · output + feedback'}</text>
+          <text x={phone ? 30 : 470} y={phone ? 268 : 116} class="small strong">{phase >= 3 ? 'SKIPPED · B + C' : 'B · WAITING FOR FIRST CODE'}</text>
+          <text x={phone ? 30 : 470} y={phone ? 290 : 150} class="code">{phase >= 3 ? 'B: EOS first · C: finished/retracted' : 'B · no accepted code yet'}</text>
           <text x={phone ? 30 : 470} y={phone ? 314 : 184} class="code">{phase >= 3 ? '0 output · 0 stream · 0 feedback' : 'retracted = removed from active batch'}</text>
           {#if !phone}<text x="470" y="226" class="result">{phase >= 3 ? `${skippedRequestCount} dropped` : 'B can stop on EOS'}</text>{/if}
         </g>

@@ -139,7 +139,7 @@ Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/mo
 - This is a new public async fixture, independent of Step 3's code 3. It shows only semantic codes 11, 22 and 33 to keep request A's path readable. Every real row still has 37 codes. **Feedback** means combined code embeddings that the next backbone step reads. **Retracted** means removed from the active batch.
 - Active request A collects semantic codes 11, then 22, then 33 in order. Its current semantic code also enters `next_token_ids`, the field SGLang uses for stopping and request accounting.
 - The independent toy card constructs two of the 37 embeddings: `e(11)=[1,2]` and `e(12)=[3,4]`. Their sum `[4,6]` demonstrates that embeddings, not raw code IDs, combine into the next input. The two-of-37 qualifier remains visible on phones.
-- Request B starts active with semantic code 11, then the same B record changes to `11→EOS` and joins C in the skipped panel. C represents the finished/retracted path. B and C have zero output rows, zero stream rows and zero pending feedback rows; A stays active beside them.
+- Request B waits for its first code, then that first code is EOS and the same B record joins C in the skipped panel. B never accepts an earlier code, so its zero output and stream rows match the fixture. C represents the finished/retracted path. B and C have zero output rows, zero stream rows and zero pending feedback rows; A stays active beside them.
 
 ### Formula
 
