@@ -1796,9 +1796,11 @@ if (MOSS_PCM_STEREO[0][3] === MOSS_PCM_STEREO[1][3]
 }
 export const MOSS_DEFAULT_MAX_NEW_TOKENS = 4096;
 export const MOSS_R_FRAME_COUNT = MOSS_CONSTRUCTED_CONTINUE_FRAMES;
-export const MOSS_R_CAP_REMAINING = MOSS_DEFAULT_MAX_NEW_TOKENS - MOSS_R_FRAME_COUNT;
-if (MOSS_R_CAP_REMAINING !== 4073) {
-  throw new Error('MOSS chapter 29 request must stop below the default frame cap');
+export const MOSS_R_STOP_CAP_POSITIONS = 1;
+export const MOSS_R_SCHEDULER_POSITIONS = MOSS_R_FRAME_COUNT + MOSS_R_STOP_CAP_POSITIONS;
+export const MOSS_R_CAP_REMAINING = MOSS_DEFAULT_MAX_NEW_TOKENS - MOSS_R_SCHEDULER_POSITIONS;
+if (MOSS_R_SCHEDULER_POSITIONS !== 24 || MOSS_R_CAP_REMAINING !== 4072) {
+  throw new Error('MOSS stop must consume one scheduler position while adding no audio frame');
 }
 export const MOSS_DURATION_TOKENS = 50;
 export const MOSS_DURATION_PREFIX = '${token:50}';
@@ -1823,6 +1825,16 @@ export const MOSS_RUNAWAY_NEXT_FRAME = MOSS_RUNAWAY_CAP + 1;
 export const MOSS_RUNAWAY_CELLS = Array.from({ length: MOSS_RUNAWAY_CAP }, (_, index) => index + 1);
 if (MOSS_RUNAWAY_FRAMES !== 30 || MOSS_RUNAWAY_NEXT_FRAME !== 31 || MOSS_RUNAWAY_FRAMES >= MOSS_DURATION_TOKENS) {
   throw new Error('MOSS runaway example must stop at its hard cap rather than its duration hint or audio_end');
+}
+export const MOSS_AUDIO_FRAME_RATE = 12.5;
+export const MOSS_DEFAULT_CAP_NOMINAL_SECONDS = MOSS_DEFAULT_MAX_NEW_TOKENS / MOSS_AUDIO_FRAME_RATE;
+export const MOSS_STREAMING_ROPE_SECONDS = 30 * 60;
+export const MOSS_STREAMING_ROPE_MINUTES = MOSS_STREAMING_ROPE_SECONDS / 60;
+export const MOSS_STREAMING_MAX_NEW_TOKENS = Math.trunc(MOSS_STREAMING_ROPE_SECONDS * MOSS_AUDIO_FRAME_RATE);
+export const MOSS_STREAMING_OVER_MAX_NEW_TOKENS = MOSS_STREAMING_MAX_NEW_TOKENS + 1;
+if (MOSS_DEFAULT_CAP_NOMINAL_SECONDS !== 327.68 || MOSS_STREAMING_ROPE_MINUTES !== 30
+  || MOSS_STREAMING_MAX_NEW_TOKENS !== 22500 || MOSS_STREAMING_OVER_MAX_NEW_TOKENS !== 22501) {
+  throw new Error('MOSS default and streaming cap arithmetic must match the public fixtures');
 }
 
 export const HIGGS_SAMPLE_RATE = 24000;

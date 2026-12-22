@@ -4,42 +4,44 @@
 
 ### 图上是什么
 
-- **请求 R** 就是第 29 章第 3 步的构造请求，没有 duration 字段。动画先产生 23 个 continue 行，再出现 `audio_end=151670`。与第 29 章相同，stop 行被丢弃，不增加输出帧。
+- **请求 R** 就是第 29 章第 3 步的构造请求，没有 duration 字段。动画先产生 23 个 continue 行，再出现 `audio_end=151670`。与第 29 章相同，stop 行被丢弃，不增加输出帧。这个 stop token 仍然占用一个调度位置。
 - **duration 提示**是请求给出的 codec 帧数，用来引导模型，但不强制生成这个数量。R 没有提供它。
-- **模型 stop** 指模型采样到 `audio_end`。**硬上限**是 `max_new_tokens`，即调度器最多允许生成的帧数；公开默认值是 4096 帧。
-- 上限卡在第 23 帧仍未触发。`4096−23=4073` 算的是还没用到的上限位置，不是剩余声音时长。末相追问 duration 提示怎样到达模型。
+- **模型 stop** 指模型采样到 `audio_end`。**硬上限**是 `max_new_tokens`，即调度位置的预算。每个 Local AR 步最多占一个位置，采样到的 stop token 也占一个位置。公开默认值是 4096 个位置。
+- 上限卡在第 23 帧仍未触发。`4096−(23+1)=4072` 算的是还没用到的上限位置，不是剩余声音时长。末相追问 duration 提示怎样到达模型。
 
 ### 公式
 
-$$N_R=23,\qquad N_{\mathrm{stop\ row}}=0$$
+$$N_R=23,\qquad N_{\mathrm{stop\ output}}=0,\qquad N_{\mathrm{stop\ cap}}=1$$
 
-$$C=4096,\qquad C-N_R=4096-23=4073$$
+$$C=4096,\qquad C-(N_R+N_{\mathrm{stop\ cap}})=4096-(23+1)=4072$$
 
 | 符号 | 含义 | 本步数值 | 来源 |
 |---|---|---:|---|
 | $N_R$ | 构造请求 R 的输出帧数 | 23 | 第 29 章第 3 步 |
-| $N_{\mathrm{stop\ row}}$ | `audio_end` 增加的输出帧 | 0 | 第 29 章第 3 步 |
-| $C$ | 默认 `max_new_tokens` 上限 | 4096 帧 | 公开生成参数 |
-| $C-N_R$ | R 停止时未用的上限位置 | 4073 帧 | $4096-23$ |
+| $N_{\mathrm{stop\ output}}$ | `audio_end` 增加的声音帧 | 0 | 第 29 章第 3 步 |
+| $N_{\mathrm{stop\ cap}}$ | `audio_end` 占用的调度位置 | 1 | `finished_len=matched_pos+1` |
+| $C$ | 默认 `max_new_tokens` 上限 | 4096 个位置 | 公开生成参数 |
+| $C-(N_R+N_{\mathrm{stop\ cap}})$ | R 停止时未用的上限位置 | 4072 个位置 | $4096-(23+1)$ |
 
 ### 代入图上的数
 
 | 对象 | 算式 | 结果 |
 |---|---|---:|
 | R 在 stop 前 | 23 个 continue 行 | 23 个输出帧 |
-| R 的 stop 行 | 一个被丢弃的 `audio_end` | 再增加 0 帧 |
-| 默认上限 | 公开默认值 | 4096 帧 |
-| 未用的上限位置 | $4096-23$ | 4073 帧 |
+| R 的 stop 行 | 一个被丢弃的 `audio_end` | 再增加 0 个声音帧 |
+| 同一个 stop token | 一个调度位置 | 占用 1 个上限位置 |
+| 默认上限 | 公开默认值 | 4096 个位置 |
+| 未用的上限位置 | $4096-(23+1)$ | 4072 个位置 |
 
 ### 图外背景
 
-文档说少数话语可能循环到 `max_new_tokens`。这个可能性说明为什么需要上限，但本章没有给它一个发生频率。本步还没有把帧数换算成秒，因此不能推出精确的声音时长。
+文档说少数话语可能循环到 `max_new_tokens`。这个可能性说明为什么需要上限，但本章没有给它一个发生频率。SGLang 用 `finished_len=matched_pos+1` 记录匹配到的 stop，并用 `len(output_ids)` 检查长度上限，所以 stop token 会占用一个上限位置，尽管 MOSS runner 不把这一行放进声音输出。本步还没有把帧数换算成秒，因此不能推出精确的声音时长。
 
 ### 接下来
 
 第 2 步把另一个构造请求交给 `resolve_token_count`，再把文本和 `tokens` 字段传给 processor。
 
-出处：`docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`；第 29 章第 3 步。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+出处：`docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`；SGLang v1.0.0 的 `python/sglang/srt/managers/schedule_batch.py:1306-1310,1466-1492`；第 29 章第 3 步。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
 
 ## 第 2 步 · 两种请求写法都到达 `tokens`
 
@@ -93,7 +95,7 @@ $$\operatorname{message}(P)=(\mathrm{text}=\mathtt{hello\ world},\ \mathrm{token
 ### 图上是什么
 
 - **D-A 和 D-B** 是两个独立的构造运行，不是同一条真实响应的两次测量。它们都收到同一个 processor 字段 `tokens=50`。
-- 两条横条共用 0–62 的帧数尺。50 处的竖线是 duration 提示，不是生成必须碰到或跨过的墙。手机用 `f` 表示帧，并在最终计数旁保留带符号的差值。
+- 两条横条共用 0–62 的帧数尺。50 处的竖线是 duration 提示，不是生成必须碰到或跨过的墙。手机定义 `Δ=输出−提示`，用 `f` 表示帧，并在最终计数旁保留带符号的差值。
 - D-A 增长到 37，采样到 `audio_end`，保留 37 个输出帧。差值是 `37−50=−13`。
 - D-B 经过 50，继续增长到 62 才采样到自己的 `audio_end`。它保留 62 帧，差值是 `62−50=+12`。
 - 末相同时保留两条横条。提示负责引导模型，没有在这条图上变成相等检查。
@@ -174,3 +176,53 @@ $$\mathrm{audio\_end}=\mathrm{not\ sampled},\qquad \mathrm{completion\_tokens}=3
 第 5 步检查公开默认上限，以及 streaming 在 22,500 帧处的独立校验边界。
 
 出处：`docs/cookbook/moss_tts_local.md:249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:411-430`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 5 步 · 默认与 streaming 的上限边界
+
+> **一句话：** 默认上限是 4096 帧；streaming 接受 22,500 帧，并在生成前拒绝 22,501 帧。
+
+### 图上是什么
+
+- 未显式提供 `max_new_tokens` 时，解析器给出 **4096 帧**。公开参数表把它定义为最大生成帧数，并要求显式值大于 0。
+- 名义换算使用每秒 12.5 个 codec 帧：`4096÷12.5=327.68` 秒，约 5 分 28 秒。手机把同一个近似值写成 `5m28s`。这只是帧数换算，不是实测声音时长、生成延迟或播放时间。
+- streaming 为位置表预留 **1800 秒**。按同样的 codec 速率，`1800×12.5=22500` 帧，`1800÷60=30` 分钟。RoPE 是 streaming codec 使用的位置寻址方式；舞台只称它为位置表，不展开其中的数学。
+- 三张校验卡复现公开测试的预期：`stream=true` 接受 22,500，遇到 22,501 抛出 `ValueError`；`stream=false` 接受 22,501。校验发生在任何帧生成之前。
+- 章末回顾把 `R=23`、`D-A=37`、`D-B=62` 和 `U=30` 放在规则地图旁：提示负责引导，模型 stop 决定结束，硬上限负责限制。
+
+### 公式
+
+$$C_{\mathrm{default}}=4096,\qquad T_{\mathrm{nominal}}=\frac{4096}{12.5}=327.68\ \mathrm{s}\approx5\ \mathrm{min}\ 28\ \mathrm{s}$$
+
+$$C_{\mathrm{stream}}=\left\lfloor1800\times12.5\right\rfloor=22500,\qquad 1800\div60=30\ \mathrm{min}$$
+
+$$\operatorname{validate}(22500,\mathrm{stream=true})=\mathrm{accept}$$
+
+$$\operatorname{validate}(22501,\mathrm{stream=true})=\mathrm{ValueError},\qquad \operatorname{validate}(22501,\mathrm{stream=false})=\mathrm{accept}$$
+
+| 符号 | 含义 | 本步数值 | 来源 |
+|---|---|---:|---|
+| $C_{\mathrm{default}}$ | 默认生成上限 | 4096 帧 | 公开默认值和测试 |
+| $T_{\mathrm{nominal}}$ | 默认上限除以 codec 速率 | 327.68 秒 | $4096÷12.5$ |
+| $C_{\mathrm{stream}}$ | streaming 位置表上限 | 22,500 帧 | $1800×12.5$ |
+| $\mathrm{stream}$ | 是否应用 streaming 校验 | true 或 false | 公开测试矩阵 |
+
+### 代入图上的数
+
+| 对象 | 算式 | 结果 |
+|---|---|---:|
+| 默认上限 | 未提供 `max_new_tokens` | 4096 帧 |
+| 默认名义帧时长 | $4096÷12.5$ | 327.68 秒，约 5 分 28 秒 |
+| streaming 位置表 | $1800×12.5$ | 22,500 帧，30 分钟 |
+| streaming 上边界 | `stream=true`，22,500 | 公开测试接受 |
+| streaming 超出 | `stream=true`，22,501 | `ValueError` |
+| 非 streaming 对照 | `stream=false`，22,501 | 公开测试接受 |
+
+### 图外背景
+
+streaming 上限来自固定的 RoPE 时长预算，每个 Local AR 步最多产生一个声音帧。公开 Python 测试给出了这些解析结果，但本章没有运行它们。本章没有运行 GPU、模型、音频流或 30 分钟 session。帧率换算也不会让 duration 控制变得精确：第 3 步的提示仍然只是提示。
+
+### 接下来
+
+第 31 章跟随这些帧跨过流式边界：各请求的独立日程、slot 合批、短尾块、最终 drain，以及逐请求的 PCM 身份。
+
+出处：`sglang_omni/models/moss_tts_local/request_builders.py:51-56,195-223`；`sglang_omni/models/moss_tts/audio_tokenizer.py:63-66`；`tests/unit_test/moss_tts_local/test_pipeline.py:1082-1107`；`docs/cookbook/moss_tts_local.md:249-265`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。

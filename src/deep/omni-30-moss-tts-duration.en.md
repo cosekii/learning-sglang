@@ -4,42 +4,44 @@
 
 ### On the stage
 
-- **Request `R`** is the same constructed request from Ch. 29 Step 3. It has no duration field. The animation first emits 23 continue rows, then shows `audio_end=151670`. As in Ch. 29, the stop row is discarded and adds zero output frames.
+- **Request `R`** is the same constructed request from Ch. 29 Step 3. It has no duration field. The animation first emits 23 continue rows, then shows `audio_end=151670`. As in Ch. 29, the stop row is discarded and adds zero output frames. The sampled stop token still occupies one scheduler position.
 - A **duration hint** is a requested codec-frame count that guides the model without forcing that count. `R` did not supply one.
-- **Model stop** means the model samples `audio_end`. The **hard cap** is `max_new_tokens`, the largest number of frames the scheduler permits. The public default is 4,096 frames.
-- The cap card remains unopened at 23. The displayed `4096−23=4073` counts unused cap positions, not unused audio time. The final question asks how a duration hint reaches the model.
+- **Model stop** means the model samples `audio_end`. The **hard cap** is `max_new_tokens`, the scheduler-position budget. One Local AR step uses at most one position, and a sampled stop token also uses one. The public default is 4,096 positions.
+- The cap card remains unopened at 23. The displayed `4096−(23+1)=4072` counts unused cap positions, not unused audio time. The final question asks how a duration hint reaches the model.
 
 ### Formula
 
-$$N_R=23,\qquad N_{\mathrm{stop\ row}}=0$$
+$$N_R=23,\qquad N_{\mathrm{stop\ output}}=0,\qquad N_{\mathrm{stop\ cap}}=1$$
 
-$$C=4096,\qquad C-N_R=4096-23=4073$$
+$$C=4096,\qquad C-(N_R+N_{\mathrm{stop\ cap}})=4096-(23+1)=4072$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
 | $N_R$ | Emitted frames for constructed `R` | 23 | Ch. 29 Step 3 |
-| $N_{\mathrm{stop\ row}}$ | Output frames added by `audio_end` | 0 | Ch. 29 Step 3 |
-| $C$ | Default `max_new_tokens` cap | 4,096 frames | Public generation parameters |
-| $C-N_R$ | Cap positions left when `R` stops | 4,073 frames | $4096-23$ |
+| $N_{\mathrm{stop\ output}}$ | Audio frames added by `audio_end` | 0 | Ch. 29 Step 3 |
+| $N_{\mathrm{stop\ cap}}$ | Scheduler positions used by `audio_end` | 1 | `finished_len=matched_pos+1` |
+| $C$ | Default `max_new_tokens` cap | 4,096 positions | Public generation parameters |
+| $C-(N_R+N_{\mathrm{stop\ cap}})$ | Cap positions left when `R` stops | 4,072 positions | $4096-(23+1)$ |
 
 ### The numbers on the stage
 
 | Object | Arithmetic | Result |
 |---|---|---:|
 | `R` before stop | 23 continue rows | 23 output frames |
-| `R` stop row | One `audio_end`, discarded | 0 more frames |
-| Default cap | Public default | 4,096 frames |
-| Unused cap positions | $4096-23$ | 4,073 frames |
+| `R` stop row | One `audio_end`, discarded | 0 more audio frames |
+| The same stop token | One scheduler position | 1 cap position used |
+| Default cap | Public default | 4,096 positions |
+| Unused cap positions | $4096-(23+1)$ | 4,072 positions |
 
 ### Source background · not drawn
 
-The documentation says a small fraction of utterances can loop until `max_new_tokens`. That possibility motivates the cap, but this chapter does not assign a frequency to it. A frame count is not yet converted into seconds on this slide, so no exact audio duration is inferred.
+The documentation says a small fraction of utterances can loop until `max_new_tokens`. That possibility motivates the cap, but this chapter does not assign a frequency to it. SGLang records a matched stop at `finished_len=matched_pos+1` and checks the length cap against `len(output_ids)`, so the stop token consumes one cap position even though the MOSS runner discards its row from audio output. A frame count is not yet converted into seconds on this slide, so no exact audio duration is inferred.
 
 ### Next
 
 Step 2 sends a separate constructed request through `resolve_token_count`, then passes its text and `tokens` field to the processor.
 
-Sources: `docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`; Ch. 29 Step 3. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+Sources: `docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`; `sglang/python/sglang/srt/managers/schedule_batch.py:1306-1310,1466-1492` at SGLang v1.0.0; Ch. 29 Step 3. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
 
 ## Step 2 · Two request spellings reach `tokens`
 
@@ -93,7 +95,7 @@ Sources: `docs/cookbook/moss_tts_local.md:189-215,249-260`; `sglang_omni/models/
 ### On the stage
 
 - **`D-A` and `D-B`** are separate constructed runs, not two measurements of one real response. Both receive the same processor field `tokens=50`.
-- Both horizontal bars use the same 0–62 frame scale. The vertical marker at 50 is the duration hint, not a wall that generation must cross or reach. Phones abbreviate `frames` as `f` and keep the signed deltas beside the final counts.
+- Both horizontal bars use the same 0–62 frame scale. The vertical marker at 50 is the duration hint, not a wall that generation must cross or reach. Phones define `Δ=output−hint`, abbreviate `frames` as `f`, and keep the signed deltas beside the final counts.
 - `D-A` grows to 37, samples `audio_end`, and keeps 37 output frames. Its signed difference is `37−50=−13`.
 - `D-B` passes 50 and grows to 62 before its own `audio_end`. It keeps 62 frames, with `62−50=+12`.
 - The final comparison leaves both bars visible. The hint guides the model; it never becomes an equality check on this stage.
@@ -174,3 +176,53 @@ $$\mathrm{audio\_end}=\mathrm{not\ sampled},\qquad \mathrm{completion\_tokens}=3
 Step 5 checks the public default cap and the separate streaming validation boundary at 22,500 frames.
 
 Sources: `docs/cookbook/moss_tts_local.md:249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:411-430`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 5 · Default and streaming cap boundaries
+
+> **In one line:** The default cap is 4,096 frames; streaming accepts 22,500 and rejects 22,501 before generation.
+
+### On the stage
+
+- With no explicit `max_new_tokens`, the parser supplies **4,096 frames**. The guide defines this as the maximum generated frames and requires an explicit value to be positive.
+- The nominal conversion uses 12.5 codec frames per second: `4096÷12.5=327.68` seconds, about 5 minutes 28 seconds. Phones write the same approximation as `5m28s`. This is a frame-count conversion, not a measured clip duration, generation latency or playback time.
+- Streaming reserves **1,800 seconds of position-table space**. At the same codec rate, `1800×12.5=22500` frames, and `1800÷60=30` minutes. RoPE is the position addressing used by the streaming codec; the stage calls this the position table rather than expanding its mathematics.
+- The three validation cards reproduce the public test expectations: `stream=true` accepts 22,500 and rejects 22,501 with `ValueError`; `stream=false` accepts 22,501. Validation happens before any frame is generated.
+- The chapter recap keeps `R=23`, `D-A=37`, `D-B=62` and `U=30` beside the rule map: the hint guides, model stop chooses, and the hard cap limits.
+
+### Formula
+
+$$C_{\mathrm{default}}=4096,\qquad T_{\mathrm{nominal}}=\frac{4096}{12.5}=327.68\ \mathrm{s}\approx5\ \mathrm{min}\ 28\ \mathrm{s}$$
+
+$$C_{\mathrm{stream}}=\left\lfloor1800\times12.5\right\rfloor=22500,\qquad 1800\div60=30\ \mathrm{min}$$
+
+$$\operatorname{validate}(22500,\mathrm{stream=true})=\mathrm{accept}$$
+
+$$\operatorname{validate}(22501,\mathrm{stream=true})=\mathrm{ValueError},\qquad \operatorname{validate}(22501,\mathrm{stream=false})=\mathrm{accept}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $C_{\mathrm{default}}$ | Default generation cap | 4,096 frames | Public default and test |
+| $T_{\mathrm{nominal}}$ | Default cap divided by codec rate | 327.68 s | $4096÷12.5$ |
+| $C_{\mathrm{stream}}$ | Streaming position-table cap | 22,500 frames | $1800×12.5$ |
+| $\mathrm{stream}$ | Whether streaming validation applies | true or false | Public test matrix |
+
+### The numbers on the stage
+
+| Object | Arithmetic | Result |
+|---|---|---:|
+| Default cap | Omitted `max_new_tokens` | 4,096 frames |
+| Default nominal frame time | $4096÷12.5$ | 327.68 s, about 5 min 28 s |
+| Streaming position table | $1800×12.5$ | 22,500 frames, 30 min |
+| Streaming upper edge | `stream=true`, 22,500 | Accepted by public test |
+| Streaming overflow | `stream=true`, 22,501 | `ValueError` |
+| Non-streaming comparison | `stream=false`, 22,501 | Accepted by public test |
+
+### Source background · not drawn
+
+The streaming limit comes from the fixed RoPE duration budget, with at most one audio frame per Local AR step. The public Python tests establish these parser outcomes, but this chapter did not run them. No GPU, model, audio stream or 30-minute session was run. The frame-rate conversion also does not make duration control exact: Step 3's hint remains a hint.
+
+### Next
+
+Chapter 31 follows these frames across stream boundaries: independent request schedules, slot batches, short tails, final drains and per-request PCM identity.
+
+Sources: `sglang_omni/models/moss_tts_local/request_builders.py:51-56,195-223`; `sglang_omni/models/moss_tts/audio_tokenizer.py:63-66`; `tests/unit_test/moss_tts_local/test_pipeline.py:1082-1107`; `docs/cookbook/moss_tts_local.md:249-265`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
