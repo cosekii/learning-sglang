@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-21 · ML-258：Ch.26 Steps 7–8 的依赖播放头
+
+- **起点与范围**：起点 HEAD＝`71e8635f46`，工作树干净。按上一轮报告处理最老开放 P1 **ML-258**，只改 Ch.26 Steps 7–8 及其接缝、对应双语 deep／prose、生成 transcript、本章定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-258 留待固定复审。
+- **Step 7**：同一播放头驱动 G、M、A、S 的状态和进度。G／M 同时开始，M 在 5 ms 完成，G 在 8 ms 完成；A 等两个输入就绪后在 8–9 ms 运行，S 在 9–10 ms 运行。末相和 reduced-motion 保留 `both ready 8 ms → A 8–9 ms → S 9–10 ms`，串行 15 ms、重叠 10 ms 不变。
+- **Step 8**：保留独立的 G=8／M=12 例。G 在 8 ms 完成后，M 继续到 12 ms；A 在 8–12 ms 显示 `mask not ready`，再在 12–13 ms 运行，S 在 13–14 ms 运行。露出区域随播放头从 `8−8=0`、`10−8=2` 增至 `12−8=4` ms。串行 22 ms、重叠 14 ms、露出 4 ms 不变。手机保留同一记录、相位和数值，Controls 最大底边压回首屏。
+- **独立复核与返工**：general reviewer 对 Step 7 初审为证据覆盖 NO-GO，指出 previous-entry 只有末相；审计改为每种语言／视口都采集 `[2,4,final]` 三个状态后，终审 **Step 7 与 Step 6→7→8 scoped GO：12/12、24/24，三类洞均 0**。Step 8 初审指出 MDX 把手机省略内容写成「只有来源脚注」，补出收尾句后，同一 reviewer 终审 **Step 8 与 Step 7→8 scoped GO：12/12、24/24，三类洞均 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml258-overlap-audit/report.json` 为 **38 entries、174 个舞台状态、120／120 次机制转变、6 个 reduced-motion 状态、16 个双语抽屉状态、8 个 8 ms 接缝检查，`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位和双语四宽抽屉；previous-entry 也逐步保存两个以上机制状态。最低可见 SVG 字 **11.4883 CSS px**，手机 controls 最大底边 **843.328125 < 844**。`.bot/out/ml258-overlap-negative/report.json` 把 10 ms 的 A 故意预期为 done，得到 **16 条预期失败**，证明探针能挡住提前 apply。
+- **硬门**：最终 build **149 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `5f3d70fe025c77cf35515a267e02e81f0aeecefbfc12c73ab4429f9df844a6f8`；Steps 7／8 readability 均 **0**；英文章节及中文目标步三宽 mobile 均 **no layout breaks**；ML `deep-check 26` **ok（8 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **逐步提交**：Step 7 在 rebase 后为 **`0ec9f8256f`**，Step 8 为 **`e2c4161920`**，均已推 origin。第一次 push 遇远端新增提交，按规约 `git pull --rebase origin tutorials` 后重推。
+- **证据边界与剩余**：代表图 `.bot/out/ml258-overlap-audit/s8-zh-390-direct-p4.png` 与 `s8-zh-390-direct-p7.png` 已生成；当前模型不支持图像输入，无法目检 PNG，未声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实 GPU／XGrammar 运行、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-259**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:5001/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=8`；检查使用本树 5001 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5001`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 7（含 Steps 6→7→8） | 两件事一起开始，分别在 5 和 8 ms 做完；下一件事在 8–9 ms 做，最后在 9–10 ms 做。 | 12 | 24 | 0 | 0 | 0 |
+| Step 8（含 Step 7→8） | GPU 在 8 ms 做完，mask 到 12 ms 才好，所以后两件事要多等 4 ms。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-258，Ch.26 Steps 7–8 用各自播放头演清依赖完成、apply 和采样顺序。
+general reviewer 终审两步及接缝均 scoped GO：12/12、24/24，三类洞均 0。
+build 149 页，transcript 双跑同 SHA；174 舞台状态、120 次机制转变、16 抽屉状态和 8 个接缝检查全过。
+截图 `.bot/out/ml258-overlap-audit/s8-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实 GPU／XGrammar 运行未执行。
+本地页 `http://localhost:5001/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=8`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-257：逐 rank 的 all-reduce 与 broadcast 张量状态
 
 - **起点与范围**：起点 HEAD＝`f758f4ef6c`，工作树干净。按上一轮报告处理最老开放 P1 **ML-257**，只改 Ch.4 Step 2、Ch.7 Step 3 及其相邻接缝、对应双语 deep／prose、构造常量、生成 transcript、本章定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。两章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-257 留待固定复审。

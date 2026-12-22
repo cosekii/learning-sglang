@@ -5,6 +5,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = process.env.BASE || 'http://localhost:5001/learning-sglang';
 const out = process.env.OUT || '.bot/out/ml258-overlap-audit';
 const wantedSteps = (process.env.STEPS || '7').split(',').map(Number);
+const negative = process.env.NEGATIVE === '1';
 const configs = {
   7: {
     finalPhase: 6,
@@ -127,7 +128,8 @@ function checkState(state, wanted, combo, name) {
   const expectedStates = config.states[wanted];
   check(state.clock === config.clocks[wanted], name + ': clock ' + state.clock + ', wanted ' + config.clocks[wanted]);
   ['G','M','A','S'].forEach((id, i) => {
-    check(state.operations[id]?.state === expectedStates[i], name + ': ' + id + ' state ' + state.operations[id]?.state + ', wanted ' + expectedStates[i]);
+    const expected = negative && state.step === 8 && wanted === 4 && id === 'A' ? 'done' : expectedStates[i];
+    check(state.operations[id]?.state === expected, name + ': ' + id + ' state ' + state.operations[id]?.state + ', wanted ' + expected);
   });
   const scale = combo.tab.mobile ? config.phoneScale : config.scale;
   const expectedX = (combo.tab.mobile ? 65 : 170) + config.clocks[wanted] * scale;
