@@ -10,9 +10,12 @@
     MOSS_STREAM_MINI_CODEBOOKS,
     MOSS_STREAM_FIRST_FRAME_ROWS,
     MOSS_STREAM_MINI_FIRST_FRAME_ROWS,
+    MOSS_STREAM_PAD,
+    MOSS_STREAM_MINI_FIRST_CODES,
+    MOSS_STREAM_MINI_SECOND_CODES,
   } from '../../omni/numbers';
 
-  type Scene = 'cost';
+  type Scene = 'cost' | 'controls';
   type Step = {
     scene: Scene;
     caption: string;
@@ -35,6 +38,15 @@
     phoneTitle: '32 ROWS → ONE FRAME',
     phoneTitleZh: '32 行 → 一帧',
     phases: ['input', 'first', 'almost', 'complete', 'mini', 'question'],
+  }, {
+    scene: 'controls',
+    caption: 'Three control tokens continue audio, start its tail, or close it. The Delay record tracks the countdown.',
+    captionZh: '三个控制 token 分别继续声音、开始收尾、结束声音。Delay 记录跟踪倒计时。',
+    title: 'THREE CONTROL TOKENS · ONE DELAY RECORD',
+    titleZh: '三个控制 token · 一份 Delay 记录',
+    phoneTitle: 'CONTROL TOKENS + STATE',
+    phoneTitleZh: '控制 token + 状态',
+    phases: ['record', 'gen', 'delay', 'end', 'edges', 'question'],
   }];
 
   let step = $state(0);
@@ -77,7 +89,11 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 330 : 500);
+  const H = $derived(phone ? (cur.scene === 'controls' ? 350 : 330) : 500);
+  const controlPreview = $derived(phase === 1 ? 'G' : phase === 2 ? 'D' : phase >= 3 ? 'E' : '?');
+  const controlState = $derived(phase >= 3 ? '[a=0,d=∞,active=0]' : '[a=1,d=∞,active=1]');
+  const controlEdgesReady = $derived(cur.scene === 'controls' && phase >= 4);
+  const controlQuestionReady = $derived(cur.scene === 'controls' && phase >= 5);
   const readyRows = $derived(phase === 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 31 : MOSS_STREAM_FIRST_FRAME_ROWS);
   const frameReady = $derived(readyRows === MOSS_STREAM_FIRST_FRAME_ROWS);
   const miniReadyRows = $derived(phase >= 4 ? MOSS_STREAM_MINI_FIRST_FRAME_ROWS : phase >= 3 ? 1 : 0);
@@ -93,12 +109,45 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
-      data-ready-rows={readyRows} data-frame-ready={frameReady} data-mini-ready-rows={miniReadyRows}>
+      data-ready-rows={readyRows} data-frame-ready={frameReady} data-mini-ready-rows={miniReadyRows}
+      data-control-preview={controlPreview} data-control-state={controlState} data-control-edges={controlEdgesReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
-      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
-      <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('codebook = one audio-choice table · Ch. 32 Step 1', '码本 = 一张声音选择表 · 第 32 章第 1 步')}</text>
+      {#if cur.scene === 'controls'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t(phone ? 'delay_state = [a,d,active] · 3 fields' : 'delay_state = [a,d,active] · the runner’s three-field record', 'delay_state = [a,d,active] · runner 的三字段记录')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'a = audio positions · d = tail counter · ∞ = no tail' : 'a = audio positions written · d = tail countdown · ∞ = no countdown', phone ? 'a = 声音位置数 · d = 收尾计数 · ∞ = 未收尾' : 'a = 已写声音位置数 · d = 收尾倒计时 · ∞ = 未开始倒计时')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 76 : 102} class="small">{t(phone ? `active=1 while audio writes · P=${MOSS_STREAM_PAD} = pad, not sound` : `active=1 while audio is being written · P=${MOSS_STREAM_PAD} = audio_pad_code, not a sound code`, phone ? `active=1 表示正在写声音 · P=${MOSS_STREAM_PAD} 是 pad，不是声音码` : `active=1 表示正在写声音 · P=${MOSS_STREAM_PAD} 是 audio_pad_code，不是声音码`)}</text>
+
+        <g data-control-record>
+          <rect x={phone ? 18 : 30} y={phone ? 90 : 122} width={phone ? 264 : 660} height={phone ? 54 : 60} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 28 : 48} y={phone ? 111 : 146} class="code strong">{t(phone ? 'CONTINUATION · INSIDE AUDIO' : 'CONSTRUCTED CONTINUATION · ALREADY INSIDE AUDIO', '构造的续写 · 已经在声音段内')}</text>
+          <text x={phone ? 28 : 48} y={phone ? 132 : 169} class="result">delay_state = {controlState}</text>
+        </g>
+
+        {#each [
+          { key: 'G', name: 'gen_slot', rule: 'continue writing audio', ruleZh: '继续写声音', row: `[G,${MOSS_STREAM_MINI_FIRST_CODES[0]},P]`, at: 1 },
+          { key: 'D', name: 'delay_slot', rule: 'start the delayed tail', ruleZh: '开始错峰收尾', row: `[D,${MOSS_STREAM_MINI_SECOND_CODES.join(',')}]`, at: 2 },
+          { key: 'E', name: 'audio_end', rule: 'close this audio segment', ruleZh: '结束这个声音段', row: '[E,P,P]', at: 3 },
+        ] as card, i}
+          <g data-control-token={card.key} opacity={phase >= card.at ? 1 : 0.3} style="transition: opacity 300ms">
+            <rect x={phone ? 18 : 30} y={phone ? 154 + i * 47 : 198 + i * 66} width={phone ? 264 : 660} height={phone ? 40 : 56} rx="7" fill={phase >= card.at ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= card.at ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 28 : 48} y={phone ? 170 + i * 47 : 220 + i * 66} class="small strong">{card.key} · {card.name} = {t(card.rule, card.ruleZh)}</text>
+            <text x={phone ? 28 : 48} y={phone ? 186 + i * 47 : 242 + i * 66} class="code">{phase >= card.at ? `example row: ${card.row}` : 'example row: ?'}</text>
+          </g>
+        {/each}
+
+        <g data-control-edges opacity={controlEdgesReady ? 1 : 0} style="transition: opacity 300ms">
+          <text x={W / 2} y={phone ? 305 : 414} text-anchor="middle" class="code">{t(phone ? 'd=N ⇒ E forced · after E: a=0,d=∞,active=0' : 'when d reaches N, E is forced · after E: a=0, d=∞, active=0', phone ? 'd=N ⇒ 强制 E · E 后：a=0,d=∞,active=0' : 'd 到 N 时强制写 E · E 后：a=0，d=∞，active=0')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 328 : 452} text-anchor="middle" class="result" opacity={controlQuestionReady ? 1 : 0}>{t('How do these rules write two codebooks?', '这些规则怎样写出两个码本？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'G/D/E names abbreviated · constructed rows' : 'G/D/E abbreviate the control-token names · constructed rows, no model run', phone ? 'G/D/E 是控制 token 缩写 · 构造行' : 'G/D/E 是控制 token 名缩写 · 构造行，未运行模型')}</text>
+      {:else}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('codebook = one audio-choice table · Ch. 32 Step 1', '码本 = 一张声音选择表 · 第 32 章第 1 步')}</text>
       <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
       <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'frame = one code from every codebook at one time' : 'time frame = one code from every codebook at the same time', phone ? '时间帧 = 同一时刻从每个码本各取一码' : '时间帧 = 同一时刻从每个码本各取一码')}</text>
       <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
@@ -149,6 +198,7 @@
         <text x={W / 2} y={phone ? 314 : 438} text-anchor="middle" class="result">{t('Which control tokens write those delayed rows?', '哪些控制 token 写出这些错峰行？')}</text>
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'blue = arrived rows · orange = complete frame' : 'blue = arrived rows · orange = complete frame · constructed index example, no model run', phone ? '蓝 = 已到行 · 橙 = 完整帧' : '蓝 = 已到行 · 橙 = 完整帧 · 构造索引例，未运行模型')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

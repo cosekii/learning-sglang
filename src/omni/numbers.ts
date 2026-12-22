@@ -2186,6 +2186,13 @@ export const MOSS_STREAM_MINI_CODEBOOKS = 2;
 export const MOSS_STREAM_PAD = 99;
 export const MOSS_STREAM_FIRST_FRAME_ROWS = MOSS_STREAM_REAL_CODEBOOKS;
 export const MOSS_STREAM_MINI_FIRST_FRAME_ROWS = MOSS_STREAM_MINI_CODEBOOKS;
+export const MOSS_STREAM_MINI_FIRST_CODES = [2, 4] as const;
+export const MOSS_STREAM_MINI_SECOND_CODES = [3, 5] as const;
 if (MOSS_STREAM_FIRST_FRAME_ROWS !== 32 || MOSS_STREAM_MINI_FIRST_FRAME_ROWS !== 2) {
   throw new Error('The first restored frame needs one delayed row per codebook');
+}
+if (MOSS_STREAM_MINI_FIRST_CODES.length !== MOSS_STREAM_MINI_CODEBOOKS
+  || MOSS_STREAM_MINI_SECOND_CODES.length !== MOSS_STREAM_MINI_CODEBOOKS
+  || [...MOSS_STREAM_MINI_FIRST_CODES, ...MOSS_STREAM_MINI_SECOND_CODES].some((code) => code < 0 || code >= MOSS_STREAM_PAD)) {
+  throw new Error('The two miniature frames must contain two valid codes each');
 }
