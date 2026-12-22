@@ -2420,3 +2420,17 @@ if (VOXTRAL_SEMANTIC_CODEBOOKS + VOXTRAL_ACOUSTIC_CODEBOOKS !== VOXTRAL_CODEBOOK
   || VOXTRAL_ACOUSTIC_EXAMPLE_CODES.join(',') !== '16,6') {
   throw new Error('The constructed frame must select semantic code 3 and two offset acoustic codes 16 and 6');
 }
+
+// Step 4: the public async fixture and a two-of-37 constructed embedding sum.
+export const VOXTRAL_ACTIVE_SEMANTIC_CODES = [11, 22, 33] as const;
+export const VOXTRAL_SKIPPED_REQUESTS = 2;
+export const VOXTRAL_FEEDBACK_EMBEDDINGS = [
+  { code: 11, values: [1, 2] },
+  { code: 12, values: [3, 4] },
+] as const;
+export const VOXTRAL_FEEDBACK_SUM = [0, 1].map((index) =>
+  VOXTRAL_FEEDBACK_EMBEDDINGS.reduce((sum, embedding) => sum + embedding.values[index], 0));
+if (VOXTRAL_ACTIVE_SEMANTIC_CODES.length !== 3 || VOXTRAL_SKIPPED_REQUESTS !== 2
+  || VOXTRAL_FEEDBACK_SUM.join(',') !== '4,6') {
+  throw new Error('The active fixture must emit 11, 22 and 33 while two requests skip output; toy embeddings sum to 4 and 6');
+}

@@ -130,3 +130,46 @@ The acoustic transformer draws fresh Gaussian noise for each frame, applies clas
 Step 4 gives the semantic code to SGLang's stopping path while all 37 code embeddings feed the next step. EOS, finished and retracted rows leave no output.
 
 Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`; `sglang_omni/models/voxtral_tts/audio_tokenizer.py:592-652`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
+
+## Step 4 · Active rows feed forward while EOS rows drop out
+
+> **In one line:** An active row contributes all 37 code embeddings to the next step, while its semantic code controls stopping and skipped rows contribute nothing.
+
+### On the stage
+
+- The public async fixture shows only semantic codes to keep the request paths readable. Every real row still has 37 codes. **Feedback** means the next backbone step reads embeddings of the row just produced. **Retracted** means a request was removed from the active batch.
+- The active request collects semantic codes 11, then 22, then 33 in order. Its current semantic code also enters `next_token_ids`, the field SGLang uses for stopping and request accounting.
+- The feedback card constructs two of the 37 embeddings: `e(11)=[1,2]` and `e(12)=[3,4]`. Their sum `[4,6]` demonstrates how code embeddings combine into the next input. It is a miniature, not a checkpoint embedding.
+- The skipped card covers EOS, finished and retracted requests. Those two requests have zero output rows, zero stream rows and zero pending feedback rows. The active row remains visible beside them.
+
+### Formula
+
+$$f=\sum_{j=1}^{37}e(c_j),\qquad c_1\in\text{next\_token\_ids}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $c_j$ | Code at position $j$ in one active frame | Semantic codes 11, 22, 33 across three steps | Public async fixture |
+| $e(c_j)$ | Embedding of that code | Toy values [1,2] and [3,4], two shown | Constructed miniature |
+| $f$ | Feedback vector for the next step | [4,6] in the miniature | `audio_token_embedding(...).sum(dim=1)` |
+| $c_1$ | Semantic code used by SGLang | 11, then 22, then 33 | `result.next_token_ids` |
+| EOS | End-of-audio semantic ID | Ends output and feedback for that request | `AudioSpecialTokens.end_audio` |
+
+### The numbers on the stage
+
+| Request or input | Operation | Result |
+|---|---|---|
+| Active step 1 | Collect row and feedback | Semantic code 11 |
+| Active step 2 | Append, do not replace | Codes [11,22] |
+| Active step 3 | Append again | Codes [11,22,33] |
+| Toy embeddings [1,2], [3,4] | Add corresponding entries | Feedback [4,6] |
+| EOS, finished and retracted requests | Skip all three outputs | 0 output, 0 stream, 0 feedback |
+
+### Source background · not drawn
+
+Async decode can publish device-side feedback before host output collection. Host staging buffers are reused, so streamed rows are cloned before reuse. Resolving a finished or retracted request clears its pending feedback. The public fixture has two steps in flight and checks that the active request still receives 11, 22 and 33 in order. These are control-flow assertions, not latency measurements.
+
+### Next
+
+Step 5 follows accepted rows into the generation-to-vocoder outbox. Four rows wait, five rows send, and the final flush releases the two-row tail.
+
+Sources: `sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests/unit_test/voxtral_tts/test_pipeline.py:424-561`; `docs/cookbook/voxtral_tts.md:56-61`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.

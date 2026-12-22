@@ -130,3 +130,46 @@ acoustic transformer 每帧重新抽取 Gaussian 噪声，在七次更新中应�
 第 4 步把 semantic code 交给 SGLang 的停止路径，同时把全部 37 个码的 embedding 喂给下一步。EOS、finished 和 retracted 行不留下输出。
 
 出处：`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:592-652`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
+
+## 第 4 步 · 活跃行继续前进，EOS 行退出
+
+> **一句话：** 活跃行把全部 37 个码的 embedding 交给下一步，semantic code 控制停止，跳过的行什么也不留下。
+
+### 图上是什么
+
+- 公开 async fixture 只画 semantic code，方便看清请求路径。真实每行仍有 37 码。**feedback** 表示下一个 backbone step 读取刚生成行的 embedding。**retracted** 表示请求已从活跃 batch 移除。
+- 活跃请求依次收集 semantic code 11、22、33。当前 semantic code 也进入 `next_token_ids`，SGLang 用这个字段处理停止和请求计数。
+- feedback 卡构造 37 个 embedding 中的两个：`e(11)=[1,2]` 和 `e(12)=[3,4]`。它们的和 `[4,6]` 演示码 embedding 怎样合成下一次输入。这是小例，不是 checkpoint embedding。
+- skipped 卡覆盖 EOS、finished 和 retracted 请求。这两个请求有 0 行输出、0 行 stream、0 行待处理 feedback。活跃行仍留在旁边。
+
+### 公式
+
+$$f=\sum_{j=1}^{37}e(c_j),\qquad c_1\in\text{next\_token\_ids}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $c_j$ | 活跃帧第 $j$ 个位置的码 | 三步的 semantic code 为 11、22、33 | 公开 async fixture |
+| $e(c_j)$ | 该码的 embedding | 小例画出 [1,2] 和 [3,4] | 构造小例 |
+| $f$ | 下一步的 feedback 向量 | 小例为 [4,6] | `audio_token_embedding(...).sum(dim=1)` |
+| $c_1$ | SGLang 使用的 semantic code | 依次为 11、22、33 | `result.next_token_ids` |
+| EOS | 声音结束的 semantic ID | 结束该请求的输出和 feedback | `AudioSpecialTokens.end_audio` |
+
+### 代入图上的数
+
+| 请求或输入 | 操作 | 结果 |
+|---|---|---|
+| 活跃 step 1 | 收集行和 feedback | semantic code 11 |
+| 活跃 step 2 | 追加，不替换 | 码 [11,22] |
+| 活跃 step 3 | 再追加 | 码 [11,22,33] |
+| 小例 embedding [1,2]、[3,4] | 对应位置相加 | feedback [4,6] |
+| EOS、finished、retracted 请求 | 跳过三种输出 | 0 输出、0 stream、0 feedback |
+
+### 源码背景 · 图外说明
+
+async decode 可以先发布设备侧 feedback，再收集主机输出。host staging buffer 会复用，所以 stream 行要先 clone。finished 或 retracted 请求在 resolve 时清空待处理 feedback。公开 fixture 让两步同时在途，仍检查活跃请求按序收到 11、22、33。这些断言证明控制流，不测量延迟。
+
+### 接下来
+
+第 5 步跟随接受的行进入 generation→vocoder outbox。四行等待，五行发出，最后的 flush 发出两行尾部。
+
+出处：`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`；`tests/unit_test/voxtral_tts/test_pipeline.py:424-561`；`docs/cookbook/voxtral_tts.md:56-61`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。

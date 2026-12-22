@@ -29,9 +29,13 @@
     VOXTRAL_SEMANTIC_EXAMPLE_CODE,
     VOXTRAL_SAMPLED_EXAMPLE,
     VOXTRAL_ACOUSTIC_EXAMPLE_CODES,
+    VOXTRAL_ACTIVE_SEMANTIC_CODES,
+    VOXTRAL_SKIPPED_REQUESTS,
+    VOXTRAL_FEEDBACK_EMBEDDINGS,
+    VOXTRAL_FEEDBACK_SUM,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'voice' | 'codes';
+  type Scene = 'opening' | 'voice' | 'codes' | 'feedback';
   type Step = {
     scene: Scene;
     caption: string;
@@ -72,6 +76,15 @@
     phoneTitle: `1 + ${VOXTRAL_ACOUSTIC_CODEBOOKS} = ${VOXTRAL_CODEBOOKS} CODES`,
     phoneTitleZh: `1 + ${VOXTRAL_ACOUSTIC_CODEBOOKS} = ${VOXTRAL_CODEBOOKS} 码`,
     phases: ['hidden', 'semantic', 'flow', 'quantize', 'frame', 'question'],
+  }, {
+    scene: 'feedback',
+    caption: 'Active rows feed all 37 codes forward. The semantic code can stop them.',
+    captionZh: '活跃行把 37 码喂给下一步。semantic code 能停止该行。',
+    title: 'ACTIVE ROWS FEED FORWARD · EOS ROWS DROP OUT',
+    titleZh: '活跃行继续前进 · EOS 行退出',
+    phoneTitle: '37 FORWARD · EOS DROPPED',
+    phoneTitleZh: '37 码前进 · EOS 丢弃',
+    phases: ['first', 'feedback', 'second', 'skip', 'third', 'question'],
   }];
 
   let step = $state(0);
@@ -114,7 +127,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'codes' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'codes' || cur.scene === 'feedback' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
@@ -123,6 +136,10 @@
   const eulerCount = $derived(cur.scene === 'codes' && phase >= 2 ? VOXTRAL_EULER_UPDATES : 0);
   const acousticExampleVisible = $derived(cur.scene === 'codes' && phase >= 3);
   const generatedFrameCount = $derived(cur.scene === 'codes' && phase >= 4 ? VOXTRAL_CODEBOOKS : 0);
+  const activeCodeCount = $derived(cur.scene !== 'feedback' ? 0 : phase >= 4 ? 3 : phase >= 2 ? 2 : 1);
+  const skippedRequestCount = $derived(cur.scene === 'feedback' && phase >= 3 ? VOXTRAL_SKIPPED_REQUESTS : 0);
+  const feedbackVisible = $derived(cur.scene === 'feedback' && phase >= 1);
+  const activeCodes = $derived(VOXTRAL_ACTIVE_SEMANTIC_CODES.slice(0, activeCodeCount));
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
 </script>
 
@@ -131,7 +148,8 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-scene={cur.scene} data-transport-frames={frameCount} data-transport-codes={codeCount}
       data-voice-rows={voiceRowCount} data-voice-cache-different={voiceCacheDifferent}
-      data-semantic-code={semanticCode} data-euler-updates={eulerCount} data-generated-codes={generatedFrameCount}>
+      data-semantic-code={semanticCode} data-euler-updates={eulerCount} data-generated-codes={generatedFrameCount}
+      data-active-codes={activeCodeCount} data-skipped-requests={skippedRequestCount} data-feedback-visible={feedbackVisible}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -216,6 +234,32 @@
           {#if !phone}<text x={W / 2} y="374" text-anchor="middle" class="code">one frame → next-step feedback and the vocoder</text>{/if}
         </g>
         <text x={W / 2} y={phone ? 424 : 458} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Which code stops a row, and which codes feed the next step?', '哪个码停止一行，哪些码喂给下一步？')}</text>
+      {/if}
+
+      {#if cur.scene === 'feedback'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'PUBLIC ASYNC FIXTURE · semantic codes only' : 'PUBLIC ASYNC FIXTURE · semantic codes shown; every real row has 37 codes', phone ? '公开 async fixture · 只画 semantic code' : '公开 async fixture · 只画 semantic code；真实每行有 37 码')}</text>
+        <g data-active-request>
+          <rect x={phone ? 18 : 30} y={phone ? 64 : 88} width={phone ? 264 : 400} height={phone ? 170 : 250} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 30 : 50} y={phone ? 88 : 116} class="small strong">ACTIVE · output + stream + feedback</text>
+          <text x={phone ? 30 : 50} y={phone ? 116 : 150} class="result">semantic codes = [{activeCodes.join(',')}]</text>
+          <text x={phone ? 30 : 50} y={phone ? 142 : 182} class="code">next_token_ids = {activeCodes[activeCodes.length - 1]}</text>
+          <text x={phone ? 30 : 50} y={phone ? 166 : 214} class="code">{activeCodeCount} output row(s) · {activeCodeCount} stream row(s)</text>
+          <text x={phone ? 30 : 50} y={phone ? 190 : 246} class="code">{phase >= 3 ? 'EOS / finished / retracted stay out' : 'all 37 code embeddings can feed next'}</text>
+          {#if !phone}<text x="50" y="292" class="result">{activeCodeCount} / 3 steps collected</text>{/if}
+        </g>
+        <g data-skipped-requests opacity={phase >= 3 ? 1 : 0.14} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 450} y={phone ? 246 : 88} width={phone ? 264 : 240} height={phone ? 90 : 250} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 470} y={phone ? 268 : 116} class="small strong">SKIPPED · 2 requests</text>
+          <text x={phone ? 30 : 470} y={phone ? 290 : 150} class="code">EOS + finished + retracted</text>
+          <text x={phone ? 30 : 470} y={phone ? 314 : 184} class="code">0 output · 0 stream · 0 feedback</text>
+          {#if !phone}<text x="470" y="226" class="result">{skippedRequestCount} dropped</text>{/if}
+        </g>
+        <g data-feedback-sum opacity={feedbackVisible ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 348 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 381 : 406} text-anchor="middle" class="result">e(11)=[1,2] + e(12)=[3,4] → [{VOXTRAL_FEEDBACK_SUM.join(',')}]</text>
+          {#if !phone}<text x={W / 2} y="426" text-anchor="middle" class="code">2 of 37 shown · constructed embedding sum → next step</text>{/if}
+        </g>
+        <text x={W / 2} y={phone ? 426 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When do accepted frames cross into the vocoder?', '接受的帧何时进入 vocoder？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
