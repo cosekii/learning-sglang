@@ -169,3 +169,43 @@ The stream builder stores token IDs in `_moss_stream_pending_ids` and the last e
 Step 5 adds two hotwords to the instruction. It changes the model's input text, not the streaming buffer or a restricted decoding vocabulary.
 
 Sources: `docs/cookbook/moss_transcribe_diarize.md:83-95`; `sglang_omni/models/moss_transcribe_diarize/request_builders.py:702-734`; `tests/unit_test/moss_transcribe_diarize/test_stream_output_builder.py:68-155`; `tests/unit_test/moss_transcribe_diarize/test_pipeline.py:91`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
+
+## Step 5 · Hotwords modify the instruction
+
+> **In one line:** Two keyterms append to the instruction sent to the chat template; they do not become a restricted decoding vocabulary.
+
+### On the stage
+
+- A **hotword** is a name or term added to the model's instruction. The original instruction is the public fixture `Transcribe the audio.`.
+- The two input strings are `RadixArk` and `赵晨阳`. The instruction card then retains the original sentence and adds the exact suffix ` Hotwords: RadixArk, 赵晨阳`.
+- The model reads the resulting instruction `Transcribe the audio. Hotwords: RadixArk, 赵晨阳`. The documented response field is `applied_keyterms=2`. Neither that count nor the prompt fixture proves a corrected transcript or better recognition.
+
+### Formula
+
+$$I=P+\text{" Hotwords: "}+\operatorname{join}(K,\text{", "})$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $I$ | Instruction sent to the chat template | Full string above | `prompt_from_payload` |
+| $P$ | Original prompt | `Transcribe the audio.` | Public request-builder fixture |
+| $K$ | Ordered keyterm strings | `RadixArk`, `赵晨阳` | Public request-builder fixture |
+| $\lvert K\rvert$ | Applied term count | 2 | Documented `applied_keyterms` |
+
+### The numbers on the stage
+
+| Input | Operation | Output |
+|---|---|---|
+| `Transcribe the audio.` | Original instruction | Unchanged prefix |
+| `RadixArk`, `赵晨阳` | Join with `, ` | `RadixArk, 赵晨阳` |
+| Prefix plus suffix | Append once | `Transcribe the audio. Hotwords: RadixArk, 赵晨阳` |
+| Two applied terms | Response count | `applied_keyterms=2` |
+
+### Source background · not drawn
+
+The suffix label depends on the instruction's language: an instruction containing a Han character receives `热词提示：`; otherwise it receives ` Hotwords: `. A custom `prompt` replaces the built-in transcribe-and-diarize instruction before hotwords append. A prompt already containing `<|audio_pad|>` rejects keyterm extension with `ValueError`. The documented API accepts at most 20 terms of at most 30 characters each, reports malformed JSON or excess terms as HTTP 400, and rejects mixing `keyterms` with repeated `keyterms[]` forms. Those HTTP parsing branches are not exercised by the scoped fixture.
+
+### Next
+
+Step 6 reconnects the recording, 4,500 embeddings, streamed markup and two final segments. The caller uses those segments to show who spoke and when.
+
+Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:45-47,253-295`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:665-695`; `docs/cookbook/moss_transcribe_diarize.md:267-268`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.

@@ -29,9 +29,14 @@
     MOSS_DIA_STREAM_INCOMPLETE_HEX,
     MOSS_DIA_STREAM_COMPLETION_HEX,
     MOSS_DIA_STREAM_COMPLETION_TEXT,
+    MOSS_DIA_HOTWORD_PROMPT,
+    MOSS_DIA_HOTWORDS,
+    MOSS_DIA_HOTWORD_SUFFIX,
+    MOSS_DIA_HOTWORD_INSTRUCTION,
+    MOSS_DIA_HOTWORD_COUNT,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'embeddings' | 'markup' | 'streaming';
+  type Scene = 'budget' | 'embeddings' | 'markup' | 'streaming' | 'hotwords';
   type Step = {
     scene: Scene;
     caption: string;
@@ -81,6 +86,15 @@
     phoneTitle: 'TOKENS → BUFFER → DELTAS',
     phoneTitleZh: 'token → 缓冲 → delta',
     phases: ['prefill-hold', 'first', 'pending', 'interval', 'utf8-hold', 'utf8-release', 'question'],
+  }, {
+    scene: 'hotwords',
+    caption: 'Two hotwords append to the instruction. They do not restrict the decoding vocabulary.',
+    captionZh: '两个 hotword 追加到指令中，不限制 decode 词表。',
+    title: 'HOTWORDS JOIN THE INSTRUCTION, NOT THE VOCABULARY',
+    titleZh: 'hotword 加入指令，不加入 decode 词表',
+    phoneTitle: 'HOTWORDS → INSTRUCTION',
+    phoneTitleZh: 'hotword → 指令',
+    phases: ['prompt', 'terms', 'append', 'model-input', 'question'],
   }];
 
   let step = $state(0);
@@ -123,7 +137,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'embeddings' || cur.scene === 'streaming' ? 450 : cur.scene === 'markup' ? 460 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'embeddings' || cur.scene === 'streaming' || cur.scene === 'hotwords' ? 450 : cur.scene === 'markup' ? 460 : 390) : 500);
   const budgetVisible = $derived(phase >= 2);
   const comparisonVisible = $derived(phase >= 3);
   const questionVisible = $derived(phase >= 4);
@@ -267,6 +281,32 @@
           <text x={phone ? 30 : 50} y={phone ? 386 : 444} class="code">pending=[] → emit "{MOSS_DIA_STREAM_COMPLETION_TEXT}"</text>
         </g>
         <text x={W / 2} y={phone ? 420 : 474} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How do hotwords change this request?', 'hotword 怎样改变这个请求？')}</text>
+      {/if}
+
+      {#if cur.scene === 'hotwords'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('hotword = a name or term added to the instruction', 'hotword = 添加到指令中的名字或术语')}</text>
+        <g data-original-prompt>
+          <rect x={phone ? 18 : 30} y={phone ? 72 : 88} width={phone ? 264 : 660} height={phone ? 58 : 66} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 50} y={phone ? 94 : 112} class="small strong">ORIGINAL INSTRUCTION</text>
+          <text x={phone ? 30 : 50} y={phone ? 118 : 140} class="result">{MOSS_DIA_HOTWORD_PROMPT}</text>
+        </g>
+        <g data-hotword-terms opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 146 : 174} width={phone ? 264 : 660} height={phone ? 64 : 66} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 50} y={phone ? 168 : 198} class="small strong">keyterms · two strings</text>
+          <text x={phone ? 30 : 50} y={phone ? 194 : 226} class="result">[{MOSS_DIA_HOTWORDS.map((term) => `"${term}"`).join(', ')}]</text>
+        </g>
+        <g data-hotword-instruction opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 226 : 260} width={phone ? 264 : 660} height={phone ? 92 : 94} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 50} y={phone ? 248 : 284} class="small strong">INSTRUCTION SENT TO THE CHAT TEMPLATE</text>
+          <text x={phone ? 30 : 50} y={phone ? 272 : 310} class="code">{MOSS_DIA_HOTWORD_PROMPT}</text>
+          <text x={phone ? 30 : 50} y={phone ? 296 : 336} class="result">{MOSS_DIA_HOTWORD_SUFFIX}</text>
+        </g>
+        <g data-hotword-consumer opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 334 : 374} width={phone ? 264 : 660} height={phone ? 56 : 56} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 30 : 50} y={phone ? 356 : 398} class="code">{t('model reads this instruction', '模型读取这条指令')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 378 : 422} class="code">applied_keyterms={MOSS_DIA_HOTWORD_COUNT} · {t('no accuracy claim', '不声称识别更准')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 420 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('What does the caller finally receive?', '调用方最后收到什么？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>

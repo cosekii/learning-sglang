@@ -169,3 +169,43 @@ stream builder 把 token ID 存进 `_moss_stream_pending_ids`，把上次发送�
 第 5 步给指令加入两个 hotword。它改变模型输入文字，不改变流式缓冲区，也不限制 decode 词表。
 
 出处：`docs/cookbook/moss_transcribe_diarize.md:83-95`；`sglang_omni/models/moss_transcribe_diarize/request_builders.py:702-734`；`tests/unit_test/moss_transcribe_diarize/test_stream_output_builder.py:68-155`；`tests/unit_test/moss_transcribe_diarize/test_pipeline.py:91`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。
+
+## 第 5 步 · hotword 修改指令
+
+> **一句话：** 两个 keyterm 追加到交给 chat template 的指令中，不会变成受限的 decode 词表。
+
+### 图上是什么
+
+- **hotword** 是加入模型指令的名字或术语。原指令是公开 fixture 的 `Transcribe the audio.`。
+- 两个输入字符串是 `RadixArk` 和 `赵晨阳`。指令卡保留原句，再逐字追加 ` Hotwords: RadixArk, 赵晨阳`。
+- 模型读取完整的 `Transcribe the audio. Hotwords: RadixArk, 赵晨阳`。文档中的响应字段是 `applied_keyterms=2`。这个计数和 prompt fixture 都不能证明转写已被纠正或识别更准确。
+
+### 公式
+
+$$I=P+\text{" Hotwords: "}+\operatorname{join}(K,\text{", "})$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $I$ | 交给 chat template 的指令 | 上述完整字符串 | `prompt_from_payload` |
+| $P$ | 原始 prompt | `Transcribe the audio.` | 公开 request-builder fixture |
+| $K$ | 有序的 keyterm 字符串 | `RadixArk`、`赵晨阳` | 公开 request-builder fixture |
+| $\lvert K\rvert$ | 应用的词条数 | 2 | 文档的 `applied_keyterms` |
+
+### 代入图上的数
+
+| 输入 | 操作 | 输出 |
+|---|---|---|
+| `Transcribe the audio.` | 原指令 | 不变的前缀 |
+| `RadixArk`、`赵晨阳` | 用 `, ` 连接 | `RadixArk, 赵晨阳` |
+| 前缀加后缀 | 追加一次 | `Transcribe the audio. Hotwords: RadixArk, 赵晨阳` |
+| 应用两个词条 | 响应计数 | `applied_keyterms=2` |
+
+### 源码背景 · 图外说明
+
+后缀标签由指令语言决定：指令含 Han 字符时用 `热词提示：`，否则用 ` Hotwords: `。自定义 `prompt` 会先替换内置的 transcribe+diarize 指令，再追加 hotword。已经包含 `<|audio_pad|>` 的 prompt 会用 `ValueError` 拒绝 keyterm 扩展。文档的 API 最多接受 20 个词条，每个最多 30 字符；JSON 格式错误或词条过多返回 HTTP 400；`keyterms` 和重复的 `keyterms[]` 两种形式不能混用。范围内的 fixture 没有执行这些 HTTP 解析分支。
+
+### 接下来
+
+第 6 步重新连接录音、4,500 个向量、流式标记和两个最终片段。调用方用这些片段显示谁在什么时候说了什么。
+
+出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:45-47,253-295`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:665-695`；`docs/cookbook/moss_transcribe_diarize.md:267-268`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。

@@ -2333,3 +2333,12 @@ if (MOSS_DIA_STREAM_TEST_WAIT_MS !== 2 * MOSS_DIA_STREAM_TEST_INTERVAL_MS
   || MOSS_DIA_STREAM_TEST_BATCH !== 'BC' || MOSS_DIA_STREAM_COMPLETION_TEXT.length !== 3) {
   throw new Error('The public stream fixtures must flush BC after 20 ms and replacement+ok after completion bytes');
 }
+export const MOSS_DIA_HOTWORD_PROMPT = 'Transcribe the audio.';
+export const MOSS_DIA_HOTWORDS = ['RadixArk', '赵晨阳'] as const;
+export const MOSS_DIA_HOTWORD_SUFFIX = ` Hotwords: ${MOSS_DIA_HOTWORDS.join(', ')}`;
+export const MOSS_DIA_HOTWORD_INSTRUCTION = `${MOSS_DIA_HOTWORD_PROMPT}${MOSS_DIA_HOTWORD_SUFFIX}`;
+export const MOSS_DIA_HOTWORD_COUNT = MOSS_DIA_HOTWORDS.length;
+if (MOSS_DIA_HOTWORD_INSTRUCTION !== 'Transcribe the audio. Hotwords: RadixArk, 赵晨阳'
+  || MOSS_DIA_HOTWORD_COUNT !== 2) {
+  throw new Error('The public hotword fixture must append two terms to the English instruction');
+}
