@@ -38,3 +38,47 @@ $$B=\max(\min(D,512),\lceil s\times10\rceil)$$
 第 2 步打开路线中的声音一侧。12 个 30 秒 window 变成 4,500 个连续向量，交给 decoder prompt。
 
 出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:53-74,585-632`；`sglang_omni/models/moss_transcribe_diarize/engine_builder.py:370-383`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:452-521,550-590`；`docs/cookbook/moss_transcribe_diarize.md:247-268`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。
+
+## 第 2 步 · 12 个 window 变成 4,500 个连续向量
+
+> **一句话：** 每个 30 秒 window 贡献 375 个连续 decoder 向量，12 个 window 共贡献 4,500 个。
+
+### 图上是什么
+
+- **连续向量**是一行由 decoder 读取的 1,024 个浮点数。它不是整数 token ID，也不是量化后的 codec 码。
+- 录音有 `360×16000=5,760,000` 个采样。window 条把它分成 12 个 30 秒片段，每段 480,000 个采样。这里的 **window** 是一个输入片段，不是模型输出块。
+- 一个 window 的特征位置计算是 `floor((480000−1)÷1280)+1=375`，其中 `1280=160×2×4`。合计卡再计算 `12×375=4500`，把结果记为 `E_audio[4500,1024]`。
+- 最后的面板分开两种表示。整数 ID 用 `P=audio_item.pad_value` 预留声音位置。多模态 embedding routine 把这段保留区间换成连续声音向量，与文本向量并排；浮点数不会变成整数 ID。
+
+### 公式
+
+$$h=160\times2\times4=1280$$
+
+$$n_w=\left\lfloor\frac{N_w-1}{h}\right\rfloor+1,\qquad N_a=Wn_w$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $h$ | 每个输出声音位置对应的采样数 | 1,280 | hop、卷积步长和 4× 合并 |
+| $N_w$ | 一个完整 window 的采样数 | 480,000 | $30\times16000$ |
+| $n_w$ | 一个完整 window 的连续向量数 | 375 | 特征长度计算 |
+| $W$ | 这段录音的完整 window 数 | 12 | $360\div30$ |
+| $N_a$ | 全部连续声音向量数 | 4,500 | $12\times375$ |
+
+### 代入图上的数
+
+| 对象 | 形状或数值 | 消费者 |
+|---|---|---|
+| 输入采样 | 5,760,000 = 12 × 480,000 | 12 个声音 window |
+| 一个 window | $(480000−1)//1280+1=375$ 个位置 | 声音向量序列 |
+| 整段录音 | $E\_audio[4500,1024]$ | 多模态 decoder prompt |
+| 整数 prompt ID | `[10,151669,P,…,P,151670,11]`（小例） | 预留声音 offset，不保存浮点向量 |
+
+### 图外推导
+
+生产的形状链是 `input_features[12,80,3000]` → Whisper encoder `[12,1500,1024]` → 拼接有效帧 `[18000,1024]` → 四帧合并 `[4500,4096]` → adaptor `[4500,1024]`。adaptor 是 `Linear→SiLU→Linear→LayerNorm`；`VQAdaptor` 不做向量量化。公开小例用 1,600 个采样产生 2 个特征位置和 ID offset `[(2,3)]`。完整 480,000 采样 window 得到 375 个位置，480,001 个采样会另开只有一个位置的 window。
+
+### 接下来
+
+第 3 步把 4,500 位置的 prompt 分两次 prefill，再把两行标记 decode 成带时间戳和说话人的片段。
+
+出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:342-423,476-571`；`sglang_omni/models/moss_transcribe_diarize/sglang_model.py:46-57,215-221,244-390`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:220-250,391-427`；`docs/cookbook/moss_transcribe_diarize.md:28-34`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。

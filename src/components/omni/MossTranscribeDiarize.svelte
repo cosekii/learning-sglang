@@ -11,9 +11,16 @@
     MOSS_DIA_DEFAULT_BUDGET,
     MOSS_DIA_SHORT_BUDGET,
     MOSS_DIA_TOKENS_PER_AUDIO_SECOND,
+    MOSS_DIA_WINDOW_COUNT,
+    MOSS_DIA_TOTAL_SAMPLES,
+    MOSS_DIA_WINDOW_SAMPLES,
+    MOSS_DIA_FEATURE_STRIDE,
+    MOSS_DIA_WINDOW_EMBEDDINGS,
+    MOSS_DIA_AUDIO_EMBEDDINGS,
+    MOSS_DIA_HIDDEN_SIZE,
   } from '../../omni/numbers';
 
-  type Scene = 'budget';
+  type Scene = 'budget' | 'embeddings';
   type Step = {
     scene: Scene;
     caption: string;
@@ -36,6 +43,15 @@
     phoneTitle: `${MOSS_DIA_DURATION_S} s → ${MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} TOKENS`,
     phoneTitleZh: `${MOSS_DIA_DURATION_S} 秒 → ${MOSS_DIA_DEFAULT_BUDGET.toLocaleString('en-US')} token`,
     phases: ['recording', 'route', 'budget', 'comparison', 'question'],
+  }, {
+    scene: 'embeddings',
+    caption: `Twelve 30-second windows each make ${MOSS_DIA_WINDOW_EMBEDDINGS} vectors. The prompt receives ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')}.`,
+    captionZh: `12 个 30 秒 window 各产生 ${MOSS_DIA_WINDOW_EMBEDDINGS} 个向量。prompt 共收到 ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} 个。`,
+    title: 'TWELVE WINDOWS BECOME 4,500 CONTINUOUS VECTORS',
+    titleZh: '12 个 window 变成 4,500 个连续向量',
+    phoneTitle: `12 WINDOWS → ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} VECTORS`,
+    phoneTitleZh: `12 个 window → ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} 向量`,
+    phases: ['samples', 'windows', 'one-window', 'total', 'prompt', 'question'],
   }];
 
   let step = $state(0);
@@ -78,7 +94,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 390 : 500);
+  const H = $derived(phone ? (cur.scene === 'embeddings' ? 450 : 390) : 500);
   const budgetVisible = $derived(phase >= 2);
   const comparisonVisible = $derived(phase >= 3);
   const questionVisible = $derived(phase >= 4);
@@ -119,6 +135,39 @@
         </g>
 
         <text x={W / 2} y={phone ? 350 : 440} text-anchor="middle" class="result" opacity={questionVisible ? 1 : 0}>{t('What fills the audio side of this prompt?', '这个 prompt 的声音一侧装有什么？')}</text>
+      {/if}
+
+      {#if cur.scene === 'embeddings'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('continuous vector = 1,024 floats the decoder reads', '连续向量 = decoder 读取的 1,024 个浮点数')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 62 : 82} class="result">{MOSS_DIA_DURATION_S} s × 16,000 = {MOSS_DIA_TOTAL_SAMPLES.toLocaleString('en-US')} samples</text>
+
+        <g data-window-strip opacity={phase >= 1 ? 1 : 0.2} style="transition: opacity 300ms">
+          {#each Array.from({ length: MOSS_DIA_WINDOW_COUNT }, (_, i) => i) as i}
+            <rect x={phone ? 18 + i * 22 : 30 + i * 54} y={phone ? 84 : 104} width={phone ? 18 : 46} height={phone ? 32 : 46} rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 27 + i * 22 : 53 + i * 54} y={phone ? 104 : 133} text-anchor="middle" class="code">{i === 11 ? '11' : i === 0 ? '0' : '·'}</text>
+          {/each}
+          <text x={phone ? 18 : 30} y={phone ? 132 : 172} class="code">12 windows · each 30 s = {MOSS_DIA_WINDOW_SAMPLES.toLocaleString('en-US')} samples</text>
+        </g>
+
+        <g data-one-window opacity={phase >= 2 ? 1 : 0.15} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 146 : 194} width={phone ? 264 : 660} height={phone ? 76 : 84} rx="8" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 50} y={phone ? 168 : 218} class="small strong">{t('ONE WINDOW · feature positions after the 4× time merge', '一个 WINDOW · 4× 时间合并后的特征位置')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 194 : 246} class="result">({MOSS_DIA_WINDOW_SAMPLES.toLocaleString('en-US')}−1) ÷ {MOSS_DIA_FEATURE_STRIDE} floor + 1 = {MOSS_DIA_WINDOW_EMBEDDINGS}</text>
+          <text x={phone ? 30 : 50} y={phone ? 212 : 266} class="code">stride = 160 × 2 × 4 = {MOSS_DIA_FEATURE_STRIDE} samples</text>
+        </g>
+
+        <g data-total-embeddings opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 236 : 298} width={phone ? 264 : 660} height={phone ? 62 : 68} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 50} y={phone ? 262 : 326} class="result">{phone ? `12 × ${MOSS_DIA_WINDOW_EMBEDDINGS} = ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} vectors` : `12 × ${MOSS_DIA_WINDOW_EMBEDDINGS} = ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} continuous vectors`}</text>
+          <text x={phone ? 30 : 50} y={phone ? 284 : 350} class="code">E_audio[{MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')}, {MOSS_DIA_HIDDEN_SIZE}]</text>
+        </g>
+
+        <g data-prompt-embeddings opacity={phase >= 4 ? 1 : 0.1} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 312 : 386} width={phone ? 264 : 660} height={phone ? 76 : 64} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 50} y={phone ? 334 : 410} class="code">IDs: [10,151669,P,…,P,151670,11]</text>
+          <text x={phone ? 30 : 50} y={phone ? 356 : 432} class="code">{t(phone ? 'float row: text + E_audio + text' : 'float row (not IDs): text vectors + E_audio + text vectors', '浮点行（不是 ID）：文本向量 + E_audio + 文本向量')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 414 : 474} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('How do these vectors become labelled text?', '这些向量怎样变成带标签的文字？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · no model run' : 'Constructed duration example · public budget rule · no model run', phone ? '构造例 · 未运行模型' : '构造时长例 · 公开预算规则 · 未运行模型')}</text>
     </svg>

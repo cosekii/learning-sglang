@@ -17,6 +17,8 @@ This chapter opens a new constructed MOSS-Transcribe-Diarize request. Its 360-se
 
 Step 1 omits request `max_new_tokens` and uses the stock duration-scaled default. The implementation computes `max(min(model_default,512),ceil(duration_s×10))`, giving `max(512,360×10)=3600` for the constructed recording and `max(512,6×10)=512` for the six-second comparison. The cap covers generated markup and words; it is not an audio-length or output-count promise. Public tests also cover zero duration, the 51.2/52-second boundary, explicit request values and operator-fixed defaults (`sglang_omni/models/moss_transcribe_diarize/request_builders.py:53-74,585-632`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:452-521,550-590`).
 
+Step 2 splits the same recording into twelve full 30-second windows. Each window has `30×16000=480000` samples. The feature stride is `160×2×4=1280`, so each full window contributes `(480000−1)//1280+1=375` decoder positions and the recording contributes `12×375=4500`. The model turns these into continuous `E_audio[4500,1024]` embeddings. Integer prompt IDs first reserve the audio span with `audio_item.pad_value`; the continuous vectors enter separately in embedding space, not inside the integer ID array. The public request-builder tests cover ID offsets and feature lengths, while the model implementation supplies the encoder, four-frame merge and `Linear→SiLU→Linear→LayerNorm` adaptor. Despite the `VQAdaptor` name, no vector quantization occurs (`sglang_omni/models/moss_transcribe_diarize/request_builders.py:342-423,476-571`; `sglang_omni/models/moss_transcribe_diarize/sglang_model.py:46-57,215-221,244-390`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:220-250,391-427`).
+
 Code references pin to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`. P
 本章另起一个 MOSS-Transcribe-Diarize 构造请求。360 秒录音和 4,500 个声音向量按公开实现规则推导；开头的两行标记文本复用公开 parser fixture。本章不运行模型、服务器或 GPU，也不测量识别质量或延迟。
 
 第 1 步不填写请求的 `max_new_tokens`，使用默认的时长缩放规则。实现计算 `max(min(model_default,512),ceil(duration_s×10))`，因此构造录音得到 `max(512,360×10)=3600`，六秒对照得到 `max(512,6×10)=512`。这个上限覆盖生成的标记和文字，不表示声音长度，也不保证写满。公开测试还覆盖零时长、51.2／52 秒边界、显式请求值和 operator 固定默认值（`sglang_omni/models/moss_transcribe_diarize/request_builders.py:53-74,585-632`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:452-521,550-590`）。
+
+第 2 步把同一段录音分成 12 个完整的 30 秒 window。每个 window 有 `30×16000=480000` 个采样。特征步长是 `160×2×4=1280`，所以每个完整 window 贡献 `(480000−1)//1280+1=375` 个 decoder 位置，整段录音共有 `12×375=4500` 个。模型把它们变成连续的 `E_audio[4500,1024]` 向量。整数 prompt ID 先用 `audio_item.pad_value` 留出声音区间；连续向量在 embedding 层单独进入，不写进整数 ID 数组。公开 request-builder 测试覆盖 ID offset 和特征长度，模型实现给出 encoder、四帧合并和 `Linear→SiLU→Linear→LayerNorm` adaptor。`VQAdaptor` 虽以此为名，实际没有向量量化（`sglang_omni/models/moss_transcribe_diarize/request_builders.py:342-423,476-571`；`sglang_omni/models/moss_transcribe_diarize/sglang_model.py:46-57,215-221,244-390`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:220-250,391-427`）。
 
 代码出处固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。公开测试只作阅读证据，本章没有运行。
 

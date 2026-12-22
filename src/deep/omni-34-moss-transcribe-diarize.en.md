@@ -38,3 +38,47 @@ The public tests establish a zero-duration fallback of $\min(D,128)$, the positi
 Step 2 opens the audio side of the route. Twelve 30-second windows become 4,500 continuous embeddings for the decoder prompt.
 
 Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:53-74,585-632`; `sglang_omni/models/moss_transcribe_diarize/engine_builder.py:370-383`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:452-521,550-590`; `docs/cookbook/moss_transcribe_diarize.md:247-268`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
+
+## Step 2 · Twelve windows become 4,500 continuous vectors
+
+> **In one line:** Each 30-second window contributes 375 continuous decoder embeddings, so twelve windows contribute 4,500.
+
+### On the stage
+
+- A **continuous vector** is a row of 1,024 floating-point values the decoder reads. It is not an integer token ID and not a quantized codec code.
+- The recording has `360×16000=5,760,000` samples. The window strip divides it into twelve 30-second pieces, each containing 480,000 samples. A **window** is one such piece, not a model output chunk.
+- One window's feature-position calculation is `floor((480000−1)÷1280)+1=375`, with `1280=160×2×4`. The total card then evaluates `12×375=4500` and names the result `E_audio[4500,1024]`.
+- The last panel keeps two representations separate. Integer IDs reserve audio positions with `P=audio_item.pad_value`. The multimodal embedding routine replaces that reserved span with continuous audio vectors alongside text vectors; the floats never become integer IDs.
+
+### Formula
+
+$$h=160\times2\times4=1280$$
+
+$$n_w=\left\lfloor\frac{N_w-1}{h}\right\rfloor+1,\qquad N_a=Wn_w$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $h$ | Samples per output audio position | 1,280 | Hop, convolution stride and 4× merge |
+| $N_w$ | Samples in one full window | 480,000 | $30\times16000$ |
+| $n_w$ | Continuous vectors from one full window | 375 | Feature-length calculation |
+| $W$ | Full windows in this recording | 12 | $360\div30$ |
+| $N_a$ | Total continuous audio vectors | 4,500 | $12\times375$ |
+
+### The numbers on the stage
+
+| Object | Shape or value | Consumer |
+|---|---|---|
+| Input samples | 5,760,000 = 12 × 480,000 | Twelve audio windows |
+| One window | $(480000−1)//1280+1=375$ positions | Audio embedding sequence |
+| Whole recording | $E\_audio[4500,1024]$ | Multimodal decoder prompt |
+| Integer prompt IDs | `[10,151669,P,…,P,151670,11]` (miniature) | Reserves audio offsets, not float storage |
+
+### Worked numbers behind the stage
+
+The production shape chain is `input_features[12,80,3000]` → Whisper encoder `[12,1500,1024]` → concatenated valid frames `[18000,1024]` → four-frame merge `[4500,4096]` → adaptor `[4500,1024]`. The adaptor is `Linear→SiLU→Linear→LayerNorm`; `VQAdaptor` does not perform vector quantization. A public miniature uses 1,600 samples to produce two feature positions and ID offsets `[(2,3)]`. A full 480,000-sample window gives 375 positions, while 480,001 samples create a second window with one position.
+
+### Next
+
+Step 3 sends the 4,500-position prompt through two prefill chunks, then decodes two markup rows into timestamped speaker segments.
+
+Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:342-423,476-571`; `sglang_omni/models/moss_transcribe_diarize/sglang_model.py:46-57,215-221,244-390`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:220-250,391-427`; `docs/cookbook/moss_transcribe_diarize.md:28-34`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
