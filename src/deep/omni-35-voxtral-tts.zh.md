@@ -258,3 +258,50 @@ $$W_i=L+N_i,\qquad \sum_i N_i=20$$
 第 7 步跟随公开的 causal fake codec。它的流式 chunk 含 12、15、3 个采样，拼接结果与整段 decode 相同。
 
 出处：`sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`；`tests/unit_test/voxtral_tts/test_pipeline.py:369-403`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
+
+## 第 7 步 · 重读上下文，每个采样只发一次
+
+> **一句话：** 公开 fake codec 在流式 chunk 中发出 12、15、3 个采样，拼成的 30 个采样与整段 decode 相同。
+
+### 图上是什么
+
+- 公开 causal fake codec 有 10 帧、2 个码本，每帧 3 个采样。第一个码本的值是 3 到 12。每个输出采样依赖当前值和上一个值，因此解码后面的窗口时需要旧帧。
+- 第一帧演示这条规则：当前值 3 和上一个值 3 得到 `10×3+3=33`。fake codec 把每个结果重复三次。这是测试算术，不是真实波形。
+- 输入依次到达 `1+3+5+1` 个真实帧，随后是 EOS。一帧低于首次就绪值 2，所以等待。再来三帧凑成四个新帧，发出 12 个采样。再来五帧发出 15 个。EOS 不增加声音帧，最后 flush 把剩余一帧发成三个采样。
+- 提交操作先切掉前导采样再交付。发出总数为 `12+15+3=30=10×3`，chunk 拼接与整段 decode 相同。生产首次淡入覆盖 10 ms，在 24 kHz 下是 240 个采样。
+
+### 公式
+
+$$y_t=10v_t+p_t,\qquad p_0=v_0,\quad p_t=v_{t-1}\ (t>0)$$
+
+$$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $v_t$ | 第 $t$ 帧第一个码本的值 | 3 到 12 | 公开 fake-codec fixture |
+| $p_t$ | causal fake 使用的上一个值 | 第一帧为 3 | `torch.cat([values[:1],values[:-1]])` |
+| $y_t$ | 重复前的 fake decode 值 | 第一帧为 33 | $10v_t+p_t$ |
+| $N_{\text{stream}}$ | 全部流式 chunk 的采样数 | 12 + 15 + 3 = 30 | 公开断言 |
+| $N_{\text{full}}$ | 整段 decode 的采样数 | $10\times3=30$ | 同一 fixture |
+| $240$ | 24 kHz 下首次淡入长度 | $10\text{ ms}\times24000/1000$ | `apply_fade_in` |
+
+### 代入图上的数
+
+| 到达或操作 | 发出的新帧 | 发出的采样 |
+|---|---:|---:|
+| 首次 1 帧 | 0，低于初始值 2 | 0 |
+| 再来 3 帧 | 4 | $4\times3=12$ |
+| 再来 5 帧 | 5 | $5\times3=15$ |
+| EOS | 0 | 没有新 chunk |
+| 最后 flush 剩余一帧 | 1 | $1\times3=3$ |
+| 拼接 | 10 | $12+15+3=30$，等于整段 decode |
+
+### 源码背景 · 图外说明
+
+真实 tokenizer 在 decode 前减去两个特殊 token 的 offset。每个流式窗口先返回整个输入的采样，`commit_window` 再从前导 offset 后选出 `new_frames×downsample_factor`。公开相等断言使用 `CausalFakeAudioTokenizer`，证明窗口和切片逻辑，不证明 Voxtral checkpoint 权重的数值相等。EOS 结束输入，不贡献帧。
+
+### 接下来
+
+第 8 步把得到的采样变成调用方可见字节。raw PCM16 每采样占两字节，WAV 再加 44 字节头。
+
+出处：`sglang_omni/models/voxtral_tts/vocoder.py:38-110,237-323`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:627-708`；`tests/unit_test/voxtral_tts/test_pipeline.py:296-366`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。

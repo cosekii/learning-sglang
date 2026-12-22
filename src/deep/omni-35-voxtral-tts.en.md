@@ -258,3 +258,50 @@ Readiness uses `new_frames>0` and either `is_final` or the relevant threshold. T
 Step 7 follows a public causal fake codec. Its streamed chunks contain 12, 15 and 3 samples, and their concatenation matches full-utterance decoding.
 
 Sources: `sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`; `tests/unit_test/voxtral_tts/test_pipeline.py:369-403`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
+
+## Step 7 · Reread context but emit each sample once
+
+> **In one line:** The public fake codec emits 12, 15 and 3 samples in stream chunks, and their 30-sample concatenation equals full decoding.
+
+### On the stage
+
+- The public causal fake codec has ten frames, two codebooks and three samples per frame. Its first codebook values are 3 through 12. Each output sample depends on the current value and the previous one, so old frames matter when decoding a later window.
+- The first frame demonstrates the rule: current value 3 and previous value 3 produce `10×3+3=33`. The fake codec repeats each result three times. This is test arithmetic, not a real waveform.
+- Arrivals contain `1+3+5+1` real frames followed by EOS. One frame waits below initial readiness 2. The next three complete four new frames and emit 12 samples. Five more emit 15. EOS adds no audio frame, and the final flush releases the last frame as three samples.
+- The commit operation slices away lead-in samples before delivery. The emitted counts sum to `12+15+3=30=10×3`, and concatenating the chunks matches full-utterance decoding. The production fade applies to the first 10 ms, which is 240 samples at 24 kHz.
+
+### Formula
+
+$$y_t=10v_t+p_t,\qquad p_0=v_0,\quad p_t=v_{t-1}\ (t>0)$$
+
+$$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $v_t$ | First-codebook value at frame $t$ | 3 through 12 | Public fake-codec fixture |
+| $p_t$ | Previous value used by the causal fake | 3 for the first frame | `torch.cat([values[:1],values[:-1]])` |
+| $y_t$ | Fake decoded value before repetition | 33 for the first frame | $10v_t+p_t$ |
+| $N_{\text{stream}}$ | Samples from all stream chunks | 12 + 15 + 3 = 30 | Public assertion |
+| $N_{\text{full}}$ | Samples from full decoding | $10\times3=30$ | Same fixture |
+| $240$ | First-fade length at 24 kHz | $10\text{ ms}\times24000/1000$ | `apply_fade_in` |
+
+### The numbers on the stage
+
+| Arrival or operation | New frames emitted | Samples emitted |
+|---|---:|---:|
+| First 1 frame | 0, below initial 2 | 0 |
+| Next 3 frames | 4 | $4\times3=12$ |
+| Next 5 frames | 5 | $5\times3=15$ |
+| EOS | 0 | No new chunk |
+| Final flush with last frame | 1 | $1\times3=3$ |
+| Concatenate | 10 | $12+15+3=30$, equal to full decode |
+
+### Source background · not drawn
+
+The real tokenizer subtracts the two-special-token offset before decoding. Each streaming window returns samples for its whole input, then `commit_window` selects only `new_frames×downsample_factor` after the lead-in offset. The public equality assertion uses `CausalFakeAudioTokenizer`; it proves this windowing and slicing logic, not numerical equality for Voxtral checkpoint weights. EOS ends ingestion and contributes no frame.
+
+### Next
+
+Step 8 turns the resulting samples into caller-visible bytes. Raw PCM16 uses two bytes per sample, while WAV adds a 44-byte header.
+
+Sources: `sglang_omni/models/voxtral_tts/vocoder.py:38-110,237-323`; `sglang_omni/models/voxtral_tts/audio_tokenizer.py:627-708`; `tests/unit_test/voxtral_tts/test_pipeline.py:296-366`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.

@@ -2462,3 +2462,20 @@ if (VOXTRAL_MAX_NEW_FRAMES !== 50 || VOXTRAL_MAX_WINDOW_FRAMES !== 75
   || VOXTRAL_BACKLOG_NEW_FRAMES.reduce((sum, count) => sum + count, 0) !== VOXTRAL_BACKLOG_FRAMES) {
   throw new Error('Production windows allow 25 old plus 50 new; public backlog windows emit 6,4,6,4 of 20 frames');
 }
+
+// Step 7: the public causal fake-codec fixture proves streamed/full equality.
+export const VOXTRAL_FAKE_FRAME_VALUES = Array.from({ length: 10 }, (_, index) => index + 3);
+export const VOXTRAL_FAKE_CODEBOOKS = 2;
+export const VOXTRAL_FAKE_SAMPLES_PER_FRAME = 3;
+export const VOXTRAL_FAKE_ARRIVALS = [1, 3, 5, 1] as const;
+export const VOXTRAL_FAKE_CHUNK_FRAMES = [4, 5, 1] as const;
+export const VOXTRAL_FAKE_CHUNK_SAMPLES = VOXTRAL_FAKE_CHUNK_FRAMES.map((count) => count * VOXTRAL_FAKE_SAMPLES_PER_FRAME);
+export const VOXTRAL_FAKE_TOTAL_SAMPLES = VOXTRAL_FAKE_FRAME_VALUES.length * VOXTRAL_FAKE_SAMPLES_PER_FRAME;
+export const VOXTRAL_FAKE_FIRST_SAMPLE = 10 * VOXTRAL_FAKE_FRAME_VALUES[0] + VOXTRAL_FAKE_FRAME_VALUES[0];
+export const VOXTRAL_FADE_IN_MS = 10;
+export const VOXTRAL_FADE_SAMPLES = VOXTRAL_FADE_IN_MS * VOXTRAL_SAMPLE_RATE / 1000;
+if (VOXTRAL_FAKE_CHUNK_SAMPLES.join(',') !== '12,15,3'
+  || VOXTRAL_FAKE_CHUNK_SAMPLES.reduce((sum, count) => sum + count, 0) !== VOXTRAL_FAKE_TOTAL_SAMPLES
+  || VOXTRAL_FAKE_TOTAL_SAMPLES !== 30 || VOXTRAL_FAKE_FIRST_SAMPLE !== 33 || VOXTRAL_FADE_SAMPLES !== 240) {
+  throw new Error('The public fake codec must emit chunks 12,15,3 totaling 30 samples; first sample 33 and fade length 240');
+}
