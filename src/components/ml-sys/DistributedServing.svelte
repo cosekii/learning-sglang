@@ -508,7 +508,7 @@
             <text x="67" y="330" text-anchor="middle" class="tiny">delta t0 · [DONE]</text>
           </g>
           <text data-request-tracker x="360" y="383" text-anchor="middle" class="result">rid=r0 · owner={requestFlow.owner} · state={requestFlow.state}</text>
-          <text x="360" y="409" text-anchor="middle" class="small">1 {t('stream', '条流')} · 2 {t('nodes', '台节点')} · 8 {t('TP workers', '个 TP worker')}</text>
+          <text x="360" y="409" text-anchor="middle" class="small">{t('constructed owner/state labels · ', 'owner/state 是构造的教学状态 · ')}1 {t('stream', '条流')} · 2 {t('nodes', '台节点')} · 8 {t('TP workers', '个 TP worker')}</text>
         {:else}
           <rect x="20" y="78" width="260" height="48" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text data-request-tracker x="150" y="97" text-anchor="middle" class="tiny strong">rid=r0 · owner={requestFlow.owner} · state={requestFlow.state}</text>
@@ -532,7 +532,7 @@
             <text x="242" y="185" text-anchor="middle" class="tiny">{phase >= 3 ? 'token t0' : 'running'}</text>
             <text x="242" y="200" text-anchor="middle" class="tiny">rid=r0</text>
             <text x="20" y="218" class="tiny">N0: r0–r3 · N1: r4–r7</text>
-            <text x="280" y="218" text-anchor="end" class="tiny">torch distributed · Ch. 4</text>
+            <text x="280" y="143" text-anchor="end" class="tiny">torch distributed · Ch. 4</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0}>
             <line x1="242" y1="208" x2="242" y2="224" stroke="var(--gen)" stroke-width="2" marker-end="url(#serve-arrow-orange)" />
