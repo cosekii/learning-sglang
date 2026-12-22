@@ -18,9 +18,13 @@
     MOSS_DIA_WINDOW_EMBEDDINGS,
     MOSS_DIA_AUDIO_EMBEDDINGS,
     MOSS_DIA_HIDDEN_SIZE,
+    MOSS_DIA_PREFILL_CHUNK_SIZE,
+    MOSS_DIA_PREFILL_CHUNKS,
+    MOSS_DIA_MARKUP_ROWS,
+    MOSS_DIA_SEGMENTS,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'embeddings';
+  type Scene = 'budget' | 'embeddings' | 'markup';
   type Step = {
     scene: Scene;
     caption: string;
@@ -52,6 +56,15 @@
     phoneTitle: `12 WINDOWS → ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} VECTORS`,
     phoneTitleZh: `12 个 window → ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} 向量`,
     phases: ['samples', 'windows', 'one-window', 'total', 'prompt', 'question'],
+  }, {
+    scene: 'markup',
+    caption: `Prefill reads ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} positions in two chunks. Decode writes two speaker-labelled segments.`,
+    captionZh: `prefill 分两块读取 ${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} 个位置。decode 写出两条带说话人的片段。`,
+    title: 'PREFILL TWO CHUNKS · DECODE TWO LABELLED SEGMENTS',
+    titleZh: '两次 prefill · decode 两条带标签的片段',
+    phoneTitle: '2 CHUNKS → 2 SEGMENTS',
+    phoneTitleZh: '2 块 → 2 个片段',
+    phases: ['prompt', 'prefill', 'first-markup', 'second-markup', 'segments', 'question'],
   }];
 
   let step = $state(0);
@@ -94,7 +107,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'embeddings' ? 450 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'embeddings' ? 450 : cur.scene === 'markup' ? 460 : 390) : 500);
   const budgetVisible = $derived(phase >= 2);
   const comparisonVisible = $derived(phase >= 3);
   const questionVisible = $derived(phase >= 4);
@@ -169,7 +182,38 @@
         </g>
         <text x={W / 2} y={phone ? 414 : 474} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('How do these vectors become labelled text?', '这些向量怎样变成带标签的文字？')}</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · no model run' : 'Constructed duration example · public budget rule · no model run', phone ? '构造例 · 未运行模型' : '构造时长例 · 公开预算规则 · 未运行模型')}</text>
+
+      {#if cur.scene === 'markup'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('segment = start + speaker-prefixed text + end', '片段 = 开始时间 + 带说话人前缀的文字 + 结束时间')}</text>
+        <g data-prefill>
+          <rect x={phone ? 18 : 30} y={phone ? 62 : 82} width={phone ? 264 : 660} height={phone ? 62 : 70} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 50} y={phone ? 84 : 106} class="small strong">PREFILL · {MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} prompt positions</text>
+          <rect x={phone ? 30 : 50} y={phone ? 96 : 120} width={(phone ? 232 : 610) * MOSS_DIA_PREFILL_CHUNKS[0] / MOSS_DIA_AUDIO_EMBEDDINGS} height={phone ? 16 : 18} rx="4" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 38 : 58} y={phone ? 109 : 134} class="code">{phase >= 1 ? `${MOSS_DIA_PREFILL_CHUNKS[0]} read` : 'waiting'}</text>
+          <rect x={(phone ? 38 : 60) + (phone ? 232 : 610) * MOSS_DIA_PREFILL_CHUNKS[0] / MOSS_DIA_AUDIO_EMBEDDINGS} y={phone ? 96 : 120} width={(phone ? 232 : 610) * MOSS_DIA_PREFILL_CHUNKS[1] / MOSS_DIA_AUDIO_EMBEDDINGS} height={phone ? 16 : 18} rx="4" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={(phone ? 42 : 68) + (phone ? 232 : 610) * MOSS_DIA_PREFILL_CHUNKS[0] / MOSS_DIA_AUDIO_EMBEDDINGS} y={phone ? 109 : 134} class="code">{phase >= 1 ? `+${MOSS_DIA_PREFILL_CHUNKS[1]}` : '…'}</text>
+        </g>
+
+        <g data-markup-rows>
+          <text x={phone ? 18 : 30} y={phone ? 148 : 182} class="small strong">DECODE · one token at a time, markup preserved</text>
+          {#each MOSS_DIA_MARKUP_ROWS as row, i}
+            <g opacity={phase >= i + 2 ? 1 : 0.15} style="transition: opacity 300ms">
+              <rect x={phone ? 18 : 30} y={phone ? 160 + i * 48 : 196 + i * 54} width={phone ? 264 : 660} height={phone ? 38 : 44} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={phone ? 30 : 50} y={phone ? 184 + i * 48 : 224 + i * 54} class="code">{row}</text>
+            </g>
+          {/each}
+        </g>
+
+        <g data-segment-rows opacity={phase >= 4 ? 1 : 0.1} style="transition: opacity 300ms">
+          <text x={phone ? 18 : 30} y={phone ? 274 : 326} class="small strong">verbose_json · two response segments</text>
+          {#each MOSS_DIA_SEGMENTS as segment, i}
+            <rect x={phone ? 18 : 30} y={phone ? 286 + i * 54 : 340 + i * 48} width={phone ? 264 : 660} height={phone ? 44 : 40} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={phone ? 30 : 50} y={phone ? 313 + i * 54 : 366 + i * 48} class="code">{phone ? `${segment.id} · ${segment.start.toFixed(1)}–${segment.end.toFixed(1)} · ${segment.text}` : `id=${segment.id} · start=${segment.start.toFixed(1)} · end=${segment.end.toFixed(1)} · text="${segment.text}"`}</text>
+          {/each}
+        </g>
+        <text x={W / 2} y={phone ? 434 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When can decoded text reach the client?', 'decode 出的文字何时能交给客户端？')}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

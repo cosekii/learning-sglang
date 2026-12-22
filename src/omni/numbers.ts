@@ -2301,3 +2301,23 @@ if (MOSS_DIA_WINDOW_COUNT !== 12 || MOSS_DIA_TOTAL_SAMPLES !== 5_760_000
   || MOSS_DIA_HIDDEN_SIZE * 4 !== MOSS_DIA_MERGED_WIDTH) {
   throw new Error('Twelve 30-second windows must produce 4500 continuous embeddings of width 1024');
 }
+export const MOSS_DIA_PREFILL_CHUNK_SIZE = 4096;
+export const MOSS_DIA_PREFILL_CHUNKS = [
+  MOSS_DIA_PREFILL_CHUNK_SIZE,
+  MOSS_DIA_AUDIO_EMBEDDINGS - MOSS_DIA_PREFILL_CHUNK_SIZE,
+] as const;
+export const MOSS_DIA_PARSER_FIXTURE_DURATION_S = 3;
+export const MOSS_DIA_MARKUP = '[0.00][S01] Hello there.[1.20][1.30][S02] How are you.[3.00]' as const;
+export const MOSS_DIA_MARKUP_ROWS = [
+  '[0.00][S01] Hello there.[1.20]',
+  '[1.30][S02] How are you.[3.00]',
+] as const;
+export const MOSS_DIA_SEGMENTS = [
+  { id: 0, start: 0, end: 1.2, text: '[S01]Hello there.' },
+  { id: 1, start: 1.3, end: 3, text: '[S02]How are you.' },
+] as const;
+if (MOSS_DIA_PREFILL_CHUNKS[0] + MOSS_DIA_PREFILL_CHUNKS[1] !== MOSS_DIA_AUDIO_EMBEDDINGS
+  || MOSS_DIA_PREFILL_CHUNKS[1] !== 404 || MOSS_DIA_MARKUP_ROWS.join('') !== MOSS_DIA_MARKUP
+  || MOSS_DIA_SEGMENTS.length !== 2 || MOSS_DIA_SEGMENTS[1].end !== MOSS_DIA_PARSER_FIXTURE_DURATION_S) {
+  throw new Error('The 4500-position prompt needs chunks 4096 and 404 before two parser-faithful segments');
+}

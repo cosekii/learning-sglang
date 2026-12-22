@@ -82,3 +82,45 @@ $$n_w=\left\lfloor\frac{N_w-1}{h}\right\rfloor+1,\qquad N_a=Wn_w$$
 第 3 步把 4,500 位置的 prompt 分两次 prefill，再把两行标记 decode 成带时间戳和说话人的片段。
 
 出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:342-423,476-571`；`sglang_omni/models/moss_transcribe_diarize/sglang_model.py:46-57,215-221,244-390`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:220-250,391-427`；`docs/cookbook/moss_transcribe_diarize.md:28-34`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。
+
+## 第 3 步 · 两次 prefill 后才解析出两个片段
+
+> **一句话：** 两块 prefill 读取 4,500 个位置，decode 再写出两行标记，`verbose_json` 解析时保留说话人和时间。
+
+### 图上是什么
+
+- prompt 有 4,500 个声音位置。prefill 记录从等待变成两块已完成：4,096 和 404，总数仍是 4,500。**prefill** 读取已有 prompt；**decode** 逐 token 写出后续内容。
+- 第一行 decode 是 `[0.00][S01] Hello there.[1.20]`，第二行是 `[1.30][S02] How are you.[3.00]`。解析开始前，两行一起留在图上。
+- **片段**包含开始时间、带说话人前缀的文字和结束时间。`verbose_json` 给出 `id=0,start=0.0,end=1.2,text="[S01]Hello there."` 和 `id=1,start=1.3,end=3.0,text="[S02]How are you."`。
+- 说话人前缀留在 `text` 内。响应不声称有单独的 `speaker` 字段，也不保证不同请求间的说话人编号稳定，更不识别现实人物身份。
+
+### 公式
+
+$$4096+404=4500$$
+
+$$[start][Sxy]\ text\ [end]\quad\longrightarrow\quad\{id,start,end,text\}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $start,end$ | 片段的时间戳，单位为秒 | 0.0–1.2 和 1.3–3.0 | 公开 parser fixture |
+| $Sxy$ | 生成的说话人前缀 | S01 和 S02 | 公开 parser fixture |
+| $id$ | 从 0 开始的响应片段编号 | 0 和 1 | `verbose_json` adapter |
+| $text$ | 带说话人前缀的转写文字 | 上述两行原文 | `verbose_json` adapter |
+
+### 代入图上的数
+
+| 输入 | 操作 | 输出 |
+|---|---|---|
+| 4,500 个 prompt 位置 | prefill 分块 | 4,096 + 404 |
+| `[0.00][S01] Hello there.[1.20]` | 解析片段 0 | `start=0.0,end=1.2,text="[S01]Hello there."` |
+| `[1.30][S02] How are you.[3.00]` | 解析片段 1 | `start=1.3,end=3.0,text="[S02]How are you."` |
+
+### 源码背景 · 图外说明
+
+model runner 只在 prefill 把声音向量交给 LLM。结果 adapter 保留特殊 token decode 输出 ID，再只去掉 `<|im_start|>`、`<|im_end|>` 和 `<|endoftext|>`，随后解析。图上的两行逐字复用公开 parser fixture，不是 360 秒构造录音的真实生成 golden。公开 parser 测试为这段开场对话传入 `audio_duration_s=3.0`。没有标记的普通转写会成为一个覆盖所给时长的 `[S01]` 片段；纯空白文字不产生片段。
+
+### 接下来
+
+第 4 步跟随同一份文字进入流式缓冲。prefill 抑制、首次发送、50 ms 间隔和末尾 UTF-8 完整性共同决定客户端何时收到 delta。
+
+出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:625-697`；`sglang_omni/models/moss_transcribe_diarize/engine_builder.py:55-59`；`tests/unit_test/moss_transcribe_diarize/test_transcription_adapter.py:18-103`；`docs/cookbook/moss_transcribe_diarize.md:28-34`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。

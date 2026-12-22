@@ -82,3 +82,45 @@ The production shape chain is `input_features[12,80,3000]` → Whisper encoder `
 Step 3 sends the 4,500-position prompt through two prefill chunks, then decodes two markup rows into timestamped speaker segments.
 
 Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:342-423,476-571`; `sglang_omni/models/moss_transcribe_diarize/sglang_model.py:46-57,215-221,244-390`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:220-250,391-427`; `docs/cookbook/moss_transcribe_diarize.md:28-34`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
+
+## Step 3 · Prefill chunks precede two parsed segments
+
+> **In one line:** Two prefill chunks read 4,500 positions, then decode produces two markup rows that `verbose_json` parses without losing speakers or times.
+
+### On the stage
+
+- The prompt contains 4,500 audio positions. The prefill record changes from waiting to two completed chunks, 4,096 and 404, whose sum is 4,500. **Prefill** reads the existing prompt; **decode** writes later tokens one step at a time.
+- The first decode row is `[0.00][S01] Hello there.[1.20]`. The second is `[1.30][S02] How are you.[3.00]`. They remain visible together before parsing begins.
+- A **segment** has a start time, speaker-prefixed text and an end time. `verbose_json` produces `id=0,start=0.0,end=1.2,text="[S01]Hello there."` and `id=1,start=1.3,end=3.0,text="[S02]How are you."`.
+- The speaker prefix stays in `text`. The response does not claim a separate `speaker` field, stable speaker numbering across requests or identification of a real person.
+
+### Formula
+
+$$4096+404=4500$$
+
+$$[start][Sxy]\ text\ [end]\quad\longrightarrow\quad\{id,start,end,text\}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $start,end$ | Segment timestamps in seconds | 0.0–1.2 and 1.3–3.0 | Public parser fixture |
+| $Sxy$ | Generated speaker prefix | S01 and S02 | Public parser fixture |
+| $id$ | Zero-based response segment index | 0 and 1 | `verbose_json` adapter |
+| $text$ | Speaker-prefixed transcript text | Two exact rows above | `verbose_json` adapter |
+
+### The numbers on the stage
+
+| Input | Operation | Output |
+|---|---|---|
+| 4,500 prompt positions | Prefill chunks | 4,096 + 404 |
+| `[0.00][S01] Hello there.[1.20]` | Parse segment 0 | `start=0.0,end=1.2,text="[S01]Hello there."` |
+| `[1.30][S02] How are you.[3.00]` | Parse segment 1 | `start=1.3,end=3.0,text="[S02]How are you."` |
+
+### Source background · not drawn
+
+The model runner gives audio embeddings to the LLM only at prefill. The result adapter decodes output IDs with special tokens preserved, then removes only `<|im_start|>`, `<|im_end|>` and `<|endoftext|>` before parsing. The two rows on the stage reuse the public parser fixture verbatim; they are not a real generation golden for the 360-second constructed recording. The public parser test passes `audio_duration_s=3.0` for this opening exchange. A plain transcript with no markers becomes one `[S01]` segment spanning the supplied duration; whitespace-only text produces no segments.
+
+### Next
+
+Step 4 follows the same text through the streaming buffer. Prefill suppression, the first emission, a 50 ms interval and trailing UTF-8 completeness decide when a client delta appears.
+
+Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:625-697`; `sglang_omni/models/moss_transcribe_diarize/engine_builder.py:55-59`; `tests/unit_test/moss_transcribe_diarize/test_transcription_adapter.py:18-103`; `docs/cookbook/moss_transcribe_diarize.md:28-34`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
