@@ -49,7 +49,7 @@ const combos = [
 mkdirSync(out, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], states = [], deepStates = [], entries = new Set();
-let mechanismChanges = 0, mechanismChecks = 0;
+let mechanismChanges = 0, mechanismChecks = 0, seamChecks = 0;
 const check = (condition, message) => { if (!condition) failures.push(message); };
 const probe = `(() => { try {
   const fig = document.querySelector('figure.viz'), svg = fig.querySelector('svg');
@@ -132,6 +132,10 @@ function checkState(state, wanted, combo, name) {
   const scale = combo.tab.mobile ? config.phoneScale : config.scale;
   const expectedX = (combo.tab.mobile ? 65 : 170) + config.clocks[wanted] * scale;
   check(Math.abs(state.playheadX - expectedX) < 0.01, name + ': playhead x ' + state.playheadX + ', wanted ' + expectedX);
+  if (state.step === 8) {
+    const expectedExposed = Math.max(0, Math.min(config.clocks[wanted], 12) - 8) * scale;
+    check(Math.abs(state.exposedWidth - expectedExposed) < 0.01, name + ': exposed width ' + state.exposedWidth + ', wanted ' + expectedExposed);
+  }
   if (wanted === config.finalPhase) {
     check(Math.abs(state.operations.G.width - 8 * scale) < 0.01, name + ': final G width');
     check(Math.abs(state.operations.S.width - scale) < 0.01, name + ': final S width');
@@ -179,6 +183,14 @@ try {
       }
       await page.close();
     }
+  }
+  if (wantedSteps.includes(7) && wantedSteps.includes(8)) for (const combo of combos) {
+    const seven = states.find((state) => state.name === 's7-' + combo.name + '-direct' && state.phase === 4);
+    const eight = states.find((state) => state.name === 's8-' + combo.name + '-direct' && state.phase === 3);
+    check(seven?.clock === 8 && eight?.clock === 8, combo.name + ': seam clocks differ');
+    check(seven?.operations.A.state === 'running' && eight?.operations.A.state === 'waiting', combo.name + ': 8 ms apply dependency was conflated');
+    check(eight?.status.A.includes(combo.lang === 'zh' ? 'mask 未就绪' : 'mask not ready'), combo.name + ': 8 ms mask wait is missing');
+    seamChecks++;
   }
   for (const step of wantedSteps) for (const combo of [combos[0], combos[1], combos[6]]) {
     const config = configs[step], page = await browser.tab({ ...combo.tab, reducedMotion: true });
@@ -240,7 +252,7 @@ const phoneStates = states.filter((state) => /-360|-390|-430/.test(state.name));
 const summary = {
   failures, entries: entries.size, stageStates: states.length,
   reducedStates: states.filter((state) => state.entry === 'reduced').length,
-  deepStates: deepStates.length, mechanismChanges, mechanismChecks,
+  deepStates: deepStates.length, mechanismChanges, mechanismChecks, seamChecks,
   minFont: Math.min(...states.map((state) => state.minFont)),
   maxPhoneControlsBottom: Math.max(...phoneStates.map((state) => state.controlsBottom)),
   maxPhoneDocumentHeight: Math.max(...phoneStates.map((state) => state.documentHeight)),
