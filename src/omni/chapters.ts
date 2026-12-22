@@ -16,6 +16,7 @@ export const omniParts: Part[] = [
   { id: 'firered', title: 'Interleave text and sound', blurb: 'Follow text feeds and continuous-latent patches through generation, stopping and replay.', titleZh: '交错文本与声音', blurbZh: '跟随文本 feed 和连续 latent patch 走过生成、停止与重放。' },
   { id: 'higgs', title: 'Delay, restore and stream', blurb: 'Stagger discrete codes, restore their time rows and emit only new sound.', titleZh: '错开、还原与流式播放', blurbZh: '错开离散声音码，恢复时间行，只播放新增声音。' },
   { id: 'mossLocal', title: 'MOSS-TTS-Local, one request', blurb: 'Follow prompt rows through local decisions, codec frames, waveform samples and PCM bytes.', titleZh: 'MOSS-TTS-Local：一个请求', blurbZh: '跟着 prompt 行经过局部决策、codec 帧、波形采样和 PCM 字节。' },
+  { id: 'mossDelay', title: 'MOSS-TTS, seeded sampling', blurb: 'Keep one request’s draw fixed while its physical batch row changes.', titleZh: 'MOSS-TTS：复现采样选择', blurbZh: '物理 batch 行改变时，保持一个请求的采样选择不变。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -50,6 +51,7 @@ export const omniChapters: Chapter[] = [
   { part: 'mossLocal', slug: '29-moss-tts-local', title: 'MOSS-TTS-Local: rows to PCM', hook: 'One request changes from prompt rows to codec frames, waveform samples and PCM bytes.', titleZh: 'MOSS-TTS-Local：从数据行到 PCM', hookZh: '一个请求从 prompt 行变成 codec 帧、波形采样和 PCM 字节。', ready: false },
   { part: 'mossLocal', slug: '30-moss-tts-duration', title: 'MOSS-TTS-Local: choose a frame budget', hook: 'A duration hint guides generation without promising an exact clip length.', titleZh: 'MOSS-TTS-Local：选择帧预算', hookZh: 'duration 只提示生成长度，不保证精确的音频时长。', ready: false },
   { part: 'mossLocal', slug: '31-moss-tts-streaming', title: 'MOSS-TTS-Local: cross stream boundaries', hook: 'Batch slots, drain short tails and preserve each request’s PCM identity.', titleZh: 'MOSS-TTS-Local：跨过流式边界', hookZh: '合批 slot、排空短尾块，并保留每个请求的 PCM 身份。', ready: false },
+  { part: 'mossDelay', slug: '32-moss-tts-seeded-sampling', title: 'MOSS-TTS: repeat a sampling choice', hook: 'Follow public seed 7 through 33 positions, a seeded choice and graph replay.', titleZh: 'MOSS-TTS：复现一次采样选择', hookZh: '跟随公开 seed 7 走过 33 个位置、一次 seeded 选择和 graph replay。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

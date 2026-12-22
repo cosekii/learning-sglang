@@ -2074,3 +2074,23 @@ export const HIGGS_DEFAULT_EVENTS = HIGGS_DEFAULT_FLUSH_ROWS.map((delayedRows, i
 if (HIGGS_DEFAULT_FLUSH_ROWS.join(',') !== '27,102,177' || HIGGS_DEFAULT_EVENTS.map((event) => event.newFrames).join(',') !== '20,71,75') {
   throw new Error('The real Higgs default schedule must flush at rows 27, 102 and 177 with 20, 71 and 75 new frames');
 }
+
+// MOSS-TTS seeded sampling, pinned to sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00.
+export const MOSS_DELAY_SOURCE_SHA = 'a91bcac9d550c41491746de7773efa9432ee2c00';
+export const MOSS_DELAY_AUDIO_CODEBOOKS = 32;
+export const MOSS_DELAY_CHANNELS = MOSS_DELAY_AUDIO_CODEBOOKS + 1;
+export const MOSS_DELAY_GENERATION_STEP = 5;
+export const MOSS_DELAY_TEXT_POSITION = MOSS_DELAY_GENERATION_STEP * MOSS_DELAY_CHANNELS;
+export const MOSS_DELAY_AUDIO_POSITIONS = Array.from(
+  { length: MOSS_DELAY_AUDIO_CODEBOOKS },
+  (_, codebook) => MOSS_DELAY_TEXT_POSITION + codebook + 1,
+);
+export const MOSS_DELAY_FIRST_AUDIO_POSITION = MOSS_DELAY_AUDIO_POSITIONS[0];
+export const MOSS_DELAY_LAST_AUDIO_POSITION = MOSS_DELAY_AUDIO_POSITIONS[MOSS_DELAY_AUDIO_POSITIONS.length - 1];
+export const MOSS_DELAY_ALONE_POSITION_COUNT = MOSS_DELAY_CHANNELS;
+export const MOSS_DELAY_BATCH_POSITION_COUNT = 2 * MOSS_DELAY_CHANNELS;
+if (MOSS_DELAY_CHANNELS !== 33 || MOSS_DELAY_TEXT_POSITION !== 165
+  || MOSS_DELAY_FIRST_AUDIO_POSITION !== 166 || MOSS_DELAY_LAST_AUDIO_POSITION !== 197
+  || MOSS_DELAY_ALONE_POSITION_COUNT !== 33 || MOSS_DELAY_BATCH_POSITION_COUNT !== 66) {
+  throw new Error('MOSS-TTS Step 5 must map text to 165 and 32 audio codebooks to 166 through 197');
+}

@@ -24,6 +24,7 @@
 - `firered`（第 27 章）：另起 FireRedTTS3 Speaker dual-stream 请求，跟随 `(2,1)` 文本与 latent patch 交错日程、十次 Euler 更新、patch 回流、停止判断和 retract 后的 re-prefill，确认同一个 patch 不重复生成。
 - `higgs`（第 28 章）：另起 Higgs TTS 离散码流，先把六个时间帧错开成八行，再沿对角线还原；流式 vocoder 重读上下文但只发新声音，最后用真实默认的 20、71、75 帧三次 flush 收束。
 - `mossLocal`（第 29–31 章）：另起 MOSS-TTS-Local 请求，先把 prompt 行展开成每帧 12 个 RVQ codes，再跟随独立传输块、vocoder 解码和 raw PCM；随后解释 duration 只是提示，以及流式状态怎样跨窗口保留和释放。不重讲第 9 章的 cache／async 或第 10 章的通用 vocoder 优化。
+- `mossDelay`（第 32 章）：另起 MOSS-TTS 请求 A，跟随公开 seed、逐 step／channel 采样位置、原始 token ID 的 seeded Gumbel 选择和 CUDA graph replay，分清单行采样复现与整段音频相等的条件。MOSS-TTS 的 32 个声音码本不与 MOSS-TTS-Local 的 12 个混用。
 
 ## 章节表
 
@@ -60,7 +61,8 @@
 | 29（制作中，`ready:false`） | `mossLocal` | `moss-tts-local` | MOSS-TTS-Local：一个请求从数据行到 PCM | 构造请求 R 的九个 prompt 行先求和成 backbone 输入；每帧经 12 次 local 调用和 13 次决策形成 12 个声音码，再由独立块调度、vocoder 和 raw PCM 输出。 | 一个文本请求怎样逐帧变成 12 码本声音，再变成 PCM 字节？ | 新部分独立开场；第 9、10 章只回指 cache、async 和通用 vocoder 优化 | `Omni/docs/cookbook/moss_tts_local.md`；`Omni/sglang_omni/models/moss_tts_local/{config,request_builders,sglang_model,local_transformer,model_runner,streaming_vocoder,stages}.py`；`Omni/sglang_omni/models/moss_tts/codec_session.py`；`Omni/sglang_omni/{client/audio.py,serve/speech_streaming.py}`；`Omni/tests/unit_test/moss_tts_local/{test_pipeline,test_state_pool,test_streaming_vocoder}.py` | `token_count` 怎样只提示帧数，而不保证精确时长？（第 30 章） |
 | 30（已规划，`ready:false`） | `mossLocal` | `moss-tts-duration` | MOSS-TTS-Local：选择帧预算 | 跟随 `${token:N}` 或 `token_count` 进入 prompt 构造，再对照模型自行 stop 与 `max_new_tokens` 硬上限。 | duration token 怎样影响生成预算，为什么它不是精确秒数？ | 第 29 章 | `Omni/docs/cookbook/moss_tts_local.md`；`Omni/sglang_omni/models/moss_tts_local/{request_builders,model_runner}.py`；`Omni/tests/unit_test/moss_tts_local/test_pipeline.py` | 这些帧怎样跨流式边界而不重复或丢失？（第 31 章） |
 | 31（已规划，`ready:false`） | `mossLocal` | `moss-tts-streaming` | MOSS-TTS-Local：流式边界 | 扩展第 29 章的独立日程，展示 request override、两个 slot 合批、短尾块、slot 不足、最终 drain 和逐请求 PCM。 | 多请求流式解码怎样保持各自帧、状态和输出身份？ | 第 29 章 | `Omni/sglang_omni/models/moss_tts_local/{streaming_vocoder,stages}.py`；`Omni/sglang_omni/models/moss_tts/codec_session.py`；`Omni/tests/unit_test/moss_tts_local/test_streaming_vocoder.py` | 收束本部分：duration 只给提示；传输与解码边界独立；每个请求收到自己的 PCM，不重复帧。 |
+| 32（制作中，`ready:false`） | `mossDelay` | `moss-tts-seeded-sampling` | MOSS-TTS：复现一次采样选择 | 构造请求 A 在单独和与 B 同批时使用相同分数、seed 和位置；公开 seed 7 推出内部 seed，33 个位置进入原始 token ID 的 seeded Gumbel 选择，再由 bucket-2 graph replay 保留结果。 | 一个请求换 batch 行时，怎样保持同一次采样选择，为什么这不保证整段音频相同？ | 新部分独立开场；第 29 章只对照 Local 的 12 码本；第 10 章只回指 graph record／replay | `Omni/sglang_omni/sampling/seed.py`；`Omni/sglang_omni/models/moss_tts/{request_builders,model_runner,sampler,sampling_kernels,sampling_cuda_graph,payload_types}.py`；`Omni/tests/unit_test/moss_tts/{test_pipeline,test_sampling_kernels,test_sampling_cuda_graph}.py`；`Omni/docs/cookbook/moss_tts.md` | 收束本部分：相同输入键得到相同采样选择；整段音频相同还要求模型准备输入和 logits 相同。 |
 
 ## 制作顺序
 
-按 01 → 31 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
+按 01 → 32 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
