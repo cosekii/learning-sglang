@@ -2495,3 +2495,24 @@ if (VOXTRAL_BYTE_EXAMPLE_PCM_BYTES !== 48_000 || VOXTRAL_BYTE_EXAMPLE_WAV_BYTES 
   || VOXTRAL_BIT_DEPTH !== 8 * VOXTRAL_PCM_BYTES_PER_SAMPLE) {
   throw new Error('One second of mono PCM16 must be 48000 bytes and 48044 bytes with the 44-byte WAV header');
 }
+
+// Ming-Omni, pinned to sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb.
+export const MING_SOURCE_SHA = '21b825252fb3b6735c2d5a24b4aed743210102eb';
+export const MING_SAMPLE_RATE = 44_100;
+
+// Step 1: one historical paired H100-class measurement at concurrency one.
+export const MING_C1_STREAM_FIRST_S = 0.236;
+export const MING_C1_NONSTREAM_FULL_S = 0.509;
+export const MING_C1_STREAM_QPS = 1.206;
+export const MING_C1_NONSTREAM_QPS = 1.956;
+export const MING_C1_FIRST_DELTA_S = MING_C1_NONSTREAM_FULL_S - MING_C1_STREAM_FIRST_S;
+export const MING_C1_FIRST_RATIO = MING_C1_NONSTREAM_FULL_S / MING_C1_STREAM_FIRST_S;
+export const MING_C1_THROUGHPUT_COST_PERCENT = (
+  MING_C1_NONSTREAM_QPS - MING_C1_STREAM_QPS
+) / MING_C1_NONSTREAM_QPS * 100;
+export const MING_BENCHMARK_TIME_SCALE_S = 0.55;
+export const MING_BENCHMARK_QPS_SCALE = 2;
+if (MING_C1_FIRST_DELTA_S.toFixed(3) !== '0.273' || MING_C1_FIRST_RATIO.toFixed(2) !== '2.16'
+  || MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2) !== '38.34') {
+  throw new Error('The historical c=1 row must give 0.273 s, 2.16× and 38.34%');
+}
