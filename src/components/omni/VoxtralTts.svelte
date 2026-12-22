@@ -1,0 +1,150 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    VOXTRAL_CODEBOOKS,
+    VOXTRAL_TRANSPORT_FRAMES,
+    VOXTRAL_PENDING_TRANSPORT_FRAMES,
+    VOXTRAL_PENDING_TRANSPORT_CODES,
+    VOXTRAL_TRANSPORT_CODES,
+    VOXTRAL_FRAME_MS,
+    VOXTRAL_TRANSPORT_AUDIO_MS,
+  } from '../../omni/numbers';
+
+  type Scene = 'opening';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+    phases: readonly string[];
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'opening',
+    caption: `Five frames carry ${VOXTRAL_TRANSPORT_CODES} codes. They represent ${VOXTRAL_TRANSPORT_AUDIO_MS} ms of sound, not a latency measurement.`,
+    captionZh: `五帧携带 ${VOXTRAL_TRANSPORT_CODES} 个码。它们代表 ${VOXTRAL_TRANSPORT_AUDIO_MS} ms 声音，不是首音延迟。`,
+    title: 'FIVE FRAMES CARRY 185 CODES',
+    titleZh: '五帧携带 185 个码',
+    phoneTitle: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} CODES`,
+    phoneTitleZh: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} 码`,
+    phases: ['route', 'pending', 'transport', 'time', 'question'],
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  let reducedMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_MS = 1500, REST_MS = 2400;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = cur.phases.length;
+    phase = 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(cur.phases.length - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? 390 : 500);
+  const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
+  const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
+  const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
+      data-scene={cur.scene} data-transport-frames={frameCount} data-transport-codes={codeCount}>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW REQUEST · stream=true · format=pcm' : 'NEW CONSTRUCTED REQUEST · stream=true · response_format=pcm', phone ? '新构造请求 · stream=true · format=pcm' : '新构造请求 · stream=true · response_format=pcm')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 60 : 80} class="small">{t(phone ? '37 codes/frame · PCM16 = 16-bit samples' : 'frame = one row of 37 codes · vocoder turns codes into sound · PCM16 = signed 16-bit samples', phone ? '帧 = 一行 37 个码 · PCM16 = 16 位采样' : '帧 = 一行 37 个码 · vocoder 把码变成声音 · PCM16 = 有符号 16 位采样')}</text>
+
+      <g data-opening-route>
+        {#each route as name, i}
+          <rect x={phone ? 18 + i * 54 : 30 + i * 132} y={phone ? 76 : 100} width={phone ? 48 : 116} height={phone ? 42 : 58} rx="7"
+            fill={phase >= Math.min(i + 1, 1) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= Math.min(i + 1, 1) ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 42 + i * 54 : 88 + i * 132} y={phone ? 101 : 135} text-anchor="middle" class="code">{name}</text>
+        {/each}
+      </g>
+
+      <text x={phone ? 18 : 30} y={phone ? 138 : 184} class="small strong">{t('TRANSPORT BATCH · generation → vocoder', '传输批 · generation → vocoder')}</text>
+      <g data-opening-frames>
+        {#each Array.from({ length: VOXTRAL_TRANSPORT_FRAMES }, (_, i) => i) as i}
+          <g data-frame={i} opacity={frameCount > i ? 1 : 0.16} style="transition: opacity 300ms">
+            <rect x={phone ? 18 + i * 54 : 30 + i * 132} y={phone ? 154 : 210} width={phone ? 48 : 116} height={phone ? 54 : 70} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 42 + i * 54 : 88 + i * 132} y={phone ? 180 : 240} text-anchor="middle" class="result">{VOXTRAL_CODEBOOKS}</text>
+            <text x={phone ? 42 + i * 54 : 88 + i * 132} y={phone ? 198 : 264} text-anchor="middle" class="code">frame {i}</text>
+          </g>
+        {/each}
+      </g>
+
+      <g data-opening-code-count opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 30} y={phone ? 224 : 304} width={phone ? 264 : 660} height={phone ? 52 : 62} rx="8" fill={frameCount === VOXTRAL_TRANSPORT_FRAMES ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={frameCount === VOXTRAL_TRANSPORT_FRAMES ? 'var(--gen)' : 'var(--accent)'} />
+        <text x={W / 2} y={phone ? 256 : 343} text-anchor="middle" class="result">{phase === 1 ? `${VOXTRAL_PENDING_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_PENDING_TRANSPORT_CODES} codes · waiting` : `${VOXTRAL_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} codes → vocoder`}</text>
+      </g>
+
+      <g data-opening-time opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 30} y={phone ? 288 : 386} width={phone ? 264 : 660} height={phone ? 44 : 56} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 316 : 421} text-anchor="middle" class="result">{VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_FRAME_MS} ms = {VOXTRAL_TRANSPORT_AUDIO_MS} ms of sound · not first-audio latency</text>
+      </g>
+      <text x={W / 2} y={phone ? 354 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('How does the request choose its voice before making these codes?', '请求生成这些码之前，怎样选择 voice？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .footnote { font-size: 12px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .result { font-size: 11px; }
+    .code { font-size: 10px; }
+    .footnote { font-size: 11px; }
+    :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+  }
+</style>

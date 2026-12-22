@@ -19,6 +19,7 @@ export const omniParts: Part[] = [
   { id: 'mossDelay', title: 'MOSS-TTS, seeded sampling', blurb: 'Keep one request’s draw fixed while its physical batch row changes.', titleZh: 'MOSS-TTS：复现采样选择', blurbZh: '物理 batch 行改变时，保持一个请求的采样选择不变。' },
   { id: 'mossSound', title: 'MOSS-TTS, delayed rows to sound', blurb: 'Restore time frames, stream complete segments and reset codec state between them.', titleZh: 'MOSS-TTS：错峰行变成声音', blurbZh: '还原时间帧，流式解码完整段落，再在段落之间重置 codec 状态。' },
   { id: 'mossListen', title: 'MOSS-Transcribe-Diarize, one recording', blurb: 'Turn audio into continuous embeddings, then stream speaker-labelled timestamped text.', titleZh: 'MOSS-Transcribe-Diarize：一段录音', blurbZh: '把声音变成连续向量，再流式输出带说话人和时间戳的文字。' },
+  { id: 'voxtral', title: 'Voxtral TTS, frame by frame', blurb: 'Follow named voices and 37-code frames through bounded streaming windows into PCM16.', titleZh: 'Voxtral TTS：逐帧发声', blurbZh: '跟随指定 voice 和 37 码帧穿过有界流式窗口，变成 PCM16。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -56,6 +57,7 @@ export const omniChapters: Chapter[] = [
   { part: 'mossDelay', slug: '32-moss-tts-seeded-sampling', title: 'MOSS-TTS: repeat a sampling choice', hook: 'Follow public seed 7 through 33 positions, a seeded choice and graph replay.', titleZh: 'MOSS-TTS：复现一次采样选择', hookZh: '跟随公开 seed 7 走过 33 个位置、一次 seeded 选择和 graph replay。', ready: false },
   { part: 'mossSound', slug: '33-moss-tts-delay-streaming', title: 'MOSS-TTS: delay rows to streamed sound', hook: 'Control tokens stagger the codes; diagonals restore frames before streaming decode and segment resets.', titleZh: 'MOSS-TTS：错峰行变成流式声音', hookZh: '控制 token 错峰写码，斜线还原时间帧，再流式解码并在段落间重置状态。', ready: false },
   { part: 'mossListen', slug: '34-moss-transcribe-diarize', title: 'MOSS-Transcribe-Diarize: recording to labelled text', hook: 'One 360-second recording becomes 4,500 embeddings, then two speaker-labelled timestamped segments.', titleZh: 'MOSS-Transcribe-Diarize：录音变成带标签的文字', hookZh: '一段 360 秒录音变成 4,500 个向量，再输出两条带说话人和时间戳的片段。', ready: false },
+  { part: 'voxtral', slug: '35-voxtral-tts', title: 'Voxtral TTS: text to streamed PCM', hook: 'Five 37-code frames carry 185 codes and represent 400 ms before bounded vocoder windows emit PCM16.', titleZh: 'Voxtral TTS：文字变成流式 PCM', hookZh: '五帧各 37 码，共 185 码，代表 400 ms 声音，再经有界 vocoder 窗口输出 PCM16。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;
