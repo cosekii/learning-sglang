@@ -2539,3 +2539,16 @@ if (MING_TOKEN_IDS.length !== MING_TOKEN_DELTAS.length || MING_TOKEN_UTF8_BYTES.
   || MING_TOKEN_FULL_TEXT !== 'Hello world. Tail') {
   throw new Error('The public token fixture must decode 5,6,7,8 to Hello world. Tail');
 }
+
+// Step 4: the public segmenter fixture and the separate production defaults.
+export const MING_SEGMENT_FIXTURE = { min: 2, max: 20, firstMin: 2, firstWaitMs: 10_000 } as const;
+export const MING_SEGMENT_PRODUCTION = { min: 8, max: 40, firstMin: 4, firstWaitMs: 450 } as const;
+export const MING_SEGMENT_FIRST_TEXT = 'Hello world.';
+export const MING_SEGMENT_TAIL_TEXT = ' Tail piece';
+export const MING_SEGMENT_FIRST_WORDS = MING_SEGMENT_FIRST_TEXT.trim().split(/\s+/).length;
+export const MING_SEGMENT_TAIL_WORDS = MING_SEGMENT_TAIL_TEXT.trim().split(/\s+/).length;
+export const MING_SEGMENT_COUNT = 2;
+if (MING_SEGMENT_FIRST_WORDS !== MING_SEGMENT_FIXTURE.min || MING_SEGMENT_TAIL_WORDS !== 2
+  || MING_SEGMENT_COUNT !== 2 || MING_SEGMENT_PRODUCTION.firstWaitMs !== 450) {
+  throw new Error('The public segmenter fixture must emit Hello world. and a final Tail piece, totaling two segments');
+}

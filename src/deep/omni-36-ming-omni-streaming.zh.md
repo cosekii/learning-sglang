@@ -121,3 +121,45 @@ $$D_i=\operatorname{decode}([t_0,\ldots,t_i])\setminus\operatorname{decode}([t_0
 第 4 步另起一个标明的 segmenter fixture，使用不同输入记录。`Hello world.` 成为分段 0，` Tail piece` 则要等两个结束条件同时成立。
 
 出处：`sglang_omni/models/ming_omni/bootstrap.py:294-495`；`tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 4 步 · 文本结束不等于可以收尾
+
+> **一句话：** segmenter 要等 `stream_done` 和最终 payload 都到达，才会放出尾部。
+
+### 图上是什么
+
+- **buffer** 保存还没发出的文本。**segment** 是送给 `talker_stream` 的编号文本包。`stream_done` 表示不会再有文本，`payload_arrived` 表示最终请求记录已经到达。
+- 这是新的公开 fixture，配置为 `min=2`、`max=20`、`first_min=2`、`first_wait=10000 ms`。这个英文例子的 token 是空白分隔的单词。
+- `Hello world.` 有两个单词并以标点结尾，因此成为 `is_final_segment=false` 的分段 0，buffer 清空。
+- ` Tail piece` 有两个单词但没有末尾标点，所以留在 buffer：数量上限没有触发，首段超时规则也不再适用。
+- `stream_done=true` 而 `payload_arrived=false` 时，文本不变，也没有结果。payload 到达后，收尾过程产生 `is_final_segment=true` 的分段 1，再报告 `segment_count=2`。
+
+### 公式
+
+$$F=D\land P,\qquad N=\begin{cases}0,&\text{初始}\\1,&\text{分段 0 后}\\2,&\text{最终放出后}\end{cases}$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---|---|
+| $D$ | `stream_done`：不再有文本 | 先 false，后 true | 公开 segmenter fixture |
+| $P$ | `payload_arrived`：最终请求记录 | 最后一个事件前为 false | 同一 fixture |
+| $F$ | 是否允许收尾 | 只有两个都 true 才为 true | `maybe_finalize` |
+| $N$ | 已发分段数 | 0、1、然后 2 | `segment_count` |
+
+### 代入图上的数
+
+| 事件 | buffer | 已发分段 | 结果 |
+|---|---|---|---|
+| 收到 `Hello world.` | 空 | 非最终分段 0 | 总数 1 |
+| 收到 ` Tail piece` | ` Tail piece` | 没有新分段 | 总数 1 |
+| done，没有 payload | 不变 | 没有放出，没有结果 | 总数 1 |
+| payload 到达 | 空 | 最终分段 1 | 总数 2 |
+
+### 独立生产默认值 · 不是 fixture 输入
+
+生产使用 `min=8`、`max=40`、`first_min=4`、`first_wait=450 ms`。达到最大值时发出有界窗口并保留溢出文本。标点规则只在去掉首尾空白后的 buffer 以标点结尾、且达到最小数量时触发。超时只用于第一段。收尾仍需两个条件。对于普通非空、没有空白的 CJK 文本，当前回退会返回一个 token，而不是逐字计数；本章不把英文单词计数推广到那种情况。
+
+### 接下来
+
+第 5 步另起公开 FakeTalker fixture，沿用两个分段 ID。每段先产生两个构造音频块，再得到最终计数结果。
+
+出处：`sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`；`sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`；`tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

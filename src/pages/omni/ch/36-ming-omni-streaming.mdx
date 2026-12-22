@@ -21,6 +21,8 @@ Step 2 separates launch and request controls. Default speech has seven stages an
 
 Step 3 uses the public streaming tokenizer fixture. IDs `[5,6,7,8]` decode to `'Hello'`, `' world'`, `'.'`, `' Tail'`. For a text-and-audio streaming request, each thinker token forks into a raw one-ID tensor for `decode` and a newly decoded UTF-8 delta for `segmenter`. The delta contains only new text, while the builder's emitted-prefix record grows to `Hello world. Tail` (`sglang_omni/models/ming_omni/bootstrap.py:294-495`; `tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`).
 
+Step 4 starts a new public segmenter fixture with `min=2`, `max=20`, `first_min=2` and `first_wait=10000 ms`. Two whitespace-delimited words plus ending punctuation release `Hello world.` as segment 0. ` Tail piece` has two words but no ending punctuation, and the first-segment timeout no longer applies. `stream_done` without `payload_arrived` cannot flush it. The payload then releases final segment 1 and `segment_count=2`. Production defaults `8/40/4/450 ms` are shown separately and are not fixture inputs (`sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`; `sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`; `tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -35,6 +37,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 2 步分清启动和请求控制。默认 speech 有七个 stage 和一个 `talker`；streaming speech 有八个 stage，使用 `segmenter` 和 `talker_stream`。`modalities` 选择请求输出，`stream` 选择 JSON 或 SSE，两个请求字段都不改变已启动的图。默认 speech 即使 `stream=true`，仍只返回一个聚合音频 WAV；增量音频需要 streaming 变体（`sglang_omni/models/ming_omni/config.py:179-301,338-395`；`sglang_omni/serve/openai_api.py:1093-1203`；`tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`；`docs/cookbook/ming_omni.md:44-54,116-123,362-432`）。
 
 第 3 步使用公开流式 tokenizer fixture。ID `[5,6,7,8]` 解码为 `'Hello'`、`' world'`、`'.'`、`' Tail'`。对于文本加音频的流式请求，每个 thinker token 分成送给 `decode` 的单 ID 原始张量，以及送给 `segmenter` 的新 UTF-8 文本增量。增量只含新文本，构造器的已发前缀记录则增长到 `Hello world. Tail`（`sglang_omni/models/ming_omni/bootstrap.py:294-495`；`tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`）。
+
+第 4 步另起公开 segmenter fixture，配置为 `min=2`、`max=20`、`first_min=2`、`first_wait=10000 ms`。两个空白分隔单词加末尾标点，让 `Hello world.` 成为分段 0。` Tail piece` 有两个单词但没有末尾标点，而且首段超时规则不再适用。只有 `stream_done`、没有 `payload_arrived` 时不能放出尾部。payload 到达后才产生最终分段 1 和 `segment_count=2`。生产默认值 `8/40/4/450 ms` 单独标明，不冒充 fixture 输入（`sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`；`sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`；`tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 

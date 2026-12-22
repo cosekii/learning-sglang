@@ -121,3 +121,45 @@ The speech builder decodes the accumulated IDs, holds a trailing replacement cha
 Step 4 starts a labelled segmenter fixture with different input records. It shows when `Hello world.` becomes segment 0 and why ` Tail piece` remains buffered until two finalization conditions hold.
 
 Sources: `sglang_omni/models/ming_omni/bootstrap.py:294-495`; `tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 4 · Text done is not finalization
+
+> **In one line:** The segmenter flushes its tail only after both `stream_done` and the final payload arrive.
+
+### On the stage
+
+- A **buffer** holds text not emitted yet. A **segment** is a numbered text package sent to `talker_stream`. `stream_done` means no more text will arrive; `payload_arrived` means the final request record has arrived.
+- This is a new public fixture with `min=2`, `max=20`, `first_min=2` and `first_wait=10000 ms`. Tokens in this English example are whitespace-delimited words.
+- `Hello world.` has two words and terminal punctuation, so it becomes segment 0 with `is_final_segment=false`. The buffer empties.
+- ` Tail piece` has two words but no terminal punctuation. It stays in the buffer: the size cap does not fire, and the first-segment timeout no longer applies.
+- `stream_done=true` with `payload_arrived=false` changes no text and emits no result. When the payload arrives, finalization emits segment 1 with `is_final_segment=true`, then reports `segment_count=2`.
+
+### Formula
+
+$$F=D\land P,\qquad N=\begin{cases}0,&\text{initially}\\1,&\text{after segment 0}\\2,&\text{after the final flush}\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $D$ | `stream_done`: no more text | False, then true | Public segmenter fixture |
+| $P$ | `payload_arrived`: final request record | False until the last event | Same fixture |
+| $F$ | Finalization permitted | True only when both are true | `maybe_finalize` |
+| $N$ | Emitted segment count | 0, 1, then 2 | `segment_count` |
+
+### The numbers on the stage
+
+| Event | Buffer | Emitted segments | Result |
+|---|---|---|---|
+| Receive `Hello world.` | Empty | Segment 0, not final | Count 1 |
+| Receive ` Tail piece` | ` Tail piece` | No new segment | Count 1 |
+| Done, no payload | Unchanged | No flush, no result | Count 1 |
+| Payload arrives | Empty | Segment 1, final | Count 2 |
+
+### Separate production defaults · not fixture inputs
+
+Production uses `min=8`, `max=40`, `first_min=4` and `first_wait=450 ms`. The maximum emits a bounded window and retains overflow. Punctuation triggers only at the stripped buffer's end after the minimum. The timeout belongs only to the first segment. Finalization still needs both conditions. For ordinary non-empty CJK text without whitespace, the current fallback returns one token rather than counting every character; this chapter does not generalize the English word count to that case.
+
+### Next
+
+Step 5 starts a public FakeTalker fixture with the same two segment IDs. Each segment produces two synthetic audio chunks before the final count result.
+
+Sources: `sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`; `sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`; `tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

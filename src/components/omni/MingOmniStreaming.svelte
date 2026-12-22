@@ -22,9 +22,16 @@
     MING_TOKEN_DELTAS,
     MING_TOKEN_UTF8_BYTES,
     MING_TOKEN_FULL_TEXT,
+    MING_SEGMENT_FIXTURE,
+    MING_SEGMENT_PRODUCTION,
+    MING_SEGMENT_FIRST_TEXT,
+    MING_SEGMENT_TAIL_TEXT,
+    MING_SEGMENT_FIRST_WORDS,
+    MING_SEGMENT_TAIL_WORDS,
+    MING_SEGMENT_COUNT,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'controls' | 'tokens';
+  type Scene = 'opening' | 'controls' | 'tokens' | 'segments';
   type Step = {
     scene: Scene;
     caption: string;
@@ -65,6 +72,15 @@
     phoneTitle: 'ID → DECODE · TEXT → SEGMENTER',
     phoneTitleZh: 'ID 给 decode · 文本给 segmenter',
     phases: ['input', 'hello', 'world', 'punctuation', 'tail', 'question'],
+  }, {
+    scene: 'segments',
+    caption: 'The tail waits through stream_done without payload. The payload releases segment 1; count becomes 2.',
+    captionZh: '只有 stream_done、没有 payload 时，尾部仍等待。payload 到达后放出分段 1，总数变成 2。',
+    title: 'TEXT DONE IS NOT FINALIZATION',
+    titleZh: '文本结束不等于可以收尾',
+    phoneTitle: 'DONE + PAYLOAD → FLUSH',
+    phoneTitleZh: 'DONE＋PAYLOAD → 放出尾部',
+    phases: ['config', 'first', 'tail', 'done-only', 'payload', 'question'],
   }];
 
   let step = $state(0);
@@ -129,6 +145,11 @@
   const tokenDecodeIds = $derived(MING_TOKEN_IDS.slice(0, tokenForkCount).join(','));
   const tokenFullText = $derived(MING_TOKEN_DELTAS.slice(0, tokenForkCount).join(''));
   const tokenQuestion = $derived(cur.scene === 'tokens' && phase >= 5);
+  const segmentCount = $derived(cur.scene !== 'segments' ? 0 : phase >= 4 ? MING_SEGMENT_COUNT : phase >= 1 ? 1 : 0);
+  const segmentBuffer = $derived(cur.scene !== 'segments' ? '' : phase === 0 ? '(waiting for text)' : phase === 1 ? '(empty after segment 0)' : phase <= 3 ? MING_SEGMENT_TAIL_TEXT : '(empty after segment 1)');
+  const segmentStreamDone = $derived(cur.scene === 'segments' && phase >= 3);
+  const segmentPayload = $derived(cur.scene === 'segments' && phase >= 4);
+  const segmentQuestion = $derived(cur.scene === 'segments' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -138,7 +159,8 @@
       data-stream-qps-width={streamQpsWidth} data-nonstream-qps-width={nonstreamQpsWidth}
       data-opening-delta={openingDeltaVisible} data-opening-throughput={openingThroughputVisible}
       data-control-sse={controlSse} data-control-outcomes={controlOutcomes}
-      data-token-fork-count={tokenForkCount} data-token-decode-ids={tokenDecodeIds} data-token-full-text={tokenFullText}>
+      data-token-fork-count={tokenForkCount} data-token-decode-ids={tokenDecodeIds} data-token-full-text={tokenFullText}
+      data-segment-count={segmentCount} data-segment-buffer={segmentBuffer} data-segment-stream-done={segmentStreamDone} data-segment-payload={segmentPayload}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -242,6 +264,41 @@
       <text x={phone ? 18 : 30} y={phone ? 406 : 424} class="result">segmenter emitted_text: "{tokenFullText}"</text>
       <text x={W / 2} y={phone ? 450 : 458} text-anchor="middle" class="result" opacity={tokenQuestion ? 1 : 0}>{t('When will segmenter release this text for speech?', 'segmenter 什么时候会把这些文本交给语音生成？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'UTF-8 delta = newly decoded text only' : 'public FakeTokenizer fixture · a UTF-8 delta contains only newly decoded text', phone ? 'UTF-8 增量 = 只含新解码文本' : '公开 FakeTokenizer fixture · UTF-8 增量只含新解码文本')}</text>
+      {/if}
+
+      {#if cur.scene === 'segments'}
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'PUBLIC FIXTURE · buffer = un-emitted text' : 'NEW PUBLIC SEGMENTER FIXTURE · buffer = un-emitted text', phone ? '公开 fixture · buffer = 未发文本' : '新公开 segmenter fixture · buffer = 尚未发出的文本')}</text>
+      <g data-segment-config>
+        <rect x={phone ? 18 : 30} y={phone ? 54 : 76} width={phone ? 264 : 660} height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 42} y={phone ? 77 : 99} class="code">PUBLIC FIXTURE · min={MING_SEGMENT_FIXTURE.min} · max={MING_SEGMENT_FIXTURE.max}</text>
+        <text x={phone ? 28 : 42} y={phone ? 98 : 121} class="code">first_min={MING_SEGMENT_FIXTURE.firstMin} · first_wait={MING_SEGMENT_FIXTURE.firstWaitMs} ms</text>
+      </g>
+      <g data-segment-buffer-card>
+        <rect x={phone ? 18 : 30} y={phone ? 126 : 150} width={phone ? 264 : 320} height={phone ? 112 : 200} rx="8" fill={segmentPayload ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={segmentPayload ? 'var(--gen)' : 'var(--accent)'} />
+        <text x={phone ? 28 : 42} y={phone ? 147 : 176} class="small strong">BUFFER · {t('un-emitted text', '未发文本')}</text>
+        <text x={phone ? 28 : 42} y={phone ? 174 : 216} class="result">'{segmentBuffer}'</text>
+        <text x={phone ? 28 : 42} y={phone ? 194 : 246} class="code">{phase <= 1 ? `${MING_SEGMENT_FIRST_WORDS} words + final . → segment 0` : phase <= 3 ? `${MING_SEGMENT_TAIL_WORDS} words, no ending punctuation → wait` : t('both conditions true → final flush', '两个条件同时成立 → 最终放出')}</text>
+        <text x={phone ? 28 : 42} y={phone ? 213 : 292} class="code">stream_done ({t('no more text', '文本已完')}) = {segmentStreamDone}</text>
+        <text x={phone ? 28 : 42} y={phone ? 229 : 317} class="code">payload_arrived ({t('final record', '最终记录')}) = {segmentPayload}</text>
+      </g>
+      <g data-segment-emitted-card>
+        <rect x={phone ? 18 : 370} y={phone ? 250 : 150} width={phone ? 264 : 320} height={phone ? 170 : 200} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 382} y={phone ? 271 : 176} class="small strong">{t('EMITTED SEGMENTS · numbered text packages', '已发分段 · 编号文本包')}</text>
+        <g data-segment-zero opacity={phase >= 1 ? 1 : 0.16}>
+          <rect x={phone ? 28 : 382} y={phone ? 284 : 194} width={phone ? 244 : 296} height="42" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 36 : 390} y={phone ? 302 : 214} class="code">id=0 · '{MING_SEGMENT_FIRST_TEXT}'</text>
+          <text x={phone ? 36 : 390} y={phone ? 318 : 230} class="code">is_final_segment=false</text>
+        </g>
+        <g data-segment-one opacity={phase >= 4 ? 1 : 0.16}>
+          <rect x={phone ? 28 : 382} y={phone ? 334 : 246} width={phone ? 244 : 296} height="42" rx="6" fill={phase >= 4 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} />
+          <text x={phone ? 36 : 390} y={phone ? 352 : 266} class="code">id=1 · '{MING_SEGMENT_TAIL_TEXT}'</text>
+          <text x={phone ? 36 : 390} y={phone ? 368 : 282} class="code">is_final_segment=true</text>
+        </g>
+        <text x={phone ? 28 : 382} y={phone ? 400 : 326} class="result">segment_count = {segmentCount}</text>
+      </g>
+      <text x={W / 2} y={phone ? 444 : 458} text-anchor="middle" class="result" opacity={segmentQuestion ? 1 : 0}>{t('What does talker_stream emit for each segment?', 'talker_stream 会为每个分段发出什么？')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `production: ${MING_SEGMENT_PRODUCTION.min}/${MING_SEGMENT_PRODUCTION.max}/${MING_SEGMENT_PRODUCTION.firstMin}/${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · not fixture` : `production defaults: ${MING_SEGMENT_PRODUCTION.min} / ${MING_SEGMENT_PRODUCTION.max} / ${MING_SEGMENT_PRODUCTION.firstMin} / ${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · not this fixture`, phone ? `生产：${MING_SEGMENT_PRODUCTION.min}/${MING_SEGMENT_PRODUCTION.max}/${MING_SEGMENT_PRODUCTION.firstMin}/${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · 非 fixture` : `生产默认值：${MING_SEGMENT_PRODUCTION.min} / ${MING_SEGMENT_PRODUCTION.max} / ${MING_SEGMENT_PRODUCTION.firstMin} / ${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · 不是本 fixture`)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'whitespace words · timeout: first segment only' : 'fixture tokens = whitespace-delimited words · first timeout does not apply to the tail', phone ? '空白分词 · 超时只用于首段' : 'fixture token = 空白分隔单词 · 首段超时不再作用于尾部')}</text>
       {/if}
     </svg>
   </div>
