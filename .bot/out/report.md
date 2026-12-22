@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-21 · ML-255 跟进：手机返回箭头线穿字与审计补洞
+
+- **问题与范围**：起点 HEAD＝`0e103330fd`，工作树干净。独立复测发现 Step 8 手机标签 `torch distributed · Ch. 4`（y=218）与返回箭头 x=242 在第 4–6 相相撞，英中 360／390／430 px 和 reduced 末相同样成立。上一节「0 证据内最终显示洞」的作者结论撤回。只改 Ch.5 Step 8 手机几何、桌面构造标签说明、本章审计和生成 transcript，不改其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，ML-255 留待固定复审。
+- **修复**：`0b1da8288f` 把标签移到 y=143 的路线行，保留 TP 卡 `(204,150)`、RANK 0 卡 `(204,224)` 和箭头 `(242,208)→(242,224)`；桌面另补 `constructed owner/state labels`。首次推送遇远端新增 k1 提交，按规约 rebase 后推送成功，最终树再次 build 为 **147 页**。
+- **审计补强**：`.bot/out/ml255-request-audit.mjs` 现在用线段端点而非零宽 bbox 检查竖线／横线穿字，覆盖英中 × 360／390／430 × 全部相位及 reduced 三宽末相。修复前复现 **33 处线穿字**，修复后为 0；负控把标签恢复到 y=218 后仍检出旧碰撞。final-only 图改用独立文件名，生成目录每次重建，并逐张核对文件名唯一与磁盘 MD5。
+- **最终证据**：`.bot/out/ml255-request-audit/report.json` 为 **99 entries：89 个 Step 8 舞台状态＋2 个接缝状态＋8 个抽屉状态，66 次机制转变、61 个手机线穿字检查状态、99 个 PNG 身份检查，`failures=[]`**。`s8-zh-390-direct-p6.png` 与 `s8-zh-390-direct-final-only-p6.png` 各有独立记录，后者磁盘 MD5 与报告一致。最低可见 SVG 字 **10.760315 CSS px**，手机 controls 最大底边 **837.546875 < 844**。
+- **硬门**：build **147 页**；transcript 双跑同 SHA-256 `e06c87c0b2b706ad114e29c01f7bf32354cb71df768203a9bf5faf864388a47e`，10 steps、0 flags；Step 8 readability **0**；英中全章及中文 Step 8 三宽 mobile 均 **no layout breaks**；ML `deep-check 05` **ok（10 steps）**；`zh-check` **all clear**；`git diff --check` 通过。作者复评 **12/12、24/24、0 内容洞、0 本次证据内最终显示洞**。
+- **边界与复看**：代表图 `.bot/out/ml255-request-audit/s8-zh-390-direct-final-only-p6.png` 已生成；当前模型不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务／GPU、辅助技术和全站回归未运行。下一 P1 为 **ML-256**，ML-263 保持 P2 次序。页面 `http://localhost:4997/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`，检查用 dev server 轮末关闭。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-255 手机返回箭头穿过 `torch distributed · Ch. 4` 的问题，并补上桌面构造标签说明。
+新增端点线穿字检查与旧几何负控，修复前 33 处失败，修复后 99 entries、61 个手机几何状态、99 个 PNG 身份检查全过。
+截图 `.bot/out/ml255-request-audit/s8-zh-390-direct-final-only-p6.png`；PNG 目检、真实儿童冷读和真实服务／GPU 未运行。
+本地页 `http://localhost:4997/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-255：Ch.5 Step 8 的 rid=r0 与 t0 请求记录
 
 - **起点与范围**：起点 HEAD＝`6259bab613`，工作树干净。上一轮已推 `f0e075038d`、`52cbcc9fba`、`ea931247e3`，但尚未留下 ML-255 的复核与完成记录，本轮接续该单元。只改 Ch.5 Step 8、Step 7→8→9 接缝、对应双语 deep／出处和生成 transcript，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-255 留待固定复审。
