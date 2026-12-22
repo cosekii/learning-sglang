@@ -82,8 +82,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
     scene: 'opening',
-    caption: `Five frames carry ${VOXTRAL_TRANSPORT_CODES} codes. They represent ${VOXTRAL_TRANSPORT_AUDIO_MS} ms of sound, not a latency measurement.`,
-    captionZh: `五帧携带 ${VOXTRAL_TRANSPORT_CODES} 个码。它们代表 ${VOXTRAL_TRANSPORT_AUDIO_MS} ms 声音，不是首音延迟。`,
+    caption: `The vocoder need not wait for every frame. Five frames carry ${VOXTRAL_TRANSPORT_CODES} codes and represent ${VOXTRAL_TRANSPORT_AUDIO_MS} ms.`,
+    captionZh: `vocoder 不用等完全部帧。五帧携带 ${VOXTRAL_TRANSPORT_CODES} 码，代表 ${VOXTRAL_TRANSPORT_AUDIO_MS} ms 声音。`,
     title: 'FIVE FRAMES CARRY 185 CODES',
     titleZh: '五帧携带 185 个码',
     phoneTitle: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} CODES`,
@@ -232,7 +232,7 @@
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
       {#if cur.scene === 'opening'}
-      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW REQUEST · stream=true · format=pcm' : 'NEW CONSTRUCTED REQUEST · stream=true · response_format=pcm', phone ? '新构造请求 · stream=true · format=pcm' : '新构造请求 · stream=true · response_format=pcm')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'REQUEST R · stream chunks · raw PCM bytes' : 'NEW REQUEST R · stream=true = chunks arrive as made · response_format=pcm = raw sound bytes', phone ? '请求 R · 流式 chunk · raw PCM 字节' : '新构造请求 R · stream=true = 边生成边发 chunk · response_format=pcm = raw 声音字节')}</text>
       <text x={phone ? 18 : 30} y={phone ? 60 : 80} class="small">{t(phone ? '37 codes/frame · PCM16 = 16-bit samples' : 'frame = one row of 37 codes · vocoder turns codes into sound · PCM16 = signed 16-bit samples', phone ? '帧 = 一行 37 个码 · PCM16 = 16 位采样' : '帧 = 一行 37 个码 · vocoder 把码变成声音 · PCM16 = 有符号 16 位采样')}</text>
 
       <g data-opening-route>
@@ -254,14 +254,15 @@
         {/each}
       </g>
 
-      <g data-opening-code-count opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
-        <rect x={phone ? 18 : 30} y={phone ? 224 : 304} width={phone ? 264 : 660} height={phone ? 52 : 62} rx="8" fill={frameCount === VOXTRAL_TRANSPORT_FRAMES ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={frameCount === VOXTRAL_TRANSPORT_FRAMES ? 'var(--gen)' : 'var(--accent)'} />
-        <text x={W / 2} y={phone ? 256 : 343} text-anchor="middle" class="result">{phase === 1 ? `${VOXTRAL_PENDING_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_PENDING_TRANSPORT_CODES} codes · waiting` : `${VOXTRAL_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} codes → vocoder`}</text>
+      <g data-opening-code-count opacity={phase >= 1 ? 1 : 0.18} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 30} y={phone ? 224 : 304} width={phone ? 264 : 660} height={phone ? 56 : 66} rx="8" fill={frameCount === VOXTRAL_TRANSPORT_FRAMES ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={frameCount === VOXTRAL_TRANSPORT_FRAMES ? 'var(--gen)' : 'var(--accent)'} />
+        <text x={W / 2} y={phone ? 247 : 331} text-anchor="middle" class="result">{phase === 0 ? t('transport: waiting for frames', '传输：等待帧') : phase === 1 ? `${VOXTRAL_PENDING_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_PENDING_TRANSPORT_CODES} ${t('codes · waiting', '码 · 等待')}` : `${VOXTRAL_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} codes → vocoder`}</text>
+        {#if phase >= 2}<text x={W / 2} y={phone ? 269 : 357} text-anchor="middle" class="code">{t(`earlier: ${VOXTRAL_PENDING_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_PENDING_TRANSPORT_CODES} · below 5, so it waited`, `此前 ${VOXTRAL_PENDING_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_PENDING_TRANSPORT_CODES} · 不足 5，所以等待`)}</text>{/if}
       </g>
 
       <g data-opening-time opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
         <rect x={phone ? 18 : 30} y={phone ? 288 : 386} width={phone ? 264 : 660} height={phone ? 44 : 56} rx="8" fill="var(--bg)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 316 : 421} text-anchor="middle" class="result">{VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_FRAME_MS} ms = {VOXTRAL_TRANSPORT_AUDIO_MS} ms of sound · not first-audio latency</text>
+        <text x={W / 2} y={phone ? 316 : 421} text-anchor="middle" class="result">{VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_FRAME_MS} ms = {VOXTRAL_TRANSPORT_AUDIO_MS} ms {t('of sound · not first-audio latency', '声音 · 不是首音延迟')}</text>
       </g>
       <text x={W / 2} y={phone ? 354 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('How does the request choose its voice before making these codes?', '请求生成这些码之前，怎样选择 voice？')}</text>
       {/if}

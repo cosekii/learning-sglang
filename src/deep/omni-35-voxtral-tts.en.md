@@ -1,12 +1,12 @@
 ## Step 1 · Five frames carry 185 codes
 
-> **In one line:** The first transport batch carries 185 codes and represents 400 ms of sound, without establishing first-audio latency.
+> **In one line:** The vocoder can start with five frames instead of waiting for the whole request; that batch represents 400 ms, not a latency measurement.
 
 ### On the stage
 
 - A **frame** is one row of 37 codes for one time slice. The **vocoder** turns code rows into sound. **PCM16** stores each sample as one signed 16-bit value. These names label the route that later steps open.
-- The route starts with text and a named voice, then produces 37-code frames, a five-frame transport batch, vocoder output and PCM16. The request uses `stream=true` and `response_format=pcm`.
-- Four frames contain `4×37=148` codes and still wait. The fifth completes `5×37=185` codes and sends them to the vocoder. Blue marks the waiting batch; orange marks the complete batch.
+- The route starts with text and a named voice, then produces 37-code frames, a five-frame transport batch, vocoder output and PCM16. Request R uses `stream=true`, meaning chunks arrive as generation produces them, and `response_format=pcm`, meaning raw sound bytes. The vocoder is the consumer that can start before every frame exists.
+- Four frames contain `4×37=148` codes and still wait because they are below the five-frame threshold. The fifth completes `5×37=185` codes and sends them to the vocoder. The final card retains the earlier 148-code wait beside the completed batch. Blue marks the waiting batch; orange marks the complete batch.
 - At 80 ms per frame, the complete batch represents `5×80=400` ms of sound. The final line distinguishes that represented duration from first-audio latency, which this chapter does not measure.
 
 ### Formula
@@ -41,7 +41,7 @@ Preprocessing, backbone execution, scheduling, transport and vocoder computation
 
 ### Next
 
-Step 2 opens the request's named voice. Three placeholder IDs receive voice-specific vectors, and the voice joins the prefix-cache key.
+Step 2 starts a labelled two-request voice fixture. Three placeholder IDs receive voice-specific vectors, and the voice joins the prefix-cache key.
 
 Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `sglang_omni/models/voxtral_tts/audio_tokenizer.py:38-68,109-113,592-608`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`; `docs/cookbook/voxtral_tts.md:112-143`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
 

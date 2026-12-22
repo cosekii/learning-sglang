@@ -1,12 +1,12 @@
 ## 第 1 步 · 五帧携带 185 个码
 
-> **一句话：** 首个传输批携带 185 个码，代表 400 ms 声音，但不能由此确定首音延迟。
+> **一句话：** vocoder 收到五帧就能开始，不用等整个请求；这批代表 400 ms 声音，不代表首音延迟。
 
 ### 图上是什么
 
 - **帧**是一个时间片的一行 37 码。**vocoder** 把码行变成声音。**PCM16** 用有符号 16 位值保存每个采样。后续步骤会逐个打开路线上的这些对象。
-- 路线从文字和指定 voice 开始，经过 37 码帧、五帧传输批和 vocoder，最后输出 PCM16。请求使用 `stream=true` 和 `response_format=pcm`。
-- 四帧有 `4×37=148` 个码，仍需等待。第五帧凑成 `5×37=185` 个码，发向 vocoder。蓝色表示等待的批次，橙色表示完整批次。
+- 路线从文字和指定 voice 开始，经过 37 码帧、五帧传输批和 vocoder，最后输出 PCM16。请求 R 使用 `stream=true`，表示边生成边发 chunk；`response_format=pcm` 表示 raw 声音字节。vocoder 是消费者，不用等全部帧都存在才开始。
+- 四帧有 `4×37=148` 个码，不足五帧门槛，所以等待。第五帧凑成 `5×37=185` 个码，发向 vocoder。末卡在此前 148 码的等待记录旁保留完整批次。蓝色表示等待，橙色表示完成。
 - 每帧代表 80 ms，完整批次代表 `5×80=400` ms 声音。末行区分这个声音时长和首音延迟，本章不测量后者。
 
 ### 公式
@@ -41,7 +41,7 @@ $$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
 
 ### 接下来
 
-第 2 步打开请求指定的 voice。三个占位 ID 接收该 voice 的向量，voice 也加入 prefix cache 的键。
+第 2 步另起一个标明两个请求的 voice fixture。三个占位 ID 接收所选 voice 的向量，voice 也加入 prefix cache 的键。
 
 出处：`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:38-68,109-113,592-608`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`；`docs/cookbook/voxtral_tts.md:112-143`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
 
