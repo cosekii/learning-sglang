@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- A **codebook** is one audio-choice table. A **channel** is the text choice or one of the 32 audio choices. A **sampling position** is the integer key coordinate for one channel's draw at the current generation step `g`.
+- MOSS-TTS has 32 audio-choice tables plus one text choice. A **sampling position** is the integer fed into one choice's draw at the current generation counter `g`.
 - Run 1 places A at physical row 0 and leaves row 1 empty. Its 33 positions are `1 text + 32 audio = 33`. Run 2 places B at row 0 and A at row 1, producing `2 × 33 = 66` positions.
 - The equality record keeps A's range unchanged in both runs: text 165 and audio 166 through 197. B has its own request state and key. The stage does not derive a position from the physical batch row.
 - The footnote distinguishes MOSS-TTS's 33 channels from MOSS-TTS-Local's 13 channels in Ch. 29 Step 1. The constructed all-active state makes every choice eligible; it is not a claim about every Delay state.
@@ -19,7 +19,7 @@ $$p_{\mathrm{audio}}(g,k)=gC+k+1=165+k+1,\qquad k=0,\ldots,31$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
-| $C$ | Text plus audio channels per request | 33 | MOSS-TTS's 32 codebooks and one text channel |
+| $C$ | Text plus audio choices per request | 33 | MOSS-TTS's 32 audio-choice tables and one text choice |
 | $N_{\mathrm{batch}}$ | Positions for A and B together | 66 | Two constructed all-active requests |
 | $g$ | Current `generation_steps` value | 5 | Constructed sampler state |
 | $k$ | Zero-based audio codebook index | 0 through 31 | MOSS-TTS's 32 codebooks |
@@ -53,7 +53,7 @@ Sources: `sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `sglang_
 ### On the stage
 
 - **Public `seed`** is request input. **`sampling_seed`** is the internal integer attached to A's later draws. The request builder stores them in different fields.
-- The derivation joins the model namespace and public value into `"moss-tts:7"`, hashes eight bytes with BLAKE2b, reads the digest least-significant byte first, and keeps the low 31 bits. Both run cards receive `1246815780`; B has no arrow into the input.
+- The derivation joins the model namespace and public value into the ten-byte string `"moss-tts:7"`. BLAKE2b writes an eight-byte digest. The reader interprets it least-significant byte first and keeps the low 31 bits. Both run cards receive `1246815780`; B has no arrow into the input. Phone cards abbreviate `sampling_seed` as `s`.
 - The boundary row separates an omitted seed from invalid input. Omission draws a fresh value from `os.urandom(4)`, so there is no fixed internal seed to display. A negative, non-integer, or boolean seed raises `ValueError`. Zero is valid and does not mean omission.
 
 ### Formula
@@ -101,7 +101,7 @@ Sources: `sglang_omni/sampling/seed.py:15-34`; `sglang_omni/models/moss_tts/requ
 
 - A **physical batch row** is the tensor slot holding a request for one call. It is storage, not the logical sampling position from Step 1. The two panels are independent constructed runs, not a request moving inside one live batch.
 - Run 1 stores A at row 0. Run 2 stores B at row 0 and A at row 1. B has internal seed 22 and its own state, outside A's key.
-- A keeps `sampling_seed=1246815780`, `g=5`, positions 165 through 197 and constructed scores `[0,0]`. The final checklist compares each value on both sides. The only changed field is `A.physical_row: 0→1`.
+- A keeps `sampling_seed=1246815780`, `g=5`, positions 165 through 197 and constructed scores `[0,0]`. Phone cards abbreviate `sampling_seed` as `s` and positions as `p`; `g` remains `g`. The final checklist compares each value on both sides. The only changed field is `A.physical_row: 0→1`.
 - The score row is an explicit fixed input. This comparison does not assert that a real batched forward pass must produce identical logits.
 
 ### Formula
@@ -116,7 +116,7 @@ $$K_A=(s_A,g,c,t),\qquad \mathrm{row}_A\notin K_A$$
 | $s_A$ | A's internal request seed | 1246815780 | Step 2 |
 | $g$ | A's logical generation step | 5 | Step 1 |
 | $c$ | Channel within that generation step | Text or audio codebook | Step 1 |
-| $t$ | Original vocabulary token ID | 12 or 13 next step | Compact candidate fixture |
+| $t$ | Original vocabulary token ID | Next step, not drawn here | Compact candidate fixture |
 | $K_A$ | Preview of A's sampling key | No physical-row field | Runner's seed and position rules |
 
 ### The numbers on the stage
@@ -132,7 +132,7 @@ $$K_A=(s_A,g,c,t),\qquad \mathrm{row}_A\notin K_A$$
 
 ### Source background · not drawn
 
-The runner gathers `sampling_seed` and `generation_steps` from each request object. Its position formulas use those request values, not the request's list index. The public sampler test changes the other row's seed and confirms that the observed row keeps its token. That is sampler-level neighbor independence, not a whole-model end-to-end test. Step 4 evaluates A's compact candidate choice explicitly.
+The runner gathers `sampling_seed` and `generation_steps` from each request object. Its position formulas use those request values, not the request's list index. The public sampler test changes the other row's seed and confirms that the observed row keeps its token. That is sampler-level neighbor independence, not a whole-model end-to-end test. Step 4 evaluates A's compact candidate choice explicitly with original IDs 12 and 13, which are not drawn on this slide.
 
 ### Next
 
@@ -146,8 +146,8 @@ Sources: `sglang_omni/models/moss_tts/request_builders.py:62-70`; `sglang_omni/m
 
 ### On the stage
 
-- An **original token ID** is the candidate's vocabulary ID. The compact input stores IDs 12 and 13 in local columns 0 and 1, but the hash uses 12 and 13 rather than those column numbers. Both constructed post-filter scores are zero.
-- Each lane computes `h`, then `u=h/4294967295`, then seeded Gumbel noise `G=-ln(-ln u)`. The source clamps the inner logarithm at its uint32 endpoints before applying the outer logarithm.
+- An **original token ID** is the candidate's vocabulary ID. The compact input stores IDs 12 and 13 in local columns 0 and 1, but the hash uses 12 and 13 rather than those column numbers. Phone cards shorten local column to `col`. Both constructed post-filter scores are zero.
+- Each lane computes `h`, then `u=h/4294967295`, then `G=-ln(-ln u)`. The source calls `G` seeded Gumbel noise. It is a reproducible nudge added to the candidate's score. The source clamps the inner logarithm at its uint32 endpoints before applying the outer logarithm.
 - ID 12 has adjusted score `0 + 0.051295944996`; ID 13 has `0 + 0.086752752713`. The larger value belongs to local column 1, which maps back to original token ID 13.
 - Run 1 selects token 13. Run 2 initially gives B internal seed 22, then changes it to 999. A's seed, position, candidate IDs, scores, hashes and result stay unchanged.
 
@@ -155,7 +155,11 @@ Sources: `sglang_omni/models/moss_tts/request_builders.py:62-70`; `sglang_omni/m
 
 $$h_t=\operatorname{MurmurHash32}(s_A,p,t),\qquad u_t=\frac{h_t}{4294967295}$$
 
-$$\ell_t=\operatorname{clamp}(\ln u_t,\,-1.7976931348623157\mathrm{e}308,\,-2.3283064365386963\mathrm{e}{-10})$$
+$$\ell_t=\operatorname{clamp}(\ln u_t,\,\ell_{\min},\ell_{\max})$$
+
+$$\ell_{\min}=-1.7976931348623157\mathrm{e}308$$
+
+$$\ell_{\max}=-2.3283064365386963\mathrm{e}{-10}$$
 
 $$G_t=-\ln(-\ell_t),\qquad z_t=\mathrm{score}_t+G_t$$
 
@@ -193,3 +197,49 @@ The CUDA compact helper hashes original vocabulary IDs and maps the selected loc
 Step 5 puts A's seed and generation step into a captured bucket-2 graph. A alone needs one zero pad row, while A beside B needs none. Replay and raw-row slicing preserve the selected token without turning the result into an end-to-end audio guarantee.
 
 Sources: `sglang_omni/models/moss_tts/model_runner.py:855-965`; `sglang_omni/models/moss_tts/sampling_kernels.py:31-80,151-166`; `sglang_omni/models/moss_tts/sampler.py:207-220`; `sglang_omni/models/moss_tts/payload_types.py:25-36`; `tests/unit_test/moss_tts/test_pipeline.py:1992-2033`; `tests/unit_test/moss_tts/test_sampling_kernels.py:51-92`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 5 · Bucket-2 replay preserves the choice, not an audio guarantee
+
+> **In one line:** Replay pads A alone once, pads A beside B zero times, and returns token 13 in both sliced outputs.
+
+### On the stage
+
+- A **bucket** is the batch size the graph remembers. A **pad row** is a zero-filled unused slot, not a request. The default sampling profile and all-audio route make this graph eligible. A separate constructed all-active state makes the text choice and every audio choice eligible, so A's sampled text reaches the output row.
+- Run 1 copies seeds `[1246815780,0]` and generation steps `[5,0]` into static buffers, so `2−1=1` row is zero padding. Run 2 copies `[999,1246815780]` and `[5,5]`, so `2−2=0` rows are padding. Phone cards write these buffers as `s` and `g`. B's changed seed stays in B's slot.
+- Each run copies current inputs, zeroes unused rows, calls `graph.replay()`, and slices only raw request rows. The captured sampler derives A's text position again as `5×33=165`. Run 1 returns `rows[:1]` with A's token 13. Run 2 returns `rows[:2]` with B then A, and A still has token 13.
+- The closing boundary separates two claims. The seeded choice repeats when its key and scores match. Whole-audio equality also needs identical prepared inputs and model scores; batch shape, device or kernels can change those values. There is no next-chapter question.
+
+### Formula
+
+$$\mathrm{pad}_{\mathrm{alone}}=2-1=1,\qquad \mathrm{pad}_{\mathrm{beside}}=2-2=0$$
+
+$$\mathrm{seeds}_{\mathrm{alone}}=[1246815780,0],\qquad \mathrm{seeds}_{\mathrm{beside}}=[999,1246815780]$$
+
+$$g_{\mathrm{alone}}=[5,0],\qquad g_{\mathrm{beside}}=[5,5]$$
+
+$$p_A=5\times33=165,\qquad \mathrm{rows}_{\mathrm{alone}}=\mathrm{rows}[:1],\qquad \mathrm{rows}_{\mathrm{beside}}=\mathrm{rows}[:2]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $\mathrm{pad}$ | Zero-filled unused graph rows | 1 alone, 0 beside | Bucket 2 minus raw batch size |
+| $\mathrm{seeds}$ | Static internal-seed buffer | Shown in physical order | Step 2 and Step 4 |
+| $g$ | Static generation-step buffer | `[5,0]` or `[5,5]` | Constructed request state |
+| $p_A$ | A's text position recomputed during replay | 165 | Step 1's rule |
+| $\mathrm{rows}$ | Captured output before raw-row slicing | Bucket 2 rows | Graph output shape |
+
+### The numbers on the stage
+
+| Run | Static inputs | Replay and slice | A's result |
+|---|---|---|---:|
+| A alone | Seeds `[1246815780,0]`, steps `[5,0]`, one zero pad row | `rows[:1]` | Token 13 |
+| B then A | Seeds `[999,1246815780]`, steps `[5,5]`, zero pad rows | `rows[:2]` | Token 13 |
+| Scope | Same key and same post-filter scores | Same seeded operation | Same choice |
+| E2E boundary | Prepared inputs or model scores may change | Later choices and waveform may change | No universal equality |
+
+### Source background · not drawn
+
+The complete static packet contains `control_logits`, `audio_logits`, `delay_state`, `seeds`, `generation_steps` and `audio_sample_output`. `delay_state` stores audio length, delay countdown and the audio-active flag. Only seed and step buffers receive expanded treatment on this slide because they carry the chapter's mechanism. The captured sampler recomputes positions from `generation_steps`; the runner does not upload a precomputed position vector.
+
+Graph eligibility requires an available bucket, an all-audio batch and the checkpoint-default sampling parameters. Other profiles take the eager path. The public CUDA replay test compares fixed-shape eager output with replay at raw batch sizes 2, 1, 2 and checks zeroed padding. This chapter reads that test but does not run it. The CPU fallback uses a different mixed seed and `torch.multinomial`, and its own docstring says it is not bit-exact with the GPU sampler. Public replay parity does not establish identical forward logits, waveforms, hardware-independent output or latency.
+
+Sources: `sglang_omni/models/moss_tts/sampling_cuda_graph.py:193-224,293-381`; `sglang_omni/models/moss_tts/model_runner.py:415-440,461-543,980-1006`; `sglang_omni/models/moss_tts/sampler.py:33-74,182-250`; `sglang_omni/models/moss_tts/sglang_model.py:718-721`; `tests/unit_test/moss_tts/test_sampling_cuda_graph.py:409-475`; `docs/cookbook/moss_tts.md:243-256`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

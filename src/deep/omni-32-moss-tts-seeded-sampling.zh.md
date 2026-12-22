@@ -4,7 +4,7 @@
 
 ### 图上是什么
 
-- **codebook** 是一张声音选择表。**channel** 是文本选择或 32 路声音选择中的一路。**采样位置**是当前生成步骤 `g` 中，一路 channel 抽取时使用的整数键坐标。
+- MOSS-TTS 有 32 张声音选择表和 1 个文本选择。**采样位置**是当前生成计数 `g` 中，交给一次选择抽取的整数。
 - 运行 1 把 A 放在物理行 0，行 1 留空。A 的 33 个位置来自 `1 路文本 + 32 路声音 = 33`。运行 2 把 B 放在行 0、A 放在行 1，得到 `2 × 33 = 66` 个位置。
 - 相等记录让 A 的范围在两次运行中保持不变：文本 165、声音 166–197。B 有自己的请求状态和键。舞台不从物理 batch 行推导采样位置。
 - 脚注区分 MOSS-TTS 的 33 路 channel 和第 29 章第 1 步 MOSS-TTS-Local 的 13 路。构造的全活跃状态让每个选择都可参与，不代表所有 Delay 状态都如此。
@@ -19,7 +19,7 @@ $$p_{\mathrm{audio}}(g,k)=gC+k+1=165+k+1,\qquad k=0,\ldots,31$$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---:|---|
-| $C$ | 每个请求的文本加声音 channel 数 | 33 | MOSS-TTS 的 32 个码本加一路文本 |
+| $C$ | 每个请求的文本加声音选择数 | 33 | MOSS-TTS 的 32 张声音选择表和 1 个文本选择 |
 | $N_{\mathrm{batch}}$ | A 和 B 合计的位置数 | 66 | 两个构造的全活跃请求 |
 | $g$ | 当前 `generation_steps` 值 | 5 | 构造的采样状态 |
 | $k$ | 从 0 开始的声音码本编号 | 0–31 | MOSS-TTS 的 32 个码本 |
@@ -53,7 +53,7 @@ eager runner 用每个请求自己的 `generation_steps` 计算位置，不用�
 ### 图上是什么
 
 - **公开 `seed`** 是请求输入。**`sampling_seed`** 是挂在 A 后续抽取上的内部整数。请求构造器把两者存进不同字段。
-- 推导先把模型命名空间和公开值拼成 `"moss-tts:7"`，再用 BLAKE2b 散列 8 字节，按最低有效字节先读，最后保留低 31 位。两张运行卡都得到 `1246815780`，B 没有箭头进入输入。
+- 推导先把模型命名空间和公开值拼成 10 字节字符串 `"moss-tts:7"`。BLAKE2b 写出 8 字节 digest。读取时先取最低有效字节，再保留低 31 位。两张运行卡都得到 `1246815780`，B 没有箭头进入输入。手机卡片把 `sampling_seed` 简写为 `s`。
 - 边界行分开缺少 seed 和非法输入。缺少 seed 会从 `os.urandom(4)` 取新值，因此没有固定内部 seed 可展示。负数、非整数或 bool 会抛 `ValueError`。0 合法，不等于缺少。
 
 ### 公式
@@ -101,7 +101,7 @@ $$s_A=I\mathbin{\&}\texttt{0x7fffffff}=\texttt{0x4a50e624}=1246815780$$
 
 - **物理 batch 行**是一次调用中保存请求的 tensor 槽位。它是存储位置，不是第 1 步的逻辑采样位置。两块面板是独立构造运行，不是请求在同一个运行中 batch 内移动。
 - 运行 1 把 A 存在行 0。运行 2 把 B 存在行 0、A 存在行 1。B 的内部 seed 是 22，状态独立，不进入 A 的键。
-- A 保持 `sampling_seed=1246815780`、`g=5`、位置 165–197 和构造分数 `[0,0]`。末尾逐项比较两侧数值，只有 `A.physical_row: 0→1` 改变。
+- A 保持 `sampling_seed=1246815780`、`g=5`、位置 165–197 和构造分数 `[0,0]`。手机卡片把 `sampling_seed` 简写为 `s`，把位置简写为 `p`；`g` 仍写作 `g`。末尾逐项比较两侧数值，只有 `A.physical_row: 0→1` 改变。
 - 分数行是明确固定的输入。这个比较不声称真实 batch 前向一定产生相同 logits。
 
 ### 公式
@@ -116,7 +116,7 @@ $$K_A=(s_A,g,c,t),\qquad \mathrm{row}_A\notin K_A$$
 | $s_A$ | A 的内部请求 seed | 1246815780 | 第 2 步 |
 | $g$ | A 的逻辑生成步骤 | 5 | 第 1 步 |
 | $c$ | 该生成步骤中的 channel | 文本或声音码本 | 第 1 步 |
-| $t$ | 原始词表 token ID | 下一步为 12 或 13 | 紧凑候选 fixture |
+| $t$ | 原始词表 token ID | 下一步展示，本步未画 | 紧凑候选 fixture |
 | $K_A$ | A 的采样键预览 | 不含物理行字段 | runner 的 seed 和位置规则 |
 
 ### 代入图上的数
@@ -132,7 +132,7 @@ $$K_A=(s_A,g,c,t),\qquad \mathrm{row}_A\notin K_A$$
 
 ### 源码背景 · 本步未画
 
-runner 从每个请求对象读取 `sampling_seed` 和 `generation_steps`。位置公式使用这些请求值，不用请求的列表编号。公开采样测试改变另一行的 seed，确认目标行保持原 token。这证明采样器层面的邻居独立性，不是整个模型的端到端测试。第 4 步会实际算出 A 的紧凑候选选择。
+runner 从每个请求对象读取 `sampling_seed` 和 `generation_steps`。位置公式使用这些请求值，不用请求的列表编号。公开采样测试改变另一行的 seed，确认目标行保持原 token。这证明采样器层面的邻居独立性，不是整个模型的端到端测试。第 4 步会用原始 ID 12 和 13 实际算出 A 的紧凑候选选择；这两个 ID 不在本步舞台上。
 
 ### 接下来
 
@@ -146,8 +146,8 @@ runner 从每个请求对象读取 `sampling_seed` 和 `generation_steps`。位�
 
 ### 图上是什么
 
-- **原始 token ID** 是候选在词表中的 ID。紧凑输入把 ID 12 和 13 存在局部列 0 和 1，但哈希使用 12 和 13，不使用列号。两个构造的过滤后分数都是 0。
-- 每条候选路线先算 `h`，再算 `u=h/4294967295`，最后算 seeded Gumbel 噪声 `G=-ln(-ln u)`。源码先做内层对数的 uint32 边界 clamp，再做外层对数。
+- **原始 token ID** 是候选在词表中的 ID。紧凑输入把 ID 12 和 13 存在局部列 0 和 1，但哈希使用 12 和 13，不使用列号。手机卡片把局部列简写为 `col`。两个构造的过滤后分数都是 0。
+- 每条候选路线先算 `h`，再算 `u=h/4294967295`，最后算 `G=-ln(-ln u)`。源码把 `G` 称为 seeded Gumbel 噪声，它是按同一规则重复得到的扰动，加到候选分数上。源码先做内层对数的 uint32 边界 clamp，再做外层对数。
 - ID 12 的调整后分数是 `0 + 0.051295944996`，ID 13 是 `0 + 0.086752752713`。较大的值属于局部列 1，映射回原始 token ID 13。
 - 运行 1 选中 token 13。运行 2 先给 B 内部 seed 22，再改成 999。A 的 seed、位置、候选 ID、分数、哈希和结果都不变。
 
@@ -155,7 +155,11 @@ runner 从每个请求对象读取 `sampling_seed` 和 `generation_steps`。位�
 
 $$h_t=\operatorname{MurmurHash32}(s_A,p,t),\qquad u_t=\frac{h_t}{4294967295}$$
 
-$$\ell_t=\operatorname{clamp}(\ln u_t,\,-1.7976931348623157\mathrm{e}308,\,-2.3283064365386963\mathrm{e}{-10})$$
+$$\ell_t=\operatorname{clamp}(\ln u_t,\,\ell_{\min},\ell_{\max})$$
+
+$$\ell_{\min}=-1.7976931348623157\mathrm{e}308$$
+
+$$\ell_{\max}=-2.3283064365386963\mathrm{e}{-10}$$
 
 $$G_t=-\ln(-\ell_t),\qquad z_t=\mathrm{score}_t+G_t$$
 
@@ -193,3 +197,49 @@ CUDA 紧凑候选辅助函数哈希原始词表 ID，再把选中的局部列映
 第 5 步把 A 的 seed 和生成步骤交给已捕获的 bucket-2 graph。A 单独运行需要补一个零行，与 B 同批不用补。replay 和原始行切片保留选中的 token，但不把结果扩大成整段音频保证。
 
 出处：`sglang_omni/models/moss_tts/model_runner.py:855-965`；`sglang_omni/models/moss_tts/sampling_kernels.py:31-80,151-166`；`sglang_omni/models/moss_tts/sampler.py:207-220`；`sglang_omni/models/moss_tts/payload_types.py:25-36`；`tests/unit_test/moss_tts/test_pipeline.py:1992-2033`；`tests/unit_test/moss_tts/test_sampling_kernels.py:51-92`。固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 5 步 · bucket-2 replay 保留选择，不保证音频相等
+
+> **一句话：** A 单独运行补一个零行，与 B 同批不补，两个切片输出都返回 token 13。
+
+### 图上是什么
+
+- **bucket** 是 graph 记住的批大小。**pad 行**是补零的未用槽位，不是请求。默认采样配置和全音频路线使这个 graph 可用。另有一个构造的全活跃状态，让文本和每一路声音都能被选择，因此 A 的文本采样会进入输出行。
+- 运行 1 把 seed `[1246815780,0]` 和生成步骤 `[5,0]` 复制进静态缓冲区，因此 `2−1=1` 行补零。运行 2 复制 `[999,1246815780]` 和 `[5,5]`，因此 `2−2=0` 行补零。手机卡片把这两个缓冲区简写为 `s` 和 `g`。B 改后的 seed 留在 B 的槽位。
+- 每次运行复制当前输入、给未用行补零、调用 `graph.replay()`，再只切出真实请求行。捕获的采样器重新计算 A 的文本位置 `5×33=165`。运行 1 返回含 A 的 `rows[:1]`，token 是 13。运行 2 返回含 B、A 的 `rows[:2]`，A 仍是 token 13。
+- 结尾分开两个结论。键和分数相同时，seeded 选择复现。整段音频相等还需要准备好的输入和模型分数相同；batch 形状、device 或 kernel 可能改变这些值。本章没有下一章问题。
+
+### 公式
+
+$$\mathrm{pad}_{\mathrm{alone}}=2-1=1,\qquad \mathrm{pad}_{\mathrm{beside}}=2-2=0$$
+
+$$\mathrm{seeds}_{\mathrm{alone}}=[1246815780,0],\qquad \mathrm{seeds}_{\mathrm{beside}}=[999,1246815780]$$
+
+$$g_{\mathrm{alone}}=[5,0],\qquad g_{\mathrm{beside}}=[5,5]$$
+
+$$p_A=5\times33=165,\qquad \mathrm{rows}_{\mathrm{alone}}=\mathrm{rows}[:1],\qquad \mathrm{rows}_{\mathrm{beside}}=\mathrm{rows}[:2]$$
+
+| 符号 | 是什么 | 大小 | 从哪来 |
+|---|---|---:|---|
+| $\mathrm{pad}$ | 补零的未用 graph 行 | 单独为 1，同批为 0 | bucket 2 减真实批大小 |
+| $\mathrm{seeds}$ | 静态内部 seed 缓冲区 | 按物理顺序展示 | 第 2 步和第 4 步 |
+| $g$ | 静态生成步骤缓冲区 | `[5,0]` 或 `[5,5]` | 构造请求状态 |
+| $p_A$ | replay 中重新计算的 A 文本位置 | 165 | 第 1 步的规则 |
+| $\mathrm{rows}$ | 原始行切片前的捕获输出 | bucket 2 行 | graph 输出形状 |
+
+### 代入图上的数
+
+| 运行 | 静态输入 | replay 和切片 | A 的结果 |
+|---|---|---|---:|
+| 只有 A | seed `[1246815780,0]`，步骤 `[5,0]`，补一个零行 | `rows[:1]` | token 13 |
+| B 后接 A | seed `[999,1246815780]`，步骤 `[5,5]`，不补零行 | `rows[:2]` | token 13 |
+| 作用范围 | 相同键和过滤后分数 | 相同 seeded 运算 | 相同选择 |
+| E2E 边界 | 准备好的输入或模型分数可能改变 | 后续选择和波形可能改变 | 不保证普遍相等 |
+
+### 源码背景 · 本步未画
+
+完整静态输入包含 `control_logits`、`audio_logits`、`delay_state`、`seeds`、`generation_steps` 和 `audio_sample_output`。`delay_state` 保存声音长度、delay 倒计时和声音活跃标记。舞台只展开 seed 和步骤缓冲区，因为它们承载本章机制。捕获的采样器从 `generation_steps` 重算位置，runner 不上传预先算好的位置向量。
+
+graph 路径要求存在可用 bucket、全音频 batch 和 checkpoint 默认采样参数。其他配置走 eager 路径。公开 CUDA replay 测试在真实批大小 2、1、2 下比较固定形状 eager 与 replay，并检查补零区域。本章阅读该测试但未运行。CPU fallback 使用不同的混合 seed 和 `torch.multinomial`，其 docstring 明确不与 GPU 逐位相同。公开 replay 等价测试不证明前向 logits、波形、跨硬件输出或延迟相同。
+
+出处：`sglang_omni/models/moss_tts/sampling_cuda_graph.py:193-224,293-381`；`sglang_omni/models/moss_tts/model_runner.py:415-440,461-543,980-1006`；`sglang_omni/models/moss_tts/sampler.py:33-74,182-250`；`sglang_omni/models/moss_tts/sglang_model.py:718-721`；`tests/unit_test/moss_tts/test_sampling_cuda_graph.py:409-475`；`docs/cookbook/moss_tts.md:243-256`。固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

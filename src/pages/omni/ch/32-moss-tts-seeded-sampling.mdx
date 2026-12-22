@@ -13,7 +13,7 @@ export const deep = await deepFor('omni-32-moss-tts-seeded-sampling');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This chapter opens a new constructed MOSS-TTS example with requests A and B. It does not continue MOSS-TTS-Local's request R. MOSS-TTS has 32 audio codebooks plus one text channel; Local's 12 codebooks from Ch. 29 Step 1 are a different model layout. A and B use an all-active sampling state so the position counts stay visible. The two runs, scores and generation step are teaching fixtures, not model, server, GPU or audio runs.
+This chapter opens a new constructed MOSS-TTS example with requests A and B. It does not continue MOSS-TTS-Local's request R. MOSS-TTS has 32 audio-choice tables plus one text choice; Local's 12 codebooks from Ch. 29 Step 1 are a different model layout. A and B use an all-active sampling state so the position counts stay visible. The two runs, scores and generation step are teaching fixtures, not model, server, GPU or audio runs.
 
 Step 1 defines a sampling position as the integer supplied for one channel's draw at one generation step. The text position at `g` is `g × (32 + 1)`, and audio codebook `k` uses `g × 33 + k + 1` (`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `sglang_omni/models/moss_tts/sampler.py:182-250`). At `g=5`, A therefore uses text position 165 and audio positions 166 through 197 in both runs. A alone has 33 positions; adding B produces 66. The fixed-shape graph computes all 32 audio positions before applying the Delay mask, while the eager path samples eligible entries. The all-active fixture avoids expanding that Delay state machine here.
 
@@ -23,6 +23,10 @@ Step 3 changes only A's physical storage slot. A occupies row 0 alone and row 1 
 
 Step 4 evaluates A's seeded choice. The compact candidates have original vocabulary IDs 12 and 13 in local columns 0 and 1; the hash uses the original IDs, not the local columns (`sglang_omni/models/moss_tts/sampling_kernels.py:151-166`). With internal seed 1246815780 and text position 165, the public Murmur and Gumbel operations give ID 12 hash 1661044230, uniform 0.386741997298 and adjusted score 0.051295944996. ID 13 gives hash 1716934050, uniform 0.399754860066 and adjusted score 0.086752752713. Local column 1 therefore wins and maps back to token 13. A local standard-library probe computed these values from the pinned algorithm; no kernel or model ran. Changing only B's seed from 22 to 999 leaves A's key and result unchanged, matching the public neighbor-independence test (`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`).
 
+Step 5 replays a captured bucket-2 graph with current inputs. The default profile and all-audio route make the graph eligible. A separate constructed all-active state makes the text choice and every audio choice eligible, so A's sampled text reaches the output row. The static packet contains control and audio logits, delay state, seeds, generation steps and audio sample output (`sglang_omni/models/moss_tts/sampling_cuda_graph.py:193-224`). A alone writes seeds `[1246815780,0]` and steps `[5,0]`, giving one zero pad row. B then A writes `[999,1246815780]` and `[5,5]`, giving no pad rows. The implementation copies current inputs, zeroes unused rows, calls `graph.replay()`, and returns only raw request rows (`sampling_cuda_graph.py:361-381`). The captured sampler derives A's text position from step 5 as 165 again. Both slices retain A's token 13. The public CUDA replay test checks this path at raw batch sizes 2, 1, 2 and verifies zeroed padding (`tests/unit_test/moss_tts/test_sampling_cuda_graph.py:409-475`); this chapter reads but does not run it.
+
+The closing claim is limited to a keyed sampling choice under identical prepared inputs and scores. Batch shapes, devices and kernels can change prepared inputs or logits, so a fixed public seed does not guarantee identical end-to-end audio (`docs/cookbook/moss_tts.md:243-256`). The CPU fallback is also not bit-exact with the GPU sampler (`sglang_omni/models/moss_tts/model_runner.py:995-1021`). No next chapter or latency claim is introduced.
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -30,7 +34,7 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. P
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-本章另起 MOSS-TTS 构造例，使用请求 A 和 B，不接续 MOSS-TTS-Local 的请求 R。MOSS-TTS 有 32 个声音码本加一路文本 channel；第 29 章第 1 步 Local 的 12 个码本属于另一种模型布局。A 和 B 使用全活跃采样状态，便于数清位置。两次运行、分数和生成步骤都是教学 fixture，不是模型、服务器、GPU 或音频运行。
+本章另起 MOSS-TTS 构造例，使用请求 A 和 B，不接续 MOSS-TTS-Local 的请求 R。MOSS-TTS 有 32 张声音选择表和 1 个文本选择；第 29 章第 1 步 Local 的 12 个码本属于另一种模型布局。A 和 B 使用全活跃采样状态，便于数清位置。两次运行、分数和生成步骤都是教学 fixture，不是模型、服务器、GPU 或音频运行。
 
 第 1 步把采样位置定义为一次生成步骤中，一路 channel 抽取时使用的整数。文本位置是 `g × (32 + 1)`，声音码本 `k` 的位置是 `g × 33 + k + 1`（`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`；`sglang_omni/models/moss_tts/sampler.py:182-250`）。所以 `g=5` 时，A 在两次运行中都使用文本位置 165 和声音位置 166–197。A 单独有 33 个位置，加入 B 后共有 66 个。固定形状 graph 先计算全部 32 路声音位置，再应用 Delay mask；eager 路径只采样符合条件的条目。全活跃 fixture 让本章不必展开 Delay 状态机。
 
@@ -39,6 +43,10 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. P
 第 3 步只改变 A 的物理存储槽。A 单独时位于行 0，与 B 同批时位于行 1，B 的内部 seed 是 22。A 保持内部 seed 1246815780、生成步骤 5、位置 165–197 和构造分数 `[0,0]`。runner 从请求对象读取 seed 和步骤，不从列表编号推导（`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`）。公开采样测试同样只改变另一行的 seed，目标行结果不变（`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`）。这些是用固定分数输入的独立构造运行，不是对前向 logits 相等的保证。
 
 第 4 步计算 A 的 seeded 选择。紧凑候选的原始词表 ID 是 12 和 13，分别位于局部列 0 和 1；哈希使用原始 ID，不使用局部列（`sglang_omni/models/moss_tts/sampling_kernels.py:151-166`）。内部 seed 为 1246815780、文本位置为 165 时，公开 Murmur 和 Gumbel 运算给 ID 12 的 hash 为 1661044230，uniform 为 0.386741997298，调整后分数为 0.051295944996。ID 13 的 hash 为 1716934050，uniform 为 0.399754860066，调整后分数为 0.086752752713。局部列 1 因此获胜，映射回 token 13。本章用标准库探针按固定算法算出这些值，没有运行 kernel 或模型。只把 B 的 seed 从 22 改为 999，A 的键和结果不变，与公开邻居独立性测试一致（`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`）。
+
+第 5 步用当前输入重放已捕获的 bucket-2 graph。默认配置和全音频路线使 graph 可用。另一个构造的全活跃状态让文本和每一路声音都能被选择，因此 A 的文本采样会进入输出行。静态输入包含控制和声音 logits、delay state、seed、生成步骤和 audio sample output（`sglang_omni/models/moss_tts/sampling_cuda_graph.py:193-224`）。A 单独运行写入 seed `[1246815780,0]` 和步骤 `[5,0]`，因此补一个零行。B 后接 A 写入 `[999,1246815780]` 和 `[5,5]`，不用补零行。实现复制当前输入、给未用行补零、调用 `graph.replay()`，再只返回真实请求行（`sampling_cuda_graph.py:361-381`）。捕获的采样器再次从步骤 5 推出 A 的文本位置 165。两个切片都保留 A 的 token 13。公开 CUDA replay 测试在真实批大小 2、1、2 下检查这条路径并验证补零区域（`tests/unit_test/moss_tts/test_sampling_cuda_graph.py:409-475`）；本章阅读但未运行。
+
+结尾只声称准备好的输入和分数相同时，同一个键得到同一个采样选择。batch 形状、device 和 kernel 可能改变准备好的输入或 logits，所以固定公开 seed 不保证整段音频相同（`docs/cookbook/moss_tts.md:243-256`）。CPU fallback 也不与 GPU 采样器逐位相同（`sglang_omni/models/moss_tts/model_runner.py:995-1021`）。本章不引入下一章或延迟声明。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。公开测试只作阅读证据，本章没有运行。
 

@@ -2165,3 +2165,16 @@ if (MOSS_DELAY_CANDIDATES[0].hash !== 1661044230 || MOSS_DELAY_CANDIDATES[1].has
   || MOSS_DELAY_WINNER.tokenId !== 13) {
   throw new Error('The pinned MOSS-TTS seeded Gumbel example must select original token ID 13');
 }
+export const MOSS_DELAY_GRAPH_BUCKET = 2;
+export const MOSS_DELAY_ALONE_PAD_ROWS = MOSS_DELAY_GRAPH_BUCKET - 1;
+export const MOSS_DELAY_BESIDE_PAD_ROWS = MOSS_DELAY_GRAPH_BUCKET - 2;
+export const MOSS_DELAY_ALONE_SEED_BUFFER = [MOSS_DELAY_SAMPLING_SEED, 0] as const;
+export const MOSS_DELAY_BESIDE_SEED_BUFFER = [MOSS_DELAY_NEIGHBOR_SEED_AFTER, MOSS_DELAY_SAMPLING_SEED] as const;
+export const MOSS_DELAY_ALONE_STEP_BUFFER = [MOSS_DELAY_GENERATION_STEP, 0] as const;
+export const MOSS_DELAY_BESIDE_STEP_BUFFER = [MOSS_DELAY_GENERATION_STEP, MOSS_DELAY_GENERATION_STEP] as const;
+if (MOSS_DELAY_ALONE_PAD_ROWS !== 1 || MOSS_DELAY_BESIDE_PAD_ROWS !== 0
+  || MOSS_DELAY_ALONE_SEED_BUFFER.join(',') !== '1246815780,0'
+  || MOSS_DELAY_BESIDE_SEED_BUFFER.join(',') !== '999,1246815780'
+  || MOSS_DELAY_ALONE_STEP_BUFFER.join(',') !== '5,0' || MOSS_DELAY_BESIDE_STEP_BUFFER.join(',') !== '5,5') {
+  throw new Error('Bucket-2 replay must pad A alone once and preserve B then A in physical order');
+}
