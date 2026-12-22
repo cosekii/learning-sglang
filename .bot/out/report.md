@@ -1,3 +1,26 @@
+## lane k1 · 2026-12-22 · Omni Ch.33 Step 6：pad 排空短段与下一段 codec reset
+
+- **起点与范围**：起点 HEAD＝`355af19a3f`，工作树干净。接续已推的 Ch.33 前五步，完成规划的最后一步。只改本章组件、构造常量、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.33 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。协调 finding 新增／关闭 **0／0**。
+- **机制**：另起一条明确标注的构造流，A0 `[2,4]`、全 pad、`B0=[3,5]` 依次到达。两段各一帧，低于门槛 2。pad 关闭 A 并排空等待帧，4 个 6 在 `done=false` 时进入 outbox；B0 把同一 slot 的 offset 从 `1→0` 重置，done 排空出 4 个 8 并释放 slot。图外反例说明不 reset 会得到 1008，实际输出是 8。出处固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485` 的 `streaming_vocoder.py:261-344` 与 `test_streaming_vocoder.py:368-381`；公开测试只读未跑。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 Step 6 **NO-GO：11/12、21/24**，指出短帧措辞、pending 计数、ready 单位、pad 卡片歧义、done 顺序和收尾范围六项问题；接缝为 GO。逐项修正后，同一 reviewer 终审 **Step 6 与 Step 5→6 接缝均 scoped GO：各 12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，剩余 must-fix 0**。这是文本、源码和 DOM 冷读，真实儿童冷读未运行。
+- **动画与呈现**：`.bot/out/omni33-audit/report.json` 为 **55 个舞台状态、8 个双语抽屉状态、`failures=[]`**。覆盖英中桌面、英文 390、中文 360／390／430、direct／previous、六相和 reduced-motion；代表组合保存全相 PNG，其余组合保存首尾 PNG。最低可见 SVG 字 **10.7604 CSS px**，手机 controls 最大底边 **837.78125 < 844**。双语四宽度抽屉均 `aria-expanded=true`，横向溢出为 0，焦点进入与返回通过。负控 `.bot/out/omni33-negative/report.json` 把 A 在相位 0 错写为已发出，得到 **1 条预期失败**。
+- **布局返工**：初版手机 H=470 时英文 390 controls 到 **995.375**，标题与 loops 相撞。手机改为三张横向输入卡和紧凑状态记录，H 降为 336，英文 caption 缩短；第二轮只剩 **3.1875 px** 超高，最终全矩阵清零。桌面布局和六相机制未改。
+- **硬门**：最终 `ready:false` 树上 build **150 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `f4a291643ffb8626dbd82ea793efc4624dca0a41106a49d5d160703a6411c53f`；六步 readability 均 **0**；英文章节与中文 Step 6 三宽 mobile 均 **no layout breaks**；Omni `deep-check 33` **ok（6 steps）**；使用本树 `BASE=http://localhost:4973/learning-sglang` 的 zh-check **6 steps、all clear**；`git diff --check` 通过。早先两次 zh-check 误把 URL 当作截图目录，结果未采用；生成的 `http:/` 目录已删除并用正确 BASE 重跑。
+- **提交**：第 6 步教程改动由 **`d3c272627c`** 提交并推 origin，提交信息为 `Reset MOSS-TTS codec state between segments`。本报告随后记录并推送。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/omni33-audit/zh-390-direct-p5.png`、机制前图 `zh-390-direct-p0.png`、前步进入图 `zh-390-previous-p3.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型／GPU／vocoder／音频、辅助技术和全站回归未运行。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:4973/learning-sglang/omni/ch/33-moss-tts-delay-streaming/?step=6`；检查使用本树 4973 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 4973`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | pad 结束 A，先发出等待的一帧；B 从 0 重新计数，done 发出 B 并释放 slot。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 上一步问 pad 怎样分段，这一步用 A／pad／B 回答：A 先发，B 重置后再发。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.33 Step 6，演清 pad 在 done 前排空 A、B 重置 offset 和 done 释放 slot。
+general reviewer 终审本步与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0。
+build 150 页，transcript 双跑同 SHA；55 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni33-audit/zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:4973/learning-sglang/omni/ch/33-moss-tts-delay-streaming/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-22 · ML-263：Ch.45 Step 2 维度注释留在所属面板
 
 - **起点与范围**：起点 HEAD＝`61ec7b9750`，工作树干净。本轮处理一个可定位的开放 P2 **ML-263**，只改 Ch.45 Step 2 的桌面布局、定向审计、生成 transcript、评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`。ML-261 的教程修复由 **`9c8c080cd9`／`59e45814e2`** 覆盖；上一轮 `61ec7b9750` 是 score-only 记录提交，本轮不改写该历史、不做 score-only revert，也不把任何 score-only 改动算作本轮成果。本提交必须并实际包含 `src/components/`、`scripts/`、`transcript/`、评分卡和报告改动。
