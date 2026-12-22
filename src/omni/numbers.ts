@@ -2094,3 +2094,20 @@ if (MOSS_DELAY_CHANNELS !== 33 || MOSS_DELAY_TEXT_POSITION !== 165
   || MOSS_DELAY_ALONE_POSITION_COUNT !== 33 || MOSS_DELAY_BATCH_POSITION_COUNT !== 66) {
   throw new Error('MOSS-TTS Step 5 must map text to 165 and 32 audio codebooks to 166 through 197');
 }
+export const MOSS_DELAY_PUBLIC_SEED = 7;
+export const MOSS_DELAY_NAMESPACE_INPUT = `moss-tts:${MOSS_DELAY_PUBLIC_SEED}`;
+export const MOSS_DELAY_DIGEST_BYTES = [0x24, 0xe6, 0x50, 0xca, 0x31, 0xf1, 0x33, 0x15] as const;
+export const MOSS_DELAY_DIGEST_HEX = MOSS_DELAY_DIGEST_BYTES.map((byte) => byte.toString(16).padStart(2, '0'));
+export const MOSS_DELAY_DIGEST_INTEGER = MOSS_DELAY_DIGEST_BYTES.reduce(
+  (value, byte, index) => value | (BigInt(byte) << BigInt(index * 8)),
+  0n,
+);
+export const MOSS_DELAY_SEED_MASK = 0x7fffffffn;
+export const MOSS_DELAY_SAMPLING_SEED = Number(MOSS_DELAY_DIGEST_INTEGER & MOSS_DELAY_SEED_MASK);
+export const MOSS_DELAY_DIGEST_INTEGER_HEX = MOSS_DELAY_DIGEST_INTEGER.toString(16);
+export const MOSS_DELAY_SAMPLING_SEED_HEX = MOSS_DELAY_SAMPLING_SEED.toString(16);
+if (MOSS_DELAY_NAMESPACE_INPUT !== 'moss-tts:7' || MOSS_DELAY_DIGEST_HEX.join(' ') !== '24 e6 50 ca 31 f1 33 15'
+  || MOSS_DELAY_DIGEST_INTEGER_HEX !== '1533f131ca50e624'
+  || MOSS_DELAY_SAMPLING_SEED !== 1246815780 || MOSS_DELAY_SAMPLING_SEED_HEX !== '4a50e624') {
+  throw new Error('BLAKE2b(moss-tts:7) must produce sampling_seed 1246815780 after the low-31-bit mask');
+}

@@ -45,3 +45,50 @@ eager runner 用每个请求自己的 `generation_steps` 计算位置，不用�
 位置只给出坐标，还没有说明这次抽取属于哪个请求。第 2 步从公开 `seed=7` 推出 A 的内部请求 seed。
 
 出处：`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`；`sglang_omni/models/moss_tts/sampler.py:182-250`；`sglang_omni/models/moss_tts/sglang_model.py:196-227`；第 29 章第 1 步。固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 2 步 · 公开 seed 7 变成内部 seed 1246815780
+
+> **一句话：** 两次运行都从 `"moss-tts:7"` 推出 A 的内部 seed，B 不参与推导。
+
+### 图上是什么
+
+- **公开 `seed`** 是请求输入。**`sampling_seed`** 是挂在 A 后续抽取上的内部整数。请求构造器把两者存进不同字段。
+- 推导先把模型命名空间和公开值拼成 `"moss-tts:7"`，再用 BLAKE2b 散列 8 字节，按最低有效字节先读，最后保留低 31 位。两张运行卡都得到 `1246815780`，B 没有箭头进入输入。
+- 边界行分开缺少 seed 和非法输入。缺少 seed 会从 `os.urandom(4)` 取新值，因此没有固定内部 seed 可展示。负数、非整数或 bool 会抛 `ValueError`。0 合法，不等于缺少。
+
+### 公式
+
+$$D=\operatorname{BLAKE2b}(\text{"moss-tts:7"},\mathrm{digest\_size}=8)=\texttt{24 e6 50 ca 31 f1 33 15}$$
+
+$$I=\operatorname{int.from\_bytes}(D,\text{"little"})=\texttt{0x1533f131ca50e624}$$
+
+$$s_A=I\mathbin{\&}\texttt{0x7fffffff}=\texttt{0x4a50e624}=1246815780$$
+
+| 符号 | 是什么 | 大小 | 从哪来 |
+|---|---|---:|---|
+| $D$ | 8 字节 BLAKE2b digest | `24 e6 50 ca 31 f1 33 15` | `"moss-tts:7"` |
+| $I$ | 按 little-endian 解释的 digest 整数 | `0x1533f131ca50e624` | 字节顺序规则 |
+| $s_A$ | A 的内部 `sampling_seed` | 1246815780 | 低 31 位 mask |
+| `0x7fffffff` | $2^{31}-1$，正 int32 mask | 2147483647 | `SAMPLING_SEED_MASK` |
+
+### 代入图上的数
+
+| 输入或操作 | 规则 | 结果 |
+|---|---|---:|
+| 命名空间加公开 seed | `"moss-tts" + ":" + "7"` | `"moss-tts:7"` |
+| digest 长度 | 8 字节 | 64 位 |
+| 整数解释 | 最低有效字节先读 | `0x1533f131ca50e624` |
+| mask | 保留低 31 位 | `0x4a50e624` |
+| 内部 seed | 十六进制转十进制 | 1246815780 |
+| 缺少 seed | 取 4 个 OS 随机字节，再做同样 mask | 新值，不展示 |
+| `seed=-1`、`7.0` 或 `true` | 输入校验 | `ValueError` |
+
+### 源码背景 · 本步未画
+
+`tts_params.seed` 优先；没有它时，`params.seed` 提供公开整数。校验先于请求构造。MOSS-TTS 调用 `derive_sampling_seed("moss-tts", public_seed)`，不是直接 mask 公开 seed 的辅助函数。公开 0 合法，因为校验只拒绝负整数。不同的大公开整数经过散列和 mask 后可能碰撞，内部 seed 不保证唯一。
+
+### 接下来
+
+第 3 步让 A 从物理行 0 移到行 1。推导出的 seed、生成步骤、位置和构造分数必须继续跟随 A，而不是跟随存储槽。
+
+出处：`sglang_omni/sampling/seed.py:15-34`；`sglang_omni/models/moss_tts/request_builders.py:58-70,120-121,429-439,480-484,886-916`；`tests/unit_test/moss_tts/test_pipeline.py:2125-2134`。固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

@@ -45,3 +45,50 @@ The eager runner uses each request's own `generation_steps`, not its list index,
 A position names a coordinate, but it does not name the request that owns the draw. Step 2 derives A's internal request seed from public `seed=7`.
 
 Sources: `sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `sglang_omni/models/moss_tts/sampler.py:182-250`; `sglang_omni/models/moss_tts/sglang_model.py:196-227`; Ch. 29 Step 1. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 2 · Public seed 7 becomes internal seed 1246815780
+
+> **In one line:** Both runs derive A's internal seed from `"moss-tts:7"`; B never enters that derivation.
+
+### On the stage
+
+- **Public `seed`** is request input. **`sampling_seed`** is the internal integer attached to A's later draws. The request builder stores them in different fields.
+- The derivation joins the model namespace and public value into `"moss-tts:7"`, hashes eight bytes with BLAKE2b, reads the digest least-significant byte first, and keeps the low 31 bits. Both run cards receive `1246815780`; B has no arrow into the input.
+- The boundary row separates an omitted seed from invalid input. Omission draws a fresh value from `os.urandom(4)`, so there is no fixed internal seed to display. A negative, non-integer, or boolean seed raises `ValueError`. Zero is valid and does not mean omission.
+
+### Formula
+
+$$D=\operatorname{BLAKE2b}(\text{"moss-tts:7"},\mathrm{digest\_size}=8)=\texttt{24 e6 50 ca 31 f1 33 15}$$
+
+$$I=\operatorname{int.from\_bytes}(D,\text{"little"})=\texttt{0x1533f131ca50e624}$$
+
+$$s_A=I\mathbin{\&}\texttt{0x7fffffff}=\texttt{0x4a50e624}=1246815780$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $D$ | Eight-byte BLAKE2b digest | `24 e6 50 ca 31 f1 33 15` | `"moss-tts:7"` |
+| $I$ | Digest interpreted as a little-endian integer | `0x1533f131ca50e624` | Byte-order rule |
+| $s_A$ | A's internal `sampling_seed` | 1246815780 | Low-31-bit mask |
+| `0x7fffffff` | $2^{31}-1$, the positive-int32 mask | 2147483647 | `SAMPLING_SEED_MASK` |
+
+### The numbers on the stage
+
+| Input or operation | Rule | Result |
+|---|---|---:|
+| Namespace plus public seed | `"moss-tts" + ":" + "7"` | `"moss-tts:7"` |
+| Digest length | Eight bytes | 64 bits |
+| Integer interpretation | Least-significant byte first | `0x1533f131ca50e624` |
+| Mask | Keep the low 31 bits | `0x4a50e624` |
+| Internal seed | Hexadecimal to decimal | 1246815780 |
+| Omitted seed | Four fresh OS-random bytes, then the same mask | Fresh value, not shown |
+| `seed=-1`, `7.0`, or `true` | Validation | `ValueError` |
+
+### Source background · not drawn
+
+`tts_params.seed` takes precedence; otherwise `params.seed` supplies the public integer. Validation runs before request construction. MOSS-TTS calls `derive_sampling_seed("moss-tts", public_seed)`, not the helper that masks a public seed directly. A public zero is valid because the validator rejects only negative integers. Distinct large public integers can collide after hashing and masking; uniqueness is not part of the guarantee.
+
+### Next
+
+Step 3 moves A from physical row 0 to row 1. The derived seed, generation step, positions and constructed scores must remain attached to A rather than its storage slot.
+
+Sources: `sglang_omni/sampling/seed.py:15-34`; `sglang_omni/models/moss_tts/request_builders.py:58-70,120-121,429-439,480-484,886-916`; `tests/unit_test/moss_tts/test_pipeline.py:2125-2134`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

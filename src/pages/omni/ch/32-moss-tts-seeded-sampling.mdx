@@ -17,6 +17,8 @@ This chapter opens a new constructed MOSS-TTS example with requests A and B. It 
 
 Step 1 defines a sampling position as the integer supplied for one channel's draw at one generation step. The text position at `g` is `g × (32 + 1)`, and audio codebook `k` uses `g × 33 + k + 1` (`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `sglang_omni/models/moss_tts/sampler.py:182-250`). At `g=5`, A therefore uses text position 165 and audio positions 166 through 197 in both runs. A alone has 33 positions; adding B produces 66. The fixed-shape graph computes all 32 audio positions before applying the Delay mask, while the eager path samples eligible entries. The all-active fixture avoids expanding that Delay state machine here.
 
+Step 2 derives A's internal seed. The builder accepts a non-negative integer from `tts_params.seed`, falling back to `params.seed`, and rejects negative, non-integer and boolean values (`sglang_omni/models/moss_tts/request_builders.py:429-439,480-484`). For public seed 7, `derive_sampling_seed("moss-tts", 7)` hashes the string `"moss-tts:7"` with BLAKE2b, reads eight digest bytes in little-endian order and applies `0x7fffffff` (`sglang_omni/sampling/seed.py:15-34`; `sglang_omni/models/moss_tts/request_builders.py:58-70,886-916`). The resulting integer is `0x1533f131ca50e624`, so the masked value is `0x4a50e624 = 1246815780`. An omitted seed instead draws a fresh internal value from four OS-random bytes. The boundary does not make zero invalid.
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. P
 本章另起 MOSS-TTS 构造例，使用请求 A 和 B，不接续 MOSS-TTS-Local 的请求 R。MOSS-TTS 有 32 个声音码本加一路文本 channel；第 29 章第 1 步 Local 的 12 个码本属于另一种模型布局。A 和 B 使用全活跃采样状态，便于数清位置。两次运行、分数和生成步骤都是教学 fixture，不是模型、服务器、GPU 或音频运行。
 
 第 1 步把采样位置定义为一次生成步骤中，一路 channel 抽取时使用的整数。文本位置是 `g × (32 + 1)`，声音码本 `k` 的位置是 `g × 33 + k + 1`（`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`；`sglang_omni/models/moss_tts/sampler.py:182-250`）。所以 `g=5` 时，A 在两次运行中都使用文本位置 165 和声音位置 166–197。A 单独有 33 个位置，加入 B 后共有 66 个。固定形状 graph 先计算全部 32 路声音位置，再应用 Delay mask；eager 路径只采样符合条件的条目。全活跃 fixture 让本章不必展开 Delay 状态机。
+
+第 2 步推导 A 的内部 seed。构造器从 `tts_params.seed` 接收非负整数，缺省时回退到 `params.seed`，并拒绝负数、非整数和 bool（`sglang_omni/models/moss_tts/request_builders.py:429-439,480-484`）。公开 seed 为 7 时，`derive_sampling_seed("moss-tts", 7)` 用 BLAKE2b 散列字符串 `"moss-tts:7"`，按 little-endian 读取 8 个 digest 字节，再应用 `0x7fffffff`（`sglang_omni/sampling/seed.py:15-34`；`sglang_omni/models/moss_tts/request_builders.py:58-70,886-916`）。得到的整数是 `0x1533f131ca50e624`，mask 后为 `0x4a50e624 = 1246815780`。缺少 seed 则改用 4 个 OS 随机字节生成新的内部值。这条边界没有把 0 变成非法值。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。公开测试只作阅读证据，本章没有运行。
 

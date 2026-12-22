@@ -14,9 +14,15 @@
     MOSS_DELAY_LAST_AUDIO_POSITION,
     MOSS_DELAY_ALONE_POSITION_COUNT,
     MOSS_DELAY_BATCH_POSITION_COUNT,
+    MOSS_DELAY_PUBLIC_SEED,
+    MOSS_DELAY_NAMESPACE_INPUT,
+    MOSS_DELAY_DIGEST_HEX,
+    MOSS_DELAY_DIGEST_INTEGER_HEX,
+    MOSS_DELAY_SAMPLING_SEED,
+    MOSS_DELAY_SAMPLING_SEED_HEX,
   } from '../../omni/numbers';
 
-  type Scene = 'positions';
+  type Scene = 'positions' | 'seed';
   type Step = {
     scene: Scene;
     caption: string;
@@ -39,6 +45,15 @@
     phoneTitle: '2 × 33 = 66 POSITIONS',
     phoneTitleZh: '2 × 33 = 66 个位置',
     phases: ['definitions', 'alone', 'neighbor', 'beside', 'compare', 'question'],
+  }, {
+    scene: 'seed',
+    caption: 'Both runs hash "moss-tts:7" and keep 31 bits. A gets sampling_seed 1246815780; B is excluded.',
+    captionZh: '两次运行都散列 "moss-tts:7"，保留低 31 位。A 得到 sampling_seed 1246815780，B 不参与。',
+    title: 'PUBLIC 7 → INTERNAL 1246815780',
+    titleZh: '公开 7 → 内部 1246815780',
+    phoneTitle: '7 → 1246815780',
+    phoneTitleZh: '7 → 1246815780',
+    phases: ['public', 'input', 'digest', 'mask', 'boundary', 'question'],
   }];
 
   let step = $state(0);
@@ -82,19 +97,25 @@
   const finalPhase = $derived(cur.phases.length - 1);
   const show = (at: number) => (phase >= at ? 1 : 0);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 420 : 500);
+  const H = $derived(cur.scene === 'seed' ? (phone ? 520 : 500) : (phone ? 420 : 500));
   const alonePositions = $derived(phase >= 1 ? MOSS_DELAY_ALONE_POSITION_COUNT : 0);
   const neighborPositions = $derived(phase >= 2 ? MOSS_DELAY_CHANNELS : 0);
   const besidePositions = $derived(phase >= 3 ? MOSS_DELAY_BATCH_POSITION_COUNT : neighborPositions);
   const compareReady = $derived(phase >= 4);
   const questionReady = $derived(phase >= 5);
+  const seedInputReady = $derived(cur.scene === 'seed' && phase >= 1);
+  const digestReady = $derived(cur.scene === 'seed' && phase >= 2);
+  const seedResultReady = $derived(cur.scene === 'seed' && phase >= 3);
+  const seedBoundaryReady = $derived(cur.scene === 'seed' && phase >= 4);
+  const seedQuestionReady = $derived(cur.scene === 'seed' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-alone-positions={alonePositions} data-neighbor-positions={neighborPositions} data-beside-positions={besidePositions}
-      data-a-text-position={compareReady ? MOSS_DELAY_TEXT_POSITION : 'pending'} data-audio-position-start={compareReady ? MOSS_DELAY_FIRST_AUDIO_POSITION : 'pending'} data-audio-position-end={compareReady ? MOSS_DELAY_LAST_AUDIO_POSITION : 'pending'}>
+      data-a-text-position={compareReady ? MOSS_DELAY_TEXT_POSITION : 'pending'} data-audio-position-start={compareReady ? MOSS_DELAY_FIRST_AUDIO_POSITION : 'pending'} data-audio-position-end={compareReady ? MOSS_DELAY_LAST_AUDIO_POSITION : 'pending'}
+      data-seed-input={seedInputReady ? MOSS_DELAY_NAMESPACE_INPUT : 'pending'} data-seed-digest={digestReady ? MOSS_DELAY_DIGEST_HEX.join(' ') : 'pending'} data-sampling-seed={seedResultReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-seed-boundary={seedBoundaryReady ? 'missing-random-invalid-rejected' : 'pending'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -149,6 +170,49 @@
         <text x={W / 2} y={phone ? 390 : 452} text-anchor="middle" class="result" opacity={questionReady ? 1 : 0}>{t('Which request owns each draw?', '每次抽取属于哪个请求？')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'MOSS-TTS 32+1=33 · Local Ch. 29 Step 1: 12+1=13' : 'MOSS-TTS: 32 audio + text = 33 · Ch. 29 Step 1, Local: 12 + text = 13', phone ? 'MOSS-TTS 32+1=33 · Local 12+1=13（第29章第1步）' : 'MOSS-TTS：32 声音 + 文本 = 33 · 第 29 章第 1 步 Local：12 + 文本 = 13')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed all-active · B’s key comes next' : 'Constructed all-active state · B has its own key, introduced next', phone ? '构造全活跃状态 · 下一步介绍 B 的键' : '构造的全活跃状态 · B 使用自己的键，下一步介绍')}</text>
+      {:else if cur.scene === 'seed'}
+        {#if phone}
+          <text x="18" y="36" class="small">{t('public seed = request input', '公开 seed = 请求输入')}</text>
+          <text x="18" y="52" class="small">{t('sampling_seed = internal draw key', 'sampling_seed = 内部抽取键')}</text>
+        {:else}
+          <text x="30" y="56" class="small">{t('public seed = request input · sampling_seed = the request’s internal draw key', '公开 seed = 请求输入 · sampling_seed = 请求内部使用的抽取键')}</text>
+          <text x="30" y="78" class="small">{t('BLAKE2b hashes 8 bytes · little reads the least-significant byte first · & keeps the low 31 bits', 'BLAKE2b 散列 8 字节 · little 先读最低有效字节 · & 保留低 31 位')}</text>
+        {/if}
+
+        {#each [0, 1] as run}
+          {@const x = phone ? 18 : run === 0 ? 30 : 375}
+          {@const y = phone ? run === 0 ? 86 : 186 : 110}
+          {@const w = phone ? 264 : 315}
+          <g data-seed-run={run === 0 ? 'alone' : 'beside'}>
+            <rect {x} {y} width={w} height={phone ? 92 : 140} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 14} y={y + (phone ? 17 : 25)} class="small strong">{run === 0 ? t('RUN 1 · A ALONE', '运行 1 · 只有 A') : t('RUN 2 · B + A', '运行 2 · B 和 A')}</text>
+            {#if run === 1}
+              <rect x={x + 14} y={y + (phone ? 27 : 42)} width={w - 28} height={phone ? 20 : 30} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={x + 24} y={y + (phone ? 42 : 63)} class="code">B · {t('outside this hash', '不参与这次散列')}</text>
+            {/if}
+            <text x={x + 24} y={y + (phone ? run === 0 ? 43 : 68 : run === 0 ? 65 : 94)} class="code">A · public seed = {MOSS_DELAY_PUBLIC_SEED}</text>
+            <g opacity={seedResultReady ? 1 : 0.12} style="transition: opacity 300ms">
+              <rect x={x + 14} y={phone ? y + (run === 0 ? 52 : 72) : y + (run === 0 ? 82 : 104)} width={w - 28} height={phone ? 24 : 28} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={x + 24} y={y + (phone ? run === 0 ? 69 : 89 : run === 0 ? 101 : 123)} class="code">sampling_seed = {MOSS_DELAY_SAMPLING_SEED}</text>
+            </g>
+          </g>
+        {/each}
+
+        <g data-seed-input opacity={seedInputReady ? 1 : 0.14}>
+          <text x={W / 2} y={phone ? 298 : 292} text-anchor="middle" class="code">input = "moss-tts" + ":" + "{MOSS_DELAY_PUBLIC_SEED}" = "{MOSS_DELAY_NAMESPACE_INPUT}"</text>
+        </g>
+        <g data-seed-digest opacity={digestReady ? 1 : 0.14}>
+          <text x={W / 2} y={phone ? 320 : 318} text-anchor="middle" class="code">D = BLAKE2b(input, 8) = {MOSS_DELAY_DIGEST_HEX.join(' ')}</text>
+          <text x={W / 2} y={phone ? 342 : 344} text-anchor="middle" class="code">int.from_bytes(D, "little") = 0x{MOSS_DELAY_DIGEST_INTEGER_HEX}</text>
+        </g>
+        <g data-seed-result opacity={seedResultReady ? 1 : 0.14}>
+          <text x={W / 2} y={phone ? 364 : 370} text-anchor="middle" class="code">integer &amp; 0x7fffffff = 0x{MOSS_DELAY_SAMPLING_SEED_HEX}</text>
+          <text x={W / 2} y={phone ? 386 : 396} text-anchor="middle" class="result">sampling_seed = {MOSS_DELAY_SAMPLING_SEED}</text>
+        </g>
+        <text x={W / 2} y={phone ? 414 : 424} text-anchor="middle" class="small" opacity={seedBoundaryReady ? 1 : 0}>{t(phone ? 'missing → fresh random · invalid → ValueError' : 'missing seed → fresh os.urandom(4) · negative, non-integer or bool → ValueError', phone ? '缺少 → 新随机数 · 非法 → ValueError' : '缺少 seed → 新 os.urandom(4) · 负数、非整数或 bool → ValueError')}</text>
+        <text x={W / 2} y={phone ? 442 : 452} text-anchor="middle" class="result" opacity={seedQuestionReady ? 1 : 0}>{t('What else besides position keys A’s draw?', '除了位置，还有什么进入 A 的抽取键？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'seed=0 is valid · missing is different' : 'seed=0 is valid · missing seed is not seed=0', phone ? 'seed=0 合法 · 缺少 seed 不等于 0' : 'seed=0 合法 · 缺少 seed 不等于 seed=0')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'digest arithmetic from pinned source · no model run' : 'Digest recomputed from the pinned source algorithm · no model run', phone ? '按固定源码重算 digest · 未运行模型' : '按固定源码算法重算 digest · 未运行模型')}</text>
       {/if}
     </svg>
   </div>
