@@ -47,7 +47,7 @@ Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/mo
 
 ## Step 2 · Voice changes vectors and the cache key
 
-> **In one line:** Three placeholder IDs receive voice-specific vectors, and the selected voice also changes the prefix-cache key.
+> **In one line:** A new two-request fixture shows three placeholders receiving voice-specific vectors and different prefix-cache keys.
 
 ### On the stage
 

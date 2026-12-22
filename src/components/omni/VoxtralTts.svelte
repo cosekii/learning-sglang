@@ -271,7 +271,7 @@
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'voice = named style · cache = saved prefill' : 'voice = a named speaker style · cache key = the name used to find saved prefill work', phone ? 'voice = 指定声音风格 · cache 找到已存 prefill' : 'voice = 指定的声音风格 · 缓存键 = 用来找到已保存 prefill 工作的名字')}</text>
         <g data-voice-ids>
           <rect x={phone ? 18 : 30} y={phone ? 62 : 84} width={phone ? 264 : 660} height={phone ? 62 : 72} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 30 : 50} y={phone ? 84 : 108} class="small strong">{t(phone ? 'PUBLIC IDS · same for both' : 'PUBLIC CONSTRUCTED IDS · same for both requests', phone ? '公开 ID · 两请求相同' : '公开构造 ID · 两个请求相同')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 84 : 108} class="small strong">{t(phone ? 'NEW VOICE FIXTURE · 2 requests' : 'NEW VOICE FIXTURE · two requests share these public IDs', phone ? '新 voice fixture · 两请求同 ID' : '新的 voice fixture · 两个请求共用这些公开 ID')}</text>
           <text x={phone ? 30 : 50} y={phone ? 108 : 136} class="code">[{VOXTRAL_VOICE_IDS.join(',')}]</text>
           <text x={phone ? 30 : 50} y={phone ? 120 : 150} class="code">{VOXTRAL_VOICE_PLACEHOLDERS} positions have ID {VOXTRAL_AUDIO_TOKEN_ID}</text>
         </g>

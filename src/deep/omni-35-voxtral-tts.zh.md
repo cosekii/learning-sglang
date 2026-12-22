@@ -47,7 +47,7 @@ $$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
 
 ## 第 2 步 · voice 改变向量和缓存键
 
-> **一句话：** 三个占位 ID 接收所选 voice 的向量，voice 也改变 prefix cache 的键。
+> **一句话：** 新的两请求 fixture 展示三个占位符接收 voice 向量，以及不同的 prefix cache 键。
 
 ### 图上是什么
 
