@@ -255,7 +255,7 @@
   const cur = $derived(steps[step]);
   const bucketState = $derived(BUCKET_STATES[Math.min(Math.max(phase - 1, 0), BUCKET_STATES.length - 1)]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [560, 500, 510, 620, 330, 640, 720, 640][step] : [440, 470, 460, 500, 660, 490, 650, 500][step]);
+  const H = $derived(phone ? [560, 500, 306, 620, 330, 640, 720, 640][step] : [440, 470, 460, 500, 660, 490, 650, 500][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -308,30 +308,29 @@
         {/if}
       {:else if phone && step === 2}
         <g data-mech="broadcast-source" data-id="rank-0" data-state="full" data-values={UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}>
-          <rect x="25" y="80" width="250" height="78" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="150" y="104" text-anchor="middle" class="small strong">{t('TRAINING RANK 0', '训练端 RANK 0')}</text>
-          <text x="150" y="130" text-anchor="middle" class="result">X = {UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}</text>
-          <text x="150" y="150" text-anchor="middle" class="small">{phase === 0 ? t('full tensor ready', '完整张量已准备好') : phase === 1 ? t('broadcasting to both ranks', '正在广播给两个 rank') : t('full tensor sent', '完整张量已发出')}</text>
+          <rect x="25" y="50" width="250" height="48" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="63" text-anchor="middle" class="small strong">{t('TRAINING RANK 0', '训练端 RANK 0')}</text>
+          <text x="150" y="79" text-anchor="middle" class="result">X = {UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}</text>
+          <text x="150" y="93" text-anchor="middle" class="small">{phase === 0 ? t('full tensor ready', '完整张量已准备好') : phase === 1 ? t('broadcasting to both ranks', '正在广播给两个 rank') : t('full tensor sent', '完整张量已发出')}</text>
         </g>
         <g opacity={phase >= 1 ? 1 : 0}>
-          <line x1="150" y1="158" x2="150" y2="166" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
-          <path d="M275 119 H288 V299 H279" fill="none" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
+          <path d="M25 74 H15 V128 H21" fill="none" stroke="var(--gen)" stroke-width="2" marker-end="url(#update-arrow-orange)" />
+          <path d="M25 74 H15 V182 H21" fill="none" stroke="var(--gen)" stroke-width="2" marker-end="url(#update-arrow-orange)" />
         </g>
         {#each UPDATE_BROADCAST_SHARDS as shard, i}
           {@const rank = i + 1}
-          {@const y = 170 + i * 90}
+          {@const y = 104 + i * 54}
           <g data-mech="broadcast-receiver" data-id={`rank-${rank}`} data-rank={rank} data-state={phase === 0 ? 'empty' : phase === 1 ? 'full' : 'loaded'} data-values={phase === 0 ? 'empty' : phase === 1 ? UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR) : UPDATE_BROADCAST_TEXT(shard)}>
-            <rect x="25" {y} width="250" height="78" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y={y + 24} text-anchor="middle" class="small strong">{t(`INFERENCE RANK ${rank}`, `推理端 RANK ${rank}`)}</text>
-            <text x="150" y={y + 49} text-anchor="middle" class="small">{phase === 0 ? t('destination: empty', '接收区：空') : phase === 1 ? `destination: X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}` : `loaded shard: ${UPDATE_BROADCAST_TEXT(shard)}`}</text>
-            <text x="150" y={y + 69} text-anchor="middle" class="small">{phase === 0 ? t('waiting for broadcast', '等待广播') : phase === 1 ? t('full tensor received', '已收到完整张量') : t('full X received · own shard loaded', '已收完整 X · 已装入自己的分片')}</text>
+            <rect x="25" {y} width="250" height="48" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y={y + 13} text-anchor="middle" class="small strong">{t(`INFERENCE RANK ${rank}`, `推理端 RANK ${rank}`)}</text>
+            <text x="150" y={y + 29} text-anchor="middle" class="small">{phase === 0 ? t('destination: empty', '接收区：空') : phase === 1 ? `destination: X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}` : `loaded shard: ${UPDATE_BROADCAST_TEXT(shard)}`}</text>
+            <text x="150" y={y + 43} text-anchor="middle" class="small">{phase === 0 ? t('waiting for broadcast', '等待广播') : phase === 1 ? t('full tensor received', '已收到完整张量') : t('full X received · own shard loaded', '已收完整 X · 已装入自己的分片')}</text>
           </g>
         {/each}
         <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
-          {#each cur.formulas as line, i}
-            <text x="150" y={365 + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>
-          {/each}
-          <text x="150" y="473" text-anchor="middle" class="small"><tspan fill="var(--gen)">■</tspan> {t('sender', '发送方')}   <tspan fill="var(--accent)">■</tspan> {t('receive/load', '接收／装入')}</text>
+          <text x="150" y="226" text-anchor="middle" class="small">TP 1 → {UPDATE_GROUP_SIZE_TP_ONE} ranks · TP 2 → {UPDATE_GROUP_SIZE_TP_TWO} ranks</text>
+          <text x="150" y="246" text-anchor="middle" class="small strong">{t('empty → full X → own shard → loaded', '空 → 完整 X → 自己的分片 → 已装入')}</text>
+          <text x="150" y="266" text-anchor="middle" class="small"><tspan fill="var(--gen)">■</tspan> {t('sender', '发送方')}   <tspan fill="var(--accent)">■</tspan> {t('receive/load', '接收／装入')}</text>
         </g>
       {:else if phone}
         {#each cur.mobile as item, i}
