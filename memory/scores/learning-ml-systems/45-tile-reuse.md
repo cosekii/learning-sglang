@@ -1,5 +1,14 @@
 # 第 45 章评分卡
 
+## 2026-12-22 · lane k2 作者材料 · ML-263 Step 2 维度注释 containment
+
+**ML-263 保持开放，留待固定复审；Ch.45 保持 `ready:false`。本节只记录可重跑证据，不记录 reviewer-GO、作者分数或洞数结论。**
+
+- 英文桌面原 `Mt: A and C rows · Nt: B and C columns` 越出自身面板并伸入下一面板 **42.6095 CSS px**，中文伸入 **27.8751 CSS px**。现将 Mt、Nt 定义分成两行，K 翻倍卡和图例下移但留在原面板内；公式、数值、相位、双语 deep 和其他步未改。
+- `.bot/out/ml263-before/report-s2.json` 在旧布局复现 **50 条**面板 containment 失败；`.bot/out/ml263-audit/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`**。新增探针逐相检查注释不越出所属面板且不进入下一面板，最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。
+- 最终 build **150 页**；transcript **4 steps、0 flags**，双跑同 SHA-256 `638e189d460af5ff0b22e3d3fd345cb4f3c4ff5afd605c93bc4875fbeb7e9c10`；Step 2 readability **0**；英文章节与中文目标步三宽 mobile 均 **no layout breaks**；deep-check **ok（4 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- 代表图 `.bot/out/ml263-audit/s2-en-1440-direct-final.png` 与 `s2-zh-1440-direct-final.png`。当前模型不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM 和面板几何探针。真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行。
+
 ## 协调固定复审 · 2026-12-20 23:10 · ML-249 关闭
 
 - 固定作者 **`30b1fcfb78169000c82e525be57f9792c5dbdd59`**；只审 **Ch.45 Step 4 的三条规则回顾与 Step 3→4 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，**ML-249 关闭**。不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`，ML-263 独立开放。

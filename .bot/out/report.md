@@ -1,3 +1,19 @@
+## lane k2 · 2026-12-22 · ML-263：Ch.45 Step 2 维度注释留在所属面板
+
+- **起点与范围**：起点 HEAD＝`61ec7b9750`，工作树干净。本轮处理一个可定位的开放 P2 **ML-263**，只改 Ch.45 Step 2 的桌面布局、定向审计、生成 transcript、评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`。ML-261 的教程修复由 **`9c8c080cd9`／`59e45814e2`** 覆盖；上一轮 `61ec7b9750` 是 score-only 记录提交，本轮不改写该历史、不做 score-only revert，也不把任何 score-only 改动算作本轮成果。本提交必须并实际包含 `src/components/`、`scripts/`、`transcript/`、评分卡和报告改动。
+- **布局修复**：英文 `Mt: A and C rows · Nt: B and C columns` 和中文对应行拆成 Mt、Nt 两条独立文本。K 翻倍卡从 y=292 移至 312，图例从 y=416 移至 432，均留在左侧 `STEP 1 TILE` 面板内；右侧推导面板和其他数值、公式、相位、双语 deep 不变。
+- **前后几何**：`.bot/out/ml263-before/report-s2.json` 复现 **50 条** containment 失败；英文注释伸入下一面板 **42.6095 CSS px**，中文 **27.8751 CSS px**。`.bot/out/ml263-audit/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，逐相确认注释不越出所属面板且不进入下一面板。最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。
+- **硬门**：最终 `ready:false` 树上 build **150 页**；transcript **4 steps、0 flags**，双跑同 SHA-256 `638e189d460af5ff0b22e3d3fd345cb4f3c4ff5afd605c93bc4875fbeb7e9c10`；Step 2 readability **0**；英文章节与中文目标步三宽 mobile 均 **no layout breaks**；ML `deep-check 45` **ok（4 steps）**；`zh-check` **all clear**；`git diff --check` 通过。roster 检查临时置 `ready:true`，已恢复 `ready:false`，transcript 索引未保留临时行。
+- **提交**：组件、审计脚本、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Contain tile dimension notes`。ML-263 留待固定复审，本段不转成协调 verdict，也不引用未落盘的 reviewer 分数。
+- **证据边界与剩余**：代表图 `.bot/out/ml263-audit/s2-en-1440-direct-final.png` 与 `s2-zh-1440-direct-final.png`。当前模型不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM 和面板几何探针。真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行；最新回归仍只有 `(exit 127)` 基础设施失败。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:5123/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`；本轮检查使用本树既有 5123 dev server，未关闭其他启动者的服务。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-263，Ch.45 Step 2 的 Mt／Nt 注释分两行并留在所属面板。
+旧布局 50 条 containment 失败，修复后 13 entries、68 舞台状态、8 抽屉状态全过；ML-261 教程成果归 `9c8c080cd9`／`59e45814e2`，本轮不含 score-only 改动。
+build 150 页，transcript 双跑同 SHA；readability、mobile、zh-check、deep-check 全过。
+截图 `.bot/out/ml263-audit/s2-en-1440-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
+本地页 `http://localhost:5123/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`（既有 server 保留）。
+
 ## lane k2 · 2026-12-22 · ML-261：Ch.38 Step 5 的失败事件、指标顺序与同相标题
 
 - **起点与范围**：起点 HEAD＝`9f9df3a1d5`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-261**，只改 Ch.38 Step 5 与 Step 4→5→6 接缝、对应双语 deep／prose、生成 transcript、定向审计、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-261 留待固定复审。

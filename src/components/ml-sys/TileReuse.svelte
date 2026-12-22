@@ -301,7 +301,7 @@
         <text x="20" y="56" class="label">{t('I = FLOPs ÷ input bytes · one FLOP = one multiply or one add', 'I = FLOPs ÷ 输入字节 · 一次乘法或一次加法各算 1 FLOP')}</text>
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="20" y="82" class="action">{actionText}</text>
 
-        <rect x="20" y="106" width="250" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <rect data-tile-panel x="20" y="106" width="250" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="36" y="132" class="boxtitle">{t('STEP 1 TILE · A × B = C', '第 1 步 tile · A × B = C')}</text>
         {#each INTENSITY_SHAPES as shape, shapeIndex}
           {@const shapeX = 44 + shapeIndex * 78}
@@ -316,27 +316,28 @@
         {/each}
         <text x="101" y="192" class="mono" text-anchor="middle">×</text>
         <text x="179" y="192" class="mono" text-anchor="middle">=</text>
-        <text x="36" y="218" class="small">{t('Mt: A and C rows · Nt: B and C columns', 'Mt：A 和 C 的行数 · Nt：B 和 C 的列数')}</text>
-        <text x="36" y="238" class="small">{t('K = A columns = B rows', 'K = A 的列数 = B 的行数')}</text>
-        <text x="36" y="258" class="small">{t('= products per C output', '= 每个 C 输出的乘积数')}</text>
-        <text x="36" y="278" class="mono">Mt=Nt=K={TILE_REUSE_INNER} · b={TILE_REUSE_BYTES_PER_VALUE} {t('bytes/value', 'bytes/值')}</text>
+        <text data-dimension-role="Mt" x="36" y="218" class="small">{t('Mt: A and C rows', 'Mt：A 和 C 的行数')}</text>
+        <text data-dimension-role="Nt" x="36" y="238" class="small">{t('Nt: B and C columns', 'Nt：B 和 C 的列数')}</text>
+        <text x="36" y="258" class="small">{t('K = A columns = B rows', 'K = A 的列数 = B 的行数')}</text>
+        <text x="36" y="278" class="small">{t('= products per C output', '= 每个 C 输出的乘积数')}</text>
+        <text x="36" y="298" class="mono">Mt=Nt=K={TILE_REUSE_INNER} · b={TILE_REUSE_BYTES_PER_VALUE} {t('bytes/value', 'bytes/值')}</text>
         {#if phase >= 4}
           <g data-mech="intensity-k-check" data-state="checked">
-            <rect x="36" y="292" width="218" height="112" rx="8" fill="var(--bg)" stroke={phase === FINAL_PHASE ? 'var(--line)' : 'var(--accent)'} stroke-width={phase === FINAL_PHASE ? 1 : 2} />
-            <text x="46" y="316" class="mono">K: {TILE_REUSE_INNER} → {DOUBLED_K} · {t('Mt,Nt,b fixed', 'Mt、Nt、b 不变')}</text>
-            <text x="46" y="340" class="mono">F: {TILE_REUSE_FLOPS} → {DOUBLED_FLOPS} FLOPs</text>
-            <text x="46" y="364" class="mono">D: {TILE_REUSE_INPUT_BYTES} → {DOUBLED_INPUT_BYTES} bytes</text>
-            <text x="46" y="388" class="mono">I = {TILE_REUSE_FLOPS}÷{TILE_REUSE_INPUT_BYTES} = {DOUBLED_FLOPS}÷{DOUBLED_INPUT_BYTES} = {TILE_REUSE_ARITHMETIC_INTENSITY}</text>
+            <rect x="36" y="312" width="218" height="112" rx="8" fill="var(--bg)" stroke={phase === FINAL_PHASE ? 'var(--line)' : 'var(--accent)'} stroke-width={phase === FINAL_PHASE ? 1 : 2} />
+            <text x="46" y="336" class="mono">K: {TILE_REUSE_INNER} → {DOUBLED_K} · {t('Mt,Nt,b fixed', 'Mt、Nt、b 不变')}</text>
+            <text x="46" y="360" class="mono">F: {TILE_REUSE_FLOPS} → {DOUBLED_FLOPS} FLOPs</text>
+            <text x="46" y="384" class="mono">D: {TILE_REUSE_INPUT_BYTES} → {DOUBLED_INPUT_BYTES} bytes</text>
+            <text x="46" y="408" class="mono">I = {TILE_REUSE_FLOPS}÷{TILE_REUSE_INPUT_BYTES} = {DOUBLED_FLOPS}÷{DOUBLED_INPUT_BYTES} = {TILE_REUSE_ARITHMETIC_INTENSITY}</text>
           </g>
         {/if}
         {#if phase >= 1}
           <g data-mech="current-calculation-legend">
-            <rect x="36" y="416" width="12" height="12" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-            <text x="56" y="427" class="legend">{t('current calculation', '当前计算')}</text>
+            <rect x="36" y="432" width="12" height="12" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+            <text x="56" y="443" class="legend">{t('current calculation', '当前计算')}</text>
           </g>
         {/if}
 
-        <rect x="290" y="106" width="410" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <rect data-derive-panel x="290" y="106" width="410" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="306" y="132" class="boxtitle">{t('DERIVE I = F ÷ D', '推导 I = F ÷ D')}</text>
         <rect x="306" y="146" width="378" height="78" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
         <g data-mech="intensity-work" data-state={phase >= 1 ? 'derived' : 'pending'}>

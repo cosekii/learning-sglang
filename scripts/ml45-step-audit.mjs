@@ -79,6 +79,18 @@ const stateExpression = `(() => {
   const recapEl = fig.querySelector('[data-mech="l2-recap"]');
   const nextEl = fig.querySelector('[data-mech="l2-next"]');
   const recapBeforeNext = !recapEl || !nextEl || recapEl.getBoundingClientRect().bottom <= nextEl.getBoundingClientRect().top + 1;
+  const dimensionNotes = [...svg.querySelectorAll('[data-dimension-role]')].filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { role: el.getAttribute('data-dimension-role'), text: el.textContent.trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  });
+  const panelRect = (selector) => {
+    const el = svg.querySelector(selector);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  };
+  const tilePanel = panelRect('[data-tile-panel]');
+  const derivePanel = panelRect('[data-derive-panel]');
   return {
     phase: +fig.dataset.animationPhase,
     finalPhase: +fig.dataset.animationFinalPhase,
@@ -88,7 +100,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, mechanism,
+    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, mechanism, dimensionNotes, tilePanel, derivePanel,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -231,9 +243,18 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing shared-K role ${required}`);
           }
           const dimensionRoles = lang === 'zh'
-            ? width < 600 ? ['Mt=C 行数', 'Nt=C 列数'] : ['Mt：A 和 C 的行数 · Nt：B 和 C 的列数']
-            : width < 600 ? ['Mt=C rows', 'Nt=C columns'] : ['Mt: A and C rows · Nt: B and C columns'];
+            ? width < 600 ? ['Mt=C 行数', 'Nt=C 列数'] : ['Mt：A 和 C 的行数', 'Nt：B 和 C 的列数']
+            : width < 600 ? ['Mt=C rows', 'Nt=C columns'] : ['Mt: A and C rows', 'Nt: B and C columns'];
           for (const required of dimensionRoles) if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing Mt/Nt definition ${required}`);
+          if (width >= 600) {
+            if (!state.tilePanel || !state.derivePanel || !state.dimensionNotes.length) fail(scope, `phase ${phase} missing dimension-containment geometry`);
+            for (const note of state.dimensionNotes) {
+              if (state.tilePanel && (note.left < state.tilePanel.left - 1 || note.right > state.tilePanel.right + 1 || note.top < state.tilePanel.top - 1 || note.bottom > state.tilePanel.bottom + 1)) {
+                fail(scope, `phase ${phase} ${note.role} note escapes tile panel ${JSON.stringify(note)}`);
+              }
+              if (state.derivePanel && note.right > state.derivePanel.left + 1) fail(scope, `phase ${phase} ${note.role} note crosses into derive panel by ${note.right - state.derivePanel.left}`);
+            }
+          }
           const bytesPerValue = width < 600 ? 'b=2 bytes' : lang === 'zh' ? 'b=2 bytes/值' : 'b=2 bytes/value';
           if (!state.visibleText.includes(bytesPerValue)) fail(scope, `phase ${phase} missing byte unit ${bytesPerValue}`);
           if (count('intensity-k-check') !== (phase >= 4 ? 1 : 0)) fail(scope, `phase ${phase} K-doubling check count=${count('intensity-k-check')}`);
