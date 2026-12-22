@@ -313,9 +313,9 @@ Sources: `sglang_omni/models/voxtral_tts/vocoder.py:38-110,237-323`; `sglang_omn
 ### On the stage
 
 - This is a new one-second constructed byte example, separate from the fake-codec fixture. The two panels are alternative responses, not two outputs produced one after another.
-- Route A streams raw PCM16. One second has 24,000 mono samples, each occupying two bytes, so the chunks total `24000×2=48000` bytes. The stream uses `audio/pcm` and reports `X-Sample-Rate:24000`, `X-Channels:1` and `X-Bit-Depth:16`.
-- Route B returns one complete WAV file. The same PCM16 payload sits behind a 44-byte RIFF/WAVE header, giving `48000+44=48044` bytes. The header comprises 12 RIFF bytes, 24 format-chunk bytes and eight data-chunk bytes.
-- The closing record returns to the opening batch: `5×37=185` codes represent 400 ms of sound. The caller receives each new sample once. Neither the code count nor the byte count measures first-audio latency.
+- Route A streams raw PCM16. One second has 24,000 mono samples, each occupying two bytes, so the chunks total `24000×2=48000` bytes. That chunk-total statement remains visible on phones. The stream uses `audio/pcm` and reports `X-Sample-Rate:24000`, `X-Channels:1` and `X-Bit-Depth:16`.
+- Route B uses this implementation's WAV writer to return one complete file. A **header** is the file details stored before the PCM16 samples. This writer's 44-byte header comprises 12 RIFF bytes, 24 format-chunk bytes and eight data-chunk bytes, giving `48000+44=48044` bytes. The derivation remains visible on phones; the caption does not generalize 44 bytes to every WAV writer.
+- The closing record returns to the taught judgment rules: voice feeds `5×37=185` codes representing 400 ms, transport threshold 5 differs from decode readiness 5/25, reread context emits each new sample once, and represented time is not latency. The caller can check raw PCM bytes or this writer's WAV +44 bytes.
 
 ### Formula
 

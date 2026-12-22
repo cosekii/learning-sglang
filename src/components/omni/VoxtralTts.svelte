@@ -145,8 +145,8 @@
     phases: ['fixture', 'hold', 'first', 'second', 'eos', 'final', 'question'],
   }, {
     scene: 'response',
-    caption: `One second is ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} PCM bytes. WAV adds a ${VOXTRAL_WAV_HEADER_BYTES}-byte header.`,
-    captionZh: `一秒有 ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} 字节 PCM。WAV 再加 ${VOXTRAL_WAV_HEADER_BYTES} 字节头。`,
+    caption: `One second is ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} PCM bytes. This WAV writer adds a ${VOXTRAL_WAV_HEADER_BYTES}-byte header.`,
+    captionZh: `一秒有 ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} 字节 PCM。这个实现的 WAV 再加 ${VOXTRAL_WAV_HEADER_BYTES} 字节头。`,
     title: 'PCM16 BYTES OR A WAV CONTAINER',
     titleZh: 'PCM16 字节或 WAV 容器',
     phoneTitle: '48,000 B PCM · +44 B WAV',
@@ -453,25 +453,25 @@
           <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 320} height={phone ? 140 : 238} rx="8" fill={pcmBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={pcmBytesVisible ? 'var(--gen)' : 'var(--line)'} />
           <text x={phone ? 30 : 50} y={phone ? 88 : 118} class="small strong">A · STREAM raw PCM16</text>
           <text x={phone ? 30 : 50} y={phone ? 116 : 154} class="result">24,000 samples × 2 B = {pcmBytesVisible ? '48,000 B' : '…'}</text>
-          <text x={phone ? 30 : 50} y={phone ? 142 : 188} class="code">audio/pcm · 24,000 Hz · 1 ch · 16 bit</text>
+          <text x={phone ? 30 : 50} y={phone ? 142 : 188} class="code">audio/pcm · chunks total 48,000 B</text>
           <text x={phone ? 30 : 50} y={phone ? 166 : 218} class="code">{responseHeadersVisible ? 'X-Sample-Rate: 24000' : 'stream headers: waiting'}</text>
           <text x={phone ? 30 : 50} y={phone ? 190 : 248} class="code">{responseHeadersVisible ? 'X-Channels: 1 · X-Bit-Depth: 16' : ''}</text>
-          {#if !phone}<text x="50" y="292" class="code">chunks keep the same 48,000 B total</text>{/if}
         </g>
         <g data-wav-response>
           <rect x={phone ? 18 : 370} y={phone ? 216 : 90} width={phone ? 264 : 320} height={phone ? 140 : 238} rx="8" fill={wavBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={wavBytesVisible ? 'var(--gen)' : 'var(--line)'} />
-          <text x={phone ? 30 : 390} y={phone ? 240 : 118} class="small strong">B · NON-STREAM WAV</text>
+          <text x={phone ? 30 : 390} y={phone ? 240 : 118} class="small strong">B · THIS WAV WRITER · NON-STREAM</text>
           <text x={phone ? 30 : 390} y={phone ? 268 : 154} class="result">48,000 B + 44 B = {wavBytesVisible ? '48,044 B' : '…'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 294 : 188} class="code">RIFF/WAVE header + PCM16 data</text>
-          <text x={phone ? 30 : 390} y={phone ? 318 : 222} class="code">one complete file · audio/wav</text>
-          {#if !phone}<text x="390" y="270" class="code">44 B = RIFF 12 + fmt 24 + data 8</text>{/if}
+          <text x={phone ? 30 : 390} y={phone ? 294 : 188} class="code">header = file details before PCM16 samples</text>
+          <text x={phone ? 30 : 390} y={phone ? 318 : 222} class="code">RIFF 12 + fmt 24 + data 8 = 44 B</text>
+          <text x={phone ? 30 : 390} y={phone ? 342 : 248} class="code">one complete file · audio/wav</text>
         </g>
         <g data-response-recap opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 368 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 390 : 392} text-anchor="middle" class="result">5 × 37 = 185 codes → 400 ms of sound</text>
-          <text x={W / 2} y={phone ? 410 : 418} text-anchor="middle" class="code">{t(phone ? 'each new sample once · time ≠ latency' : 'caller receives each new sample once · represented time ≠ latency', phone ? '每个新采样一次 · 时长≠延迟' : '调用方每个新采样只收一次 · 代表时长≠延迟')}</text>
+          <rect x={phone ? 18 : 30} y={phone ? 360 : 364} width={phone ? 264 : 660} height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 381 : 384} text-anchor="middle" class="result">voice → 5 × 37 = 185 codes · 400 ms</text>
+          <text x={W / 2} y={phone ? 401 : 406} text-anchor="middle" class="code">{t(phone ? 'transport 5 ≠ decode 5/25 · reread → new once' : 'transport 5 ≠ decode 5 / 25 · reread context, emit each new sample once', phone ? '传输 5 ≠ decode 5/25 · 重读旧帧，新采样一次' : '传输 5 ≠ decode 5/25 · 重读上下文，每个新采样一次')}</text>
+          <text x={W / 2} y={phone ? 421 : 428} text-anchor="middle" class="code">{t(phone ? 'time ≠ latency · PCM bytes / this WAV +44 B' : 'represented time ≠ latency · caller checks PCM bytes or this WAV +44 B', phone ? '时长≠延迟 · PCM / 这个 WAV +44 B' : '代表时长≠延迟 · 调用方核对 PCM 或这个 WAV +44 B')}</text>
         </g>
-        <text x={W / 2} y={phone ? 446 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('CHAPTER CLOSES · codes → windows → new PCM bytes', '本章收尾 · 码 → 窗口 → 新 PCM 字节')}</text>
+        <text x={W / 2} y={phone ? 446 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('CHAPTER CLOSES', '本章收尾')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
