@@ -203,3 +203,45 @@ The real talker processes its inbox serially and can start synthesizing a segmen
 Step 6 follows these four internal chunks across the public SSE boundary. Internal IDs and timing metadata disappear; each audio delta becomes an independent WAV.
 
 Sources: `sglang_omni/models/ming_omni/components/streaming_talker.py:188-242,247-407`; `tests/unit_test/ming_omni/test_streaming_talker.py:23-46,101-138`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 6 · Each audio delta is a complete WAV
+
+> **In one line:** Every SSE audio delta carries an independent 44,100 Hz WAV, so the caller joins decoded PCM samples.
+
+### On the stage
+
+- **SSE** delivers server-sent events. A **WAV** contains a 44-byte header followed by PCM16 samples in this response path. The four internal chunks still carry `segment_id` and `talker_first_audio_ms`.
+- At the public boundary, `choices[0].delta.audio.id` is `audio-R` for request R, and `choices[0].delta.audio.data` contains base64 for one complete WAV. Internal segment IDs and timing metadata are not public SSE fields.
+- Current source propagates 44,100 Hz into every WAV header. The fixture's 512 samples become `512×2=1024` PCM16 bytes; adding the 44-byte header gives 1,068 bytes per container. This is derived encoding arithmetic, not a measured base64 length.
+- The caller decodes every WAV and concatenates `PCM0+PCM1+PCM2+PCM3`. Concatenating complete WAV byte strings would insert more headers into the sound stream.
+
+### Formula
+
+$$B_{\text{WAV}}=N_{\text{samples}}\times2+44=512\times2+44=1068\ \text{bytes}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $N_{\text{samples}}$ | Samples in one fixture chunk | 512 | Public FakeTalker |
+| $2$ | Bytes per mono PCM16 sample | 2 | WAV encoder |
+| $44$ | RIFF/WAVE header bytes | 44 | `encode_wav` |
+| $B_{\text{WAV}}$ | Encoded bytes per fixture chunk | 1,068 | Derived container arithmetic |
+| `delta.audio.data` | Base64 for one complete WAV | One per audio chunk | Chat SSE serializer |
+
+### The numbers on the stage
+
+| Chunk | PCM16 calculation | Header | Complete container |
+|---|---:|---:|---:|
+| WAV 0 | $512\times2=1024$ B | 44 B | 1,068 B |
+| WAV 1 | $512\times2=1024$ B | 44 B | 1,068 B |
+| WAV 2 | $512\times2=1024$ B | 44 B | 1,068 B |
+| WAV 3 | $512\times2=1024$ B | 44 B | 1,068 B |
+
+### Source background · not drawn
+
+The SSE stream ends with an empty-delta `finish_reason` event and `[DONE]` after all expected terminal branches finish. Text and audio branches have no cross-branch ordering guarantee. Non-streaming chat uses `message.audio.data` instead of `delta.audio.data`. Current source writes 44,100 Hz, making the cookbook's 24 kHz-header warning stale at this pin. The 24,000 fallback still applies only when rate metadata is absent.
+
+### Next
+
+Step 7 returns to the historical measurements at c=4. The first-audio advantage disappears, while the throughput difference remains.
+
+Sources: `sglang_omni/client/client.py:391-470,739-770,975-1078`; `sglang_omni/client/audio.py:240-280,416-424,498-500,659-673`; `sglang_omni/serve/openai_api.py:1297-1442`; `docs/cookbook/ming_omni.md:362-432,538-545`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

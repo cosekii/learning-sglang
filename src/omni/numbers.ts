@@ -2564,3 +2564,13 @@ if (MING_FAKE_BYTES_PER_CHUNK !== 2048 || MING_FAKE_AUDIO_CHUNK_COUNT !== 4
   || MING_FAKE_SEGMENT_IDS.length !== MING_FAKE_AUDIO_CHUNK_COUNT) {
   throw new Error('Two FakeTalker segments must produce four 2048-byte chunks with IDs 0,0,1,1');
 }
+
+// Step 6: WAV encoding turns each fixture waveform into an independent PCM16 container.
+export const MING_PCM_BYTES_PER_SAMPLE = 2;
+export const MING_WAV_HEADER_BYTES = 44;
+export const MING_FAKE_PCM_BYTES_PER_CHUNK = MING_FAKE_SAMPLES_PER_CHUNK * MING_PCM_BYTES_PER_SAMPLE;
+export const MING_FAKE_WAV_BYTES_PER_CHUNK = MING_FAKE_PCM_BYTES_PER_CHUNK + MING_WAV_HEADER_BYTES;
+if (MING_FAKE_PCM_BYTES_PER_CHUNK !== 1024 || MING_FAKE_WAV_BYTES_PER_CHUNK !== 1068
+  || MING_PCM_BYTES_PER_SAMPLE * 8 !== 16) {
+  throw new Error('Each 512-sample fixture chunk must encode as 1024 PCM16 bytes plus a 44-byte WAV header');
+}

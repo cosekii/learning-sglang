@@ -203,3 +203,45 @@ $$N=2\times2=4,\qquad B=512\times4=2048\ \text{字节}$$
 第 6 步跟随这四个内部 chunk 穿过公开 SSE 边界。内部 ID 和计时元数据消失，每个音频 delta 变成独立 WAV。
 
 出处：`sglang_omni/models/ming_omni/components/streaming_talker.py:188-242,247-407`；`tests/unit_test/ming_omni/test_streaming_talker.py:23-46,101-138`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 6 步 · 每个音频 delta 都是完整 WAV
+
+> **一句话：** 每个 SSE 音频 delta 都携带独立的 44,100 Hz WAV，因此调用方拼接解码后的 PCM 采样。
+
+### 图上是什么
+
+- **SSE** 传递服务器发送的事件。这条响应路径里的 **WAV** 由 44 字节头和 PCM16 采样组成。四个内部 chunk 仍带有 `segment_id` 和 `talker_first_audio_ms`。
+- 在公开边界，`choices[0].delta.audio.id` 是请求 R 的 `audio-R`，`choices[0].delta.audio.data` 是一个完整 WAV 的 base64。内部分段 ID 和计时元数据不是公开 SSE 字段。
+- 当前源码把 44,100 Hz 写入每个 WAV 头。fixture 的 512 个采样变成 `512×2=1024` 字节 PCM16，再加 44 字节头，每个容器共 1,068 字节。这是推导的编码算术，不是实测 base64 长度。
+- 调用方逐个解码 WAV，再拼接 `PCM0+PCM1+PCM2+PCM3`。直接拼接完整 WAV 字节串会把额外的头插进声音流。
+
+### 公式
+
+$$B_{\text{WAV}}=N_{\text{samples}}\times2+44=512\times2+44=1068\ \text{字节}$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $N_{\text{samples}}$ | 一个 fixture chunk 的采样数 | 512 | 公开 FakeTalker |
+| $2$ | 单声道 PCM16 每采样字节数 | 2 | WAV 编码器 |
+| $44$ | RIFF/WAVE 头字节数 | 44 | `encode_wav` |
+| $B_{\text{WAV}}$ | 每个 fixture chunk 的编码字节 | 1,068 | 推导的容器算术 |
+| `delta.audio.data` | 一个完整 WAV 的 base64 | 每个音频 chunk 一份 | chat SSE 序列化 |
+
+### 代入图上的数
+
+| Chunk | PCM16 算式 | 头部 | 完整容器 |
+|---|---:|---:|---:|
+| WAV 0 | $512\times2=1024$ B | 44 B | 1,068 B |
+| WAV 1 | $512\times2=1024$ B | 44 B | 1,068 B |
+| WAV 2 | $512\times2=1024$ B | 44 B | 1,068 B |
+| WAV 3 | $512\times2=1024$ B | 44 B | 1,068 B |
+
+### 源码背景 · 未画出
+
+所有预期末端分支完成后，SSE 以空 delta 的 `finish_reason` 事件和 `[DONE]` 结束。文本和音频分支之间没有顺序保证。非流式 chat 使用 `message.audio.data`，不是 `delta.audio.data`。当前源码写入 44,100 Hz，因此 cookbook 的 24 kHz 头警告在此版本已过时；24,000 回退只用于缺少采样率元数据的情况。
+
+### 接下来
+
+第 7 步回到 c=4 的历史测量。首音优势消失，但吞吐差异仍在。
+
+出处：`sglang_omni/client/client.py:391-470,739-770,975-1078`；`sglang_omni/client/audio.py:240-280,416-424,498-500,659-673`；`sglang_omni/serve/openai_api.py:1297-1442`；`docs/cookbook/ming_omni.md:362-432,538-545`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

@@ -25,6 +25,8 @@ Step 4 starts a new public segmenter fixture with `min=2`, `max=20`, `first_min=
 
 Step 5 starts a public FakeTalker fixture with the same two segment IDs. Each segment yields two non-empty synthetic waveforms containing 512 float32 samples at 44,100 Hz. The four internal chunks therefore have segment IDs `[0,0,1,1]` and raw fixture values of `512×4=2048` bytes each. Only after those chunks does the final result report `audio_chunk_count=4` and `segment_count=2`, without a waveform. These fixture sizes do not define production chunk duration or cadence (`sglang_omni/models/ming_omni/components/streaming_talker.py:188-242,247-407`; `tests/unit_test/ming_omni/test_streaming_talker.py:23-46,101-138`).
 
+Step 6 follows the four fixture chunks into chat SSE. `choices[0].delta.audio.data` carries one independently encoded WAV per chunk; internal `segment_id` and timing metadata do not enter the public event. Current source forwards the 44,100 Hz rate into each WAV header, so the cookbook's 24 kHz-header warning is stale at this pin. Encoding a 512-sample fixture chunk as mono PCM16 gives `512×2+44=1068` bytes, a derived container size rather than a measured base64 length. The caller decodes every WAV and concatenates PCM frames, not complete WAV byte strings (`sglang_omni/client/client.py:391-470,739-770,975-1078`; `sglang_omni/client/audio.py:240-280,416-424,498-500,659-673`; `sglang_omni/serve/openai_api.py:1297-1442`; `docs/cookbook/ming_omni.md:362-432,538-545`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -43,6 +45,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 4 步另起公开 segmenter fixture，配置为 `min=2`、`max=20`、`first_min=2`、`first_wait=10000 ms`。两个空白分隔单词加末尾标点，让 `Hello world.` 成为分段 0。` Tail piece` 有两个单词但没有末尾标点，而且首段超时规则不再适用。只有 `stream_done`、没有 `payload_arrived` 时不能放出尾部。payload 到达后才产生最终分段 1 和 `segment_count=2`。生产默认值 `8/40/4/450 ms` 单独标明，不冒充 fixture 输入（`sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`；`sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`；`tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`）。
 
 第 5 步另起公开 FakeTalker fixture，沿用两个分段 ID。每段产生两个非空构造波形，各含 512 个 44,100 Hz 的 float32 采样。四个内部 chunk 的分段 ID 为 `[0,0,1,1]`，每个原始 fixture 值为 `512×4=2048` 字节。这些 chunk 之后，最终结果才报告 `audio_chunk_count=4` 和 `segment_count=2`，不含波形。fixture 的大小不定义生产 chunk 的时长或节奏（`sglang_omni/models/ming_omni/components/streaming_talker.py:188-242,247-407`；`tests/unit_test/ming_omni/test_streaming_talker.py:23-46,101-138`）。
+
+第 6 步跟随四个 fixture chunk 进入 chat SSE。`choices[0].delta.audio.data` 为每个 chunk 携带独立编码的 WAV；内部 `segment_id` 和计时元数据不进入公开事件。当前源码把 44,100 Hz 写入每个 WAV 头，因此 cookbook 的 24 kHz 头警告在此固定版本已经过时。一个 512 采样 fixture chunk 编码成单声道 PCM16 后有 `512×2+44=1068` 字节，这是推导的容器大小，不是实测 base64 长度。调用方逐个解码 WAV 并拼接 PCM 帧，而不是拼接完整 WAV 字节串（`sglang_omni/client/client.py:391-470,739-770,975-1078`；`sglang_omni/client/audio.py:240-280,416-424,498-500,659-673`；`sglang_omni/serve/openai_api.py:1297-1442`；`docs/cookbook/ming_omni.md:362-432,538-545`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 

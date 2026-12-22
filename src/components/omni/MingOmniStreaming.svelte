@@ -36,9 +36,13 @@
     MING_FAKE_AUDIO_CHUNK_COUNT,
     MING_FAKE_SEGMENT_IDS,
     MING_SAMPLE_RATE,
+    MING_PCM_BYTES_PER_SAMPLE,
+    MING_WAV_HEADER_BYTES,
+    MING_FAKE_PCM_BYTES_PER_CHUNK,
+    MING_FAKE_WAV_BYTES_PER_CHUNK,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'controls' | 'tokens' | 'segments' | 'talker';
+  type Scene = 'opening' | 'controls' | 'tokens' | 'segments' | 'talker' | 'response';
   type Step = {
     scene: Scene;
     caption: string;
@@ -97,6 +101,15 @@
     phoneTitle: '2 SEGMENTS → 4 CHUNKS',
     phoneTitleZh: '2 段 → 4 个 chunk',
     phases: ['fixture', 'segment0a', 'segment0b', 'segment1a', 'segment1b', 'result', 'question'],
+  }, {
+    scene: 'response',
+    caption: `Each delta carries an independent ${MING_SAMPLE_RATE.toLocaleString('en-US')} Hz WAV. Decode each one, then concatenate PCM.`,
+    captionZh: `每个 delta 携带独立的 ${MING_SAMPLE_RATE.toLocaleString('en-US')} Hz WAV。逐块解码，再拼接 PCM。`,
+    title: 'EACH AUDIO DELTA IS A COMPLETE WAV',
+    titleZh: '每个音频 delta 都是完整 WAV',
+    phoneTitle: '4 DELTAS → 4 WAVS → PCM',
+    phoneTitleZh: '4 个 delta → 4 个 WAV → PCM',
+    phases: ['internal', 'first-wav', 'remaining-wavs', 'metadata', 'decode', 'join', 'question'],
   }];
 
   let step = $state(0);
@@ -170,6 +183,11 @@
   const talkerChunkIds = $derived(MING_FAKE_SEGMENT_IDS.slice(0, talkerChunkCount).join(','));
   const talkerResult = $derived(cur.scene === 'talker' && phase >= 5);
   const talkerQuestion = $derived(cur.scene === 'talker' && phase >= 6);
+  const responseWavCount = $derived(cur.scene !== 'response' ? 0 : phase === 0 ? 0 : phase === 1 ? 1 : MING_FAKE_AUDIO_CHUNK_COUNT);
+  const responseMetadataRemoved = $derived(cur.scene === 'response' && phase >= 3);
+  const responseDecoded = $derived(cur.scene === 'response' && phase >= 4);
+  const responsePcmJoined = $derived(cur.scene === 'response' && phase >= 5);
+  const responseQuestion = $derived(cur.scene === 'response' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -181,7 +199,8 @@
       data-control-sse={controlSse} data-control-outcomes={controlOutcomes}
       data-token-fork-count={tokenForkCount} data-token-decode-ids={tokenDecodeIds} data-token-full-text={tokenFullText}
       data-segment-count={segmentCount} data-segment-buffer={segmentBuffer} data-segment-stream-done={segmentStreamDone} data-segment-payload={segmentPayload}
-      data-talker-chunk-count={talkerChunkCount} data-talker-chunk-ids={talkerChunkIds} data-talker-result={talkerResult}>
+      data-talker-chunk-count={talkerChunkCount} data-talker-chunk-ids={talkerChunkIds} data-talker-result={talkerResult}
+      data-response-wav-count={responseWavCount} data-response-metadata-removed={responseMetadataRemoved} data-response-pcm-joined={responsePcmJoined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -345,6 +364,38 @@
       </g>
       <text x={W / 2} y={phone ? 474 : 458} text-anchor="middle" class="result" opacity={talkerQuestion ? 1 : 0}>{t('Which internal fields survive into public SSE?', '哪些内部字段会进入公开 SSE 事件？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'fake 512 samples ≠ production chunk size' : 'FakeTalker: 512 samples are test data, not a production chunk size or cadence', phone ? 'fake 512 采样 ≠ 生产 chunk 大小' : 'FakeTalker：512 采样是测试数据，不是生产 chunk 大小或节奏')}</text>
+      {/if}
+
+      {#if cur.scene === 'response'}
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'CHAT SSE · WAV = header + PCM16' : 'PUBLIC CHAT SSE · WAV = 44-byte header + PCM16 samples', phone ? 'chat SSE · WAV = 头 + PCM16' : '公开 chat SSE · WAV = 44 字节头 + PCM16 采样')}</text>
+      <g data-response-internal>
+        <rect x={phone ? 18 : 30} y={phone ? 54 : 76} width={phone ? 264 : 660} height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 42} y={phone ? 77 : 99} class="code">{phone ? '4 chunks · segment_id + talker_first_audio_ms' : '4 internal chunks · segment_id + talker_first_audio_ms'}</text>
+        <text x={phone ? 28 : 42} y={phone ? 98 : 121} class="code">{phone ? `${MING_SAMPLE_RATE.toLocaleString('en-US')} Hz · float32` : `sample_rate=${MING_SAMPLE_RATE.toLocaleString('en-US')} · waveform=float32`}</text>
+      </g>
+      {#each MING_FAKE_SEGMENT_IDS as segmentId, i}
+        <g data-response-wav={i} opacity={responseWavCount > i ? 1 : 0.13} style="transition: opacity 300ms">
+          <rect x={phone ? 18 + (i % 2) * 136 : 30 + i * 170} y={phone ? 126 + Math.floor(i / 2) * 82 : 160} width={phone ? 128 : 150} height={phone ? 70 : 116} rx="8" fill={responseWavCount > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={responseWavCount > i ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 26 + (i % 2) * 136 : 40 + i * 170} y={phone ? 145 + Math.floor(i / 2) * 82 : 181} class="code">delta.audio.data</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 40 + i * 170} y={phone ? 164 + Math.floor(i / 2) * 82 : 202} class="code">base64(WAV {i})</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 40 + i * 170} y={phone ? 182 + Math.floor(i / 2) * 82 : 223} class="code">{MING_SAMPLE_RATE.toLocaleString('en-US')} Hz · id {segmentId}</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 40 + i * 170} y={phone ? 126 + Math.floor(i / 2) * 82 : 244} class="code" opacity={phone ? 0 : 1}>{MING_WAV_HEADER_BYTES}-byte header + PCM16</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 40 + i * 170} y={phone ? 126 + Math.floor(i / 2) * 82 : 265} class="result" opacity={phone ? 0 : 1}>{MING_FAKE_SAMPLES_PER_CHUNK}×{MING_PCM_BYTES_PER_SAMPLE}+{MING_WAV_HEADER_BYTES}={MING_FAKE_WAV_BYTES_PER_CHUNK.toLocaleString('en-US')} B</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 40 + i * 170} y={phone ? 190 + Math.floor(i / 2) * 82 : 160} class="code" opacity={phone ? 1 : 0}>{MING_FAKE_SAMPLES_PER_CHUNK}×{MING_PCM_BYTES_PER_SAMPLE}+{MING_WAV_HEADER_BYTES}={MING_FAKE_WAV_BYTES_PER_CHUNK.toLocaleString('en-US')} B</text>
+        </g>
+      {/each}
+      <g data-response-public-fields opacity={responseMetadataRemoved ? 1 : 0.15}>
+        <text x={phone ? 18 : 30} y={phone ? 303 : 302} class="result">audio.id="audio-R" + audio.data</text>
+        <text x={phone ? 18 : 30} y={phone ? 321 : 322} class="code">{t(phone ? 'segment_id + timing: omitted' : 'segment_id and timing: omitted at the SSE boundary', phone ? 'segment_id＋计时：省略' : 'segment_id 和计时信息：在 SSE 边界省略')}</text>
+      </g>
+      <g data-response-caller>
+        <rect x={phone ? 18 : 30} y={phone ? 336 : 344} width={phone ? 264 : 660} height={phone ? 82 : 76} rx="8" fill={responsePcmJoined ? 'var(--gen-soft)' : 'var(--bg)'} stroke={responsePcmJoined ? 'var(--gen)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 358 : 369} text-anchor="middle" class="code" opacity={responseDecoded ? 1 : 0.18}>{t(phone ? 'decode base64 → WAV → PCM16 samples' : 'decode base64 → read each WAV → take its PCM16 samples', phone ? '解码 base64 → WAV → PCM16 采样' : '解码 base64 → 读取每个 WAV → 取出 PCM16 采样')}</text>
+        <text x={W / 2} y={phone ? 383 : 395} text-anchor="middle" class="result" opacity={responsePcmJoined ? 1 : 0.18}>PCM0 + PCM1 + PCM2 + PCM3</text>
+        <text x={W / 2} y={phone ? 405 : 414} text-anchor="middle" class="code" opacity={responsePcmJoined ? 1 : 0.18}>{t(phone ? 'not whole-WAV concat · headers interrupt' : 'not whole-WAV concatenation · extra headers would interrupt sound', phone ? '不是整段 WAV 拼接 · 头部会打断声音' : '不是整段 WAV 拼接 · 额外的头会打断声音')}</text>
+      </g>
+      <text x={W / 2} y={phone ? 452 : 458} text-anchor="middle" class="result" opacity={responseQuestion ? 1 : 0}>{t('When does streaming lose its first-audio advantage?', '流式什么时候会失去首音优势？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'current source: 44,100 Hz · old 24 kHz note stale' : 'current source writes 44,100 Hz · the cookbook 24 kHz-header warning is stale at this pin', phone ? '当前源码：44,100 Hz · 旧 24 kHz 说明已过时' : '当前源码写入 44,100 Hz · cookbook 的 24 kHz 头警告在此版本已过时')}</text>
       {/if}
     </svg>
   </div>
