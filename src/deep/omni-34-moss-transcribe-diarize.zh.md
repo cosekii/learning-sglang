@@ -124,3 +124,48 @@ model runner 只在 prefill 把声音向量交给 LLM。结果 adapter 保留特
 第 4 步跟随同一份文字进入流式缓冲。prefill 抑制、首次发送、50 ms 间隔和末尾 UTF-8 完整性共同决定客户端何时收到 delta。
 
 出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:625-697`；`sglang_omni/models/moss_transcribe_diarize/engine_builder.py:55-59`；`tests/unit_test/moss_transcribe_diarize/test_transcription_adapter.py:18-103`；`docs/cookbook/moss_transcribe_diarize.md:28-34`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。
+
+## 第 4 步 · 等待缓冲区决定客户端 delta
+
+> **一句话：** 首段可发文字立即发出，后续文字要等 prefill 完成、发送间隔到期和末尾 UTF-8 完整。
+
+### 图上是什么
+
+- **pending** 是等待组成一次客户端 delta 的已解码文字。**UTF-8** 是用来组成字符的字节编码；末尾序列不完整时继续等待，不单独发出 replacement character。
+- 构造录音有 4,500 个位置，超过 prefill 块大小 4,096。第一张卡从「分块 prefill 抑制流式输出」变成「prefill 完成，缓冲区放行」；prefill 期间不声称发出 delta。
+- 公开间隔测试中，A 让 `pending=[]` 立即发出 `A`。B 让同一记录变成 `pending=[B]`，不发 delta。等待 20 ms 后，C 清空 pending，发出 `BC`。
+- 公开 UTF-8 测试中，字节 `80` 不发出内容。随后字节 `6f 6b` 产生 `�ok`：replacement character 已位于中间而不是末尾，缓冲区因此放行。蓝色表示等待，绿色表示已经发出的 delta。
+
+### 公式
+
+$$\Delta t=t_{now}-t_{last\_emit}$$
+
+$$\Delta t=20\text{ ms}\geq10\text{ ms}\quad\Rightarrow\quad \text{发出 pending 中的 }BC$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $\Delta t$ | 距上一次发送的时间 | 测试中为 20 ms | 公开 interval fixture |
+| $t_{now}$ | 当前 token 到达时间 | 等待 20 ms 后 | 公开 interval fixture |
+| $t_{last\_emit}$ | 上一次成功发送时间 | token A 的发送时间 | pending 流记录 |
+| $10$ | 测试发送间隔，单位为 ms | 10 ms | `interval_s=0.01` |
+| $50$ | 生产默认发送间隔，单位为 ms | 50 ms | factory 配置 |
+
+### 代入图上的数
+
+| 输入 | pending 记录 | 客户端结果 |
+|---|---|---|
+| token A | 前为空，后为空 | 立即发出 `A` |
+| token B | `B` 等待 | 不发 delta |
+| 等 20 ms 后到 token C | `B+C` 清空 | 发出 `BC` |
+| 字节 `80` | 末尾序列不完整 | 不发 delta |
+| 字节 `6f 6b` | 消耗等待字节 | 发出 `�ok` |
+
+### 源码背景 · 图外说明
+
+stream builder 把 token ID 存进 `_moss_stream_pending_ids`，把上次发送时间存进 `_moss_stream_last_emit_t`。缺请求、缺 payload、当前步没有 token，以及 decode 后为空的特殊 token 都不产生 delta。EOS 本身也不产生文字 delta。factory 设置 `allow_terminal_flush=False` 和 `emit_trailing_replacement_on_terminal=False`，但范围内的测试没有覆盖限频 pending 非空时到达 EOS 的情况。因此本章不声称终态会 flushing 或丢失；最终响应路径不在本步展开。
+
+### 接下来
+
+第 5 步给指令加入两个 hotword。它改变模型输入文字，不改变流式缓冲区，也不限制 decode 词表。
+
+出处：`docs/cookbook/moss_transcribe_diarize.md:83-95`；`sglang_omni/models/moss_transcribe_diarize/request_builders.py:702-734`；`tests/unit_test/moss_transcribe_diarize/test_stream_output_builder.py:68-155`；`tests/unit_test/moss_transcribe_diarize/test_pipeline.py:91`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。

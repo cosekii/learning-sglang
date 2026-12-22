@@ -2321,3 +2321,15 @@ if (MOSS_DIA_PREFILL_CHUNKS[0] + MOSS_DIA_PREFILL_CHUNKS[1] !== MOSS_DIA_AUDIO_E
   || MOSS_DIA_SEGMENTS.length !== 2 || MOSS_DIA_SEGMENTS[1].end !== MOSS_DIA_PARSER_FIXTURE_DURATION_S) {
   throw new Error('The 4500-position prompt needs chunks 4096 and 404 before two parser-faithful segments');
 }
+export const MOSS_DIA_STREAM_DEFAULT_INTERVAL_MS = 50;
+export const MOSS_DIA_STREAM_TEST_INTERVAL_MS = 10;
+export const MOSS_DIA_STREAM_TEST_WAIT_MS = 20;
+export const MOSS_DIA_STREAM_TEST_TOKENS = ['A', 'B', 'C'] as const;
+export const MOSS_DIA_STREAM_TEST_BATCH = `${MOSS_DIA_STREAM_TEST_TOKENS[1]}${MOSS_DIA_STREAM_TEST_TOKENS[2]}`;
+export const MOSS_DIA_STREAM_INCOMPLETE_HEX = '80';
+export const MOSS_DIA_STREAM_COMPLETION_HEX = '6f 6b';
+export const MOSS_DIA_STREAM_COMPLETION_TEXT = '�ok';
+if (MOSS_DIA_STREAM_TEST_WAIT_MS !== 2 * MOSS_DIA_STREAM_TEST_INTERVAL_MS
+  || MOSS_DIA_STREAM_TEST_BATCH !== 'BC' || MOSS_DIA_STREAM_COMPLETION_TEXT.length !== 3) {
+  throw new Error('The public stream fixtures must flush BC after 20 ms and replacement+ok after completion bytes');
+}

@@ -124,3 +124,48 @@ The model runner gives audio embeddings to the LLM only at prefill. The result a
 Step 4 follows the same text through the streaming buffer. Prefill suppression, the first emission, a 50 ms interval and trailing UTF-8 completeness decide when a client delta appears.
 
 Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:625-697`; `sglang_omni/models/moss_transcribe_diarize/engine_builder.py:55-59`; `tests/unit_test/moss_transcribe_diarize/test_transcription_adapter.py:18-103`; `docs/cookbook/moss_transcribe_diarize.md:28-34`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
+
+## Step 4 · The pending buffer gates client deltas
+
+> **In one line:** The first emittable text goes out, while later text waits for prefill completion, the emit interval and complete trailing UTF-8.
+
+### On the stage
+
+- **Pending** is decoded text waiting to become one client delta. **UTF-8** is the byte encoding used to make characters; a trailing incomplete sequence waits instead of becoming a standalone replacement character.
+- The constructed recording has 4,500 positions, above the 4,096 prefill chunk size. The first card changes from `chunked prefill holds stream output` to `prefill done → pending buffer opens`; no delta is claimed during prefill.
+- In the public interval test, A changes `pending=[]` into an immediate `A` emission. B changes the same record to `pending=[B]` with no delta. After 20 ms, C empties the pending record and emits `BC`.
+- In the public UTF-8 test, byte `80` emits nothing. Bytes `6f 6b` then produce `�ok`: the replacement character is now interior rather than trailing, so the buffer flushes. Blue marks waiting; green marks an emitted delta.
+
+### Formula
+
+$$\Delta t=t_{now}-t_{last\_emit}$$
+
+$$\Delta t=20\text{ ms}\geq10\text{ ms}\quad\Rightarrow\quad \text{emit pending }BC$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $\Delta t$ | Time since the previous emission | 20 ms in the test | Public interval fixture |
+| $t_{now}$ | Current token's arrival time | After the 20 ms wait | Public interval fixture |
+| $t_{last\_emit}$ | Previous successful emission time | Token A's emission | Pending stream record |
+| $10$ | Test interval in milliseconds | 10 ms | `interval_s=0.01` |
+| $50$ | Production default interval in milliseconds | 50 ms | Factory configuration |
+
+### The numbers on the stage
+
+| Input | Pending record | Client result |
+|---|---|---|
+| Token A | Empty before, empty after | Emit `A` immediately |
+| Token B | `B` waits | No delta |
+| Wait 20 ms, then token C | `B+C` becomes empty | Emit `BC` |
+| Byte `80` | Trailing sequence incomplete | No delta |
+| Bytes `6f 6b` | Pending bytes consumed | Emit `�ok` |
+
+### Source background · not drawn
+
+The stream builder stores token IDs in `_moss_stream_pending_ids` and the last emission timestamp in `_moss_stream_last_emit_t`. Missing requests, missing payloads, steps with no token and special tokens that decode to nothing produce no delta. EOS itself also produces no text delta. The factory sets `allow_terminal_flush=False` and `emit_trailing_replacement_on_terminal=False`, but the scoped tests do not cover EOS with a nonempty rate-limited buffer. This chapter therefore makes no claim about terminal flushing or loss; the final-response path is outside this step.
+
+### Next
+
+Step 5 adds two hotwords to the instruction. It changes the model's input text, not the streaming buffer or a restricted decoding vocabulary.
+
+Sources: `docs/cookbook/moss_transcribe_diarize.md:83-95`; `sglang_omni/models/moss_transcribe_diarize/request_builders.py:702-734`; `tests/unit_test/moss_transcribe_diarize/test_stream_output_builder.py:68-155`; `tests/unit_test/moss_transcribe_diarize/test_pipeline.py:91`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.

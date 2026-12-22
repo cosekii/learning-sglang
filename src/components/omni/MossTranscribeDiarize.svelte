@@ -22,9 +22,16 @@
     MOSS_DIA_PREFILL_CHUNKS,
     MOSS_DIA_MARKUP_ROWS,
     MOSS_DIA_SEGMENTS,
+    MOSS_DIA_STREAM_DEFAULT_INTERVAL_MS,
+    MOSS_DIA_STREAM_TEST_INTERVAL_MS,
+    MOSS_DIA_STREAM_TEST_WAIT_MS,
+    MOSS_DIA_STREAM_TEST_BATCH,
+    MOSS_DIA_STREAM_INCOMPLETE_HEX,
+    MOSS_DIA_STREAM_COMPLETION_HEX,
+    MOSS_DIA_STREAM_COMPLETION_TEXT,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'embeddings' | 'markup';
+  type Scene = 'budget' | 'embeddings' | 'markup' | 'streaming';
   type Step = {
     scene: Scene;
     caption: string;
@@ -65,6 +72,15 @@
     phoneTitle: '2 CHUNKS → 2 SEGMENTS',
     phoneTitleZh: '2 块 → 2 个片段',
     phases: ['prompt', 'prefill', 'first-markup', 'second-markup', 'segments', 'question'],
+  }, {
+    scene: 'streaming',
+    caption: 'First text emits; later text waits. Incomplete trailing UTF-8 waits too.',
+    captionZh: '首段文字先发出，后续文字要等待。末尾 UTF-8 不完整时也等待。',
+    title: 'A PENDING BUFFER GATES EACH CLIENT DELTA',
+    titleZh: '等待缓冲区决定每次客户端 delta',
+    phoneTitle: 'TOKENS → BUFFER → DELTAS',
+    phoneTitleZh: 'token → 缓冲 → delta',
+    phases: ['prefill-hold', 'first', 'pending', 'interval', 'utf8-hold', 'utf8-release', 'question'],
   }];
 
   let step = $state(0);
@@ -107,7 +123,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'embeddings' ? 450 : cur.scene === 'markup' ? 460 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'embeddings' || cur.scene === 'streaming' ? 450 : cur.scene === 'markup' ? 460 : 390) : 500);
   const budgetVisible = $derived(phase >= 2);
   const comparisonVisible = $derived(phase >= 3);
   const questionVisible = $derived(phase >= 4);
@@ -212,6 +228,45 @@
           {/each}
         </g>
         <text x={W / 2} y={phone ? 434 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When can decoded text reach the client?', 'decode 出的文字何时能交给客户端？')}</text>
+      {/if}
+
+      {#if cur.scene === 'streaming'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('pending = decoded text waiting for one client delta', 'pending = 等待组成一次客户端 delta 的文字')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 78} class="small">{t('UTF-8 = bytes that make characters; a trailing incomplete sequence waits', 'UTF-8 = 组成字符的字节；末尾序列不完整时等待')}</text>
+        <g data-prefill-gate>
+          <rect x={phone ? 18 : 30} y={phone ? 72 : 94} width={phone ? 264 : 660} height={phone ? 40 : 48} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x={phone ? 30 : 50} y={phone ? 97 : 124} class="code">{phase >= 1 ? t('prefill done → pending buffer opens', 'prefill 完成 → 缓冲区放行') : t(phone ? `${MOSS_DIA_AUDIO_EMBEDDINGS}>${MOSS_DIA_PREFILL_CHUNK_SIZE} · prefill → no delta` : `${MOSS_DIA_AUDIO_EMBEDDINGS} > ${MOSS_DIA_PREFILL_CHUNK_SIZE} · chunked prefill holds stream output`, phone ? `${MOSS_DIA_AUDIO_EMBEDDINGS}>${MOSS_DIA_PREFILL_CHUNK_SIZE} · prefill 中不发 delta` : `${MOSS_DIA_AUDIO_EMBEDDINGS} > ${MOSS_DIA_PREFILL_CHUNK_SIZE} · 分块 prefill 期间不发流式文字`)}</text>
+        </g>
+        <text x={phone ? 18 : 30} y={phone ? 128 : 164} class="small strong">{t(phone ? `TEST interval=${MOSS_DIA_STREAM_TEST_INTERVAL_MS} ms · default=${MOSS_DIA_STREAM_DEFAULT_INTERVAL_MS} ms` : `PUBLIC TEST · interval=${MOSS_DIA_STREAM_TEST_INTERVAL_MS} ms · production default=${MOSS_DIA_STREAM_DEFAULT_INTERVAL_MS} ms`, phone ? `测试间隔=${MOSS_DIA_STREAM_TEST_INTERVAL_MS} ms · 默认=${MOSS_DIA_STREAM_DEFAULT_INTERVAL_MS} ms` : `公开测试 · 间隔=${MOSS_DIA_STREAM_TEST_INTERVAL_MS} ms · 生产默认=${MOSS_DIA_STREAM_DEFAULT_INTERVAL_MS} ms`)}</text>
+
+        <g data-stream-first opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 138 : 176} width={phone ? 264 : 660} height={phone ? 42 : 44} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 30 : 50} y={phone ? 156 : 196} class="code">token A</text>
+          <text x={phone ? 30 : 50} y={phone ? 174 : 214} class="code">pending=[] → emit "A"</text>
+        </g>
+        <g data-stream-pending opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 184 : 228} width={phone ? 264 : 660} height={phone ? 42 : 44} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 50} y={phone ? 202 : 248} class="code">token B</text>
+          <text x={phone ? 30 : 50} y={phone ? 220 : 266} class="code">pending=[B] → no delta</text>
+        </g>
+        <g data-stream-interval opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 230 : 280} width={phone ? 264 : 660} height={phone ? 42 : 44} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 30 : 50} y={phone ? 248 : 300} class="code">wait {MOSS_DIA_STREAM_TEST_WAIT_MS} ms + token C</text>
+          <text x={phone ? 30 : 50} y={phone ? 266 : 318} class="code">pending=[] → emit "{MOSS_DIA_STREAM_TEST_BATCH}"</text>
+        </g>
+
+        <text x={phone ? 18 : 30} y={phone ? 292 : 348} class="small strong">{t('PUBLIC UTF-8 TEST · same pending buffer', '公开 UTF-8 测试 · 同一个等待缓冲区')}</text>
+        <g data-utf8-hold opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 302 : 360} width={phone ? 264 : 660} height={phone ? 42 : 40} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 50} y={phone ? 320 : 380} class="code">bytes {MOSS_DIA_STREAM_INCOMPLETE_HEX}</text>
+          <text x={phone ? 30 : 50} y={phone ? 338 : 396} class="code">{t(phone ? 'trailing char incomplete → no delta' : 'trailing character incomplete → no delta', '末尾字符不完整 → 不发 delta')}</text>
+        </g>
+        <g data-utf8-release opacity={phase >= 5 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 350 : 408} width={phone ? 264 : 660} height={phone ? 42 : 40} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 30 : 50} y={phone ? 368 : 428} class="code">bytes {MOSS_DIA_STREAM_COMPLETION_HEX}</text>
+          <text x={phone ? 30 : 50} y={phone ? 386 : 444} class="code">pending=[] → emit "{MOSS_DIA_STREAM_COMPLETION_TEXT}"</text>
+        </g>
+        <text x={W / 2} y={phone ? 420 : 474} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How do hotwords change this request?', 'hotword 怎样改变这个请求？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
