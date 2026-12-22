@@ -190,38 +190,42 @@ $$4\times\mathrm{CHANGES\_REQUESTED}\rightarrow1\times\mathrm{APPROVED}\rightarr
 
 来源：[zero-to-sglang 第 4 部分第 3 章：SGLang PR 工作流](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.html)、[PR #2279](https://github.com/sgl-project/sglang/pull/2279)、[最终 CI 测试选择](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567)、[workflow 注册 diff](https://github.com/sgl-project/sglang/pull/2279/files)、[reviews](https://github.com/sgl-project/sglang/pull/2279/reviews)、[check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs)、[固定版贡献指南](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx)，以及 <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code> 的公开权重更新记录。
 
-## 第 8 步 · 让 CI 检查当前提交
+## 第 8 步 · PR #123：每个提交各留检查记录
 
-**一句话。** 有权限的人评论 `/tag-and-rerun-ci`，加上 `run-ci` 并检查当时看到的提交；之后又 push，就要检查新的提交。
+**一句话。** 构造的 PR #123 从提交 A、无标签、空检查列表开始；评论创建 checks(A)，push B 后又新增 checks(B)，A 的结果仍保留。
 
 ### 图上是什么
 
-- 第一张橙卡没有 `run-ci` 标签。label 是 PR 上的命名开关，没有它 CI 就等待。固定指南要求先有这个标签才能启动 CI。
-- 第二张橙卡显示指南信任的人评论 `/tag-and-rerun-ci`，也就是指南允许启动 CI 的人。CI 机器有限，只有项目信任的贡献者能触发。这个命令加标签，并检查评论时看到的 PR head。
-- 蓝卡让同一个 PR 从提交 A 变成提交 B。A 的检查不能证明 B 没问题，所以下一次检查要看 B。
-- 橙色表示触发状态或操作，蓝色表示提交证据。手机紧凑布局也保留短颜色说明。
-- 公式区分开 `/tag-run-ci-label` 和 `/tag-and-rerun-ci`：前者只加标签，影响未来提交；后者还会检查当前提交。
-- 脚注把这些命令固定在一个指南版本。启动 CI 不代表它已经结束或通过。
+- 第一个事件给出完整起始记录：`head=A`、`label=none`、`checks=[]`。PR #123 是帮助读者理解的构造例，不是真实 GitHub 运行。
+- 有权限的人评论 `/tag-and-rerun-ci`，加上 `run-ci` 并创建 checks(A)。同一行 A 从 `queued` 排队变成 `running` 运行，最后变成 `passed` 通过。
+- push B 后，head 变成 B，另起一行 checks(B)。A 那行仍以 `passed` 留在历史里。B 从 `queued` 变成 `running`，末相明确写「尚未通过」。
+- 蓝色表示持续保留的 PR 和检查记录，橙色表示评论、push 或等待，红框标出本相正在变化的记录。手机紧凑行保留同一 PR 字段和检查状态。
+- 公式区保留完整顺序：A 的三个状态、B 展示的两个状态、A 的历史仍在，以及「A 通过不等于 B 通过」。
 
 ### 公式与符号
 
-$$\mathrm{run\!-\!ci}+\texttt{/tag-and-rerun-ci}(H)\rightarrow \mathrm{CI\ starts\ on\ }H$$
+$$\mathrm{start}(123)=(H=A,\ \mathrm{label=none},\ \mathrm{checks=[]})$$
 
-$$A\neq B\Rightarrow \mathrm{checks}(A)\not\equiv\mathrm{checks}(B)$$
+$$\texttt{/tag-and-rerun-ci on head A}\rightarrow \mathrm{checks}(A):\ \mathrm{queued}\rightarrow\mathrm{running}\rightarrow\mathrm{passed}$$
+
+$$\mathrm{push}(B)\rightarrow H=B,\ \mathrm{checks}(A)=\mathrm{passed}\ \text{保留},\ \mathrm{checks}(B):\mathrm{queued}\rightarrow\mathrm{running}$$
+
+$$\mathrm{passed}(\mathrm{checks}(A))\not\Rightarrow\mathrm{passed}(\mathrm{checks}(B))$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $H$ | 有权限的人发评论时看到的 PR head | 固定指南对 `/tag-and-rerun-ci` 当前提交的规则 |
-| $A$ | 已有检查证据的提交 | 构造的 PR 后续 |
-| $B$ | 同一个 PR 后来推入的提交 | 课程的新提交重验规则 |
+| $H$ | 现在看到的 PR head 提交 | 固定指南的当前提交规则 |
+| $A$ | 第一个构造提交，有自己的检查记录 | 构造的 PR #123 |
+| $B$ | 同一个 PR 后来的构造提交 | 课程的新提交重验规则 |
+| $\mathrm{checks}(H)$ | 属于提交 $H$ 的排队、运行或通过记录 | 构造的读者模型，没有真实运行 |
 
 ### 代入图上的数
 
-发评论时令 $H=A$，命令检查 A。push 之后令 $H=B$，下一次检查必须看 B。这里是两个提交身份，不是两个耗时测量。
+评论时令 $H=A$，命令创建 checks(A)，最后状态为 `passed`。push 时令 $H=B$。末相有两行：checks(A) 仍为 `passed`，checks(B) 只是 `running`。数字 123 是这个构造 PR 的编号，不是测量值。
 
 ### 固定范围
 
-命令来自 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` 的贡献指南，不是 PR #2279 在 2024 年的记录。新提交重验依据 zero-to-sglang 第 4 部分第 3 章 §3.2。后续命令写法和权限变化不展开。本章没有启动真实 CI，也不放通过或失败徽标。
+命令来自 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` 的贡献指南，不是 PR #2279 在 2024 年的记录。新提交重验依据 zero-to-sglang 第 4 部分第 3 章 §3.2。`/tag-run-ci-label` 只加影响未来提交的标签，这条备选命令没有在图上展开。后续命令写法和权限变化不展开。本章没有启动真实 CI，也不把构造状态当成生产环境的触发日志。
 
 ### 接下来
 

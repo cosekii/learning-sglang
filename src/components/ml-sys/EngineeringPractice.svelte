@@ -227,32 +227,26 @@
   }, {
     caption: '/tag-and-rerun-ci starts CI on the current commit. A new push needs fresh checks.',
     captionZh: '/tag-and-rerun-ci 让 CI 检查当前提交。新 push 要在新的提交上重查。',
-    title: 'Start CI on the current commit', titleZh: '让 CI 检查当前提交',
-    subtitle: 'run-ci = the label CI needs · head = the PR commit visible now', subtitleZh: 'run-ci = CI 需要的标签 · head = 现在看到的 PR 提交',
-    foot: 'Guide pinned at 50ed4c; starting CI does not prove it passed.', footZh: '指南固定在 50ed4c；启动 CI 不等于 CI 通过。',
-    legend: 'Orange = trigger state or action · blue = commit evidence · red = current', legendZh: '橙 = 触发状态或操作 · 蓝 = 提交证据 · 红 = 当前',
-    nodes: [
-      { title: 'NO LABEL', titleZh: '没有标签', result: 'CI waits', resultZh: 'CI 等待', body: 'run-ci required', bodyZh: '需要 run-ci', body2: 'no checks started yet', body2Zh: '还没有启动检查', tone: 'orange' },
-      { title: 'COMMENT', titleZh: '评论', result: '/tag-and-rerun-ci', resultZh: '/tag-and-rerun-ci', body: 'trusted person', bodyZh: '指南信任的人', body2: 'label + run this head', body2Zh: '加标签并检查这个 head', tone: 'orange' },
-      { title: 'PUSH A → B', titleZh: '从 A 推到 B', result: 'new checks', resultZh: '重新检查', body: 'A passed ≠ B passed', bodyZh: 'A 通过不等于 B 通过', body2: 'rerun on B', body2Zh: '在 B 上重跑', tone: 'blue' },
-    ],
+    title: 'PR #123 · each head keeps its own checks', titleZh: 'PR #123 · 每个提交各留检查记录',
+    subtitle: 'run-ci = the label CI needs · head = current commit · checks belong to that head', subtitleZh: 'run-ci = CI 所需标签 · head = 当前提交 · 检查各归其提交',
+    foot: 'Constructed PR #123 · guide pinned at 50ed4c · no live CI claimed.', footZh: '构造的 PR #123 · 指南固定在 50ed4c · 没有运行真实 CI。',
+    legend: 'Blue = PR/check records · orange = action or waiting · red = changed now', legendZh: '蓝 = PR 和检查记录 · 橙 = 操作或等待 · 红 = 本次变化',
+    nodes: [],
     formulas: [
-      { en: 'label = a named PR switch · authorized user = someone the guide lets start CI', zh: 'label = PR 上的命名开关 · 有权限的人 = 指南允许启动 CI 的人' },
-      { en: '/tag-run-ci-label = label only; only future commits trigger CI', zh: '/tag-run-ci-label = 只加标签；只有未来提交会触发 CI' },
-      { en: '/tag-and-rerun-ci = add run-ci + run CI on the commit visible now', zh: '/tag-and-rerun-ci = 加 run-ci，并检查现在看到的提交' },
-      { en: 'CI machines are limited, so only trusted contributors start them · checks on A ≠ checks on B', zh: 'CI 机器有限，只有受信任的贡献者能启动 · A 的检查 ≠ B 的检查' },
+      { en: '/tag-and-rerun-ci on head A → checks(A): queued → running → passed', zh: '/tag-and-rerun-ci 在 head A 上 → checks(A)：queued 排队 → running 运行 → passed 通过' },
+      { en: 'push B → head=B + checks(B): queued → running', zh: 'push B → head=B + checks(B)：queued 排队 → running 运行' },
+      { en: 'history keeps checks(A) · A passed ≠ B passed', zh: '历史保留 checks(A) · A 通过不等于 B 通过' },
       { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
     ],
     mobile: {
-      title: 'Start CI on this commit', titleZh: '检查当前提交',
-      subtitle: 'run-ci = label · head = current commit', subtitleZh: 'run-ci = 必需标签 · head = 当前 PR 提交',
-      foot: 'Pinned guide; started ≠ passed.', footZh: '固定指南；启动 ≠ 通过。',
-      legend: 'Orange = state/action · blue = evidence', legendZh: '橙 = 状态或操作 · 蓝 = 证据',
+      title: 'PR #123 · checks by head', titleZh: 'PR #123 · 按提交留检查',
+      subtitle: 'run-ci = CI label · head = current commit', subtitleZh: 'run-ci = CI 标签 · head = 当前提交',
+      foot: 'Constructed PR · pinned guide · no live CI.', footZh: '构造的 PR · 固定指南 · 未跑真实 CI。',
+      legend: 'Blue = records · orange = action/wait · red = change', legendZh: '蓝 = PR 和检查 · 橙 = 操作或等待 · 红 = 变化',
       formulas: [
-        { en: 'no run-ci → CI waits', zh: '没有 run-ci → CI 等待' },
-        { en: 'label = PR switch · authorized = trusted person', zh: 'label = PR 开关 · 有权限 = 指南信任的人' },
-        { en: '/tag-run-ci-label = future only · /tag-and-rerun-ci = this head', zh: '/tag-run-ci-label = 未来提交 · /tag-and-rerun-ci = 当前提交' },
-        { en: 'limited CI machines · push B → rerun B · next: six answers', zh: 'CI 机器有限 · 推到 B → 在 B 上重跑 · 下一步：六问' },
+        { en: 'A: queued → running → passed', zh: 'A：queued 排队 → running → passed' },
+        { en: 'B: queued → running · A stays in history', zh: 'B：queued → running · A 留在历史里' },
+        { en: 'A passed ≠ B passed · next: six answers', zh: 'A 通过不等于 B 通过 · 下一步：六问' },
       ],
     },
   }, {
@@ -345,12 +339,35 @@
     };
   });
   let phase = $state(0);
+  type CiStatus = 'queued' | 'running' | 'passed';
+  const ciFinalPhase = 5;
+  const ciEvents = [
+    { en: 'START · head=A · label=none · checks=[]', zh: '开始 · head=A · label=none · checks=[]' },
+    { en: 'COMMENT · /tag-and-rerun-ci starts checks(A)', zh: '评论 · /tag-and-rerun-ci 启动 checks(A)' },
+    { en: 'checks(A) · running', zh: 'checks(A) · running 运行中' },
+    { en: 'checks(A) · passed', zh: 'checks(A) · passed 已通过' },
+    { en: 'PUSH B · head=B · checks(B) queued', zh: 'push B · head=B · checks(B) queued 排队' },
+    { en: 'checks(B) running · checks(A) stays passed', zh: 'checks(B) running 运行 · checks(A) 仍通过' },
+  ];
+  const ciMobileEvents = [
+    { en: 'START · A · no label · checks=[]', zh: '开始 · A · 无标签 · checks=[]' },
+    { en: 'COMMENT · /tag-and-rerun-ci on head A', zh: '评论 · /tag-and-rerun-ci 在 head A 上' },
+    { en: 'checks(A) · running', zh: 'checks(A) · running 运行' },
+    { en: 'checks(A) · passed', zh: 'checks(A) · passed 通过' },
+    { en: 'PUSH B · checks(B) queued', zh: 'push B · checks(B) queued 排队' },
+    { en: 'B running · A stays passed', zh: 'B running 运行 · A 仍通过' },
+  ];
+  const ciHead = $derived(phase >= 4 ? 'B' : 'A');
+  const ciLabel = $derived(phase >= 1 ? 'run-ci' : 'none');
+  const ciAStatus = $derived<CiStatus | null>(phase === 0 ? null : phase === 1 ? 'queued' : phase === 2 ? 'running' : 'passed');
+  const ciBStatus = $derived<CiStatus | null>(phase < 4 ? null : phase === 4 ? 'queued' : 'running');
+  const ciStatus = (status: CiStatus) => t(status, { queued: 'queued · 排队', running: 'running · 运行', passed: 'passed · 通过' }[status]);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
     phase = 0;
-    const count = steps[s].nodes.length + 1;
+    const count = s === 7 ? ciFinalPhase + 1 : steps[s].nodes.length + 1;
     if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
@@ -372,10 +389,17 @@
   const formulaStart = 315;
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
   const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * 29 + 45);
-  const H = $derived(phone && step === 7 ? 327 : phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const H = $derived(phone && step === 7 ? 266 : phone ? legendY + 55 : Math.max(500, legendY + 55));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
-  const aria = $derived([
+  const aria = $derived(step === 7 ? [
+    $lang === 'zh' ? cur.captionZh : cur.caption,
+    phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
+    t(`Constructed PR #123: head=${ciHead}, label=${ciLabel}. ${ciEvents[phase].en}`, `构造的 PR #123：head=${ciHead}，label=${ciLabel}。${ciEvents[phase].zh}`),
+    `checks(A)=${ciAStatus ?? 'not created'}; checks(B)=${ciBStatus ?? 'not created'}.`,
+    ...formulas.map((line) => t(line.en, line.zh)),
+    phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh),
+  ].join(' ') : [
     $lang === 'zh' ? cur.captionZh : cur.caption,
     phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
     ...cur.nodes.map((node) => `${t(node.title, node.titleZh)}: ${t(node.result, node.resultZh)}. ${t(node.body, node.bodyZh)}${node.body2 ? ` ${t(node.body2, node.body2Zh ?? node.body2)}` : ''}`),
@@ -384,27 +408,62 @@
   ].join(' '));
 </script>
 
-<figure class="viz" class:step9-font-floor={step === 7 || step === 9} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
+<figure class="viz" class:step9-font-floor={step === 7 || step === 9} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={step === 7 ? ciFinalPhase : cur.nodes.length}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       {#if !reduceMotion && step !== 4}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
-      {#if phone && step === 7}
-        {#each cur.nodes as node, i}
-          {@const y = 80 + i * 55}
-          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
-            <rect x="18" y={y - 22} width="264" height="44" rx="8" fill={fill(node.tone)} stroke={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 3 : 1} />
-            <text x="28" {y} class="small strong">{i <= phase ? `${t(node.title, node.titleZh)} · ${t(node.result, node.resultZh)}` : t('PENDING', '待展开')}</text>
-            <text x="28" y={y + 18} class="small">{i <= phase ? `${t(node.body, node.bodyZh)} · ${t(node.body2 ?? '', node.body2Zh ?? '')}` : t('not revealed', '还没展开')}</text>
-          </g>
+      <text x={phone ? 18 : 36} y={phone && step === 7 ? 50 : 55} class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
+      {#if step === 7}
+        <g data-event={phase}>
+          <rect x={phone ? 18 : 36} y={phone ? 55 : 72} width={phone ? 264 : 648} height={phone ? 24 : 36} rx="8" fill={phase <= 1 || phase === 4 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase <= 1 || phase === 4 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x={phone ? 28 : 50} y={phone ? 72 : 95} class="small strong">{phone ? t(ciMobileEvents[phase].en, ciMobileEvents[phase].zh) : t(ciEvents[phase].en, ciEvents[phase].zh)}</text>
+        </g>
+        <g data-pr-card data-pr="123" data-head={ciHead} data-label={ciLabel}>
+          <rect x={phone ? 18 : 36} y={phone ? 83 : 118} width={phone ? 264 : 648} height={phone ? 26 : 44} rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--eos)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          {#if phone}
+            <text x="28" y="100" class="small strong">PR #123 · head={ciHead} · label={ciLabel}</text>
+          {:else}
+            <text x="50" y="145" class="small strong">{t('PR #123 · constructed', 'PR #123 · 构造例')}</text>
+            <text x="330" y="145" class="result">head={ciHead}</text>
+            <text x="480" y="145" class="result">label={ciLabel}</text>
+          {/if}
+        </g>
+        <rect x={phone ? 18 : 36} y={phone ? 113 : 172} width={phone ? 264 : 648} height={phone ? 59 : 122} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        {#if phase === 0}
+          <text x={phone ? 28 : 50} y={phone ? 147 : 230} class="result">checks = []</text>
+        {:else}
+          {#if ciAStatus}
+            <g data-check="A" data-status={ciAStatus}>
+              <rect x={phone ? 24 : 50} y={phone ? 118 : 200} width={phone ? 252 : 620} height={phone ? 22 : 34} rx="6" fill="var(--accent-soft)" stroke={phase >= 1 && phase <= 3 ? 'var(--eos)' : 'var(--accent)'} stroke-width={phase >= 1 && phase <= 3 ? 3 : 1} />
+              {#if phone}
+                <text x="30" y="134" class="small">A · {ciStatus(ciAStatus)}{phase >= 4 ? t(' · kept in history', ' · 留在历史里') : ''}</text>
+              {:else}
+                <text x="64" y="222" class="result">A</text>
+                <text x="120" y="222" class="small strong">{ciStatus(ciAStatus)}</text>
+                <text x="310" y="222" class="small">{phase >= 4 ? t('kept after push B', 'push B 后仍保留') : phase === 1 ? t('created by the comment', '由这条评论创建') : phase === 2 ? t('same A record', '同一条 A 记录') : t('result belongs to A', '结果属于提交 A')}</text>
+              {/if}
+            </g>
+          {/if}
+          {#if ciBStatus}
+            <g data-check="B" data-status={ciBStatus}>
+              <rect x={phone ? 24 : 50} y={phone ? 144 : 240} width={phone ? 252 : 620} height={phone ? 22 : 34} rx="6" fill="var(--accent-soft)" stroke="var(--eos)" stroke-width="3" />
+              {#if phone}
+                <text x="30" y="160" class="small">B · {ciStatus(ciBStatus)}{ciBStatus === 'running' ? t(' · not passed', ' · 尚未通过') : ''}</text>
+              {:else}
+                <text x="64" y="262" class="result">B</text>
+                <text x="120" y="262" class="small strong">{ciStatus(ciBStatus)}</text>
+                <text x="310" y="262" class="small">{ciBStatus === 'queued' ? t('new head · no result yet', '新提交 · 还没有结果') : t('running · not passed', '正在运行 · 尚未通过')}</text>
+              {/if}
+            </g>
+          {/if}
+        {/if}
+        {#each formulas as line, i}
+          <text x={phone ? 8 : 36} y={phone ? 188 + i * 20 : formulaStart + i * 29} class="pt">·</text>
+          <text x={phone ? 18 : 50} y={phone ? 188 + i * 20 : formulaStart + i * 29} class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>
         {/each}
-        <text x="150" y="228" text-anchor="middle" class="small">{t('/tag-run-ci-label = label only', '/tag-run-ci-label = 只加标签')}</text>
-        <text x="150" y="246" text-anchor="middle" class="small">{t('label = PR switch · label-only → future', 'label = PR 开关 · 只加标签只影响未来')}</text>
-        <text x="150" y="264" text-anchor="middle" class="small">{t('limited CI machines · push B → rerun B', 'CI 机器有限 · 推到 B → 在 B 上重跑')}</text>
-        <text x="150" y="282" text-anchor="middle" class="small">{t('Next: six answers for your own PR', '下一步：答清自己 PR 的六个问题')}</text>
-        <text data-legend="ci" x="150" y="300" text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
+        <text data-legend="ci" x={W / 2} y={phone ? 242 : H - 55} text-anchor="middle" class="small">{phone ? t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh) : t(cur.legend, cur.legendZh)}</text>
       {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}

@@ -190,38 +190,42 @@ Step 8 puts this pinned CI trigger sequence on the stage before the author check
 
 Sources: [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html), [PR #2279](https://github.com/sgl-project/sglang/pull/2279), [final CI-only test selection](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567), [workflow registration diff](https://github.com/sgl-project/sglang/pull/2279/files), [reviews](https://github.com/sgl-project/sglang/pull/2279/reviews), [check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs), [pinned contribution guide](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx), and the public weight-update log at <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>.
 
-## Step 8 · Start CI on the current commit
+## Step 8 · PR #123: each head keeps its own checks
 
-**One sentence.** An authorized `/tag-and-rerun-ci` comment adds `run-ci` and starts checks on the commit visible then; a later push needs fresh checks on the new commit.
+**One sentence.** Constructed PR #123 starts at head A with no label or checks; its comment creates checks(A), and pushing B adds checks(B) without erasing A's result.
 
 ### On the stage
 
-- The first orange card has no `run-ci` label. A label is a named switch on the PR, and CI waits without it. The pinned guide requires that label before CI starts.
-- The second orange card shows a trusted person commenting `/tag-and-rerun-ci`. This is someone the guide allows to start CI. CI machines are limited, so only top and trusted contributors may trigger them. The command adds the label and runs CI on the PR head visible when the comment is posted.
-- The blue card changes the same PR from commit A to commit B. Checks on A do not validate B, so the next run targets B.
-- Orange marks the trigger state or action; blue marks commit evidence. The compact phone stage keeps a short color key.
-- The formula area separates `/tag-run-ci-label` from `/tag-and-rerun-ci`: the first adds only the label and affects future commits, while the second also starts the current commit.
-- The footnote pins these commands to one guide revision. Starting CI is not evidence that it finished or passed.
+- The first event is the complete starting record: `head=A`, `label=none`, `checks=[]`. PR #123 is a constructed reader model, not a live GitHub run.
+- An authorized `/tag-and-rerun-ci` comment adds `run-ci` and creates checks(A). The same A row changes from `queued` to `running` to `passed`: waiting, executing, then finished successfully.
+- Pushing B changes the head to B and adds a separate checks(B) row. A's row stays `passed` in the history. B moves from `queued` to `running`, and the final state says `not passed`.
+- Blue marks the persistent PR and check records. Orange marks a comment, push, or wait. Red outlines the record changing in that phase. The phone stage keeps the same PR fields and check statuses in compact rows.
+- The formula area retains the whole sequence: A's three states, B's two shown states, A's preserved history, and `A passed ≠ B passed`.
 
 ### Formula and symbols
 
-$$\mathrm{run\!-\!ci}+\texttt{/tag-and-rerun-ci}(H)\rightarrow \mathrm{CI\ starts\ on\ }H$$
+$$\mathrm{start}(123)=(H=A,\ \mathrm{label=none},\ \mathrm{checks=[]})$$
 
-$$A\neq B\Rightarrow \mathrm{checks}(A)\not\equiv\mathrm{checks}(B)$$
+$$\texttt{/tag-and-rerun-ci on head A}\rightarrow \mathrm{checks}(A):\ \mathrm{queued}\rightarrow\mathrm{running}\rightarrow\mathrm{passed}$$
+
+$$\mathrm{push}(B)\rightarrow H=B,\ \mathrm{checks}(A)=\mathrm{passed}\ \text{retained},\ \mathrm{checks}(B):\mathrm{queued}\rightarrow\mathrm{running}$$
+
+$$\mathrm{passed}(\mathrm{checks}(A))\not\Rightarrow\mathrm{passed}(\mathrm{checks}(B))$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $H$ | PR head commit visible when the authorized comment is posted | The pinned guide's current-commit rule for `/tag-and-rerun-ci` |
-| $A$ | Commit that already has check evidence | Constructed PR continuation |
-| $B$ | Later commit pushed to the same PR | The course's fresh-validation rule |
+| $H$ | PR head commit visible now | The pinned guide's current-commit rule |
+| $A$ | First constructed head, with its own retained check row | Constructed PR #123 |
+| $B$ | Later constructed head on the same PR | The course's fresh-validation rule |
+| $\mathrm{checks}(H)$ | The queued, running, or passed record attached to head $H$ | Constructed reader model; no live run claimed |
 
 ### The numbers on the stage
 
-Set $H=A$ when the authorized comment is posted, so the command starts checks on A. After the push, set $H=B$; the next check must target B. These are two commit identities, not two timing measurements.
+Set $H=A$ for the comment. The command creates checks(A), which finishes `passed`. Set $H=B$ after the push. The final record contains two rows: checks(A) remains `passed`, while checks(B) is only `running`. The number 123 identifies this constructed PR; it is not a measurement.
 
 ### Pinned scope
 
-The commands come from the contribution guide at `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`, not from PR #2279's 2024 records. The fresh-validation rule follows zero-to-sglang Part IV Chapter 3 §3.2. Later command syntax and permission changes are not expanded. This chapter starts no real CI run and keeps no pass or fail badge.
+The commands come from the contribution guide at `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`, not from PR #2279's 2024 records. The fresh-validation rule follows zero-to-sglang Part IV Chapter 3 §3.2. `/tag-run-ci-label` adds only the label for future commits; that alternative is not drawn here. Later command syntax and permission changes are not expanded. The chapter starts no real CI run and does not present the constructed states as a production trigger log.
 
 ### Next
 
