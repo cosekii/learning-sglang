@@ -20,6 +20,25 @@ build 148 页，transcript 双跑同 SHA，17 entries、43 stage＋6 seam＋8 de
 截图 `.bot/out/omni31-followup-audit/zh-390-direct-p2.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4971/learning-sglang/omni/ch/31-moss-tts-streaming/?step=3`（server 轮末关闭）。
 
+## lane k2 · 2026-12-21 · ML-256：PR #123 的提交与检查历史
+
+- **起点与范围**：起点 HEAD＝`3be8e4a59c`，工作树干净。按上一轮报告处理最老开放 P1 **ML-256**，只改 Ch.16 Step 8、对应双语 deep／出处、生成 transcript、本章定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-256 留待固定复审。
+- **机制修复**：构造 PR #123 从 `head=A · label=none · checks=[]` 开始。`/tag-and-rerun-ci on head A` 加 `run-ci` 并创建 checks(A)，同一行依次变为 `queued → running → passed`。push B 后 head 变为 B，A 的通过记录保留，新增 checks(B) 并变为 `queued → running`；末相明确写 B 尚未通过。手机保留相同字段、状态和相位，reduced-motion 末相保留两行历史及完整规则。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 **NO-GO：12/12、22/24，内容／最终显示／中间显示洞各 1**，指出 `(A)` 可能被当成命令字面参数，以及橙色 passed 和蓝色 PR 卡与图例矛盾。改为 `on head A`，让评论／push／等待用橙色、PR 与检查记录用蓝色，并同步双语 deep。复审又发现 transcript 未刷新；重新生成后，同一 reviewer 终审 **Step 8 与接缝 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml256-ci-history-audit/report.json` 为 **80 个舞台状态、60 次记录转变、8 个抽屉状态、2 个 Step 8→9 接缝状态，`failures=[]`**。覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous、全部 6 相、8 个 reduced-motion 末相和双语四宽抽屉。最低可见 SVG 字 **10.999946 CSS px**，手机 controls 最大底边 **841.546875 < 844**。删除 A 历史和把 B 伪造成 passed 两个负控均被检出；新增命令字面形式与颜色含义断言。
+- **硬门**：rebase 后 build **148 页**；transcript 双跑同 SHA-256 `6a947579b6bd36d66bf6e99649625140986f1336ed9311a95b5567bd3108c1e0`，**10 steps、0 flags**；Step 8 readability **0**；英文章节与中文 Step 8 三宽 mobile 均 **no layout breaks**；ML `deep-check 16` **ok（10 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **提交与边界**：教程提交 **`dc85c15b8a`** 已在 rebase 后推到 origin。代表图 `.bot/out/ml256-ci-history-audit/zh-390-direct-p5.png` 与 `en-desktop-direct-p4.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 GitHub CI、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-257**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4998/learning-sglang/ml-sys/ch/16-engineering-practice/?step=8`；检查使用本树 4998 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4998`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 8（含 Steps 7→8→9） | A 和 B 是同一个 PR 的两版；A 的通过记录还在，B 要等新检查跑完才算通过。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-256，Ch.16 Step 8 用 PR #123 保留 A、B 各自的检查历史。
+general reviewer 终审 scoped GO：12/12、24/24，三类洞均 0；build 148 页，80 舞台状态、8 抽屉状态和目标检查全过。
+截图 `.bot/out/ml256-ci-history-audit/zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实 GitHub CI 未运行。
+本地页 `http://localhost:4998/learning-sglang/ml-sys/ch/16-engineering-practice/?step=8`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-255 跟进：手机返回箭头线穿字与审计补洞
 
 - **问题与范围**：起点 HEAD＝`0e103330fd`，工作树干净。独立复测发现 Step 8 手机标签 `torch distributed · Ch. 4`（y=218）与返回箭头 x=242 在第 4–6 相相撞，英中 360／390／430 px 和 reduced 末相同样成立。上一节「0 证据内最终显示洞」的作者结论撤回。只改 Ch.5 Step 8 手机几何、桌面构造标签说明、本章审计和生成 transcript，不改其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，ML-255 留待固定复审。
