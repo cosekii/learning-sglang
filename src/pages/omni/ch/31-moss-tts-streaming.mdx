@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 31-moss-tts-streaming
+---
+import MossTtsStreaming from '../../../components/omni/MossTtsStreaming.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-31-moss-tts-streaming');
+
+<MossTtsStreaming client:load {...omniNeighbors('31-moss-tts-streaming')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter continues constructed request `R=23` frames from Ch. 29 and adds constructed requests `S=13` and a new `U=8`, distinct from Ch. 30's `U=30`. Two state slots, initial threshold 5, steady threshold 10 and join floor 5 make the scheduling arithmetic visible; only the first and steady values match Ch. 29's test setting, not the shipped 16-slot and 25-frame defaults. The arrival script and chunk counts are teaching examples derived from the pinned scheduler, not model runs or performance measurements.
+
+Step 1 gives `R` the independent request field `initial_codec_chunk_frames=2`. The first ordered prefix `[2]` is consumed once and leaves 21 frames not emitted yet, answering Ch. 30's question at this boundary. The scheduler has no upstream duplicate or gap checker, so this is not a claim about corrupted input. A positive override sets only the first threshold, and a successful step changes the threshold to steady 10. Explicit zero selects the steady threshold immediately; an override above steady is clamped to steady. The separate public 14-frame fixture with override 2 produces `[2,10,2]`; that fixture is not `R`'s schedule (`sglang_omni/scheduling/streaming_vocoder.py:69,78-108`; `sglang_omni/models/moss_tts_local/streaming_vocoder.py:416-448,549-563`; `tests/unit_test/moss_tts_local/test_streaming_vocoder.py:884-921`).
+
+Step 2 starts with `R.pending=10` and `S.pending=5`. R is due at threshold 10. S has already emitted and has five pending frames, enough to ride with R, so both contribute an equal five-frame prefix. The common `T=min(10,5,10)=5` leaves R with five pending frames and S with zero; no real request is padded to ten. Persistent state slots 1 and 0 retain the two requests' decoder state, and the batch shape is `[12,2,5]` (`sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-465`; `sglang_omni/models/moss_tts/codec_session.py:98-120,168-248`). A separate public pair of six-frame requests at initial=steady=3 shares two calls and preserves each request's exact fake PCM (`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:597-650`).
+
+Step 3 finishes S with three pending frames while R has ten. Done status makes S due, and `3<join floor 5` selects the short-tail participant set containing only S. S completes `[5,5,3]=13`, releases and resets its slot, and R's ten pending frames remain intact. Short means strictly below the join floor, not below steady 10; several short tails can share that special set (`sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-448`). The separate public ongoing-30 plus one-frame-tail fixture preserves the ongoing `[5,25]` schedule and the tail's exact fake PCM (`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:751-774`).
+
+Step 4 lets U arrive and finish with eight pending frames while both state slots are occupied. `slot=None` excludes U from slotted selection. S later frees a slot, but no new U chunk arrives to retry acquisition, so U clears its pending list and takes the slotless full-sequence path: `[8,12]` codes become one eight-frame waveform chunk. This fallback does not borrow or reset R's state, and it is not a streaming session call (`sglang_omni/models/moss_tts/codec_session.py:98-105`; `sglang_omni/models/moss_tts_local/streaming_vocoder.py:258-289,375-385,543-547`). The separate public starved fixture uses steady 4 and still emits one eight-frame fallback chunk, proving that this path is not steady-chunk capped (`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:1134-1181`).
+
+Step 5 finishes R with six pending frames. Done makes the remainder due below threshold 10; the final six-frame audio chunk drains before the terminal result, then R releases its slot. R ends as `[2,5,10,6]=23`, S as `[5,5,3]=13`, and U as `[8]=8`. Waveform messages carry the original request ID and internal float32 stereo samples. Ch. 29 Step 6's mono PCM16 conversion happens later (`sglang_omni/scheduling/streaming_vocoder.py:386-416,699-709,776-796`; `sglang_omni/models/moss_tts_local/streaming_vocoder.py:291-322`). Under the ordered input protocol, each accepted pending prefix is consumed once. The scheduler has no sequence checker for an upstream duplicate or gap. Whole-utterance terminal decoding is reserved for a request with no pending delta and no earlier streamed audio, so it does not replay R, S or U here.
+
+Source coverage: request override is shown in Step 1, two-slot coalescing in Step 2, the short-tail boundary in Step 3, slot starvation and its fallback in Step 4, and final drain plus per-request PCM identity in Step 5. Public fake-codec assertions compare exact per-request float32 PCM with an offline reference, but this chapter did not run those tests, a model, a GPU, a server or an audio session.
+
+Code references pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章接续第 29 章的构造请求 `R=23` 帧，并加入构造请求 `S=13` 和新的 `U=8`；这里的 U 不是第 30 章的 `U=30`。两个状态 slot、首块门槛 5、稳态门槛 10 和合批下限 5 用来把调度算式画清楚；只有首块与稳态数值沿用第 29 章的测试设置，这里不是出厂的 16 slot、25 帧默认值。到达日程和分块数量都是按固定调度器推导的教学例，不是模型运行或性能测量。
+
+第 1 步给 R 独立的请求字段 `initial_codec_chunk_frames=2`。有序前缀 `[2]` 只消费一次，另有 21 帧尚未发出，在这个边界回答第 30 章的问题。调度器没有上游重复或缺帧检查器，所以这不是对损坏输入的保证。正的 override 只改变首块门槛；首次成功后，门槛变成稳态 10。显式 0 直接选择稳态门槛；超过稳态的 override 会截到稳态。另一个公开 14 帧 fixture 在 override 2 时产生 `[2,10,2]`，它不是 R 的日程（`sglang_omni/scheduling/streaming_vocoder.py:69,78-108`；`sglang_omni/models/moss_tts_local/streaming_vocoder.py:416-448,549-563`；`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:884-921`）。
+
+第 2 步从 `R.pending=10` 和 `S.pending=5` 开始。R 达到门槛 10，已经发出过声音的 S 有 5 帧等待，可以跟 R 搭批，所以两者各取等长的 5 帧前缀。共同的 `T=min(10,5,10)=5` 让 R 剩 5 帧、S 剩 0 帧，没有给任何真实请求补到 10 帧。持久状态 slot 1 和 0 保存两个请求的解码器状态，批次形状是 `[12,2,5]`（`sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-465`；`sglang_omni/models/moss_tts/codec_session.py:98-120,168-248`）。另一个公开测试让两个 6 帧请求在首块与稳态都为 3 时共享两次调用，并保持各自精确的 fake PCM（`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:597-650`）。
+
+第 3 步让 S 在只剩 3 帧时结束，R 同时有 10 帧。done 让 S 到期，`3<合批下限 5` 选出只含 S 的短尾参与者集合。S 以 `[5,5,3]=13` 完成，释放并重置自己的 slot；R 的 10 帧保持不动。短尾严格指低于合批下限，不是低于稳态 10；多个短尾可以共享这个特殊集合（`sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-448`）。另一个公开测试用进行中 30 帧加 1 帧短尾，保持进行中请求的 `[5,25]` 日程和短尾精确的 fake PCM（`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:751-774`）。
+
+第 4 步让 U 在两个状态 slot 都被占用时到达并结束，留下 8 帧。`slot=None` 使 U 不能进入有 slot 的参与者集合。S 随后释放 slot，但 U 没有新帧到达来重试领取，因此 U 清空等待列表并走无 slot 的整段路径：`[8,12]` codes 变成一个 8 帧波形块。这条 fallback 不借用或重置 R 的状态，也不是 streaming session 调用（`sglang_omni/models/moss_tts/codec_session.py:98-105`；`sglang_omni/models/moss_tts_local/streaming_vocoder.py:258-289,375-385,543-547`）。另一个公开 starved fixture 使用稳态 4，仍一次发出 8 帧 fallback，证明这条路径不受稳态分块上限约束（`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:1134-1181`）。
+
+第 5 步让 R 在剩 6 帧时结束。done 让余量低于门槛 10 也到期，最后的 6 帧声音先于终止结果排空，随后 R 释放 slot。R 以 `[2,5,10,6]=23` 结束，S 以 `[5,5,3]=13` 结束，U 以 `[8]=8` 结束。波形消息保留原请求 ID 和内部 float32 立体声采样；第 29 章第 6 步的单声道 PCM16 转换发生在后面（`sglang_omni/scheduling/streaming_vocoder.py:386-416,699-709,776-796`；`sglang_omni/models/moss_tts_local/streaming_vocoder.py:291-322`）。在有序输入协议下，每个已接受的等待前缀只消费一次。调度器没有序列检查器来发现上游重复或缺帧。只有没有等待增量、且此前从未发出流式声音的请求才解码整段终止 payload，所以这里不会重放 R、S 或 U。
+
+来源覆盖：第 1 步展示请求 override，第 2 步展示两个 slot 合批，第 3 步展示短尾边界，第 4 步展示 slot 不足及 fallback，第 5 步展示最终排空和逐请求 PCM 身份。公开 fake-codec 断言把每个请求精确的 float32 PCM 与离线参考比较；本章没有运行这些测试、模型、GPU、服务器或音频 session。
+
+本章代码出处固定到 `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+</details>
