@@ -25,6 +25,8 @@ Step 4 removes E at the payload boundary, leaving three audio-code rows. `split_
 
 Step 5 streams those three delayed rows into `MossStreamingVocoderScheduler`. Row zero cannot restore a frame. Row one restores `[2,4]`; row two restores `[3,5]` and reaches the teaching threshold two. The scheduler consumes both frames and emits before done (`sglang_omni/models/moss_tts/streaming_vocoder.py:244-308,346-403`). The public fake codec expands each frame into four samples and adds `1000×frame index` to the code sum, giving four 6 values and four 1008 values (`tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121`). Production defaults are initial chunk 4 and steady chunk 16, not this slide's teaching threshold 2 (`sglang_omni/models/moss_tts/streaming_vocoder.py:113-118`).
 
+Step 6 starts a new constructed stream with restored rows `A0=[2,4]`, `[pad,pad]` and `B0=[3,5]`. Each valid segment has only one frame, below threshold two. The pad closes A and drains its pending frame, so four 6 values reach the player before done. B's first valid frame resets the same slot from offset one to zero; done then drains four 8 values and releases the slot. Keeping offset one would give 1008, which is a counterfactual rather than the actual output (`sglang_omni/models/moss_tts/streaming_vocoder.py:261-344`). The public test checks that a pad-closed short segment streams before done (`tests/unit_test/moss_tts/test_streaming_vocoder.py:368-381`); the two-codebook A/pad/B sequence is constructed from the same rules.
+
 Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -43,6 +45,8 @@ Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. P
 第 4 步在 payload 边界去掉 E，留下三条声音码行。`split_moss_audio_segments` 用 `restored[t,c]=delayed[t+c,c]` 还原两行：`[2,4]` 和 `[3,5]`（`sglang_omni/models/moss_tts/request_builders.py:616-658,920-962`；`sglang_omni/models/moss_tts/delay_pattern.py:38-60`）。公开测试检查相同的逆向变换、pad 分隔和短 window 的空结果（`tests/unit_test/moss_tts/test_delay_pattern.py:23-52,89-98`）。第 28 章第 6 步用另一种模型介绍过通用索引变换。
 
 第 5 步把三条错峰行送入 `MossStreamingVocoderScheduler`。第 0 行不能还原帧，第 1 行还原 `[2,4]`，第 2 行还原 `[3,5]` 并达到教学门槛 2。scheduler 消费两帧，在 done 前发出声音（`sglang_omni/models/moss_tts/streaming_vocoder.py:244-308,346-403`）。公开 fake codec 把每帧展开成 4 个采样，并把 `1000×帧编号` 加到码求和上，得到 4 个 6 和 4 个 1008（`tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121`）。生产默认首块 4 帧、稳态 16 帧，不是本图的教学门槛 2（`sglang_omni/models/moss_tts/streaming_vocoder.py:113-118`）。
+
+第 6 步另起一条构造流，还原行依次是 `A0=[2,4]`、`[pad,pad]`、`B0=[3,5]`。每个有效段只有一帧，低于门槛 2。pad 关闭 A 段并排空 pending 帧，所以 4 个 6 在 done 前交给播放器。B 的首个有效帧把同一个 slot 从 offset 1 重置到 0；done 再排空出 4 个 8，并释放 slot。若沿用 offset 1 会得到 1008，那是反例，不是实际输出（`sglang_omni/models/moss_tts/streaming_vocoder.py:261-344`）。公开测试检查 pad 关闭的短段能在 done 前发出（`tests/unit_test/moss_tts/test_streaming_vocoder.py:368-381`）；两码本 A／pad／B 序列按同一规则构造。
 
 代码出处固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。公开测试只作阅读证据，本章没有运行。
 

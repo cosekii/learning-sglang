@@ -22,9 +22,12 @@
     MOSS_STREAM_FIRST_SAMPLE_COUNT,
     MOSS_STREAM_FIRST_PCM,
     MOSS_STREAM_OFFSET_AFTER_FIRST,
+    MOSS_STREAM_SEGMENTED_TIME_FRAMES,
+    MOSS_STREAM_SEGMENT_A_PCM,
+    MOSS_STREAM_SEGMENT_B_PCM,
   } from '../../omni/numbers';
 
-  type Scene = 'cost' | 'controls' | 'sequence' | 'restore' | 'stream';
+  type Scene = 'cost' | 'controls' | 'sequence' | 'restore' | 'stream' | 'segments';
   type Step = {
     scene: Scene;
     caption: string;
@@ -83,6 +86,15 @@
     phoneTitle: '2 FRAMES → 8 SAMPLES',
     phoneTitleZh: '2 帧 → 8 个采样',
     phases: ['row-zero', 'row-one', 'row-two', 'decode', 'emit', 'question'],
+  }, {
+    scene: 'segments',
+    caption: "Pad closes A and emits A's waiting frame before done. B resets the slot offset to zero.",
+    captionZh: 'pad 关闭 A 段，在 done 前发出 A 的等待帧。B 段把 slot offset 归零。',
+    title: 'PAD DRAINS A · B RESTARTS AT OFFSET 0',
+    titleZh: 'pad 排空 A 段 · B 段从 offset 0 重来',
+    phoneTitle: 'PAD → OFFSET 0',
+    phoneTitleZh: 'pad → offset 0',
+    phases: ['a-pending', 'pad-drains', 'a-emits', 'b-resets', 'done-drains', 'summary'],
   }];
 
   let step = $state(0);
@@ -125,7 +137,15 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sequence' || cur.scene === 'stream' ? 400 : cur.scene === 'restore' ? 390 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const H = $derived(phone ? (cur.scene === 'segments' ? 336 : cur.scene === 'sequence' || cur.scene === 'stream' ? 400 : cur.scene === 'restore' ? 390 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const segmentAEmitted = $derived(cur.scene === 'segments' && phase >= 2);
+  const segmentBEmitted = $derived(cur.scene === 'segments' && phase >= 4);
+  const segmentDone = $derived(cur.scene === 'segments' && phase >= 4);
+  const segmentSummaryReady = $derived(cur.scene === 'segments' && phase >= 5);
+  const segmentOffsetText = $derived(phase >= 4 ? '—' : phase === 3 ? '1 → 0' : phase >= 1 ? '1' : '0');
+  const segmentPendingText = $derived(phase === 0 ? '1 frame (A0)' : phase === 3 ? '1 frame (B0)' : '0 frames');
+  const segmentCurrentText = $derived(phase === 0 ? 'A open' : phase === 1 ? 'A closed · 4 samples ready' : phase === 2 ? 'A closed' : phase === 3 ? 'B open' : 'state released');
+  const segmentReadyText = $derived(phase === 1 ? 'A: 4 samples' : 'none');
   const streamPending = $derived(cur.scene === 'stream' && phase === 1 ? 1 : cur.scene === 'stream' && phase === 2 ? 2 : 0);
   const streamOffset = $derived(cur.scene === 'stream' && phase >= 3 ? MOSS_STREAM_OFFSET_AFTER_FIRST : 0);
   const streamSampleCount = $derived(cur.scene === 'stream' && phase >= 3 ? MOSS_STREAM_FIRST_SAMPLE_COUNT : 0);
@@ -161,7 +181,10 @@
       data-control-preview={controlPreview} data-control-state={controlState} data-control-edges={controlEdgesReady}
       data-sequence-calls={sequenceCalls} data-sequence-a={sequenceState.a} data-sequence-d={sequenceState.d} data-sequence-active={sequenceState.active}
       data-restored-frame-count={restoredFrameCount} data-restore-count-ready={restoreCountReady}
-      data-stream-pending={streamPending} data-stream-offset={streamOffset} data-stream-sample-count={streamSampleCount} data-stream-emitted={streamEmitted}>
+      data-stream-pending={streamPending} data-stream-offset={streamOffset} data-stream-sample-count={streamSampleCount} data-stream-emitted={streamEmitted}
+      data-segment-current={segmentCurrentText} data-segment-pending={segmentPendingText} data-segment-offset={segmentOffsetText}
+      data-segment-ready={segmentReadyText} data-segment-a-emitted={segmentAEmitted} data-segment-b-emitted={segmentBEmitted}
+      data-segment-done={segmentDone} data-segment-slot={segmentDone ? 'released' : '0'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -265,6 +288,56 @@
         </g>
         <text x={W / 2} y={phone ? 370 : 452} text-anchor="middle" class="result" opacity={restoreQuestionReady ? 1 : 0}>{t('When can those frames become sound?', '这些时间帧何时能变成声音？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'blue = source diagonal · orange = restored frame' : 'blue = source diagonal · orange = restored frame · index transform only', phone ? '蓝 = 源斜线 · 橙 = 还原帧' : '蓝 = 源斜线 · 橙 = 还原帧 · 只做索引变换')}</text>
+      {:else if cur.scene === 'segments'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t(phone ? 'new constructed stream · restored time rows' : 'new constructed stream · restored time rows after reverse-delay', phone ? '新构造流 · 已还原的时间帧' : '新构造流 · reverse-delay 之后的时间帧')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'A0 [2,4] → pad [P,P] → B0 [3,5]' : `A0=[2,4] → pad=[P,P] → B0=[3,5] · one valid frame per segment · threshold=${MOSS_STREAM_TEST_CHUNK_FRAMES}`, phone ? 'A0 [2,4] → pad [P,P] → B0 [3,5]' : `A0 [2,4] → pad [P,P] → B0 [3,5] · 每段一个有效帧 · 门槛 ${MOSS_STREAM_TEST_CHUNK_FRAMES}`)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 76 : 102} class="small">{t(phone ? `P=${MOSS_STREAM_PAD} · threshold ${MOSS_STREAM_TEST_CHUNK_FRAMES} · 4 samples/frame` : 'all-pad frame = P in every codebook · fake codec = 4 samples per frame', phone ? `P=${MOSS_STREAM_PAD} · 门槛 ${MOSS_STREAM_TEST_CHUNK_FRAMES} · 每帧 4 采样` : '全 pad 帧 = 每个码本都是 P · fake codec 每帧 4 个采样')}</text>
+
+        <rect x={phone ? 18 : 30} y={phone ? 90 : 122} width={phone ? 264 : 400} height={phone ? 86 : 282} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 48} y={phone ? 108 : 148} class="small strong">{t('RESTORED TIME ROWS', '还原的时间帧')}</text>
+        {#each MOSS_STREAM_SEGMENTED_TIME_FRAMES as frame, i}
+          {@const arrived = i === 0 || (i === 1 ? phase >= 1 : phase >= 3)}
+          {@const emitted = i === 0 ? segmentAEmitted : i === 2 ? segmentBEmitted : false}
+          {@const active = (i === 0 && phase === 0) || (i === 1 && phase === 1) || (i === 2 && phase === 3)}
+          <g data-segment-frame={i} opacity={arrived ? 1 : 0.18} style="transition: opacity 300ms">
+            <rect x={phone ? 28 + i * 84 : 48} y={phone ? 116 : 162 + i * 78} width={phone ? 76 : 364} height={phone ? 50 : i === 1 ? 54 : 64} rx="6"
+              fill={emitted ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={emitted ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 36 + i * 84 : 60} y={phone ? 136 : 184 + i * 78} class="code strong">{i === 0 ? 'A0' : i === 1 ? 'pad' : 'B0'}{phone ? ' ' : ' = '}[{frame.map((v) => v === MOSS_STREAM_PAD ? 'P' : v).join(',')}]</text>
+            {#if phone}
+              <text x={36 + i * 84} y="158" class="small">{i === 0 ? (phase === 0 ? 'wait 1<2' : '6 × 4') : i === 1 ? 'close A' : (phase < 3 ? 'wait' : phase === 3 ? 'reset 1→0' : '8 × 4')}</text>
+            {:else}
+              <text x="60" y={210 + i * 78} class="small">
+                {i === 0
+                  ? t(phase === 0 ? 'pending 1 < 2 · waiting' : 'pad drains 1 → 6 × 4', phase === 0 ? 'pending 1 < 2 · 等待' : 'pad 排空 1 帧 → 6 × 4')
+                  : i === 1
+                    ? t('close A · drain A0 · pad has no sound code', '关闭 A · 排空 A0 · pad 本身无声音码')
+                    : t(phase < 3 ? 'waiting' : phase === 3 ? 'pending 1 < 2 · reset 1→0' : 'fresh offset 0 → 8 × 4', phase < 3 ? '等待' : phase === 3 ? 'pending 1 < 2 · 重置 1→0' : '新 offset 0 → 8 × 4')}
+              </text>
+            {/if}
+          </g>
+        {/each}
+
+        <g data-segment-state>
+          <rect x={phone ? 18 : 455} y={phone ? 184 : 122} width={phone ? 264 : 235} height={phone ? 94 : 282} rx="9" fill="var(--bg)" stroke="var(--gen)" />
+          <text x={phone ? 28 : 473} y={phone ? 202 : 150} class="small strong">{t(phone ? 'STATE + OUTPUT' : 'CODEC + OUTBOX HISTORY', phone ? '状态 + 输出' : 'codec + outbox 输出记录')}</text>
+          {#if phone}
+            <text x="28" y="220" class="code">{segmentCurrentText} · pending {segmentPendingText}</text>
+            <text x="28" y="238" class="code">offset {segmentOffsetText} · done={segmentDone} · slot {segmentDone ? 'released' : '0'}</text>
+          {:else}
+            <text x="473" y="180" class="code">segment = {segmentCurrentText}</text>
+            <text x="473" y="208" class="code">pending = {segmentPendingText}</text>
+            <text x="473" y="236" class="code">slot offset = {segmentOffsetText}</text>
+          {/if}
+          <text x={phone ? 28 : 473} y={phone ? 256 : 264} class="code" opacity={segmentAEmitted ? 1 : 0} style="transition: opacity 300ms">A → player: [{MOSS_STREAM_SEGMENT_A_PCM.join(',')}]</text>
+          <text x={phone ? 28 : 473} y={phone ? 274 : 292} class="code" opacity={segmentBEmitted ? 1 : 0} style="transition: opacity 300ms">B → player: [{MOSS_STREAM_SEGMENT_B_PCM.join(',')}]</text>
+          {#if !phone}<text x="473" y="320" class="code">done = {segmentDone ? 'true' : 'false'} · slot {segmentDone ? 'released' : '0'}</text>{/if}
+        </g>
+        <text x={W / 2} y={phone ? 292 : 432} text-anchor="middle" class="code" opacity={segmentBEmitted ? 1 : 0} style="transition: opacity 300ms">{t(phone ? 'A: 2+4=6 · B: 3+5=8' : 'A: 2+4+1000×0=6 · B: 3+5+1000×0=8', phone ? 'A：2+4=6 · B：3+5=8' : 'A：2+4+1000×0=6 · B：3+5+1000×0=8')}</text>
+        <text x={W / 2} y={phone ? 312 : 460} text-anchor="middle" class="result" opacity={segmentSummaryReady ? 1 : 0} style="transition: opacity 300ms">{t(phone ? 'A before done · B at done · slot released' : 'A emitted before done · B emitted at done · slot released', phone ? 'A 在 done 前发出 · B 在 done 发出 · slot 释放' : 'A 在 done 前发出 · B 在 done 发出 · slot 最后释放')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'new stream · blue input · orange output' : 'new constructed stream · blue = input · orange = output · no model run', phone ? '新构造流 · 蓝 = 输入 · 橙 = 输出' : '新构造流 · 蓝 = 输入 · 橙 = 输出 · 未运行模型')}</text>
       {:else if cur.scene === 'stream'}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
         <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t(phone ? 'delay_window = rows for the next diagonal' : 'delay_window = recent delayed rows used by the next diagonal read', phone ? 'delay_window = 下一次斜线读取的行' : 'delay_window = 给下一条斜线读取使用的近期错峰行')}</text>

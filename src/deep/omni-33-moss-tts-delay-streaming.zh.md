@@ -218,3 +218,50 @@ scheduler 追加一个错峰行，等到有 `N` 行后沿斜线组成一帧，�
 第 6 步在两个有效帧之间插入全 pad 时间帧。pad 在 done 前排空第一个短段，下一段从新的 codec offset 开始。
 
 出处：`sglang_omni/models/moss_tts/streaming_vocoder.py:113-150,244-308,346-403`；`tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121,179-218`；`tests/unit_test/moss_tts/test_delay_pattern.py:23-32`。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。
+
+## 第 6 步 · pad 排空 A 段并重置 B 段
+
+> **一句话：** 全 pad 帧在 done 前排空很短的 A 段，B 段随后重置同一个 slot，再从新状态解码。
+
+### 图上是什么
+
+- 这是一条**新构造流**，不是第 5 步那条连续两帧的示例。还原的时间帧依次是 `A0=[2,4]`、`pad=[P,P]`、`B0=[3,5]`。pad 两边各有一个有效帧，都低于教学门槛 2。fake codec 仍然每帧发 4 个采样。
+- A0 先在 `pending` 中等待，slot offset 为 0。全 pad 帧关闭 A 段，排空这一帧，把 offset 推到 1。4 个 6 在 `done=false` 时进入 outbox，slot 仍被占用。
+- B0 随后打开下一段。它到达时，图上的 slot offset 从 `1→0` 重置，B0 继续低于门槛等待。`done` 先排空 B0 并释放 slot，再返回 4 个 8 供发出。
+- 蓝色表示当前输入，橙色表示已经发出的输出。末相保留三张输入卡、两条输出记录和算式。A 在 done 前交给播放器，B 在 done 时交给播放器，最后 slot 已释放。
+
+### 公式
+
+$$v(F,o)=\operatorname{sum}(F)+1000o$$
+
+$$o_{A\ after}=0+1=1,\qquad o_{B\ start}=\operatorname{reset}(1)=0$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $F$ | 一个两码本还原帧 | A0 `[2,4]`，B0 `[3,5]` | 新构造流 |
+| $o$ | 当前帧解码前，slot 已解码的帧数 | A0 和 B0 都是 0 | fake codec 和 reset 规则 |
+| $v(F,o)$ | 帧 $F$ 在 offset $o$ 下的构造采样值 | A0 是 6，B0 是 8 | 公开 fake codec |
+| $1000$ | fake codec 每帧的 offset 增量 | 1000 | 公开测试 fixture |
+
+### 代入图上的数
+
+| 事件 | pending 和 offset | 构造计算 | 输出和流状态 |
+|---|---|---|---|
+| A0 到达 | `pending=A0`，`o=0` | $2+4+1000\times0=6$ | 一帧低于门槛 2，继续等待 |
+| pad 到达 | A 排空，`pending=0`，`o=1` | 4 个 6 | A 在 done 前交给播放器 |
+| B0 到达 | `pending=B0`，`o:1→0` | $3+5+1000\times0=8$ | B 低于门槛 2，继续等待 |
+| done 到达 | B 排空，`pending=0` | 4 个 8 | B 交给播放器，slot 释放 |
+
+### 图外推导
+
+如果 B 沿用 A 留下的 offset 1，就会得到 $3+5+1000\times1=1008$。这是反例，不是图上的输出。源码在 B 的首个有效帧到达时重置 slot，所以实际值是 8。pad 不释放 slot；本例只有 done 事件释放它。
+
+### 源码背景 · 图外说明
+
+`ingest_raw_frame` 把含 pad 的帧交给 `close_segment`，后者调用 `drain_pending`。`pump_one_step` 直接发出准备好的声音，不等 done。下一段的首个有效帧到达时，`ingest_raw_frame` 先调用 `reset_slots`，再把它加入 `pending`。`decode_delta` 排空最后的 pending 帧并释放 slot。公开测试证明 pad 关闭的短段能在 done 前发出。本图的两码本 A／pad／B 轨迹按这些规则构造，不是那段三码本测试的运行记录。
+
+### 接下来
+
+`mossSound` 部分到此结束。控制 token 写出错峰行，斜线读回时间帧，scheduler 发出声音。pad 关闭并排空当前段；下一个有效帧重置 codec 状态。
+
+出处：`sglang_omni/models/moss_tts/streaming_vocoder.py:261-344`；`tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121,179-218,368-381`。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。

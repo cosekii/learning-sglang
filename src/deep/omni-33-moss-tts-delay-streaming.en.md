@@ -218,3 +218,50 @@ The scheduler appends a delayed row, waits for `N` rows, stacks one diagonal fra
 Step 6 inserts an all-pad time frame between two valid frames. The pad drains the first short segment before done, and the next segment starts from a fresh codec offset.
 
 Sources: `sglang_omni/models/moss_tts/streaming_vocoder.py:113-150,244-308,346-403`; `tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121,179-218`; `tests/unit_test/moss_tts/test_delay_pattern.py:23-32`. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.
+
+## Step 6 · Pad drains A and resets B
+
+> **In one line:** An all-pad frame drains short segment A before done, then B resets the same slot before its fresh decode.
+
+### On the stage
+
+- This is a **new constructed stream**, not Step 5's contiguous two-frame example. Its restored time rows are `A0=[2,4]`, `pad=[P,P]` and `B0=[3,5]`. Each side of the pad has one valid frame, below the teaching threshold two. The fake codec still emits four samples per frame.
+- A0 first waits in `pending` with slot offset zero. The all-pad frame closes A, drains that one frame and advances the offset to one. A's four 6 values enter the outbox while `done=false`; the slot remains acquired.
+- B0 then opens the next segment. Its arrival resets the displayed slot offset `1→0`, and B0 waits below the threshold. `done` drains B0 and releases the slot before returning the four 8 values for emission.
+- Blue marks the current input and orange marks emitted output. The final stage keeps all three input rows, both output records and the formula. A goes to the player before done, B goes at done, and the final slot state is released.
+
+### Formula
+
+$$v(F,o)=\operatorname{sum}(F)+1000o$$
+
+$$o_{A\ after}=0+1=1,\qquad o_{B\ start}=\operatorname{reset}(1)=0$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $F$ | One restored two-codebook frame | A0 `[2,4]`, B0 `[3,5]` | New constructed stream |
+| $o$ | Slot's decoded-frame offset before the current frame | 0 for both A0 and B0 | Fake codec and reset rule |
+| $v(F,o)$ | Fake sample value for frame $F$ at offset $o$ | 6 for A0, 8 for B0 | Public fake codec |
+| $1000$ | Fake codec's per-frame offset contribution | 1000 | Public test fixture |
+
+### The numbers on the stage
+
+| Event | Pending and offset | Fake calculation | Output and stream state |
+|---|---|---|---|
+| A0 arrives | `pending=A0`, `o=0` | $2+4+1000\times0=6$ | One frame waits below threshold two |
+| Pad arrives | A drains, `pending=0`, `o=1` | Four repetitions of 6 | A reaches the player before done |
+| B0 arrives | `pending=B0`, `o:1→0` | $3+5+1000\times0=8$ | B waits below threshold two |
+| Done arrives | B drains, `pending=0` | Four repetitions of 8 | B reaches the player and the slot is released |
+
+### Derived · not drawn
+
+Keeping A's offset one for B would produce $3+5+1000\times1=1008$. That is a counterfactual, not the stage's output. The source resets the slot when the first valid frame of B arrives, so the actual value is 8. Pad does not release the slot; only the done event releases it in this example.
+
+### Source background · not drawn
+
+`ingest_raw_frame` sends a frame containing pad to `close_segment`, which calls `drain_pending`. `pump_one_step` emits the resulting ready audio without waiting for done. When the next valid frame arrives after a closed segment, `ingest_raw_frame` calls `reset_slots` before appending it to `pending`. `decode_delta` drains the final pending frames and releases the slot. The public test proves that a pad-closed short segment streams before done. This slide's two-codebook A/pad/B trajectory is constructed from those rules, not recorded from that three-codebook test.
+
+### Next
+
+This closes the `mossSound` part. Control tokens write delayed rows, diagonal reads restore frames, and the scheduler emits audio. A pad closes and drains the current segment; the next valid frame resets codec state.
+
+Sources: `sglang_omni/models/moss_tts/streaming_vocoder.py:261-344`; `tests/unit_test/moss_tts/test_streaming_vocoder.py:30-121,179-218,368-381`. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.

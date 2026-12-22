@@ -2238,3 +2238,29 @@ if (MOSS_STREAM_FIRST_PCM_VALUES.join(',') !== '6,1008' || MOSS_STREAM_FIRST_SAM
   || MOSS_STREAM_OFFSET_AFTER_FIRST !== 2 || MOSS_STREAM_FIRST_DECODE_ROWS !== 3) {
   throw new Error('Two restored frames must emit eight fake samples with values 6 and 1008 before done');
 }
+
+// A separate constructed stream: one valid frame, one all-pad frame, then one valid frame.
+export const MOSS_STREAM_SEGMENTED_TIME_FRAMES = [
+  MOSS_STREAM_MINI_FIRST_CODES,
+  [MOSS_STREAM_PAD, MOSS_STREAM_PAD],
+  MOSS_STREAM_MINI_SECOND_CODES,
+] as const;
+export const MOSS_STREAM_SEGMENT_A_FRAME = MOSS_STREAM_SEGMENTED_TIME_FRAMES[0];
+export const MOSS_STREAM_SEGMENT_B_FRAME = MOSS_STREAM_SEGMENTED_TIME_FRAMES[2];
+export const MOSS_STREAM_SEGMENT_OFFSET_AFTER_A = 1;
+export const MOSS_STREAM_SEGMENT_OFFSET_RESET = 0;
+export const MOSS_STREAM_SEGMENT_A_VALUE = MOSS_STREAM_SEGMENT_A_FRAME.reduce((sum, code) => sum + code, 0)
+  + MOSS_STREAM_CODEC_OFFSET_COST * MOSS_STREAM_SEGMENT_OFFSET_RESET;
+export const MOSS_STREAM_SEGMENT_B_VALUE = MOSS_STREAM_SEGMENT_B_FRAME.reduce((sum, code) => sum + code, 0)
+  + MOSS_STREAM_CODEC_OFFSET_COST * MOSS_STREAM_SEGMENT_OFFSET_RESET;
+export const MOSS_STREAM_SEGMENT_A_PCM = Array.from({ length: MOSS_STREAM_FAKE_SAMPLES_PER_FRAME }, () => MOSS_STREAM_SEGMENT_A_VALUE);
+export const MOSS_STREAM_SEGMENT_B_PCM = Array.from({ length: MOSS_STREAM_FAKE_SAMPLES_PER_FRAME }, () => MOSS_STREAM_SEGMENT_B_VALUE);
+export const MOSS_STREAM_SEGMENT_SAMPLE_COUNT = MOSS_STREAM_SEGMENT_A_PCM.length + MOSS_STREAM_SEGMENT_B_PCM.length;
+if (MOSS_STREAM_SEGMENTED_TIME_FRAMES.length !== 3
+  || MOSS_STREAM_SEGMENTED_TIME_FRAMES[1].some((code) => code !== MOSS_STREAM_PAD)
+  || MOSS_STREAM_SEGMENT_A_VALUE !== 6 || MOSS_STREAM_SEGMENT_B_VALUE !== 8
+  || MOSS_STREAM_SEGMENT_A_PCM.join(',') !== '6,6,6,6'
+  || MOSS_STREAM_SEGMENT_B_PCM.join(',') !== '8,8,8,8'
+  || MOSS_STREAM_SEGMENT_SAMPLE_COUNT !== 8) {
+  throw new Error('Pad must drain A at offset 0 and reset B to offset 0 for fresh values 6 and 8');
+}
