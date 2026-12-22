@@ -180,9 +180,9 @@ Sources: `sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests
 ### On the stage
 
 - **Pending** means generated rows are still waiting in the outbox. **Flush** means sending every row still waiting. Every message targets the `vocoder`.
-- The public transport test starts with four pending semantic values `[0,1,2,3]`. Since `4<5`, no message appears. The fifth row completes `[0,1,2,3,4]`, so one message ships and pending becomes empty.
-- Two later rows form the tail `[5,6]`. An explicit finish flush sends them even though `2<5`. A second flush finds no rows and sends nothing. The message counter therefore reaches two, not three.
-- The main message contains `5×37=185` codes; the tail contains `2×37=74`. The last line distinguishes the transport threshold from the vocoder's separate decode-readiness rules.
+- This is a new public transport fixture with values 0 through 6, not the 11/22/33 async fixture. It starts with four pending semantic values `[0,1,2,3]`. Since `4<5`, no message appears. The fifth row completes `[0,1,2,3,4]`, so one message ships and pending becomes empty.
+- Two later rows form pending tail `[5,6]`, which visibly waits because `2<5`. An explicit finish flush then sends them. A second flush finds no rows and sends nothing. The message counter therefore reaches two, not three.
+- The main message contains `5×37=185` codes; the tail contains `2×37=74`. The final pending card retains both earlier waits, and every viewport keeps `transport 5 ≠ vocoder decode 5/25`.
 
 ### Formula
 
@@ -211,7 +211,7 @@ The fixture checks only the first codebook column, `[0,1,2,3,4]` and `[5,6]`. Th
 
 ### Next
 
-Step 6 opens the vocoder's independent rules: five frames for initial readiness, 25 for later readiness, 25 old frames of context and bounded windows.
+Step 6 starts a separate 20-frame backlog fixture and opens the vocoder's independent rules: five frames for initial readiness, 25 for later readiness, 25 old frames of context and bounded windows.
 
 Sources: `sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
 

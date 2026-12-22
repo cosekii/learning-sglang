@@ -124,7 +124,7 @@
     titleZh: '五帧发出 · 结束时发尾部',
     phoneTitle: '4 WAIT · 5 SEND · 2 TAIL',
     phoneTitleZh: '4 等待 · 5 发出 · 2 尾部',
-    phases: ['four', 'five', 'tail', 'empty', 'question'],
+    phases: ['four', 'five', 'tail-pending', 'tail', 'empty', 'question'],
   }, {
     scene: 'windows',
     caption: `The vocoder waits for ${VOXTRAL_INITIAL_CHUNK_FRAMES}, then ${VOXTRAL_CHUNK_FRAMES}. It rereads ${VOXTRAL_LEFT_CONTEXT_FRAMES} old frames.`,
@@ -207,8 +207,8 @@
   const skippedRequestCount = $derived(cur.scene === 'feedback' && phase >= 3 ? VOXTRAL_SKIPPED_REQUESTS : 0);
   const feedbackVisible = $derived(cur.scene === 'feedback' && phase >= 1);
   const activeCodes = $derived(VOXTRAL_ACTIVE_SEMANTIC_CODES.slice(0, activeCodeCount));
-  const transportPending = $derived(cur.scene === 'transport' && phase === 0 ? 4 : 0);
-  const transportMessages = $derived(cur.scene !== 'transport' ? 0 : phase === 0 ? 0 : phase === 1 ? 1 : 2);
+  const transportPending = $derived(cur.scene !== 'transport' ? 0 : phase === 0 ? 4 : phase === 2 ? 2 : 0);
+  const transportMessages = $derived(cur.scene !== 'transport' ? 0 : phase === 0 ? 0 : phase <= 2 ? 1 : 2);
   const backlogWindowCount = $derived(cur.scene !== 'windows' ? 0 : phase >= 5 ? 4 : phase >= 4 ? 2 : 0);
   const fakeChunkCount = $derived(cur.scene !== 'equality' ? 0 : phase >= 5 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const fakeEmittedSamples = $derived(VOXTRAL_FAKE_CHUNK_SAMPLES.slice(0, fakeChunkCount).reduce((sum, count) => sum + count, 0));
@@ -346,12 +346,12 @@
       {/if}
 
       {#if cur.scene === 'transport'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'TRANSPORT TEST · flush = send waiting rows' : 'PUBLIC TRANSPORT TEST · flush = send every row still waiting · target = vocoder', phone ? '公开传输测试 · flush = 发出所有等待行' : '公开传输测试 · flush = 发出仍在等待的所有行 · 目标是 vocoder')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW TRANSPORT FIXTURE · rows 0–6' : 'NEW TRANSPORT FIXTURE · rows 0–6 · flush = send every waiting row to the vocoder', phone ? '新传输 fixture · 0–6 行' : '新的传输 fixture · 0–6 行 · flush = 把所有等待行发给 vocoder')}</text>
         <g data-transport-pending-card>
-          <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 300} height={phone ? 112 : 230} rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 300} height={phone ? 112 : 230} rx="8" fill={phase === 0 || phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x={phone ? 30 : 50} y={phone ? 88 : 118} class="small strong">PENDING · generation outbox</text>
-          <text x={phone ? 30 : 50} y={phone ? 116 : 152} class="result">{phase === 0 ? 'rows [0,1,2,3]' : 'rows []'}</text>
-          <text x={phone ? 30 : 50} y={phone ? 142 : 184} class="code">{phase === 0 ? '4 < 5 → no message' : 'pending cleared after each send'}</text>
+          <text x={phone ? 30 : 50} y={phone ? 116 : 152} class="result">{phase === 0 ? 'rows [0,1,2,3]' : phase === 2 ? 'rows [5,6]' : 'rows []'}</text>
+          <text x={phone ? 30 : 50} y={phone ? 142 : 184} class="code">{phase === 0 ? '4 < 5 → no message' : phase === 1 ? 'main sent · pending cleared' : phase === 2 ? '2 < 5 → waiting for finish' : '4 rows and [5,6] waited here earlier'}</text>
           {#if !phone}<text x="50" y="232" class="result">{transportPending} waiting</text>{/if}
           {#if !phone}<text x="50" y="272" class="code">second empty flush sends nothing</text>{/if}
         </g>
@@ -359,16 +359,16 @@
           <rect x={phone ? 18 : 370} y={phone ? 188 : 90} width={phone ? 264 : 320} height={phone ? 142 : 230} rx="8" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
           <text x={phone ? 30 : 390} y={phone ? 212 : 118} class="small strong">MESSAGES → vocoder</text>
           <text x={phone ? 30 : 390} y={phone ? 238 : 152} class="code">{phase >= 1 ? `1 · [${VOXTRAL_TRANSPORT_MAIN_VALUES.join(',')}]` : 'no message yet'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 264 : 184} class="code">{phase >= 2 ? `2 · finish flush [${VOXTRAL_TRANSPORT_TAIL_VALUES.join(',')}]` : 'tail: waiting'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 290 : 216} class="code">{phase >= 3 ? 'flush again → no new message' : ''}</text>
+          <text x={phone ? 30 : 390} y={phone ? 264 : 184} class="code">{phase >= 3 ? `2 · finish flush [${VOXTRAL_TRANSPORT_TAIL_VALUES.join(',')}]` : phase === 2 ? 'tail [5,6]: waiting for finish' : 'tail: waiting'}</text>
+          <text x={phone ? 30 : 390} y={phone ? 290 : 216} class="code">{phase >= 4 ? 'flush again → no new message' : ''}</text>
           {#if !phone}<text x="390" y="272" class="result">{transportMessages} messages</text>{/if}
         </g>
         <g data-transport-counts opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
           <rect x={phone ? 18 : 30} y={phone ? 342 : 356} width={phone ? 264 : 660} height={phone ? 54 : 76} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 366 : 388} text-anchor="middle" class="result">main 5 × 37 = {VOXTRAL_TRANSPORT_CODES} codes · tail 2 × 37 = {VOXTRAL_TRANSPORT_TAIL_CODES}</text>
-          {#if !phone}<text x={W / 2} y="416" text-anchor="middle" class="code">transport threshold is not the vocoder decode threshold</text>{/if}
+          <text x={W / 2} y={phone ? 364 : 384} text-anchor="middle" class="result">main 5 × 37 = {VOXTRAL_TRANSPORT_CODES} codes · tail 2 × 37 = {VOXTRAL_TRANSPORT_TAIL_CODES}</text>
+          <text x={W / 2} y={phone ? 387 : 414} text-anchor="middle" class="code">4 &lt; 5 waited · transport 5 ≠ vocoder decode 5 / 25</text>
         </g>
-        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('When does the vocoder decode these frames?', 'vocoder 何时解码这些帧？')}</text>
+        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Which windows decode a new 20-frame backlog?', '新的 20 帧 backlog 由哪些窗口解码？')}</text>
       {/if}
 
       {#if cur.scene === 'windows'}

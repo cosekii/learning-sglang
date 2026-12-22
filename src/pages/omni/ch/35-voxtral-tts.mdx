@@ -23,7 +23,7 @@ Step 3 separates one semantic argmax from 36 flow-matching acoustic codes. Eight
 
 Step 4 starts a new public async fixture: active request A collects semantic codes 11, 22 and 33 in order, while B changes from active to EOS and joins C in the skipped set with no output, stream rows or feedback. All 37 code embeddings in an active row sum into the next step's feedback. The displayed `[1,2]+[3,4]=[4,6]` is a two-entry constructed miniature, not a checkpoint embedding (`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests/unit_test/voxtral_tts/test_pipeline.py:424-561`).
 
-Step 5 follows the public transport fixture. Four pending rows emit nothing; the fifth sends `[0,1,2,3,4]` to the vocoder. A finish flush sends the two-row tail `[5,6]`, and a second empty flush sends nothing. The main batch has 185 codes and the tail has 74. Five is a transport threshold, not padding and not the vocoder's decode threshold (`sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`).
+Step 5 starts a new public transport fixture with values 0 through 6. Four pending rows emit nothing; the fifth sends `[0,1,2,3,4]` to the vocoder. Tail rows `[5,6]` wait below the threshold until a finish flush sends them, and a second empty flush sends nothing. The main batch has 185 codes and the tail has 74. Five is a transport threshold, not padding and not the vocoder's decode threshold (`sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`).
 
 Step 6 separates initial readiness 5, later readiness 25 and left context 25. A production window can hold 25 old plus 50 new frames. The independent public backlog fixture uses test values 2, 3 and 2; twenty frames produce windows `[8,6,8,6]`, whose new-frame counts `6+4+6+4=20` drain the backlog. The first lead-in is warmup; later lead-ins are old frames (`sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`; `tests/unit_test/voxtral_tts/test_pipeline.py:369-403`).
 
@@ -48,7 +48,7 @@ Code references pin to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`. P
 
 第 4 步另起公开 async fixture：活跃请求 A 按序收集 semantic code 11、22、33；B 从活跃变成 EOS，与 C 一起进入 skipped 集合，不保留输出、stream 行或 feedback。活跃行的全部 37 个码 embedding 求和后成为下一步 feedback。图上的 `[1,2]+[3,4]=[4,6]` 是两项构造小例，不是 checkpoint embedding（`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`；`tests/unit_test/voxtral_tts/test_pipeline.py:424-561`）。
 
-第 5 步跟随公开传输 fixture。四个 pending 行不发送，第五行把 `[0,1,2,3,4]` 发给 vocoder。结束 flush 发出两行尾部 `[5,6]`，第二次空 flush 不再发送。主批次有 185 码，尾部有 74 码。五帧是传输门槛，不是补齐规则，也不是 vocoder 的 decode 门槛（`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`）。
+第 5 步另起公开传输 fixture，使用 0 到 6。四个 pending 行不发送，第五行把 `[0,1,2,3,4]` 发给 vocoder。尾部 `[5,6]` 低于门槛先等待，结束 flush 再发出，第二次空 flush 不再发送。主批次有 185 码，尾部有 74 码。五帧是传输门槛，不是补齐规则，也不是 vocoder 的 decode 门槛（`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`）。
 
 第 6 步分开首次就绪 5、后续就绪 25 和左侧上下文 25。一个生产窗口可以装 25 个旧帧和 50 个新帧。独立的公开 backlog fixture 使用测试值 2、3、2；20 帧产生 `[8,6,8,6]` 四个窗口，新帧数 `6+4+6+4=20`，把 backlog 排空。第一次前导是 warmup，后续前导是旧帧（`sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`；`tests/unit_test/voxtral_tts/test_pipeline.py:369-403`）。
 
