@@ -265,10 +265,10 @@ Sources: `sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`; `tests/uni
 
 ### On the stage
 
-- The public causal fake codec has ten frames, two codebooks and three samples per frame. Its first codebook values are 3 through 12. Each output sample depends on the current value and the previous one, so old frames matter when decoding a later window.
-- The first frame demonstrates the rule: current value 3 and previous value 3 produce `10×3+3=33`. The fake codec repeats each result three times. This is test arithmetic, not a real waveform.
-- Arrivals contain `1+3+5+1` real frames followed by EOS. One frame waits below initial readiness 2. The next three complete four new frames and emit 12 samples. Five more emit 15. EOS adds no audio frame, and the final flush releases the last frame as three samples.
-- The commit operation slices away lead-in samples before delivery. The emitted counts sum to `12+15+3=30=10×3`, and concatenating the chunks matches full-utterance decoding. The production fade applies to the first 10 ms, which is 240 samples at 24 kHz.
+- This is a new public causal fake-codec fixture, separate from the 20-frame backlog. It has ten frames, two codebooks and three samples per frame. **Causal** means each decoded value uses the current and previous input values. The full sequence is `[33,43,54,65,76,87,98,109,120,131]`, with each value repeated three times.
+- The first frame computes `10×3+3=33`. At the next window boundary, old values 5 and 6 are reread; new value 7 uses previous value 6, so `10×7+6=76`. This demonstrates why the old frame matters with two different values.
+- Arrivals contain `1+3+5+1` real frames followed by EOS. The chunks show their actual values: `[33,43,54,65]×3=12`, `[76,87,98,109,120]×3=15`, then `[131]×3=3`. The final state retains `initial 1<2 waited` and `EOS added 0 frames`.
+- The commit operation slices away lead-in samples before delivery. The streamed chunks therefore contain the same y sequence as full decode, not merely the same count. The equality card stays hidden until all three chunks exist, then checks `12+15+3=30=10×3`.
 
 ### Formula
 
@@ -279,17 +279,17 @@ $$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
 | $v_t$ | First-codebook value at frame $t$ | 3 through 12 | Public fake-codec fixture |
-| $p_t$ | Previous value used by the causal fake | 3 for the first frame | `torch.cat([values[:1],values[:-1]])` |
-| $y_t$ | Fake decoded value before repetition | 33 for the first frame | $10v_t+p_t$ |
+| $p_t$ | Previous value used by the causal fake | 3 first; 6 at the shown boundary | `torch.cat([values[:1],values[:-1]])` |
+| $y_t$ | Fake decoded value before repetition | 33 first; 76 at the boundary | $10v_t+p_t$ |
 | $N_{\text{stream}}$ | Samples from all stream chunks | 12 + 15 + 3 = 30 | Public assertion |
 | $N_{\text{full}}$ | Samples from full decoding | $10\times3=30$ | Same fixture |
-| $240$ | First-fade length at 24 kHz | $10\text{ ms}\times24000/1000$ | `apply_fade_in` |
 
 ### The numbers on the stage
 
 | Arrival or operation | New frames emitted | Samples emitted |
 |---|---:|---:|
 | First 1 frame | 0, below initial 2 | 0 |
+| Boundary: old 5,6; new 7 | $10\times7+6$ | 76, then repeated three times |
 | Next 3 frames | 4 | $4\times3=12$ |
 | Next 5 frames | 5 | $5\times3=15$ |
 | EOS | 0 | No new chunk |
@@ -298,7 +298,7 @@ $$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
 
 ### Source background · not drawn
 
-The real tokenizer subtracts the two-special-token offset before decoding. Each streaming window returns samples for its whole input, then `commit_window` selects only `new_frames×downsample_factor` after the lead-in offset. The public equality assertion uses `CausalFakeAudioTokenizer`; it proves this windowing and slicing logic, not numerical equality for Voxtral checkpoint weights. EOS ends ingestion and contributes no frame.
+The real tokenizer subtracts the two-special-token offset before decoding. Each streaming window returns samples for its whole input, then `commit_window` selects only `new_frames×downsample_factor` after the lead-in offset. The public equality assertion uses `CausalFakeAudioTokenizer`; it proves this windowing and slicing logic, not numerical equality for Voxtral checkpoint weights. EOS ends ingestion and contributes no frame. Separately from this 30-sample fake example, the production first fade covers 10 ms, or 240 samples at 24 kHz.
 
 ### Next
 

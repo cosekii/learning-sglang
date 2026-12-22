@@ -136,8 +136,8 @@
     phases: ['rules', 'initial', 'steady', 'backlog', 'first-windows', 'last-windows', 'question'],
   }, {
     scene: 'equality',
-    caption: `Streamed chunks hold ${VOXTRAL_FAKE_CHUNK_SAMPLES.join(', ')} samples. Together they match full decode.`,
-    captionZh: `流式 chunk 含 ${VOXTRAL_FAKE_CHUNK_SAMPLES.join('、')} 个采样。拼起来与整段 decode 相同。`,
+    caption: `Streamed chunks contain the same samples as full decode: ${VOXTRAL_FAKE_CHUNK_SAMPLES.join(', ')}.`,
+    captionZh: `流式 chunk 与整段 decode 含相同采样，分别是 ${VOXTRAL_FAKE_CHUNK_SAMPLES.join('、')} 个。`,
     title: 'REREAD CONTEXT · EMIT EACH SAMPLE ONCE',
     titleZh: '重读上下文 · 每个采样只发一次',
     phoneTitle: '12 + 15 + 3 = FULL DECODE',
@@ -216,6 +216,12 @@
   const wavBytesVisible = $derived(cur.scene === 'response' && phase >= 2);
   const responseHeadersVisible = $derived(cur.scene === 'response' && phase >= 3);
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
+  const fakeDecodedValues = VOXTRAL_FAKE_FRAME_VALUES.map((value, i) => 10 * value + (i === 0 ? value : VOXTRAL_FAKE_FRAME_VALUES[i - 1]));
+  const fakeChunkValues = VOXTRAL_FAKE_CHUNK_FRAMES.map((count, i) => {
+    const start = VOXTRAL_FAKE_CHUNK_FRAMES.slice(0, i).reduce((sum, n) => sum + n, 0);
+    return fakeDecodedValues.slice(start, start + count);
+  });
+  const fakeBoundary = VOXTRAL_FAKE_CHUNK_FRAMES[0];
   const backlogWindowRecords = VOXTRAL_BACKLOG_NEW_FRAMES.map((count, i) => {
     const start = VOXTRAL_BACKLOG_NEW_FRAMES.slice(0, i).reduce((sum, n) => sum + n, 0);
     return {
@@ -414,30 +420,31 @@
       {/if}
 
       {#if cur.scene === 'equality'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'FAKE CODEC · 10 frames · 2 codebooks' : 'PUBLIC CAUSAL FAKE CODEC · 10 frames · 2 codebooks · 3 samples per frame', phone ? '公开 fake codec · 10 帧 · 2 码本 · 每帧 3 采样' : '公开 causal fake codec · 10 帧 · 2 码本 · 每帧 3 个采样')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW FAKE CODEC · 10 frames × 2 codebooks' : 'NEW FAKE-CODEC FIXTURE · 10 frames × 2 codebooks · 3 samples per frame', phone ? '新 fake codec · 10 帧 × 2 码本' : '新的 fake-codec fixture · 10 帧 × 2 码本 · 每帧 3 个采样')}</text>
         <g data-fake-input>
-          <rect x={phone ? 18 : 30} y={phone ? 64 : 88} width={phone ? 264 : 300} height={phone ? 140 : 250} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 30 : 50} y={phone ? 88 : 116} class="small strong">INPUT + ARRIVALS</text>
-          <text x={phone ? 30 : 50} y={phone ? 112 : 148} class="code">values [{VOXTRAL_FAKE_FRAME_VALUES.join(',')}]</text>
-          <text x={phone ? 30 : 50} y={phone ? 136 : 180} class="code">first: 10×3 + previous 3 = {VOXTRAL_FAKE_FIRST_SAMPLE}</text>
-          <text x={phone ? 30 : 50} y={phone ? 160 : 212} class="code">arrivals {VOXTRAL_FAKE_ARRIVALS.join(' + ')} → EOS</text>
-          {#if !phone}<text x="50" y="252" class="code">test initial=2 · chunk=3 · context=2</text>{/if}
-          {#if !phone}<text x="50" y="286" class="result">full decode = 30 samples</text>{/if}
+          <rect x={phone ? 18 : 30} y={phone ? 58 : 88} width={phone ? 264 : 300} height={phone ? 142 : 250} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 50} y={phone ? 78 : 116} class="small strong">causal = current + previous · first 10×3+3={VOXTRAL_FAKE_FIRST_SAMPLE}</text>
+          <text x={phone ? 30 : 50} y={phone ? 100 : 148} class="code">v = [{VOXTRAL_FAKE_FRAME_VALUES.join(',')}]</text>
+          <text x={phone ? 30 : 50} y={phone ? 122 : 180} class="code">full y = [{fakeDecodedValues.slice(0, 5).join(',')}]</text>
+          <text x={phone ? 30 : 50} y={phone ? 144 : 204} class="code">[{fakeDecodedValues.slice(5).join(',')}] · each ×3 samples</text>
+          <text x={phone ? 30 : 50} y={phone ? 166 : 236} class="code">arrivals {VOXTRAL_FAKE_ARRIVALS.join(' + ')} → EOS · test 2/3/2</text>
+          <text x={phone ? 30 : 50} y={phone ? 188 : 278} class="result">old {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 2]},{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]} → new {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}: 10×{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}+{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]}={fakeDecodedValues[fakeBoundary]}</text>
         </g>
         <g data-fake-output>
-          <rect x={phone ? 18 : 370} y={phone ? 216 : 88} width={phone ? 264 : 320} height={phone ? 140 : 250} rx="8" fill={fakeChunkCount === 3 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={fakeChunkCount === 3 ? 'var(--gen)' : 'var(--accent)'} />
-          <text x={phone ? 30 : 390} y={phone ? 240 : 116} class="small strong">STREAM · slice old samples</text>
-          <text x={phone ? 30 : 390} y={phone ? 264 : 150} class="code">{fakeChunkCount >= 1 ? `chunk 1 · ${VOXTRAL_FAKE_CHUNK_FRAMES[0]} frames = ${VOXTRAL_FAKE_CHUNK_SAMPLES[0]} samples` : phase === 1 ? '1 frame < initial 2 → wait' : 'chunks: waiting'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 288 : 182} class="code">{fakeChunkCount >= 2 ? `chunk 2 · ${VOXTRAL_FAKE_CHUNK_FRAMES[1]} frames = ${VOXTRAL_FAKE_CHUNK_SAMPLES[1]} samples` : phase >= 3 ? 'next chunk: waiting' : ''}</text>
-          <text x={phone ? 30 : 390} y={phone ? 312 : 214} class="code">{fakeChunkCount >= 3 ? `final · ${VOXTRAL_FAKE_CHUNK_FRAMES[2]} frame = ${VOXTRAL_FAKE_CHUNK_SAMPLES[2]} samples` : phase >= 4 ? 'EOS → no frame · final flush waits' : ''}</text>
-          {#if !phone}<text x="390" y="262" class="result">{fakeEmittedSamples} / {VOXTRAL_FAKE_TOTAL_SAMPLES} samples emitted</text>{/if}
-          {#if !phone}<text x="390" y="300" class="code">first 10 ms fade = 240 samples at 24 kHz</text>{/if}
+          <rect x={phone ? 18 : 370} y={phone ? 212 : 88} width={phone ? 264 : 320} height={phone ? 142 : 250} rx="8" fill={fakeChunkCount === 3 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={fakeChunkCount === 3 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x={phone ? 30 : 390} y={phone ? 232 : 116} class="small strong">STREAM · slice old samples</text>
+          <text x={phone ? 30 : 390} y={phone ? 254 : 150} class="code">{fakeChunkCount >= 1 ? `1 · [${fakeChunkValues[0].join(',')}] ×3 = ${VOXTRAL_FAKE_CHUNK_SAMPLES[0]}` : 'chunks: waiting'}</text>
+          <text x={phone ? 30 : 390} y={phone ? 276 : 184} class="code">{fakeChunkCount >= 2 ? `2 · [${fakeChunkValues[1].join(',')}] ×3 = ${VOXTRAL_FAKE_CHUNK_SAMPLES[1]}` : 'next chunk: waiting'}</text>
+          <text x={phone ? 30 : 390} y={phone ? 298 : 218} class="code">{fakeChunkCount >= 3 ? `final · [${fakeChunkValues[2].join(',')}] ×3 = ${VOXTRAL_FAKE_CHUNK_SAMPLES[2]}` : phase >= 4 ? 'EOS → no frame · final flush waits' : ''}</text>
+          <text x={phone ? 30 : 390} y={phone ? 320 : 252} class="code">{phase >= 4 ? 'initial 1<2 waited · EOS added 0 frames' : phase >= 1 ? 'initial 1<2 waited' : ''}</text>
+          <text x={phone ? 30 : 390} y={phone ? 342 : 292} class="result">{fakeEmittedSamples} / {VOXTRAL_FAKE_TOTAL_SAMPLES} samples emitted</text>
         </g>
-        <g data-fake-equality opacity={fakeChunkCount === 3 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 368 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={W / 2} y={phone ? 401 : 406} text-anchor="middle" class="result">{t(phone ? `12+15+3=${VOXTRAL_FAKE_TOTAL_SAMPLES}=10×3 · concat=full ✓` : `12 + 15 + 3 = ${VOXTRAL_FAKE_TOTAL_SAMPLES} = 10 × 3 · stream concat = full decode ✓`, phone ? `12+15+3=${VOXTRAL_FAKE_TOTAL_SAMPLES}=10×3 · 拼接=整段 ✓` : `12 + 15 + 3 = ${VOXTRAL_FAKE_TOTAL_SAMPLES} = 10 × 3 · 拼接 = 整段 decode ✓`)}</text>
+        <g data-fake-equality opacity={fakeChunkCount === 3 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 366 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y={phone ? 389 : 392} text-anchor="middle" class="result">{t('stream y chunks = full y sequence · each ×3', '流式 y chunk = 整段 y 序列 · 每个值 ×3')}</text>
+          <text x={W / 2} y={phone ? 410 : 418} text-anchor="middle" class="code">12 + 15 + 3 = {VOXTRAL_FAKE_TOTAL_SAMPLES} = 10 × 3 · concat = full ✓</text>
         </g>
-        <text x={W / 2} y={phone ? 446 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('What bytes does the caller receive?', '调用方收到哪些字节？')}</text>
+        <text x={W / 2} y={phone ? 450 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('What bytes does the caller receive?', '调用方收到哪些字节？')}</text>
       {/if}
 
       {#if cur.scene === 'response'}
