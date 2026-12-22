@@ -13,17 +13,11 @@
 
 $$C=F\times37,\qquad T=F\times80\text{ ms}$$
 
-$$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
-
-| Symbol | What it is | Value on this slide | Source |
+| Symbol | What it is | Value | Source |
 |---|---|---:|---|
 | $F$ | Frames in the current transport record | 4 while waiting, then 5 | `VoxtralStreamOutput.transport_frames` |
 | $C$ | Codes in those frames | 148, then 185 | $F\times37$ |
 | $T$ | Sound duration represented by the frames | 400 ms for five frames | $F\times80$ ms |
-| $f$ | Codec frame rate | 12.5 frames/s | `AudioTokenizerArgs.frame_rate` |
-| $24000$ | Audio samples per second | 24,000 | `sampling_rate` |
-| $240$ | Input samples per pretransform patch | 240 | `pretransform_patch_size` |
-| $2,2,2,1$ | Encoder time strides | Product 8 | `encoder_convs_strides_str` |
 
 ### The numbers on the stage
 
@@ -31,9 +25,22 @@ $$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
 |---|---|---:|
 | Four frames wait | $4\times37$ | 148 codes |
 | Five frames ship | $5\times37$ | 185 codes |
-| Samples per frame | $24000\div12.5$ | 1,920 samples |
-| Time per frame | $1000\div12.5$ | 80 ms |
 | Sound in the batch | $5\times80$ | 400 ms |
+
+### Derived · not drawn
+
+The stage states the resulting 80 ms frame duration. These source inputs derive it but do not appear on the stage:
+
+$$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
+
+| Input | Meaning | Substitution and result |
+|---|---|---|
+| $24000$ | `sampling_rate` | 24,000 audio samples per second |
+| $240$ | `pretransform_patch_size` | 240 input samples per patch |
+| $2,2,2,1$ | `encoder_convs_strides_str` | Product 8 |
+| $f$ | `AudioTokenizerArgs.frame_rate` | $24000\div(240\times8)=12.5$ frames/s |
+| Samples per frame | $24000\div f$ | 1,920 samples |
+| Time per frame | $1000\div f$ | 80 ms |
 
 ### Measurement boundary · not drawn
 
@@ -95,7 +102,7 @@ Sources: `sglang_omni/models/voxtral_tts/request_builders.py:40-95`; `sglang_omn
 
 - A **hidden state** is the backbone vector that feeds both generation branches. A **semantic code** can stop generation. The 36 **acoustic codes** carry sound detail. **Argmax** means choosing the entry with the largest score. An **Euler update** is one small move from noise toward the acoustic values.
 - The semantic panel uses constructed scores `2:0.1, 3:0.9, 4:0.2`. The largest belongs to ID 3, so the semantic code is 3. This example explains the selection rule; it is not checkpoint output.
-- The acoustic panel first shows constructed noise `x₀=−0.6`, then the same record after seven updates as `x₇=0.35`. Eight timesteps give `8−1=7` adjacent updates. The animation changes that value's record rather than revealing only a final result.
+- The acoustic panel first shows constructed noise `x₀=−0.6`, then the same record after seven updates as `x₇=0.35`. Eight time points give `8−1=7` adjacent updates. The animation changes that value's record rather than revealing only a final result.
 - Quantization substitutes `round(((0.35+1)÷2)×20)=14`. The implementation adds two because IDs 0 and 1 are reserved for special tokens, giving acoustic code 16. Only one of the 36 positions is shown. The final card combines one semantic code with 36 acoustic codes into a 37-code frame.
 
 ### Formula
@@ -116,13 +123,17 @@ $$s=\arg\max_i \ell_i,\qquad a=\operatorname{round}\left(\frac{x+1}{2}(L-1)\righ
 | Input | Operation | Output |
 |---|---|---|
 | Semantic scores 0.1, 0.9, 0.2 | Choose the largest | Semantic code 3 |
-| Eight timesteps | Count adjacent updates | $8−1=7$ |
+| Eight time points | Count adjacent updates | $8−1=7$ |
 | Sampled 0.35 | $\operatorname{round}(0.675\times20)+2$ | Acoustic code 16 |
 | One semantic + 36 acoustic | Concatenate | One 37-code frame |
 
 ### Source background · not drawn
 
 The acoustic transformer draws fresh Gaussian noise for each frame, applies classifier-free guidance during the seven updates, clamps the sampled values to `[-1,1]`, then quantizes and adds the offset. The constructed start and end values explain only the final arithmetic; they do not claim that a checkpoint or a seeded run produces them. Temperature zero fixes semantic decoding but does not remove this acoustic noise.
+
+### Selection boundaries · not drawn
+
+The semantic codebook is fixed and non-empty, so `argmax` never receives an empty candidate set here. With constructed scores `2:0.9, 3:0.9`, PyTorch `argmax` selects ID 2, the first maximal index. Quantization uses `torch.round`, which rounds halfway cases to even, so 13.5 becomes 14. These boundaries do not change the displayed code 3 or code 16.
 
 ### Next
 
@@ -139,7 +150,7 @@ Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/mo
 - This is a new public async fixture, independent of Step 3's code 3. It shows only semantic codes 11, 22 and 33 to keep request A's path readable. Every real row still has 37 codes. **Feedback** means combined code embeddings that the next backbone step reads. **Retracted** means removed from the active batch.
 - Active request A collects semantic codes 11, then 22, then 33 in order. Its current semantic code also enters `next_token_ids`, the field SGLang uses for stopping and request accounting.
 - The independent toy card constructs two of the 37 embeddings: `e(11)=[1,2]` and `e(12)=[3,4]`. Their sum `[4,6]` demonstrates that embeddings, not raw code IDs, combine into the next input. The two-of-37 qualifier remains visible on phones.
-- Request B waits for its first code, then that first code is EOS and the same B record joins C in the skipped panel. B never accepts an earlier code, so its zero output and stream rows match the fixture. C represents the finished/retracted path. B and C have zero output rows, zero stream rows and zero pending feedback rows; A stays active beside them.
+- Request B waits for its first code, then that first code is EOS. B is the fixture's EOS/finished request; C is its retracted request. B never accepts an earlier code, so its zero output and stream rows match the fixture. B and C have zero output rows, zero stream rows and zero pending feedback rows; A stays active beside them. The final panel retains `retracted = removed from active batch`.
 
 ### Formula
 
@@ -186,24 +197,27 @@ Sources: `sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests
 
 ### Formula
 
-$$m=\begin{cases}0,&0\leq p<5\\1,&p\geq5\end{cases}\qquad\text{plus one final flush if }p>0$$
+$$m=\mathbf{1}[p\geq5],\qquad r=\begin{cases}p,&m=0\\0,&m=1\end{cases},\qquad f=\mathbf{1}[\text{is\_final}\land r>0]$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
-| $p$ | Pending rows before a send | 4, then 5, then a tail of 2 | Public transport fixture |
+| $p$ | Pending rows before the ordinary call | 4, then 5, then a tail of 2 | Public transport fixture |
 | $m$ | Ordinary message emitted | 0 below threshold, 1 at threshold | `VoxtralStreamOutput.__call__` |
+| $r$ | Rows remaining after that call | 4, 0, 2, then 0 | Pending record after any ordinary flush |
+| `is_final` | Explicit finish signal | False for ordinary arrivals, true for the tail flush | Public transport fixture |
+| $f$ | Message emitted by the final flush | 1 only when rows remain | `VoxtralStreamOutput.flush` |
 | $5$ | Transport threshold in frames | Five rows | `transport_frames` |
 | $185$ | Codes in the main message | $5\times37$ | Frame width from Step 1 |
 | $74$ | Codes in the tail message | $2\times37$ | Two remaining fixture rows |
 
 ### The numbers on the stage
 
-| Event | Pending before | Message and pending after |
-|---|---|---|
-| Four rows arrive | 4 | None; 4 remain |
-| Fifth row arrives | 5 | `[0,1,2,3,4]`; 0 remain |
-| Finish with two rows | 2 | `[5,6]`; 0 remain |
-| Flush again | 0 | No new message; 0 remain |
+| Event | Ordinary $m$ | Remaining $r$ | Final $f$ | Result |
+|---|---:|---:|---:|---|
+| Four rows arrive, not final | 0 | 4 | 0 | No message |
+| Fifth row arrives, not final | 1 | 0 | 0 | Send `[0,1,2,3,4]` |
+| Finish with two rows | 0 | 2 | 1 | Send `[5,6]` |
+| Empty flush | 0 | 0 | 0 | No new message |
 
 ### Source background · not drawn
 
@@ -224,8 +238,8 @@ Sources: `sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/uni
 - **Ready** means enough new frames exist to decode. **Lead-in** means warmup or old frames included before the new work so the causal codec has context. It is not emitted again.
 - Production uses three independent values: initial readiness 5, later readiness 25 and left context 25. A full window can contain `25 old + 50 new = 75` frames. The 50-frame limit applies per window, not to the whole final drain.
 - This is a new public backlog fixture, separate from transport rows 0–6. It deliberately uses smaller test values: initial 2, steady chunk 3 and context 2. Twenty frames pass through windows of `[8,6,8,6]` frames. The rule cards also give 5 frames as 0.4 seconds and 25 as 2 seconds.
-- The cards identify each window's members: warmup `w0,w1` plus new `f0…f5`; old `f4,f5` plus new `f6…f9`; old `f8,f9` plus new `f10…f15`; then old `f14,f15` plus new `f16…f19`. The first lead-in is warmup and later lead-ins are old frames.
-- The final sum `6+4+6+4=20` stays below the cards, so the backlog visibly drains without losing or repeating an input frame.
+- The cards identify each window's members: warmup `f0,f0`, meaning the first frame repeated twice, plus new `f0…f5`; old `f4,f5` plus new `f6…f9`; old `f8,f9` plus new `f10…f15`; then old `f14,f15` plus new `f16…f19`. The first lead-in is warmup and later lead-ins are old frames.
+- The window records start as waiting, then acquire their members in two groups while `emitted` advances from 0 to 10 to 20. The final sum `6+4+6+4=20` stays below the cards, so the backlog visibly drains without losing or repeating an input frame.
 
 ### Formula
 
@@ -265,10 +279,10 @@ Sources: `sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`; `tests/uni
 
 ### On the stage
 
-- This is a new public causal fake-codec fixture, separate from the 20-frame backlog. It has ten frames, two codebooks and three samples per frame. **Causal** means each decoded value uses the current and previous input values. The full sequence is `[33,43,54,65,76,87,98,109,120,131]`, with each value repeated three times.
+- This is a new public causal fake-codec fixture, separate from the 20-frame backlog. It has ten frames, two codebooks and three samples per frame. **Causal** means each decoded value uses the current and previous input values. **Pre-fade** means before the first-ten-sample volume ramp; it does not name a different decoded sequence. The pre-fade full y sequence is `[33,43,54,65,76,87,98,109,120,131]`, with each value repeated three times.
 - The first frame computes `10×3+3=33`. At the next window boundary, old values 5 and 6 are reread; new value 7 uses previous value 6, so `10×7+6=76`. This demonstrates why the old frame matters with two different values.
-- Arrivals contain `1+3+5+1` real frames followed by EOS. The chunks show their actual values: `[33,43,54,65]×3=12`, `[76,87,98,109,120]×3=15`, then `[131]×3=3`. The final state retains `initial 1<2 waited` and `EOS added 0 frames`.
-- The commit operation slices away lead-in samples before delivery. The streamed chunks therefore contain the same y sequence as full decode, not merely the same count. The equality card stays hidden until all three chunks exist, then checks `12+15+3=30=10×3`.
+- Arrivals contain `1+3+5+1` real frames followed by EOS. The chunks show their pre-fade y values: `[33,43,54,65]×3=12`, `[76,87,98,109,120]×3=15`, then `[131]×3=3`. The final state retains `initial 1<2 waited` and `EOS added 0 frames`.
+- The commit operation slices away lead-in samples before delivery. The streamed chunks therefore contain the same pre-fade y sequence as full decode, not merely the same count. The equality card stays hidden until all three chunks exist, then checks `12+15+3=30=10×3`.
 
 ### Formula
 
@@ -298,7 +312,7 @@ $$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
 
 ### Source background · not drawn
 
-The real tokenizer subtracts the two-special-token offset before decoding. Each streaming window returns samples for its whole input, then `commit_window` selects only `new_frames×downsample_factor` after the lead-in offset. The public equality assertion uses `CausalFakeAudioTokenizer`; it proves this windowing and slicing logic, not numerical equality for Voxtral checkpoint weights. EOS ends ingestion and contributes no frame. Separately from this 30-sample fake example, the production first fade covers 10 ms, or 240 samples at 24 kHz.
+The real tokenizer subtracts the two-special-token offset before decoding. Each streaming window returns samples for its whole input, then `commit_window` selects only `new_frames×downsample_factor` after the lead-in offset. The public equality assertion uses `CausalFakeAudioTokenizer`; it proves this windowing and slicing logic, not numerical equality for Voxtral checkpoint weights. EOS ends ingestion and contributes no frame. Both routes then apply the same fade to the first 10 samples at the fake fixture's 1 kHz rate. Production fades 240 samples at 24 kHz. The shared fade preserves streamed/full equality.
 
 ### Next
 

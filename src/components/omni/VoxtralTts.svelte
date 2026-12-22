@@ -21,6 +21,7 @@
     VOXTRAL_VOICE_CACHE_PREFIX,
     VOXTRAL_SEMANTIC_CODEBOOKS,
     VOXTRAL_ACOUSTIC_CODEBOOKS,
+    VOXTRAL_FLOW_TIMESTEPS,
     VOXTRAL_EULER_UPDATES,
     VOXTRAL_ACOUSTIC_LEVELS,
     VOXTRAL_SPECIAL_TOKEN_OFFSET,
@@ -55,8 +56,7 @@
     VOXTRAL_FAKE_CHUNK_SAMPLES,
     VOXTRAL_FAKE_TOTAL_SAMPLES,
     VOXTRAL_FAKE_FIRST_SAMPLE,
-    VOXTRAL_FADE_IN_MS,
-    VOXTRAL_FADE_SAMPLES,
+    VOXTRAL_FAKE_FADE_SAMPLES,
     VOXTRAL_PCM_BYTES_PER_SAMPLE,
     VOXTRAL_CHANNELS,
     VOXTRAL_BIT_DEPTH,
@@ -84,8 +84,8 @@
     scene: 'opening',
     caption: `The vocoder need not wait for every frame. Five frames carry ${VOXTRAL_TRANSPORT_CODES} codes and represent ${VOXTRAL_TRANSPORT_AUDIO_MS} ms.`,
     captionZh: `vocoder 不用等完全部帧。五帧携带 ${VOXTRAL_TRANSPORT_CODES} 码，代表 ${VOXTRAL_TRANSPORT_AUDIO_MS} ms 声音。`,
-    title: 'FIVE FRAMES CARRY 185 CODES',
-    titleZh: '五帧携带 185 个码',
+    title: `FIVE FRAMES CARRY ${VOXTRAL_TRANSPORT_CODES} CODES`,
+    titleZh: `五帧携带 ${VOXTRAL_TRANSPORT_CODES} 个码`,
     phoneTitle: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} CODES`,
     phoneTitleZh: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} 码`,
     phases: ['route', 'pending', 'transport', 'time', 'question'],
@@ -102,19 +102,19 @@
     scene: 'codes',
     caption: `One step writes ${VOXTRAL_CODEBOOKS} codes. Seven updates shape ${VOXTRAL_ACOUSTIC_CODEBOOKS} of them.`,
     captionZh: `一步写出 ${VOXTRAL_CODEBOOKS} 个码。七次更新塑造其中 ${VOXTRAL_ACOUSTIC_CODEBOOKS} 个。`,
-    title: 'ONE HIDDEN STATE BECOMES 37 CODES',
-    titleZh: '一个隐藏状态变成 37 个码',
+    title: `ONE HIDDEN STATE BECOMES ${VOXTRAL_CODEBOOKS} CODES`,
+    titleZh: `一个隐藏状态变成 ${VOXTRAL_CODEBOOKS} 个码`,
     phoneTitle: `1 + ${VOXTRAL_ACOUSTIC_CODEBOOKS} = ${VOXTRAL_CODEBOOKS} CODES`,
     phoneTitleZh: `1 + ${VOXTRAL_ACOUSTIC_CODEBOOKS} = ${VOXTRAL_CODEBOOKS} 码`,
     phases: ['hidden', 'semantic', 'noise', 'flow', 'quantize', 'frame', 'question'],
   }, {
     scene: 'feedback',
-    caption: 'Active rows combine 37 code embeddings for the next step. A semantic EOS removes the row.',
-    captionZh: '活跃行合并 37 个码向量，交给下一步。semantic EOS 让该行退出。',
+    caption: `Active rows combine ${VOXTRAL_CODEBOOKS} code embeddings for the next step. A semantic EOS removes the row.`,
+    captionZh: `活跃行合并 ${VOXTRAL_CODEBOOKS} 个码向量，交给下一步。semantic EOS 让该行退出。`,
     title: 'ACTIVE ROWS FEED FORWARD · EOS ROWS DROP OUT',
     titleZh: '活跃行继续前进 · EOS 行退出',
-    phoneTitle: '37 FEED · EOS OUT',
-    phoneTitleZh: '37 码前进 · EOS 退出',
+    phoneTitle: `${VOXTRAL_CODEBOOKS} FEED · EOS OUT`,
+    phoneTitleZh: `${VOXTRAL_CODEBOOKS} 码前进 · EOS 退出`,
     phases: ['first', 'feedback', 'second', 'skip', 'third', 'question'],
   }, {
     scene: 'transport',
@@ -149,8 +149,8 @@
     captionZh: `一秒有 ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} 字节 PCM。这个实现的 WAV 再加 ${VOXTRAL_WAV_HEADER_BYTES} 字节头。`,
     title: 'PCM16 BYTES OR A WAV CONTAINER',
     titleZh: 'PCM16 字节或 WAV 容器',
-    phoneTitle: '48,000 B · +44 B',
-    phoneTitleZh: '48,000 B · WAV +44 B',
+    phoneTitle: `${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} B · +${VOXTRAL_WAV_HEADER_BYTES} B`,
+    phoneTitleZh: `${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} B · +${VOXTRAL_WAV_HEADER_BYTES} B`,
     phases: ['samples', 'pcm', 'wav', 'headers', 'recap'],
   }];
 
@@ -164,10 +164,17 @@
   let reducedMotion = $state(false);
   onMount(() => {
     const query = window.matchMedia('(max-width: 900px)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => (phone = query.matches);
+    const updateMotion = () => (reducedMotion = motionQuery.matches);
     update();
+    updateMotion();
     query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    motionQuery.addEventListener('change', updateMotion);
+    return () => {
+      query.removeEventListener('change', update);
+      motionQuery.removeEventListener('change', updateMotion);
+    };
   });
 
   const PHASE_MS = 1500, REST_MS = 2400;
@@ -177,9 +184,7 @@
   $effect(() => {
     const count = cur.phases.length;
     phase = 0;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    reducedMotion = reduce;
-    if (reduce) { phase = count - 1; return; }
+    if (reducedMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -194,7 +199,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'windows' ? 310 : 300) : 500);
+  const H = $derived(phone ? (cur.scene === 'opening' ? 310 : cur.scene === 'voice' ? 300 : 330) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
@@ -226,11 +231,19 @@
     const start = VOXTRAL_BACKLOG_NEW_FRAMES.slice(0, i).reduce((sum, n) => sum + n, 0);
     return {
       size: VOXTRAL_BACKLOG_WINDOWS[i], count,
-      lead: i === 0 ? 'warmup w0,w1' : `old f${start - 2},f${start - 1}`,
+      lead: i === 0 ? 'warmup f0,f0' : `old f${start - 2},f${start - 1}`,
       fresh: `new f${start}…f${start + count - 1}`,
     };
   });
   const backlogNewTotal = VOXTRAL_BACKLOG_NEW_FRAMES.reduce((sum, n) => sum + n, 0);
+  const backlogEmitted = $derived(VOXTRAL_BACKLOG_NEW_FRAMES.slice(0, backlogWindowCount).reduce((sum, n) => sum + n, 0));
+  const quantizedAcoustic = VOXTRAL_ACOUSTIC_EXAMPLE_CODES[0] - VOXTRAL_SPECIAL_TOKEN_OFFSET;
+  const normalizedAcoustic = (VOXTRAL_SAMPLED_EXAMPLE[0] + 1) / 2;
+  const feedbackToy = VOXTRAL_FEEDBACK_EMBEDDINGS.map(({ code, values }) => `e(${code})=[${values.join(',')}]`).join(' + ');
+  const fakeChunkFormula = VOXTRAL_FAKE_CHUNK_SAMPLES.join(' + ');
+  const sampleCount = VOXTRAL_BYTE_EXAMPLE_SAMPLES.toLocaleString('en-US');
+  const pcmByteCount = VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US');
+  const wavByteCount = VOXTRAL_BYTE_EXAMPLE_WAV_BYTES.toLocaleString('en-US');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -241,7 +254,7 @@
       data-semantic-code={semanticCode} data-euler-updates={eulerCount} data-generated-codes={generatedFrameCount}
       data-active-codes={activeCodeCount} data-skipped-requests={skippedRequestCount} data-feedback-visible={feedbackVisible}
       data-transport-pending={transportPending} data-transport-messages={transportMessages}
-      data-backlog-windows={backlogWindowCount} data-fake-chunks={fakeChunkCount} data-fake-emitted-samples={fakeEmittedSamples}
+      data-backlog-windows={backlogWindowCount} data-backlog-emitted={backlogEmitted} data-fake-chunks={fakeChunkCount} data-fake-emitted-samples={fakeEmittedSamples}
       data-pcm-bytes={pcmBytesVisible ? VOXTRAL_BYTE_EXAMPLE_PCM_BYTES : 0} data-wav-bytes={wavBytesVisible ? VOXTRAL_BYTE_EXAMPLE_WAV_BYTES : 0} data-response-headers={responseHeadersVisible}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -252,7 +265,12 @@
       <g data-opening-route>
         {#each ['text', '37 codes', '5 frames', 'vocoder', 'PCM16'] as name, i}
           <rect x={18 + i * 54} y="72" width="48" height="34" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={42 + i * 54} y="94" text-anchor="middle" class="code">{name}</text>
+          {#if i === 0}
+            <text x="42" y="86" text-anchor="middle" class="code">text</text>
+            <text x="42" y="100" text-anchor="middle" class="code">+ voice</text>
+          {:else}
+            <text x={42 + i * 54} y="94" text-anchor="middle" class="code">{name}</text>
+          {/if}
         {/each}
       </g>
       <text x="18" y="124" class="small strong">{t('TRANSPORT · generation → vocoder', '传输 · generation → vocoder')}</text>
@@ -267,12 +285,12 @@
       </g>
       <g data-opening-code-count opacity={phase >= 1 ? 1 : 0.18} style="transition: opacity 300ms">
         <rect x="18" y="182" width="264" height="48" rx="8" fill={frameCount === 5 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={frameCount === 5 ? 'var(--gen)' : 'var(--accent)'} />
-        <text x="150" y="201" text-anchor="middle" class="result">{phase === 0 ? t('transport: waiting for frames', '传输：等待帧') : phase === 1 ? `4 × 37 = 148 ${t('codes · waiting', '码 · 等待')}` : '5 × 37 = 185 codes → vocoder'}</text>
-        {#if phase >= 2}<text x="150" y="221" text-anchor="middle" class="code">{t('earlier: 4 × 37 = 148 · below 5, so it waited', '此前 4 × 37 = 148 · 不足 5，所以等待')}</text>{/if}
+        <text x="150" y="201" text-anchor="middle" class="result">{phase === 0 ? t('transport: waiting for frames', '传输：等待帧') : phase === 1 ? `${VOXTRAL_PENDING_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_PENDING_TRANSPORT_CODES} ${t('codes · waiting', '码 · 等待')}` : `${VOXTRAL_TRANSPORT_FRAMES} × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} codes → vocoder`}</text>
+        {#if phase >= 2}<text x="150" y="221" text-anchor="middle" class="code">{t(`${VOXTRAL_PENDING_TRANSPORT_FRAMES}×${VOXTRAL_CODEBOOKS}=${VOXTRAL_PENDING_TRANSPORT_CODES} codes · ${VOXTRAL_PENDING_TRANSPORT_FRAMES} frames < ${VOXTRAL_TRANSPORT_FRAMES} · waited`, `${VOXTRAL_PENDING_TRANSPORT_FRAMES}×${VOXTRAL_CODEBOOKS}=${VOXTRAL_PENDING_TRANSPORT_CODES} 码 · ${VOXTRAL_PENDING_TRANSPORT_FRAMES} 帧 < ${VOXTRAL_TRANSPORT_FRAMES} · 此前等待`)}</text>{/if}
       </g>
       <g data-opening-time opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
         <rect x="18" y="238" width="264" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
-        <text x="150" y="256" text-anchor="middle" class="result">5 × 80 ms = 400 ms {t('of sound · not latency', '声音 · 不是延迟')}</text>
+        <text x="150" y="256" text-anchor="middle" class="result">{VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_FRAME_MS} ms = {VOXTRAL_TRANSPORT_AUDIO_MS} ms · {t('not latency', '不是延迟')}</text>
         <text x="150" y="275" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0}>{t('Next: how does voice change the input?', '下一问：voice 怎样改变输入？')}</text>
       </g>
       {/if}
@@ -356,174 +374,349 @@
         <text x={W / 2} y={phone ? 396 : 466} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('How does one hidden state become 37 codes?', '一个隐藏状态怎样变成 37 个码？')}</text>
       {/if}
 
-      {#if cur.scene === 'codes'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'semantic = stop · acoustic = sound detail' : 'semantic code = the code that can stop generation · acoustic codes = 36 values carrying sound detail', phone ? 'semantic = 停止码 · acoustic = 声音细节码' : 'semantic code = 可以停止生成的码 · acoustic code = 携带声音细节的 36 个码')}</text>
+      {#if cur.scene === 'codes' && phone}
+        <text x="18" y="40" class="small">{t('semantic = stop · acoustic = sound detail', 'semantic = 停止码 · acoustic = 声音细节码')}</text>
         <g data-hidden-state>
-          <rect x={phone ? 18 : 30} y={phone ? 56 : 82} width={phone ? 264 : 660} height={phone ? 52 : 56} rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={W / 2} y={phone ? 79 : 107} text-anchor="middle" class="result">backbone → hidden state h</text>
-          <text x={W / 2} y={phone ? 97 : 128} text-anchor="middle" class="code">{t('one vector feeds both branches below', '同一个向量交给下面两条分支')}</text>
+          <rect x="18" y="50" width="264" height="36" rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="66" class="result">backbone → hidden state h</text>
+          <text x="28" y="81" class="code">{t('one vector → both branches', '同一向量 → 两条分支')}</text>
         </g>
         <g data-semantic-branch>
-          <rect x={phone ? 18 : 30} y={phone ? 120 : 152} width={phone ? 264 : 320} height={phone ? 100 : 150} rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={phone ? 30 : 50} y={phone ? 142 : 176} class="small strong">1 SEMANTIC · argmax = largest score</text>
-          <text x={phone ? 30 : 50} y={phone ? 166 : 208} class="code">{VOXTRAL_SEMANTIC_SCORE_IDS.map((id, i) => `${id}:${VOXTRAL_SEMANTIC_SCORES[i]}`).join(' · ')}</text>
-          <text x={phone ? 30 : 50} y={phone ? 188 : 240} class="result">{phase >= 1 ? `argmax → semantic code ${VOXTRAL_SEMANTIC_EXAMPLE_CODE}` : t('semantic code: waiting', 'semantic code：等待')}</text>
-          <text x={phone ? 30 : 50} y={phone ? 208 : 278} class="code">constructed scores · 1 of 1 shown</text>
+          <rect x="18" y="94" width="128" height="148" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y="112" class="small strong">1 SEMANTIC</text>
+          <text x="26" y="130" class="code">argmax = max score</text>
+          <text x="26" y="148" class="code">2:0.1 · 3:0.9</text>
+          <text x="26" y="166" class="code">4:0.2</text>
+          <text x="26" y="184" class="result">{phase >= 1 ? `→ code ${VOXTRAL_SEMANTIC_EXAMPLE_CODE}` : t('code: waiting', '码：等待')}</text>
+          <text x="26" y="202" class="code">constructed scores</text>
+          <text x="26" y="220" class="code">1 of 1 shown</text>
         </g>
         <g data-acoustic-branch>
-          <rect x={phone ? 18 : 370} y={phone ? 232 : 152} width={phone ? 264 : 320} height={phone ? 130 : 150} rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={phone ? 30 : 390} y={phone ? 254 : 176} class="small strong">36 ACOUSTIC · 8 timesteps − 1 = 7 updates</text>
-          <text x={phone ? 30 : 390} y={phone ? 278 : 208} class="code">{phase === 2 ? `x₀ = ${VOXTRAL_SAMPLED_EXAMPLE[1]} · noise` : phase >= 3 ? `x₀ = ${VOXTRAL_SAMPLED_EXAMPLE[1]} → ${eulerCount} updates → x₇ = ${VOXTRAL_SAMPLED_EXAMPLE[0]}` : t('noise: waiting', '噪声：等待')}</text>
-          <text x={phone ? 30 : 390} y={phone ? 302 : 238} class="code">{acousticExampleVisible ? `round((0.35 + 1) ÷ 2 × ${VOXTRAL_ACOUSTIC_LEVELS - 1}) = 14` : t('quantization: waiting', '量化：等待')}</text>
-          <text x={phone ? 30 : 390} y={phone ? 326 : 268} class="result">{acousticExampleVisible ? `14 + ${VOXTRAL_SPECIAL_TOKEN_OFFSET} = ${VOXTRAL_ACOUSTIC_EXAMPLE_CODES[0]} · IDs 0,1 reserved` : ''}</text>
-          <text x={phone ? 30 : 390} y={phone ? 350 : 290} class="code">constructed value · 1 of 36 shown</text>
+          <rect x="154" y="94" width="128" height="148" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="162" y="112" class="small strong">36 ACOUSTIC</text>
+          <text x="162" y="130" class="code">{VOXTRAL_FLOW_TIMESTEPS} {t('points', '时间点')} − 1</text>
+          <text x="162" y="148" class="code">= {VOXTRAL_EULER_UPDATES} {t('updates', '次更新')}</text>
+          <text x="162" y="166" class="code">{phase === 2 ? `x₀=${VOXTRAL_SAMPLED_EXAMPLE[1]} · noise` : phase >= 3 ? `x₀=${VOXTRAL_SAMPLED_EXAMPLE[1]} → x₇=${VOXTRAL_SAMPLED_EXAMPLE[0]}` : t('noise: waiting', '噪声：等待')}</text>
+          <text x="162" y="184" class="code">{acousticExampleVisible ? `round(${normalizedAcoustic}×${VOXTRAL_ACOUSTIC_LEVELS - 1})=${quantizedAcoustic}` : t('quantize: waiting', '量化：等待')}</text>
+          <text x="162" y="202" class="result">{acousticExampleVisible ? `${quantizedAcoustic} + ${VOXTRAL_SPECIAL_TOKEN_OFFSET} = ${VOXTRAL_ACOUSTIC_EXAMPLE_CODES[0]}` : ''}</text>
+          <text x="162" y="220" class="code">IDs 0,1 reserved</text>
+          <text x="162" y="238" class="code">constructed · 1/36</text>
         </g>
         <g data-generated-frame opacity={phase >= 5 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 374 : 322} width={phone ? 264 : 660} height={phone ? 44 : 94} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={W / 2} y={phone ? 401 : 360} text-anchor="middle" class="result">{VOXTRAL_SEMANTIC_CODEBOOKS} semantic + {VOXTRAL_ACOUSTIC_CODEBOOKS} acoustic = {generatedFrameCount || '…'} codes</text>
-          {#if !phone}<text x={W / 2} y="390" text-anchor="middle" class="code">one frame → next-step feedback and the vocoder</text>{/if}
+          <rect x="18" y="250" width="264" height="30" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="271" text-anchor="middle" class="result">{VOXTRAL_SEMANTIC_CODEBOOKS} + {VOXTRAL_ACOUSTIC_CODEBOOKS} = {generatedFrameCount || '…'} codes</text>
         </g>
-        <text x={W / 2} y={phone ? 442 : 458} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which code stops a row in a new async fixture?', '新的 async fixture 中，哪个码停止一行？')}</text>
+        <text x="150" y="300" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Next: which code stops a row?', '下一问：哪个码停止一行？')}</text>
       {/if}
 
-      {#if cur.scene === 'feedback'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW ASYNC FIXTURE · codes 11,22,33' : 'NEW ASYNC FIXTURE · semantic codes 11,22,33 shown; every real row has 37 codes', phone ? '新 async fixture · 码 11、22、33' : '新的 async fixture · 展示 semantic code 11、22、33；真实每行有 37 码')}</text>
+      {#if cur.scene === 'codes' && !phone}
+        <text x="30" y="58" class="small">{t('semantic code = the code that can stop generation · acoustic codes = 36 values carrying sound detail', 'semantic code = 可以停止生成的码 · acoustic code = 携带声音细节的 36 个码')}</text>
+        <g data-hidden-state>
+          <rect x="30" y="82" width="660" height="56" rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={W / 2} y="107" text-anchor="middle" class="result">backbone → hidden state h</text>
+          <text x={W / 2} y="128" text-anchor="middle" class="code">{t('one vector feeds both branches below', '同一个向量交给下面两条分支')}</text>
+        </g>
+        <g data-semantic-branch>
+          <rect x="30" y="152" width="320" height="150" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="50" y="176" class="small strong">1 SEMANTIC · argmax = largest score</text>
+          <text x="50" y="208" class="code">{VOXTRAL_SEMANTIC_SCORE_IDS.map((id, i) => `${id}:${VOXTRAL_SEMANTIC_SCORES[i]}`).join(' · ')}</text>
+          <text x="50" y="240" class="result">{phase >= 1 ? `argmax → semantic code ${VOXTRAL_SEMANTIC_EXAMPLE_CODE}` : t('semantic code: waiting', 'semantic code：等待')}</text>
+          <text x="50" y="278" class="code">constructed scores · 1 of 1 shown</text>
+        </g>
+        <g data-acoustic-branch>
+          <rect x="370" y="152" width="320" height="150" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="390" y="176" class="small strong">36 ACOUSTIC · {VOXTRAL_FLOW_TIMESTEPS} {t('time points', '时间点')} − 1 = {VOXTRAL_EULER_UPDATES} {t('updates', '次更新')}</text>
+          <text x="390" y="208" class="code">{phase === 2 ? `x₀ = ${VOXTRAL_SAMPLED_EXAMPLE[1]} · noise` : phase >= 3 ? `x₀ = ${VOXTRAL_SAMPLED_EXAMPLE[1]} → ${eulerCount} updates → x₇ = ${VOXTRAL_SAMPLED_EXAMPLE[0]}` : t('noise: waiting', '噪声：等待')}</text>
+          <text x="390" y="238" class="code">{acousticExampleVisible ? `round((${VOXTRAL_SAMPLED_EXAMPLE[0]} + 1) ÷ 2 × ${VOXTRAL_ACOUSTIC_LEVELS - 1}) = ${quantizedAcoustic}` : t('quantization: waiting', '量化：等待')}</text>
+          <text x="390" y="268" class="result">{acousticExampleVisible ? `${quantizedAcoustic} + ${VOXTRAL_SPECIAL_TOKEN_OFFSET} = ${VOXTRAL_ACOUSTIC_EXAMPLE_CODES[0]} · IDs 0,1 reserved` : ''}</text>
+          <text x="390" y="290" class="code">constructed value · 1 of 36 shown</text>
+        </g>
+        <g data-generated-frame opacity={phase >= 5 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x="30" y="322" width="660" height="94" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y="360" text-anchor="middle" class="result">{VOXTRAL_SEMANTIC_CODEBOOKS} semantic + {VOXTRAL_ACOUSTIC_CODEBOOKS} acoustic = {generatedFrameCount || '…'} codes</text>
+          <text x={W / 2} y="390" text-anchor="middle" class="code">one frame → next-step feedback and the vocoder</text>
+        </g>
+        <text x={W / 2} y="458" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which code stops a row in a new async fixture?', '新的 async fixture 中，哪个码停止一行？')}</text>
+      {/if}
+
+      {#if cur.scene === 'feedback' && phone}
+        <text x="18" y="40" class="small">{t(`NEW ASYNC · A,B,C · ${VOXTRAL_CODEBOOKS} codes/row`, `新 async · A、B、C · 每行 ${VOXTRAL_CODEBOOKS} 码`)}</text>
         <g data-active-request>
-          <rect x={phone ? 18 : 30} y={phone ? 64 : 88} width={phone ? 264 : 400} height={phone ? 170 : 250} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={phone ? 30 : 50} y={phone ? 88 : 116} class="small strong">A · ACTIVE · output + stream + feedback</text>
-          <text x={phone ? 30 : 50} y={phone ? 116 : 150} class="result">semantic codes = [{activeCodes.join(',')}]</text>
-          <text x={phone ? 30 : 50} y={phone ? 142 : 182} class="code">next_token_ids = {activeCodes[activeCodes.length - 1]}</text>
-          <text x={phone ? 30 : 50} y={phone ? 166 : 214} class="code">{activeCodeCount} output row(s) · {activeCodeCount} stream row(s)</text>
-          <text x={phone ? 30 : 50} y={phone ? 190 : 246} class="code">feedback = combined embeddings → next input</text>
-          {#if !phone}<text x="50" y="292" class="result">{activeCodeCount} / 3 steps collected</text>{/if}
+          <rect x="18" y="52" width="264" height="104" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="30" y="72" class="small strong">A · ACTIVE · output + stream + feedback</text>
+          <text x="30" y="92" class="result">semantic codes = [{activeCodes.join(',')}]</text>
+          <text x="30" y="112" class="code">next_token_ids = {activeCodes[activeCodes.length - 1]}</text>
+          <text x="30" y="132" class="code">{activeCodeCount} output rows · {activeCodeCount} stream rows</text>
+          <text x="30" y="150" class="code">feedback = sum(embeddings) → next input</text>
         </g>
         <g data-skipped-requests>
-          <rect x={phone ? 18 : 450} y={phone ? 246 : 88} width={phone ? 264 : 240} height={phone ? 90 : 250} rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} style="transition: fill 300ms, stroke 300ms" />
-          <text x={phone ? 30 : 470} y={phone ? 268 : 116} class="small strong">{phase >= 3 ? 'SKIPPED · B + C' : 'B · WAITING FOR FIRST CODE'}</text>
-          <text x={phone ? 30 : 470} y={phone ? 290 : 150} class="code">{phase >= 3 ? 'B: EOS first · C: finished/retracted' : 'B · no accepted code yet'}</text>
-          <text x={phone ? 30 : 470} y={phone ? 314 : 184} class="code">{phase >= 3 ? '0 output · 0 stream · 0 feedback' : 'retracted = removed from active batch'}</text>
-          {#if !phone}<text x="470" y="226" class="result">{phase >= 3 ? `${skippedRequestCount} dropped` : 'B can stop on EOS'}</text>{/if}
+          <rect x="18" y="164" width="264" height="74" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} style="transition: fill 300ms, stroke 300ms" />
+          <text x="30" y="184" class="small strong">{phase >= 3 ? 'SKIPPED · B EOS/finished · C retracted' : 'B: first code pending · C: retracted'}</text>
+          <text x="30" y="204" class="code">{phase >= 3 ? `${skippedRequestCount} dropped · 0 out · 0 stream · 0 feedback` : 'B: no accepted code yet'}</text>
+          <text x="30" y="224" class="code">retracted = removed from active batch</text>
         </g>
         <g data-feedback-sum opacity={feedbackVisible ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 348 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 377 : 400} text-anchor="middle" class="result">toy: e(11)=[1,2] + e(12)=[3,4] → [{VOXTRAL_FEEDBACK_SUM.join(',')}]</text>
-          <text x={W / 2} y={phone ? 398 : 424} text-anchor="middle" class="code">2 of 37 shown · toy sum → next input</text>
+          <rect x="18" y="246" width="264" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="264" text-anchor="middle" class="result">{feedbackToy} → [{VOXTRAL_FEEDBACK_SUM.join(',')}]</text>
+          <text x="150" y="282" text-anchor="middle" class="code">2/{VOXTRAL_CODEBOOKS} embeddings → next input</text>
         </g>
-        <text x={W / 2} y={phone ? 426 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When do rows 0–6 cross in a new transport fixture?', '新的传输 fixture 中，0–6 行何时发出？')}</text>
+        <text x="150" y="300" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Next: when do rows 0–6 send?', '下一问：0–6 行何时发出？')}</text>
       {/if}
 
-      {#if cur.scene === 'transport'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW TRANSPORT FIXTURE · rows 0–6' : 'NEW TRANSPORT FIXTURE · rows 0–6 · flush = send every waiting row to the vocoder', phone ? '新传输 fixture · 0–6 行' : '新的传输 fixture · 0–6 行 · flush = 把所有等待行发给 vocoder')}</text>
+      {#if cur.scene === 'feedback' && !phone}
+        <text x="30" y="58" class="small">{t(`NEW ASYNC FIXTURE · semantic codes 11,22,33 shown; every real row has ${VOXTRAL_CODEBOOKS} codes`, `新的 async fixture · 展示 semantic code 11、22、33；真实每行有 ${VOXTRAL_CODEBOOKS} 码`)}</text>
+        <g data-active-request>
+          <rect x="30" y="88" width="400" height="250" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="50" y="116" class="small strong">A · ACTIVE · output + stream + feedback</text>
+          <text x="50" y="150" class="result">semantic codes = [{activeCodes.join(',')}]</text>
+          <text x="50" y="182" class="code">next_token_ids = {activeCodes[activeCodes.length - 1]}</text>
+          <text x="50" y="214" class="code">{activeCodeCount} output row(s) · {activeCodeCount} stream row(s)</text>
+          <text x="50" y="246" class="code">feedback = combined embeddings → next input</text>
+          <text x="50" y="292" class="result">{activeCodeCount} / 3 steps collected</text>
+        </g>
+        <g data-skipped-requests>
+          <rect x="450" y="88" width="240" height="250" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} style="transition: fill 300ms, stroke 300ms" />
+          <text x="470" y="116" class="small strong">{phase >= 3 ? 'SKIPPED · B + C' : 'B · WAITING FOR FIRST CODE'}</text>
+          <text x="470" y="150" class="code">{phase >= 3 ? 'B: EOS/finished · C: retracted' : 'B pending · C retracted'}</text>
+          <text x="470" y="184" class="code">{phase >= 3 ? '0 output · 0 stream · 0 feedback' : 'retracted = out of active batch'}</text>
+          <text x="470" y="206" class="code">{phase >= 3 ? 'retracted = out of active batch' : ''}</text>
+          <text x="470" y="226" class="result">{phase >= 3 ? `${skippedRequestCount} dropped` : 'B can stop on EOS'}</text>
+        </g>
+        <g data-feedback-sum opacity={feedbackVisible ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x="30" y="364" width="660" height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="400" text-anchor="middle" class="result">toy: {feedbackToy} → [{VOXTRAL_FEEDBACK_SUM.join(',')}]</text>
+          <text x={W / 2} y="424" text-anchor="middle" class="code">2 of {VOXTRAL_CODEBOOKS} shown · toy sum → next input</text>
+        </g>
+        <text x={W / 2} y="466" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When do rows 0–6 cross in a new transport fixture?', '新的传输 fixture 中，0–6 行何时发出？')}</text>
+      {/if}
+
+      {#if cur.scene === 'transport' && phone}
+        <text x="18" y="40" class="small">{t('NEW TRANSPORT · rows 0–6 · flush = send waiting', '新传输 · 0–6 行 · flush = 发出等待行')}</text>
         <g data-transport-pending-card>
-          <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 300} height={phone ? 112 : 230} rx="8" fill={phase === 0 || phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={phone ? 30 : 50} y={phone ? 88 : 118} class="small strong">PENDING · generation outbox</text>
-          <text x={phone ? 30 : 50} y={phone ? 116 : 152} class="result">{phase === 0 ? 'rows [0,1,2,3]' : phase === 2 ? 'rows [5,6]' : 'rows []'}</text>
-          <text x={phone ? 30 : 50} y={phone ? 142 : 184} class="code">{phase === 0 ? '4 < 5 → no message' : phase === 1 ? 'main sent · pending cleared' : phase === 2 ? '2 < 5 → waiting for finish' : '4 rows and [5,6] waited here earlier'}</text>
-          {#if !phone}<text x="50" y="232" class="result">{transportPending} waiting</text>{/if}
-          {#if !phone}<text x="50" y="272" class="code">second empty flush sends nothing</text>{/if}
+          <rect x="18" y="52" width="264" height="66" rx="8" fill={phase === 0 || phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="30" y="72" class="small strong">PENDING · generation outbox</text>
+          <text x="30" y="92" class="result">{phase === 0 ? 'rows [0,1,2,3]' : phase === 2 ? 'rows [5,6]' : 'rows []'}</text>
+          <text x="30" y="112" class="code">{phase === 0 ? '4 waiting · 4<5 → no message' : phase === 1 ? '0 waiting · main sent' : phase === 2 ? '2 waiting · 2<5 → finish needed' : '0 waiting · both groups waited earlier'}</text>
         </g>
         <g data-transport-message-log>
-          <rect x={phone ? 18 : 370} y={phone ? 188 : 90} width={phone ? 264 : 320} height={phone ? 142 : 230} rx="8" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
-          <text x={phone ? 30 : 390} y={phone ? 212 : 118} class="small strong">MESSAGES → vocoder</text>
-          <text x={phone ? 30 : 390} y={phone ? 238 : 152} class="code">{phase >= 1 ? `1 · [${VOXTRAL_TRANSPORT_MAIN_VALUES.join(',')}]` : 'no message yet'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 264 : 184} class="code">{phase >= 3 ? `2 · finish flush [${VOXTRAL_TRANSPORT_TAIL_VALUES.join(',')}]` : phase === 2 ? 'tail [5,6]: waiting for finish' : 'tail: waiting'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 290 : 216} class="code">{phase >= 4 ? 'flush again → no new message' : ''}</text>
-          {#if !phone}<text x="390" y="272" class="result">{transportMessages} messages</text>{/if}
+          <rect x="18" y="126" width="264" height="102" rx="8" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="30" y="146" class="small strong">MESSAGES → vocoder</text>
+          <text x="30" y="166" class="code">{phase >= 1 ? `1 · [${VOXTRAL_TRANSPORT_MAIN_VALUES.join(',')}]` : 'no message yet'}</text>
+          <text x="30" y="186" class="code">{phase >= 3 ? `2 · finish flush [${VOXTRAL_TRANSPORT_TAIL_VALUES.join(',')}]` : phase === 2 ? 'tail [5,6]: waiting for finish' : 'tail: waiting'}</text>
+          <text x="30" y="206" class="code">{phase >= 4 ? 'flush again → no new message' : ''}</text>
+          <text x="30" y="224" class="result">{transportMessages} messages</text>
         </g>
         <g data-transport-counts opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 342 : 356} width={phone ? 264 : 660} height={phone ? 54 : 76} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 364 : 384} text-anchor="middle" class="result">main 5 × 37 = {VOXTRAL_TRANSPORT_CODES} codes · tail 2 × 37 = {VOXTRAL_TRANSPORT_TAIL_CODES}</text>
-          <text x={W / 2} y={phone ? 387 : 414} text-anchor="middle" class="code">4 &lt; 5 waited · transport 5 ≠ vocoder decode 5 / 25</text>
+          <rect x="18" y="236" width="264" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="254" text-anchor="middle" class="result">main 5×37={VOXTRAL_TRANSPORT_CODES} · tail 2×37={VOXTRAL_TRANSPORT_TAIL_CODES} codes</text>
+          <text x="150" y="274" text-anchor="middle" class="code">4&lt;5 waited · transport 5 ≠ decode 5/25</text>
         </g>
-        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Which windows decode a new 20-frame backlog?', '新的 20 帧 backlog 由哪些窗口解码？')}</text>
+        <text x="150" y="300" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Next: which windows decode 20 frames?', '下一问：哪些窗口解码 20 帧？')}</text>
       {/if}
 
-      {#if cur.scene === 'windows'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'ready = enough new frames · lead-in = warmup or old' : 'ready = enough new frames to decode · lead-in = warmup or old frames read again for context', phone ? '就绪 = 新帧足够 · 前导 = 热身或旧帧' : '就绪 = 有足够新帧可以解码 · 前导 = 为重读上下文而带入的热身或旧帧')}</text>
+      {#if cur.scene === 'transport' && !phone}
+        <text x="30" y="58" class="small">{t('NEW TRANSPORT FIXTURE · rows 0–6 · flush = send every waiting row to the vocoder', '新的传输 fixture · 0–6 行 · flush = 把所有等待行发给 vocoder')}</text>
+        <g data-transport-pending-card>
+          <rect x="30" y="90" width="300" height="230" rx="8" fill={phase === 0 || phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="50" y="118" class="small strong">PENDING · generation outbox</text>
+          <text x="50" y="152" class="result">{phase === 0 ? 'rows [0,1,2,3]' : phase === 2 ? 'rows [5,6]' : 'rows []'}</text>
+          <text x="50" y="184" class="code">{phase === 0 ? '4 < 5 → no message' : phase === 1 ? 'main sent · pending cleared' : phase === 2 ? '2 < 5 → waiting for finish' : '4 rows and [5,6] waited here earlier'}</text>
+          <text x="50" y="232" class="result">{transportPending} waiting</text>
+          <text x="50" y="272" class="code">second empty flush sends nothing</text>
+        </g>
+        <g data-transport-message-log>
+          <rect x="370" y="90" width="320" height="230" rx="8" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="390" y="118" class="small strong">MESSAGES → vocoder</text>
+          <text x="390" y="152" class="code">{phase >= 1 ? `1 · [${VOXTRAL_TRANSPORT_MAIN_VALUES.join(',')}]` : 'no message yet'}</text>
+          <text x="390" y="184" class="code">{phase >= 3 ? `2 · finish flush [${VOXTRAL_TRANSPORT_TAIL_VALUES.join(',')}]` : phase === 2 ? 'tail [5,6]: waiting for finish' : 'tail: waiting'}</text>
+          <text x="390" y="216" class="code">{phase >= 4 ? 'flush again → no new message' : ''}</text>
+          <text x="390" y="272" class="result">{transportMessages} messages</text>
+        </g>
+        <g data-transport-counts opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x="30" y="356" width="660" height="76" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="384" text-anchor="middle" class="result">main {VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_CODEBOOKS} = {VOXTRAL_TRANSPORT_CODES} codes · tail {VOXTRAL_TRANSPORT_TAIL_VALUES.length} × {VOXTRAL_CODEBOOKS} = {VOXTRAL_TRANSPORT_TAIL_CODES}</text>
+          <text x={W / 2} y="414" text-anchor="middle" class="code">4 &lt; 5 waited · transport 5 ≠ vocoder decode 5 / 25</text>
+        </g>
+        <text x={W / 2} y="466" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('Which windows decode a new 20-frame backlog?', '新的 20 帧 backlog 由哪些窗口解码？')}</text>
+      {/if}
+
+      {#if cur.scene === 'windows' && phone}
+        <text x="18" y="40" class="small">{t('ready = enough new frames · lead-in = warmup or old', '就绪 = 新帧足够 · 前导 = 热身或旧帧')}</text>
         <g data-vocoder-rules>
           {#each [
             { name: 'FIRST', nameZh: '首次', value: VOXTRAL_INITIAL_CHUNK_FRAMES, note: 'ready', noteZh: '就绪' },
             { name: 'LATER', nameZh: '后续', value: VOXTRAL_CHUNK_FRAMES, note: 'ready', noteZh: '就绪' },
             { name: 'OLD', nameZh: '旧帧', value: VOXTRAL_LEFT_CONTEXT_FRAMES, note: 'reread', noteZh: '重读' },
           ] as rule, i}
-            <rect x={phone ? 18 + i * 90 : 30 + i * 225} y={phone ? 64 : 88} width={phone ? 84 : 210} height={phone ? 92 : 118} rx="8" fill={phase >= i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
-            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 86 : 114} class="small strong">{t(rule.name, rule.nameZh)} {rule.value}</text>
-            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 112 : 146} class="code">{rule.value} frames · {rule.value * VOXTRAL_FRAME_MS / 1000} s</text>
-            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 138 : 176} class="code">{t(rule.note, rule.noteZh)}</text>
+            <rect x={18 + i * 90} y="50" width="84" height="66" rx="8" fill={phase >= i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={28 + i * 90} y="68" class="small strong">{t(rule.name, rule.nameZh)} {rule.value}</text>
+            <text x={28 + i * 90} y="86" class="code">{rule.value} frames</text>
+            <text x={28 + i * 90} y="104" class="code">{rule.value * VOXTRAL_FRAME_MS / 1000}s · {t(rule.note, rule.noteZh)}</text>
           {/each}
         </g>
-        <g data-max-window opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 172 : 232} width={phone ? 264 : 660} height={phone ? 54 : 64} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 205 : 271} text-anchor="middle" class="result">{t(phone ? 'max' : 'production max window', phone ? '生产最大窗口' : '生产最大窗口')} = {VOXTRAL_LEFT_CONTEXT_FRAMES} old + {VOXTRAL_MAX_NEW_FRAMES} new = {VOXTRAL_MAX_WINDOW_FRAMES} frames</text>
-        </g>
-        <text x={phone ? 18 : 30} y={phone ? 250 : 326} class="small strong">{phase >= 3 ? t(phone ? `NEW BACKLOG · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · test 2/3/2` : `NEW BACKLOG FIXTURE · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`, phone ? `新 backlog · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · 测试 2/3/2` : `新的 backlog fixture · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`) : t('backlog: waiting', 'backlog：等待')}</text>
+        <text x="150" y="136" text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0.12}>max = {VOXTRAL_LEFT_CONTEXT_FRAMES} old + {VOXTRAL_MAX_NEW_FRAMES} new = {VOXTRAL_MAX_WINDOW_FRAMES} frames</text>
+        <text x="18" y="156" class="small strong">{phase >= 3 ? t(`NEW BACKLOG · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · test 2/3/2`, `新 backlog · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · 测试 2/3/2`) : t('backlog: waiting', 'backlog：等待')}</text>
         <g data-backlog-windows>
           {#each backlogWindowRecords as record, i}
-            <g data-backlog-window={i} opacity={backlogWindowCount > i ? 1 : 0.12} style="transition: opacity 300ms">
-              <rect x={phone ? 18 + (i % 2) * 138 : 30 + i * 165} y={phone ? 266 + Math.floor(i / 2) * 66 : 344} width={phone ? 126 : 150} height={phone ? 56 : 74} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 281 + Math.floor(i / 2) * 66 : 362} class="result">{record.size} = {VOXTRAL_TEST_CONTEXT_FRAMES} + {record.count}</text>
-              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 299 + Math.floor(i / 2) * 66 : 384} class="code">{record.lead}</text>
-              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 317 + Math.floor(i / 2) * 66 : 406} class="code">{record.fresh}</text>
+            <g data-backlog-window={i}>
+              <rect x={18 + (i % 2) * 138} y={160 + Math.floor(i / 2) * 54} width="126" height="50" rx="7" fill={backlogWindowCount > i ? 'var(--gen-soft)' : 'var(--bg)'} stroke={backlogWindowCount > i ? 'var(--gen)' : 'var(--line)'} />
+              {#if backlogWindowCount > i}
+                <text x={28 + (i % 2) * 138} y={174 + Math.floor(i / 2) * 54} class="result">{record.size} = {VOXTRAL_TEST_CONTEXT_FRAMES} + {record.count}</text>
+                <text x={28 + (i % 2) * 138} y={190 + Math.floor(i / 2) * 54} class="code">{record.lead}</text>
+                <text x={28 + (i % 2) * 138} y={206 + Math.floor(i / 2) * 54} class="code">{record.fresh}</text>
+              {:else}
+                <text x={28 + (i % 2) * 138} y={188 + Math.floor(i / 2) * 54} class="code">window {i} · waiting</text>
+              {/if}
             </g>
           {/each}
         </g>
-        <text x={W / 2} y={phone ? 400 : 442} text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0}>{VOXTRAL_BACKLOG_NEW_FRAMES.join(' + ')} = {backlogNewTotal} · backlog drained</text>
-        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How does a new fake codec reread without duplicates?', '新的 fake codec 怎样重读而不重复输出？')}</text>
+        <text x="150" y="282" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0}>{phase >= 5 ? `${VOXTRAL_BACKLOG_NEW_FRAMES.join(' + ')} = ${backlogNewTotal} · backlog drained` : `emitted = ${backlogEmitted} / ${VOXTRAL_BACKLOG_FRAMES}`}</text>
+        <text x="150" y="302" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Next: reread without duplicate samples?', '下一问：重读怎样不重复采样？')}</text>
       {/if}
 
-      {#if cur.scene === 'equality'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW FAKE CODEC · 10 frames × 2 codebooks' : 'NEW FAKE-CODEC FIXTURE · 10 frames × 2 codebooks · 3 samples per frame', phone ? '新 fake codec · 10 帧 × 2 码本' : '新的 fake-codec fixture · 10 帧 × 2 码本 · 每帧 3 个采样')}</text>
+      {#if cur.scene === 'windows' && !phone}
+        <text x="30" y="58" class="small">{t('ready = enough new frames to decode · lead-in = warmup or old frames read again for context', '就绪 = 有足够新帧可以解码 · 前导 = 为重读上下文而带入的热身或旧帧')}</text>
+        <g data-vocoder-rules>
+          {#each [
+            { name: 'FIRST', nameZh: '首次', value: VOXTRAL_INITIAL_CHUNK_FRAMES, note: 'ready', noteZh: '就绪' },
+            { name: 'LATER', nameZh: '后续', value: VOXTRAL_CHUNK_FRAMES, note: 'ready', noteZh: '就绪' },
+            { name: 'OLD', nameZh: '旧帧', value: VOXTRAL_LEFT_CONTEXT_FRAMES, note: 'reread', noteZh: '重读' },
+          ] as rule, i}
+            <rect x={30 + i * 225} y="88" width="210" height="118" rx="8" fill={phase >= i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={48 + i * 225} y="114" class="small strong">{t(rule.name, rule.nameZh)} {rule.value}</text>
+            <text x={48 + i * 225} y="146" class="code">{rule.value} frames · {rule.value * VOXTRAL_FRAME_MS / 1000} s</text>
+            <text x={48 + i * 225} y="176" class="code">{t(rule.note, rule.noteZh)}</text>
+          {/each}
+        </g>
+        <g data-max-window opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x="30" y="232" width="660" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="271" text-anchor="middle" class="result">production max window = {VOXTRAL_LEFT_CONTEXT_FRAMES} old + {VOXTRAL_MAX_NEW_FRAMES} new = {VOXTRAL_MAX_WINDOW_FRAMES} frames</text>
+        </g>
+        <text x="30" y="326" class="small strong">{phase >= 3 ? t(`NEW BACKLOG FIXTURE · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`, `新的 backlog fixture · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`) : t('backlog: waiting', 'backlog：等待')}</text>
+        <g data-backlog-windows>
+          {#each backlogWindowRecords as record, i}
+            <g data-backlog-window={i}>
+              <rect x={30 + i * 165} y="344" width="150" height="74" rx="7" fill={backlogWindowCount > i ? 'var(--gen-soft)' : 'var(--bg)'} stroke={backlogWindowCount > i ? 'var(--gen)' : 'var(--line)'} />
+              {#if backlogWindowCount > i}
+                <text x={48 + i * 165} y="362" class="result">{record.size} = {VOXTRAL_TEST_CONTEXT_FRAMES} + {record.count}</text>
+                <text x={48 + i * 165} y="384" class="code">{record.lead}</text>
+                <text x={48 + i * 165} y="406" class="code">{record.fresh}</text>
+              {:else}
+                <text x={48 + i * 165} y="384" class="code">window {i} · waiting</text>
+              {/if}
+            </g>
+          {/each}
+        </g>
+        <text x={W / 2} y="442" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0}>{phase >= 5 ? `${VOXTRAL_BACKLOG_NEW_FRAMES.join(' + ')} = ${backlogNewTotal} · backlog drained` : `emitted = ${backlogEmitted} / ${VOXTRAL_BACKLOG_FRAMES}`}</text>
+        <text x={W / 2} y="466" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How does a new fake codec reread without duplicates?', '新的 fake codec 怎样重读而不重复输出？')}</text>
+      {/if}
+
+      {#if cur.scene === 'equality' && phone}
+        <text x="18" y="40" class="small">{t(`NEW FAKE · pre-fade = before ${VOXTRAL_FAKE_FADE_SAMPLES}-sample ramp`, `新 fake · pre-fade = 前 ${VOXTRAL_FAKE_FADE_SAMPLES} 个采样音量渐变之前`)}</text>
         <g data-fake-input>
-          <rect x={phone ? 18 : 30} y={phone ? 58 : 88} width={phone ? 264 : 300} height={phone ? 142 : 250} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 30 : 50} y={phone ? 78 : 116} class="small strong">causal = current + previous · first 10×3+3={VOXTRAL_FAKE_FIRST_SAMPLE}</text>
-          <text x={phone ? 30 : 50} y={phone ? 100 : 148} class="code">v = [{VOXTRAL_FAKE_FRAME_VALUES.join(',')}]</text>
-          <text x={phone ? 30 : 50} y={phone ? 122 : 180} class="code">full y = [{fakeDecodedValues.slice(0, 5).join(',')}]</text>
-          <text x={phone ? 30 : 50} y={phone ? 144 : 204} class="code">[{fakeDecodedValues.slice(5).join(',')}] · each ×3 samples</text>
-          <text x={phone ? 30 : 50} y={phone ? 166 : 236} class="code">arrivals {VOXTRAL_FAKE_ARRIVALS.join(' + ')} → EOS · test 2/3/2</text>
-          <text x={phone ? 30 : 50} y={phone ? 188 : 278} class="result">old {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 2]},{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]} → new {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}: 10×{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}+{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]}={fakeDecodedValues[fakeBoundary]}</text>
+          <rect x="18" y="50" width="264" height="106" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="30" y="66" class="code">v=[{VOXTRAL_FAKE_FRAME_VALUES.join(',')}]·{VOXTRAL_FAKE_CODEBOOKS} codebooks</text>
+          <text x="30" y="82" class="small strong">causal = current + previous · 10×3+3={VOXTRAL_FAKE_FIRST_SAMPLE}</text>
+          <text x="30" y="98" class="code">pre-fade full y = [{fakeDecodedValues.slice(0, 5).join(',')}]</text>
+          <text x="30" y="114" class="code">[{fakeDecodedValues.slice(5).join(',')}] · each ×{VOXTRAL_FAKE_SAMPLES_PER_FRAME}</text>
+          <text x="30" y="130" class="code">arrivals {VOXTRAL_FAKE_ARRIVALS.join('+')} → EOS · test 2/3/2</text>
+          <text x="30" y="146" class="result">old {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 2]},{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]} → new {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}: 10×{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}+{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]}={fakeDecodedValues[fakeBoundary]}</text>
         </g>
         <g data-fake-output>
-          <rect x={phone ? 18 : 370} y={phone ? 212 : 88} width={phone ? 264 : 320} height={phone ? 142 : 250} rx="8" fill={fakeChunkCount === 3 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={fakeChunkCount === 3 ? 'var(--gen)' : 'var(--accent)'} />
-          <text x={phone ? 30 : 390} y={phone ? 232 : 116} class="small strong">STREAM · slice old samples</text>
-          <text x={phone ? 30 : 390} y={phone ? 254 : 150} class="code">{fakeChunkCount >= 1 ? `1 · [${fakeChunkValues[0].join(',')}] ×3 = ${VOXTRAL_FAKE_CHUNK_SAMPLES[0]}` : 'chunks: waiting'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 276 : 184} class="code">{fakeChunkCount >= 2 ? `2 · [${fakeChunkValues[1].join(',')}] ×3 = ${VOXTRAL_FAKE_CHUNK_SAMPLES[1]}` : 'next chunk: waiting'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 298 : 218} class="code">{fakeChunkCount >= 3 ? `final · [${fakeChunkValues[2].join(',')}] ×3 = ${VOXTRAL_FAKE_CHUNK_SAMPLES[2]}` : phase >= 4 ? 'EOS → no frame · final flush waits' : ''}</text>
-          <text x={phone ? 30 : 390} y={phone ? 320 : 252} class="code">{phase >= 4 ? 'initial 1<2 waited · EOS added 0 frames' : phase >= 1 ? 'initial 1<2 waited' : ''}</text>
-          <text x={phone ? 30 : 390} y={phone ? 342 : 292} class="result">{fakeEmittedSamples} / {VOXTRAL_FAKE_TOTAL_SAMPLES} samples emitted</text>
+          <rect x="18" y="164" width="264" height="86" rx="8" fill={fakeChunkCount === 3 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={fakeChunkCount === 3 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x="30" y="180" class="small strong">STREAM · pre-fade y · slice lead-in</text>
+          <text x="30" y="196" class="code">{fakeChunkCount >= 1 ? `1 · [${fakeChunkValues[0].join(',')}] ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME} = ${VOXTRAL_FAKE_CHUNK_SAMPLES[0]}` : 'chunks: waiting'}</text>
+          <text x="30" y="212" class="code">{fakeChunkCount >= 2 ? `2 · [${fakeChunkValues[1].join(',')}] ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME} = ${VOXTRAL_FAKE_CHUNK_SAMPLES[1]}` : 'next chunk: waiting'}</text>
+          <text x="30" y="228" class="code">{fakeChunkCount >= 3 ? `final · [${fakeChunkValues[2].join(',')}] ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME} = ${VOXTRAL_FAKE_CHUNK_SAMPLES[2]} · EOS +0 frames` : phase >= 4 ? 'EOS → no frame · final flush waits' : ''}</text>
+          <text x="30" y="246" class="result">initial 1&lt;2 waited · {fakeEmittedSamples}/{VOXTRAL_FAKE_TOTAL_SAMPLES} emitted</text>
         </g>
         <g data-fake-equality opacity={fakeChunkCount === 3 ? 1 : 0} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 366 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={W / 2} y={phone ? 389 : 392} text-anchor="middle" class="result">{t('stream y chunks = full y sequence · each ×3', '流式 y chunk = 整段 y 序列 · 每个值 ×3')}</text>
-          <text x={W / 2} y={phone ? 410 : 418} text-anchor="middle" class="code">12 + 15 + 3 = {VOXTRAL_FAKE_TOTAL_SAMPLES} = 10 × 3 · concat = full ✓</text>
+          <rect x="18" y="258" width="264" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="276" text-anchor="middle" class="result">{fakeChunkFormula} = {VOXTRAL_FAKE_TOTAL_SAMPLES} = full ✓ · pre-fade y</text>
+          <text x="150" y="294" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0}>{t('Next: what bytes does the caller receive?', '下一问：调用方收到哪些字节？')}</text>
         </g>
-        <text x={W / 2} y={phone ? 450 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('What bytes does the caller receive?', '调用方收到哪些字节？')}</text>
       {/if}
 
-      {#if cur.scene === 'response'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW 1 s BYTE EXAMPLE · two alternative responses' : 'NEW 1-SECOND CONSTRUCTED BYTE EXAMPLE · two alternative responses, not two sequential outputs', phone ? '新 1 秒字节例 · 两种可选响应' : '新的 1 秒构造字节例 · 两种可选响应，不是先后两份输出')}</text>
+      {#if cur.scene === 'equality' && !phone}
+        <text x="30" y="58" class="small">{t(`NEW FAKE-CODEC FIXTURE · ${VOXTRAL_FAKE_FRAME_VALUES.length} frames × ${VOXTRAL_FAKE_CODEBOOKS} codebooks · ${VOXTRAL_FAKE_SAMPLES_PER_FRAME} samples per frame`, `新的 fake-codec fixture · ${VOXTRAL_FAKE_FRAME_VALUES.length} 帧 × ${VOXTRAL_FAKE_CODEBOOKS} 码本 · 每帧 ${VOXTRAL_FAKE_SAMPLES_PER_FRAME} 个采样`)}</text>
+        <g data-fake-input>
+          <rect x="30" y="88" width="300" height="250" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="50" y="116" class="small strong">causal = current + previous · 10×3+3={VOXTRAL_FAKE_FIRST_SAMPLE}</text>
+          <text x="50" y="148" class="code">v = [{VOXTRAL_FAKE_FRAME_VALUES.join(',')}]</text>
+          <text x="50" y="180" class="code">pre-fade full y = [{fakeDecodedValues.slice(0, 5).join(',')}]</text>
+          <text x="50" y="204" class="code">[{fakeDecodedValues.slice(5).join(',')}] · each ×{VOXTRAL_FAKE_SAMPLES_PER_FRAME} samples</text>
+          <text x="50" y="236" class="code">arrivals {VOXTRAL_FAKE_ARRIVALS.join(' + ')} → EOS · test 2/3/2</text>
+          <text x="50" y="278" class="result">old {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 2]},{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]} → new {VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}: 10×{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary]}+{VOXTRAL_FAKE_FRAME_VALUES[fakeBoundary - 1]}={fakeDecodedValues[fakeBoundary]}</text>
+          <text x="50" y="310" class="code">{t(`pre-fade = before ${VOXTRAL_FAKE_FADE_SAMPLES}-sample volume ramp`, `pre-fade = 前 ${VOXTRAL_FAKE_FADE_SAMPLES} 个采样音量渐变之前`)}</text>
+        </g>
+        <g data-fake-output>
+          <rect x="370" y="88" width="320" height="250" rx="8" fill={fakeChunkCount === 3 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={fakeChunkCount === 3 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x="390" y="116" class="small strong">STREAM · pre-fade y · slice old samples</text>
+          <text x="390" y="150" class="code">{fakeChunkCount >= 1 ? `1 · [${fakeChunkValues[0].join(',')}] ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME} = ${VOXTRAL_FAKE_CHUNK_SAMPLES[0]}` : 'chunks: waiting'}</text>
+          <text x="390" y="184" class="code">{fakeChunkCount >= 2 ? `2 · [${fakeChunkValues[1].join(',')}] ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME} = ${VOXTRAL_FAKE_CHUNK_SAMPLES[1]}` : 'next chunk: waiting'}</text>
+          <text x="390" y="218" class="code">{fakeChunkCount >= 3 ? `final · [${fakeChunkValues[2].join(',')}] ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME} = ${VOXTRAL_FAKE_CHUNK_SAMPLES[2]}` : phase >= 4 ? 'EOS → no frame · final flush waits' : ''}</text>
+          <text x="390" y="252" class="code">{phase >= 4 ? 'initial 1<2 waited · EOS added 0 frames' : phase >= 1 ? 'initial 1<2 waited' : ''}</text>
+          <text x="390" y="292" class="result">{fakeEmittedSamples} / {VOXTRAL_FAKE_TOTAL_SAMPLES} samples emitted</text>
+        </g>
+        <g data-fake-equality opacity={fakeChunkCount === 3 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x="30" y="364" width="660" height="70" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y="392" text-anchor="middle" class="result">{t(`pre-fade stream y chunks = full y sequence · each ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME}`, `流式 pre-fade y chunk = 整段 y 序列 · 每个值 ×${VOXTRAL_FAKE_SAMPLES_PER_FRAME}`)}</text>
+          <text x={W / 2} y="418" text-anchor="middle" class="code">{fakeChunkFormula} = {VOXTRAL_FAKE_TOTAL_SAMPLES} = {VOXTRAL_FAKE_FRAME_VALUES.length} × {VOXTRAL_FAKE_SAMPLES_PER_FRAME} · concat = full ✓</text>
+        </g>
+        <text x={W / 2} y="466" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('What bytes does the caller receive?', '调用方收到哪些字节？')}</text>
+      {/if}
+
+      {#if cur.scene === 'response' && phone}
+        <text x="18" y="40" class="small">{t('NEW 1 s BYTE EXAMPLE · two alternative responses', '新 1 秒字节例 · 两种可选响应')}</text>
         <g data-pcm-response>
-          <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 320} height={phone ? 140 : 238} rx="8" fill={pcmBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={pcmBytesVisible ? 'var(--gen)' : 'var(--line)'} />
-          <text x={phone ? 30 : 50} y={phone ? 88 : 118} class="small strong">A · STREAM raw PCM16</text>
-          <text x={phone ? 30 : 50} y={phone ? 116 : 154} class="result">24,000 samples × 2 B = {pcmBytesVisible ? '48,000 B' : '…'}</text>
-          <text x={phone ? 30 : 50} y={phone ? 142 : 188} class="code">audio/pcm · chunks total 48,000 B</text>
-          <text x={phone ? 30 : 50} y={phone ? 166 : 218} class="code">{responseHeadersVisible ? 'X-Sample-Rate: 24000' : 'stream headers: waiting'}</text>
-          <text x={phone ? 30 : 50} y={phone ? 190 : 248} class="code">{responseHeadersVisible ? 'X-Channels: 1 · X-Bit-Depth: 16' : ''}</text>
+          <rect x="18" y="50" width="264" height="90" rx="8" fill={pcmBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={pcmBytesVisible ? 'var(--gen)' : 'var(--line)'} />
+          <text x="30" y="66" class="small strong">A · STREAM raw PCM16</text>
+          <text x="30" y="83" class="result">{sampleCount} samples × {VOXTRAL_PCM_BYTES_PER_SAMPLE} B = {pcmBytesVisible ? `${pcmByteCount} B` : '…'}</text>
+          <text x="30" y="100" class="code">audio/pcm · chunks total {pcmBytesVisible ? pcmByteCount : '…'} B</text>
+          <text x="30" y="117" class="code">{responseHeadersVisible ? `X-Sample-Rate: ${VOXTRAL_BYTE_EXAMPLE_SAMPLES}` : 'stream headers: waiting'}</text>
+          <text x="30" y="134" class="code">{responseHeadersVisible ? `X-Channels: ${VOXTRAL_CHANNELS} · X-Bit-Depth: ${VOXTRAL_BIT_DEPTH}` : ''}</text>
         </g>
         <g data-wav-response>
-          <rect x={phone ? 18 : 370} y={phone ? 216 : 90} width={phone ? 264 : 320} height={phone ? 140 : 238} rx="8" fill={wavBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={wavBytesVisible ? 'var(--gen)' : 'var(--line)'} />
-          <text x={phone ? 30 : 390} y={phone ? 240 : 118} class="small strong">B · THIS WAV WRITER · NON-STREAM</text>
-          <text x={phone ? 30 : 390} y={phone ? 268 : 154} class="result">48,000 B + 44 B = {wavBytesVisible ? '48,044 B' : '…'}</text>
-          <text x={phone ? 30 : 390} y={phone ? 294 : 188} class="code">header = file details before PCM16 samples</text>
-          <text x={phone ? 30 : 390} y={phone ? 318 : 222} class="code">RIFF 12 + fmt 24 + data 8 = 44 B</text>
-          <text x={phone ? 30 : 390} y={phone ? 342 : 248} class="code">one complete file · audio/wav</text>
+          <rect x="18" y="146" width="264" height="90" rx="8" fill={wavBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={wavBytesVisible ? 'var(--gen)' : 'var(--line)'} />
+          <text x="30" y="162" class="small strong">B · THIS WAV WRITER · NON-STREAM</text>
+          <text x="30" y="179" class="result">{pcmByteCount} B + {VOXTRAL_WAV_HEADER_BYTES} B = {wavBytesVisible ? `${wavByteCount} B` : '…'}</text>
+          <text x="30" y="196" class="code">header = file details before PCM16 samples</text>
+          <text x="30" y="213" class="code">RIFF 12 + fmt 24 + data 8 = {VOXTRAL_WAV_HEADER_BYTES} B</text>
+          <text x="30" y="230" class="code">one complete file · audio/wav</text>
         </g>
         <g data-response-recap opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 30} y={phone ? 360 : 364} width={phone ? 264 : 660} height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 381 : 384} text-anchor="middle" class="result">voice → 5 × 37 = 185 codes · 400 ms</text>
-          <text x={W / 2} y={phone ? 401 : 406} text-anchor="middle" class="code">{t(phone ? 'transport 5 ≠ decode 5/25 · reread → new once' : 'transport 5 ≠ decode 5 / 25 · reread context, emit each new sample once', phone ? '传输 5 ≠ decode 5/25 · 重读旧帧，新采样一次' : '传输 5 ≠ decode 5/25 · 重读上下文，每个新采样一次')}</text>
-          <text x={W / 2} y={phone ? 421 : 428} text-anchor="middle" class="code">{t(phone ? 'time ≠ latency · PCM bytes / this WAV +44 B' : 'represented time ≠ latency · caller checks PCM bytes or this WAV +44 B', phone ? '时长≠延迟 · PCM / 这个 WAV +44 B' : '代表时长≠延迟 · 调用方核对 PCM 或这个 WAV +44 B')}</text>
+          <rect x="18" y="242" width="264" height="60" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="258" text-anchor="middle" class="result">5×37={VOXTRAL_TRANSPORT_CODES} codes · {VOXTRAL_TRANSPORT_AUDIO_MS} ms ≠ latency</text>
+          <text x="150" y="276" text-anchor="middle" class="code">transport 5≠decode 5/25 · new samples once</text>
+          <text x="150" y="294" text-anchor="middle" class="code">PCM / WAV+{VOXTRAL_WAV_HEADER_BYTES} B · {t('CHAPTER CLOSES', '本章收尾')}</text>
         </g>
-        <text x={W / 2} y={phone ? 446 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('CHAPTER CLOSES', '本章收尾')}</text>
+      {/if}
+
+      {#if cur.scene === 'response' && !phone}
+        <text x="30" y="58" class="small">{t('NEW 1-SECOND CONSTRUCTED BYTE EXAMPLE · two alternative responses, not two sequential outputs', '新的 1 秒构造字节例 · 两种可选响应，不是先后两份输出')}</text>
+        <g data-pcm-response>
+          <rect x="30" y="90" width="320" height="238" rx="8" fill={pcmBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={pcmBytesVisible ? 'var(--gen)' : 'var(--line)'} />
+          <text x="50" y="118" class="small strong">A · STREAM raw PCM16</text>
+          <text x="50" y="154" class="result">{sampleCount} samples × {VOXTRAL_PCM_BYTES_PER_SAMPLE} B = {pcmBytesVisible ? `${pcmByteCount} B` : '…'}</text>
+          <text x="50" y="188" class="code">audio/pcm · chunks total {pcmBytesVisible ? pcmByteCount : '…'} B</text>
+          <text x="50" y="218" class="code">{responseHeadersVisible ? `X-Sample-Rate: ${VOXTRAL_BYTE_EXAMPLE_SAMPLES}` : 'stream headers: waiting'}</text>
+          <text x="50" y="248" class="code">{responseHeadersVisible ? `X-Channels: ${VOXTRAL_CHANNELS} · X-Bit-Depth: ${VOXTRAL_BIT_DEPTH}` : ''}</text>
+        </g>
+        <g data-wav-response>
+          <rect x="370" y="90" width="320" height="238" rx="8" fill={wavBytesVisible ? 'var(--gen-soft)' : 'var(--bg)'} stroke={wavBytesVisible ? 'var(--gen)' : 'var(--line)'} />
+          <text x="390" y="118" class="small strong">B · THIS WAV WRITER · NON-STREAM</text>
+          <text x="390" y="154" class="result">{pcmByteCount} B + {VOXTRAL_WAV_HEADER_BYTES} B = {wavBytesVisible ? `${wavByteCount} B` : '…'}</text>
+          <text x="390" y="188" class="code">header = file details before PCM16 samples</text>
+          <text x="390" y="222" class="code">RIFF 12 + fmt 24 + data 8 = {VOXTRAL_WAV_HEADER_BYTES} B</text>
+          <text x="390" y="248" class="code">one complete file · audio/wav</text>
+        </g>
+        <g data-response-recap opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x="30" y="364" width="660" height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="384" text-anchor="middle" class="result">voice → {VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_CODEBOOKS} = {VOXTRAL_TRANSPORT_CODES} codes · {VOXTRAL_TRANSPORT_AUDIO_MS} ms</text>
+          <text x={W / 2} y="406" text-anchor="middle" class="code">{t('transport 5 ≠ decode 5 / 25 · reread context, emit each new sample once', '传输 5 ≠ decode 5/25 · 重读上下文，每个新采样一次')}</text>
+          <text x={W / 2} y="428" text-anchor="middle" class="code">{t(`represented time ≠ latency · caller checks PCM bytes or this WAV +${VOXTRAL_WAV_HEADER_BYTES} B`, `代表时长≠延迟 · 调用方核对 PCM 或这个 WAV +${VOXTRAL_WAV_HEADER_BYTES} B`)}</text>
+        </g>
+        <text x={W / 2} y="466" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('CHAPTER CLOSES', '本章收尾')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>

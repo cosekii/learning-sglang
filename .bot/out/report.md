@@ -22,6 +22,35 @@ general reviewer 终审两步与 Step 3→4→5 接缝均 scoped GO：12/12、24
 build 153 页，transcript 双跑同 SHA；62＋50 舞台状态、16 抽屉状态与目标硬门全过。
 截图 `.bot/out/ml51-step4-audit/s4-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
 本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=4`（server 轮末关闭）。
+## lane k1 · 2026-12-22 · Omni Ch.35 Steps 1–8：Voxtral 全章收尾与手机布局
+
+- **起点与范围**：起点 HEAD＝`41b973995d`，工作树干净。接续已推的 Ch.35 八步和逐跟进提交，完成本章评审收尾。只改本章组件、构造常量、双语 deep／MDX、生成 transcript、定向审计脚本、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.35 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；本树没有可读取的最新回归结果。协调 finding 新增／关闭 **0／0**。
+- **内容与机制修复**：手机保留 `text + voice`，并分开 148 码和四帧门槛。第 1 步把帧率推导移到图外；第 3 步统一 `time points`，补 argmax 并列与 `torch.round` 中间值规则；第 4 步区分 B 的 EOS／finished 和 C 的 retracted；第 5 步用 `m/r/f` 分清普通发送、剩余行和结束 flush；第 6 步标明 warmup 为 `f0,f0`，窗口记录从等待获得成员，`emitted` 走到 0→10→20；第 7 步恢复手机输入 `v`，解释 pre-fade，并区分 fake 的 10 个淡入采样和生产的 240 个；第 8 步保留 PCM／WAV 字节账。可见结果改由 `numbers.ts` 派生，reduced-motion 媒体查询变化会清理旧 timer。
+- **手机与桌面呈现**：第 1、3～8 步重排手机卡片，消除六个场景的纵向裁切、文字出界、卡片碰撞和脚注叠形。桌面机制不变；手机保留同一输入、字段、数值、相位和收尾问题。双语 deep 同步修正图外推导、选择边界、fixture 身份和 pre-fade 范围。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。两名 general reviewer 分查内容与呈现，初轮指出手机裁切、单位混淆、对象身份、deep 图外数字、静态窗口揭示和 pre-fade 缺解释等问题。逐项修复并重新生成 transcript 后，内容 reviewer 终审 **Steps 1–8 与全部接缝 scoped GO：各 12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**；呈现 reviewer 终审无剩余 must-fix。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni35-audit/report-s1.json` 至 `report-s8.json` 合计 **101 entries、518 stage states（含 16 reduced）＋64 deep states、`failures=[]`，M8／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **11.000006／10.760081 CSS px**，手机 controls 最大底边 **820.265625 < 844**。`.bot/out/omni35-negative/report-s6.json` 把第 4 相预期改成 `10-negative`，得到 **1 条预期失败**并以 1 退出。模拟媒体变化探针另验证 phase 1→6、loops 消失，再恢复 phase 0、loops 出现；它不是操作系统设置实测。
+- **硬门**：最终 `ready:false` 树上 build **153 页**；transcript 双跑同 SHA-256 `34486f2fb9011d00b40bca4e22186f1bea533afc0e8d54939effc6c4c61686f5`，**8 steps、0 flags**；八步 readability 均 **0**；英文章节与中文各步三宽 mobile 均 **no layout breaks**；Omni `deep-check 35` **ok（8 steps）**；`zh-check` **all clear**；`git diff --check` 通过。源码固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`，公开测试只读未跑。
+- **提交**：本章收尾教程改动、定向审计脚本、生成 transcript、评分卡和本报告由同一 `[k1]` 提交记录并推 origin，提交信息为 `Complete Voxtral chapter closeout`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/omni35-audit/s6-zh-390-direct-p5.png`、`.bot/out/omni35-audit/s7-zh-390-direct-final.png` 和 `.bot/out/omni35-audit/s8-zh-390-direct-final.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、公开 Python 测试、真实 checkpoint／服务器／GPU／音频、辅助技术和全站回归未运行。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:5135/learning-sglang/omni/ch/35-voxtral-tts/?step=6` 与 `?step=7`；检查使用本树 5135 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5135`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | 四帧等待，第五帧凑成 185 码，代表 400 ms 而不是延迟。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2 | 相同 ID 换了 voice，就向量和缓存键都不同。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3 | 一个隐藏状态做出一个 semantic 和 36 个 acoustic，共 37 码。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4 | A 继续输出和反馈；B 遇到 EOS，C 被移出活跃组，都不再贡献。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5 | 四行等待，五行发出，结束 flush 再把两行尾部发一次。 | 12 | 24 | 0 | 0 | 0 |
+| Step 6 | 每窗重读上下文但只提交新帧，0→10→20，没有重复输入。 | 12 | 24 | 0 | 0 | 0 |
+| Step 7 | 12、15、3 个 chunk 拼起来，与整段 decode 的 pre-fade y 相同。 | 12 | 24 | 0 | 0 | 0 |
+| Step 8 | 一秒 raw PCM 是 48,000 字节，这个 WAV writer 加 44 字节头。 | 12 | 24 | 0 | 0 | 0 |
+| Steps 1→8 | 每一步的问题打开下一个标明的 fixture，末步用调用方字节检查收束。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.35 全章收尾，修复八个步骤的内容洞和手机裁切。
+general reviewer 终审八步与接缝均 scoped GO：12/12、24/24，三类洞均 0。
+build 153 页，transcript 双跑同 SHA；518 舞台状态、64 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni35-audit/s7-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5135/learning-sglang/omni/ch/35-voxtral-tts/?step=7`（server 轮末关闭）。
 
 ## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 3：`create_weights` 在加载前注册槽位
 

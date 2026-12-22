@@ -13,17 +13,11 @@
 
 $$C=F\times37,\qquad T=F\times80\text{ ms}$$
 
-$$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
-
-| 符号 | 是什么 | 本步的值 | 从哪来 |
+| 符号 | 是什么 | 数值 | 从哪来 |
 |---|---|---:|---|
 | $F$ | 当前传输记录中的帧数 | 等待时 4，随后 5 | `VoxtralStreamOutput.transport_frames` |
 | $C$ | 这些帧的码数 | 148，随后 185 | $F\times37$ |
 | $T$ | 这些帧代表的声音时长 | 五帧为 400 ms | $F\times80$ ms |
-| $f$ | codec 帧率 | 每秒 12.5 帧 | `AudioTokenizerArgs.frame_rate` |
-| $24000$ | 每秒声音采样数 | 24,000 | `sampling_rate` |
-| $240$ | 每个 pretransform patch 的输入采样数 | 240 | `pretransform_patch_size` |
-| $2,2,2,1$ | encoder 的时间步长 | 乘积为 8 | `encoder_convs_strides_str` |
 
 ### 代入图上的数
 
@@ -31,9 +25,22 @@ $$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
 |---|---|---:|
 | 四帧等待 | $4\times37$ | 148 码 |
 | 五帧发出 | $5\times37$ | 185 码 |
-| 每帧采样数 | $24000\div12.5$ | 1,920 个 |
-| 每帧时长 | $1000\div12.5$ | 80 ms |
 | 本批声音时长 | $5\times80$ | 400 ms |
+
+### 图外推导
+
+图上直接给出每帧 80 ms。以下源码输入可以推出这个结果，但没有画在图上：
+
+$$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
+
+| 输入 | 含义 | 代入和结果 |
+|---|---|---|
+| $24000$ | `sampling_rate` | 每秒 24,000 个声音采样 |
+| $240$ | `pretransform_patch_size` | 每个 patch 输入 240 个采样 |
+| $2,2,2,1$ | `encoder_convs_strides_str` | 乘积为 8 |
+| $f$ | `AudioTokenizerArgs.frame_rate` | $24000\div(240\times8)=12.5$ 帧/秒 |
+| 每帧采样数 | $24000\div f$ | 1,920 个 |
+| 每帧时长 | $1000\div f$ | 80 ms |
 
 ### 测量边界 · 图外说明
 
@@ -124,6 +131,10 @@ $$s=\arg\max_i \ell_i,\qquad a=\operatorname{round}\left(\frac{x+1}{2}(L-1)\righ
 
 acoustic transformer 每帧重新抽取 Gaussian 噪声，在七次更新中应用 classifier-free guidance，把采样值截到 `[-1,1]`，再量化并加 offset。构造的起点和终值只解释最后的算术，不声称 checkpoint 或某个 seed 会产生它们。temperature 为零固定 semantic decode，却不会去掉 acoustic 噪声。
 
+### 选择边界 · 图外说明
+
+semantic codebook 固定且非空，所以这里 `argmax` 不会收到空候选集。构造并列分数 `2:0.9, 3:0.9` 时，PyTorch `argmax` 选择第一个最大值的索引，也就是 ID 2。量化使用 `torch.round`，中间值舍到偶数，因此 13.5 变成 14。这些边界不改变图上的码 3 和码 16。
+
 ### 接下来
 
 第 4 步另起 async fixture，使用 semantic code 11、22、33。semantic code 进入 SGLang 停止路径，全部 37 个码的 embedding 喂给下一步。
@@ -139,7 +150,7 @@ acoustic transformer 每帧重新抽取 Gaussian 噪声，在七次更新中应�
 - 这是新的公开 async fixture，与第 3 步的码 3 独立。它只画 semantic code 11、22、33，方便看清请求 A 的路径。真实每行仍有 37 码。**feedback** 是合并后的码向量，由下一个 backbone step 读取。**retracted** 表示从活跃 batch 移除。
 - 活跃请求 A 依次收集 semantic code 11、22、33。当前 semantic code 也进入 `next_token_ids`，SGLang 用这个字段处理停止和请求计数。
 - 独立的 toy 卡构造 37 个 embedding 中的两个：`e(11)=[1,2]` 和 `e(12)=[3,4]`。它们的和 `[4,6]` 演示下一步合并的是 embedding，不是原始码 ID。手机也保留「37 个里画 2 个」的限定。
-- 请求 B 先等第一个码，随后第一个码就是 EOS，同一条 B 记录与 C 一起进入 skipped 面板。B 此前没有接受任何码，所以 0 输出和 0 stream 行与 fixture 一致。C 代表 finished／retracted 路径。B 和 C 有 0 行输出、0 行 stream、0 行待处理 feedback；A 在旁边保持活跃。
+- 请求 B 先等第一个码，随后第一个码就是 EOS。B 是 fixture 中 EOS／finished 的请求，C 是 retracted 的请求。B 此前没有接受任何码，所以 0 输出和 0 stream 行与 fixture 一致。B 和 C 有 0 行输出、0 行 stream、0 行待处理 feedback；A 在旁边保持活跃。末相保留「retracted = 从活跃 batch 移除」。
 
 ### 公式
 
@@ -186,24 +197,27 @@ async decode 可以先发布设备侧 feedback，再收集主机输出。host st
 
 ### 公式
 
-$$m=\begin{cases}0,&0\leq p<5\\1,&p\geq5\end{cases}\qquad\text{plus one final flush if }p>0$$
+$$m=\mathbf{1}[p\geq5],\qquad r=\begin{cases}p,&m=0\\0,&m=1\end{cases},\qquad f=\mathbf{1}[\text{is\_final}\land r>0]$$
 
 | 符号 | 是什么 | 本步的值 | 从哪来 |
 |---|---|---:|---|
-| $p$ | 发送前的 pending 行数 | 4，随后 5，尾部为 2 | 公开传输 fixture |
-| $m$ | 普通发送产生的消息数 | 低于门槛为 0，达到门槛为 1 | `VoxtralStreamOutput.__call__` |
+| $p$ | 普通调用前的 pending 行数 | 4，随后 5，尾部为 2 | 公开传输 fixture |
+| $m$ | 普通调用产生的消息数 | 低于门槛为 0，达到门槛为 1 | `VoxtralStreamOutput.__call__` |
+| $r$ | 这次调用后剩余的行数 | 4、0、2，随后 0 | 普通 flush 后的 pending 记录 |
+| `is_final` | 显式结束信号 | 普通到达为 false，尾部 flush 为 true | 公开传输 fixture |
+| $f$ | 结束 flush 产生的消息数 | 只有仍有等待行时为 1 | `VoxtralStreamOutput.flush` |
 | $5$ | 传输门槛，单位为帧 | 五行 | `transport_frames` |
 | $185$ | 主消息的码数 | $5\times37$ | 第 1 步的帧宽 |
 | $74$ | 尾消息的码数 | $2\times37$ | fixture 剩余两行 |
 
 ### 代入图上的数
 
-| 事件 | 此前 pending | 消息与之后的 pending |
-|---|---|---|
-| 四行到达 | 4 | 无消息，剩 4 行 |
-| 第五行到达 | 5 | 发 `[0,1,2,3,4]`，剩 0 行 |
-| 两行时结束 | 2 | 发 `[5,6]`，剩 0 行 |
-| 再次 flush | 0 | 无新消息，剩 0 行 |
+| 事件 | 普通 $m$ | 剩余 $r$ | 结束 $f$ | 结果 |
+|---|---:|---:|---:|---|
+| 四行到达，未结束 | 0 | 4 | 0 | 无消息 |
+| 第五行到达，未结束 | 1 | 0 | 0 | 发 `[0,1,2,3,4]` |
+| 两行时结束 | 0 | 2 | 1 | 发 `[5,6]` |
+| 空 flush | 0 | 0 | 0 | 无新消息 |
 
 ### 源码背景 · 图外说明
 
@@ -224,8 +238,8 @@ fixture 只检查第一个码本列 `[0,1,2,3,4]` 和 `[5,6]`。真实消息包�
 - **就绪**表示有足够新帧可以 decode。**前导**表示在新工作之前带上的热身或旧帧，为 causal codec 提供上下文，不会再次发出。
 - 生产使用三个独立数值：首次就绪 5、后续就绪 25、左侧上下文 25。一个完整窗口可以包含 `25 旧 + 50 新 = 75 帧`。50 帧上限按窗口计算，不限制整个最终 drain。
 - 这是新的公开 backlog fixture，与传输的 0–6 行分开。它故意使用较小的测试值：首次 2、稳定 chunk 3、上下文 2。20 帧经过 `[8,6,8,6]` 四个窗口。规则卡还把 5 帧标成 0.4 秒，把 25 帧标成 2 秒。
-- 卡片标明每窗成员：warmup `w0,w1` 加新帧 `f0…f5`；旧帧 `f4,f5` 加新帧 `f6…f9`；旧帧 `f8,f9` 加新帧 `f10…f15`；最后旧帧 `f14,f15` 加新帧 `f16…f19`。首次前导是 warmup，后续前导是旧帧。
-- 末行保留 `6+4+6+4=20`，所以读者能看到 backlog 全部排空，没有丢失或重复输入帧。
+- 卡片标明每窗成员：warmup `f0,f0`，也就是把第一帧重复两次，加新帧 `f0…f5`；旧帧 `f4,f5` 加新帧 `f6…f9`；旧帧 `f8,f9` 加新帧 `f10…f15`；最后旧帧 `f14,f15` 加新帧 `f16…f19`。首次前导是 warmup，后续前导是旧帧。
+- 窗口记录先显示等待，再分两批获得成员，`emitted` 同时从 0 到 10 再到 20。末行保留 `6+4+6+4=20`，所以读者能看到 backlog 全部排空，没有丢失或重复输入帧。
 
 ### 公式
 
@@ -265,10 +279,10 @@ $$W_i=L+N_i,\qquad \sum_i N_i=20$$
 
 ### 图上是什么
 
-- 这是新的公开 causal fake-codec fixture，与 20 帧 backlog 分开。它有 10 帧、2 个码本，每帧 3 个采样。**causal** 表示每个 decode 值使用当前输入值和上一个值。整段序列是 `[33,43,54,65,76,87,98,109,120,131]`，每个值重复三次。
+- 这是新的公开 causal fake-codec fixture，与 20 帧 backlog 分开。它有 10 帧、2 个码本，每帧 3 个采样。**causal** 表示每个 decode 值使用当前输入值和上一个值。**pre-fade** 表示前 10 个采样做音量渐变之前，不是另一段 decode 序列。整段 pre-fade y 序列是 `[33,43,54,65,76,87,98,109,120,131]`，每个值重复三次。
 - 第一帧计算 `10×3+3=33`。在下一个窗口边界，旧值 5 和 6 被重读；新值 7 使用上一个值 6，所以 `10×7+6=76`。这个例子用两个不同值说明旧帧的作用。
-- 输入依次到达 `1+3+5+1` 个真实帧，随后是 EOS。chunk 展示实际值：`[33,43,54,65]×3=12`、`[76,87,98,109,120]×3=15`，最后 `[131]×3=3`。末相保留「最初 1<2 等待」和「EOS 增加 0 帧」。
-- 提交操作先切掉前导采样再交付。因此流式 chunk 与整段 decode 不仅有相同数量，也有相同的 y 序列。相等卡在三个 chunk 都出现后才显示，核对 `12+15+3=30=10×3`。
+- 输入依次到达 `1+3+5+1` 个真实帧，随后是 EOS。chunk 展示 pre-fade y 值：`[33,43,54,65]×3=12`、`[76,87,98,109,120]×3=15`，最后 `[131]×3=3`。末相保留「最初 1<2 等待」和「EOS 增加 0 帧」。
+- 提交操作先切掉前导采样再交付。因此流式 chunk 与整段 decode 不仅有相同数量，也有相同的 pre-fade y 序列。相等卡在三个 chunk 都出现后才显示，核对 `12+15+3=30=10×3`。
 
 ### 公式
 
@@ -298,7 +312,7 @@ $$N_{\text{stream}}=12+15+3=30=N_{\text{full}}$$
 
 ### 源码背景 · 图外说明
 
-真实 tokenizer 在 decode 前减去两个特殊 token 的 offset。每个流式窗口先返回整个输入的采样，`commit_window` 再从前导 offset 后选出 `new_frames×downsample_factor`。公开相等断言使用 `CausalFakeAudioTokenizer`，证明窗口和切片逻辑，不证明 Voxtral checkpoint 权重的数值相等。EOS 结束输入，不贡献帧。与这个 30 采样 fake 例分开，生产首次淡入为 10 ms，在 24 kHz 下是 240 个采样。
+真实 tokenizer 在 decode 前减去两个特殊 token 的 offset。每个流式窗口先返回整个输入的采样，`commit_window` 再从前导 offset 后选出 `new_frames×downsample_factor`。公开相等断言使用 `CausalFakeAudioTokenizer`，证明窗口和切片逻辑，不证明 Voxtral checkpoint 权重的数值相等。EOS 结束输入，不贡献帧。随后两条路线在 fake fixture 的 1 kHz 采样率下，都对前 10 个采样做相同淡入；生产在 24 kHz 下淡入 240 个采样。相同淡入保持流式与整段结果相等。
 
 ### 接下来
 
