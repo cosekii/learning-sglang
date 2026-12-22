@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { MOSS_DEFAULT_MAX_NEW_TOKENS, MOSS_R_FRAME_COUNT, MOSS_R_CAP_REMAINING, MOSS_STOP_TOKEN, MOSS_DURATION_TOKENS, MOSS_DURATION_PREFIX, MOSS_DURATION_TEXT, MOSS_DURATION_INLINE_INPUT, MOSS_DURATION_STATE_TEXT, MOSS_DURATION_INVALID_COUNT } from '../../omni/numbers';
+  import { MOSS_DEFAULT_MAX_NEW_TOKENS, MOSS_R_FRAME_COUNT, MOSS_R_CAP_REMAINING, MOSS_STOP_TOKEN, MOSS_DURATION_TOKENS, MOSS_DURATION_PREFIX, MOSS_DURATION_TEXT, MOSS_DURATION_INLINE_INPUT, MOSS_DURATION_STATE_TEXT, MOSS_DURATION_INVALID_COUNT, MOSS_DURATION_RUN_A_FRAMES, MOSS_DURATION_RUN_B_FRAMES, MOSS_DURATION_SCALE_FRAMES, MOSS_DURATION_RUN_A_DELTA, MOSS_DURATION_RUN_B_DELTA } from '../../omni/numbers';
 
-  type Scene = 'map' | 'parse';
+  type Scene = 'map' | 'parse' | 'outcomes';
   type Step = {
     scene: Scene;
     caption: string;
@@ -39,6 +39,15 @@
     phoneTitle: '2 INPUTS → tokens=50',
     phoneTitleZh: '两种输入 → tokens=50',
     phases: ['input', 'strip', 'state', 'message', 'parameter', 'validation', 'question'],
+  }, {
+    scene: 'outcomes',
+    caption: 'Two constructed runs both read tokens=50. One stops at 37 frames; another at 62, so 50 is guidance.',
+    captionZh: '两个运行都读 tokens=50，却分别停于 37、62 帧。50 是提示，不是定额。',
+    title: 'SAME HINT 50 · DIFFERENT MODEL STOPS',
+    titleZh: '同样提示 50 · 模型停止位置不同',
+    phoneTitle: '50 → 37 OR 62',
+    phoneTitleZh: '50 → 37 或 62',
+    phases: ['hint', 'run-a-12', 'run-a-37', 'run-b-50', 'run-b-62', 'compare', 'question'],
   }];
 
   let step = $state(0);
@@ -81,7 +90,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'parse' ? 370 : 310) : cur.scene === 'parse' ? 560 : 500);
+  const H = $derived(phone ? (cur.scene === 'parse' ? 370 : cur.scene === 'outcomes' ? 360 : 310) : cur.scene === 'parse' ? 560 : 500);
   const emittedFrames = $derived(phase === 0 ? 0 : MOSS_R_FRAME_COUNT);
   const stopReady = $derived(phase >= 1);
   const capReady = $derived(phase >= 2);
@@ -93,13 +102,22 @@
   const parseParameterReady = $derived(cur.scene === 'parse' && phase >= 4);
   const parseValidationReady = $derived(cur.scene === 'parse' && phase >= 5);
   const parseQuestionReady = $derived(cur.scene === 'parse' && phase >= 6);
+  const outcomeAFrames = $derived(cur.scene !== 'outcomes' || phase === 0 ? 0 : phase === 1 ? 12 : MOSS_DURATION_RUN_A_FRAMES);
+  const outcomeBFrames = $derived(cur.scene !== 'outcomes' || phase < 3 ? 0 : phase === 3 ? MOSS_DURATION_TOKENS : MOSS_DURATION_RUN_B_FRAMES);
+  const outcomeAStop = $derived(cur.scene === 'outcomes' && phase >= 2);
+  const outcomeBStop = $derived(cur.scene === 'outcomes' && phase >= 4);
+  const outcomeCompareReady = $derived(cur.scene === 'outcomes' && phase >= 5);
+  const outcomeQuestionReady = $derived(cur.scene === 'outcomes' && phase >= 6);
+  const outcomeWidth = (frames: number) => frames * (phone ? 240 : 600) / MOSS_DURATION_SCALE_FRAMES;
+  const outcomeX = (frames: number) => (phone ? 30 : 48) + outcomeWidth(frames);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-r-frames={emittedFrames} data-model-stop={stopReady} data-cap-remaining={capReady ? MOSS_R_CAP_REMAINING : 'pending'} data-duration-map={hintMapReady} data-map-question={questionReady}
-      data-parse-stage={cur.scene === 'parse' ? cur.phases[phase] : 'not-applicable'} data-inline-text={parseStateReady ? MOSS_DURATION_STATE_TEXT : 'pending'} data-inline-tokens={parseStateReady ? MOSS_DURATION_TOKENS : 'pending'} data-processor-tokens={parseMessageReady ? MOSS_DURATION_TOKENS : 'pending'} data-parameter-tokens={parseParameterReady ? MOSS_DURATION_TOKENS : 'pending'} data-duration-validation={parseValidationReady ? 'zero-rejected-omitted-none' : 'pending'} data-parse-question={parseQuestionReady}>
+      data-parse-stage={cur.scene === 'parse' ? cur.phases[phase] : 'not-applicable'} data-inline-text={parseStateReady ? MOSS_DURATION_STATE_TEXT : 'pending'} data-inline-tokens={parseStateReady ? MOSS_DURATION_TOKENS : 'pending'} data-processor-tokens={parseMessageReady ? MOSS_DURATION_TOKENS : 'pending'} data-parameter-tokens={parseParameterReady ? MOSS_DURATION_TOKENS : 'pending'} data-duration-validation={parseValidationReady ? 'zero-rejected-omitted-none' : 'pending'} data-parse-question={parseQuestionReady}
+      data-outcome-a-frames={outcomeAFrames} data-outcome-b-frames={outcomeBFrames} data-outcome-a-stop={outcomeAStop} data-outcome-b-stop={outcomeBStop} data-outcome-compare={outcomeCompareReady} data-outcome-question={outcomeQuestionReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       {#if cur.scene === 'map'}
@@ -153,7 +171,7 @@
       </g>
       <text x={W / 2} y={phone ? 286 : 452} text-anchor="middle" class="result" opacity={questionReady ? 1 : 0}>{t('How does a duration hint reach the model?', 'duration 提示怎样到达模型？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed continuation · no model run · cap positions are not seconds', '构造续例 · 未运行模型 · 上限位置不是秒数')}</text>
-      {:else}
+      {:else if cur.scene === 'parse'}
       {#if phone}
         <text x="18" y="36" class="small">{t('resolve_token_count = separates text and duration', 'resolve_token_count = 分开文本和 duration')}</text>
         <text x="18" y="52" class="small">{t('tokens = processor duration field · no frames yet', 'tokens = processor 的 duration 字段 · 尚未生成帧')}</text>
@@ -193,6 +211,44 @@
       </g>
       <text x={W / 2} y={phone ? 338 : 496} text-anchor="middle" class="result" opacity={parseQuestionReady ? 1 : 0}>{t('Does tokens=50 require exactly 50 frames?', 'tokens=50 是否必须生成 50 帧？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('D uses the public test fixture · P is constructed · no model run', 'D 用公开测试 fixture · P 是构造例 · 未运行模型')}</text>
+      {:else}
+      {#if phone}
+        <text x="18" y="36" class="small">{t('two independent runs · same tokens=50', '两个独立运行 · 同样 tokens=50')}</text>
+        <text x="18" y="52" class="small">{t('audio_end adds 0 · bars count emitted frames', 'audio_end 加 0 · 横条只算输出帧')}</text>
+      {:else}
+        <text x="30" y="56" class="small">{t('two independent constructed runs · both receive tokens=50', '两个独立构造运行 · 都接收 tokens=50')}</text>
+        <text x="30" y="78" class="small">{t('audio_end adds zero frames · bars count emitted frames on one shared scale', 'audio_end 增加 0 帧 · 两条横条用同一尺度计算输出帧')}</text>
+      {/if}
+
+      <g data-hint-ruler>
+        <text x={phone ? 30 : 48} y={phone ? 72 : 100} class="small strong">{phone ? t('frames (f) → · 0–62 · hint=50', '帧(f) → · 0–62 · 提示=50') : t('frames → · shared 0–62 scale · hint marker = 50', '帧数 → · 共用 0–62 尺 · 提示线 = 50')}</text>
+        <line x1={outcomeX(0)} y1={phone ? 86 : 116} x2={outcomeX(MOSS_DURATION_SCALE_FRAMES)} y2={phone ? 86 : 116} stroke="var(--line)" stroke-width="2" />
+        <line x1={outcomeX(MOSS_DURATION_TOKENS)} y1={phone ? 78 : 106} x2={outcomeX(MOSS_DURATION_TOKENS)} y2={phone ? 96 : 126} stroke="var(--fg)" stroke-width="3" />
+        <text x={outcomeX(0)} y={phone ? 104 : 136} class="tag">0</text>
+        <text x={outcomeX(MOSS_DURATION_SCALE_FRAMES)} y={phone ? 104 : 136} text-anchor="end" class="tag">62</text>
+      </g>
+
+      <g data-outcome-a>
+        <rect x={phone ? 18 : 30} y={phone ? 120 : 150} width={phone ? 264 : 660} height={phone ? 70 : 108} rx="8" fill="var(--bg)" stroke={phase === 1 || phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
+        <rect x={phone ? 30 : 48} y={phone ? 130 : 160} width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x={phone ? 46 : 64} y={phone ? 140 : 172} class="small strong">D-A · tokens=50</text>
+        <rect x={outcomeX(0)} y={phone ? 152 : 192} width={outcomeWidth(MOSS_DURATION_SCALE_FRAMES)} height={phone ? 14 : 22} rx="3" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={outcomeX(0)} y={phone ? 152 : 192} width={outcomeWidth(outcomeAFrames)} height={phone ? 14 : 22} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 30 : 48} y={phone ? 180 : 236} class="result">{phone ? `${outcomeAFrames}f · ${outcomeAStop ? 'stop +0 · Δ=-13' : 'running'}` : `${outcomeAFrames} frames · ${outcomeAStop ? 'audio_end +0' : 'running'} · 37−50=${MOSS_DURATION_RUN_A_DELTA}`}</text>
+      </g>
+
+      <g data-outcome-b>
+        <rect x={phone ? 18 : 30} y={phone ? 202 : 278} width={phone ? 264 : 660} height={phone ? 70 : 108} rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+        <rect x={phone ? 30 : 48} y={phone ? 212 : 288} width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x={phone ? 46 : 64} y={phone ? 222 : 300} class="small strong">D-B · tokens=50</text>
+        <rect x={outcomeX(0)} y={phone ? 234 : 320} width={outcomeWidth(MOSS_DURATION_SCALE_FRAMES)} height={phone ? 14 : 22} rx="3" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={outcomeX(0)} y={phone ? 234 : 320} width={outcomeWidth(outcomeBFrames)} height={phone ? 14 : 22} rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 30 : 48} y={phone ? 262 : 364} class="result">{phone ? `${outcomeBFrames}f · ${outcomeBStop ? 'stop +0 · Δ=+12' : 'running'}` : `${outcomeBFrames} frames · ${outcomeBStop ? 'audio_end +0' : 'running'} · 62−50=+${MOSS_DURATION_RUN_B_DELTA}`}</text>
+      </g>
+
+      <text x={W / 2} y={phone ? 292 : 414} text-anchor="middle" class="small strong" opacity={outcomeCompareReady ? 1 : 0}>{t('same hint 50 · 37 ≠ 50 and 62 ≠ 50 · no equality check', '同样提示 50 · 37 ≠ 50，62 ≠ 50 · 没有相等检查')}</text>
+      <text x={W / 2} y={phone ? 320 : 456} text-anchor="middle" class="result" opacity={outcomeQuestionReady ? 1 : 0}>{t('What ends generation if the model never chooses stop?', '如果模型一直不选 stop，什么会结束生成？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two constructed outcomes · no model run · not a distribution', '两个构造结果 · 未运行模型 · 不表示分布')}</text>
       {/if}
     </svg>
   </div>

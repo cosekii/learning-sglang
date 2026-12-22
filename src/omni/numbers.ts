@@ -1809,6 +1809,14 @@ export const MOSS_DURATION_INVALID_COUNT = 0;
 if (MOSS_DURATION_STATE_TEXT !== MOSS_DURATION_TEXT || MOSS_DURATION_TOKENS <= 0 || MOSS_DURATION_INVALID_COUNT > 0) {
   throw new Error('MOSS duration parsing must strip only the inline prefix and reject zero');
 }
+export const MOSS_DURATION_RUN_A_FRAMES = 37;
+export const MOSS_DURATION_RUN_B_FRAMES = 62;
+export const MOSS_DURATION_SCALE_FRAMES = MOSS_DURATION_RUN_B_FRAMES;
+export const MOSS_DURATION_RUN_A_DELTA = MOSS_DURATION_RUN_A_FRAMES - MOSS_DURATION_TOKENS;
+export const MOSS_DURATION_RUN_B_DELTA = MOSS_DURATION_RUN_B_FRAMES - MOSS_DURATION_TOKENS;
+if (MOSS_DURATION_RUN_A_DELTA !== -13 || MOSS_DURATION_RUN_B_DELTA !== 12 || MOSS_DURATION_RUN_A_FRAMES === MOSS_DURATION_TOKENS || MOSS_DURATION_RUN_B_FRAMES === MOSS_DURATION_TOKENS) {
+  throw new Error('MOSS duration outcomes must demonstrate that the hint is not an exact frame quota');
+}
 
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;

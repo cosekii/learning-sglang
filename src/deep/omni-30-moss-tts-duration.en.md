@@ -85,3 +85,49 @@ The parser accepts `token_count`, `duration_tokens` and `tokens`. It checks `tts
 Step 3 gives two independent constructed runs the same `tokens=50` and lets the model stop at different frame counts.
 
 Sources: `docs/cookbook/moss_tts_local.md:189-215,249-260`; `sglang_omni/models/moss_tts/request_builders.py:279-324`; `sglang_omni/models/moss_tts_local/request_builders.py:158-192,286-324`; `tests/unit_test/moss_tts_local/test_pipeline.py:1121-1137`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 3 · The hint does not set the finish line
+
+> **In one line:** Two independent runs read `tokens=50`, but model stop ends one at 37 frames and the other at 62.
+
+### On the stage
+
+- **`D-A` and `D-B`** are separate constructed runs, not two measurements of one real response. Both receive the same processor field `tokens=50`.
+- Both horizontal bars use the same 0–62 frame scale. The vertical marker at 50 is the duration hint, not a wall that generation must cross or reach. Phones abbreviate `frames` as `f` and keep the signed deltas beside the final counts.
+- `D-A` grows to 37, samples `audio_end`, and keeps 37 output frames. Its signed difference is `37−50=−13`.
+- `D-B` passes 50 and grows to 62 before its own `audio_end`. It keeps 62 frames, with `62−50=+12`.
+- The final comparison leaves both bars visible. The hint guides the model; it never becomes an equality check on this stage.
+
+### Formula
+
+$$N_{D-A}=37,\qquad N_{D-B}=62,\qquad H=50$$
+
+$$\Delta_A=N_{D-A}-H=37-50=-13$$
+
+$$\Delta_B=N_{D-B}-H=62-50=+12$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $H$ | Duration hint in codec frames | 50 | Step 2 |
+| $N_{D-A}$ | Output frames in constructed run A | 37 | Constructed teaching example |
+| $N_{D-B}$ | Output frames in constructed run B | 62 | Constructed teaching example |
+| $\Delta_A,\Delta_B$ | Output minus hint | −13, +12 | Derived on the stage |
+
+### The numbers on the stage
+
+| Object | Arithmetic | Result |
+|---|---|---:|
+| Shared duration hint | Step 2 processor field | 50 frames |
+| `D-A` | $37-50$ | −13 frames |
+| `D-B` | $62-50$ | +12 frames |
+| Stop row in each run | `audio_end` discarded | +0 frames |
+
+### Source background · not drawn
+
+The public guide states that duration is a hint and is not an exact clip duration. The AR request builder gives the scheduler `audio_end` as a stop token and `max_new_tokens` as the cap; `token_count` has already gone into the processor message. These two runs illustrate that contract. They do not establish a distribution, probability or expected error around 50.
+
+### Next
+
+Step 4 removes model stop from a new constructed run and lets `max_new_tokens=30` end it instead.
+
+Sources: `docs/cookbook/moss_tts_local.md:189-215,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:286-303,411-430`; Ch. 29 Step 3. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

@@ -85,3 +85,49 @@ $$\operatorname{message}(P)=(\mathrm{text}=\mathtt{hello\ world},\ \mathrm{token
 第 3 步让两个独立的构造运行读取同一个 `tokens=50`，模型却在不同帧数停止。
 
 出处：`docs/cookbook/moss_tts_local.md:189-215,249-260`；`sglang_omni/models/moss_tts/request_builders.py:279-324`；`sglang_omni/models/moss_tts_local/request_builders.py:158-192,286-324`；`tests/unit_test/moss_tts_local/test_pipeline.py:1121-1137`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 3 步 · 提示不决定终点
+
+> **一句话：** 两个独立运行都读 `tokens=50`，模型 stop 却让一个在 37 帧结束，另一个在 62 帧结束。
+
+### 图上是什么
+
+- **D-A 和 D-B** 是两个独立的构造运行，不是同一条真实响应的两次测量。它们都收到同一个 processor 字段 `tokens=50`。
+- 两条横条共用 0–62 的帧数尺。50 处的竖线是 duration 提示，不是生成必须碰到或跨过的墙。手机用 `f` 表示帧，并在最终计数旁保留带符号的差值。
+- D-A 增长到 37，采样到 `audio_end`，保留 37 个输出帧。差值是 `37−50=−13`。
+- D-B 经过 50，继续增长到 62 才采样到自己的 `audio_end`。它保留 62 帧，差值是 `62−50=+12`。
+- 末相同时保留两条横条。提示负责引导模型，没有在这条图上变成相等检查。
+
+### 公式
+
+$$N_{D-A}=37,\qquad N_{D-B}=62,\qquad H=50$$
+
+$$\Delta_A=N_{D-A}-H=37-50=-13$$
+
+$$\Delta_B=N_{D-B}-H=62-50=+12$$
+
+| 符号 | 含义 | 本步数值 | 来源 |
+|---|---|---:|---|
+| $H$ | 以 codec 帧计的 duration 提示 | 50 | 第 2 步 |
+| $N_{D-A}$ | 构造运行 A 的输出帧数 | 37 | 构造教学例 |
+| $N_{D-B}$ | 构造运行 B 的输出帧数 | 62 | 构造教学例 |
+| $\Delta_A,\Delta_B$ | 输出减去提示 | −13、+12 | 图上计算 |
+
+### 代入图上的数
+
+| 对象 | 算式 | 结果 |
+|---|---|---:|
+| 共同的 duration 提示 | 第 2 步的 processor 字段 | 50 帧 |
+| D-A | $37-50$ | −13 帧 |
+| D-B | $62-50$ | +12 帧 |
+| 每次 stop 行 | `audio_end` 被丢弃 | +0 帧 |
+
+### 图外背景
+
+公开指南写明 duration 是提示，不是精确的声音长度。AR 请求构造器把 `audio_end` 作为停止 token，把 `max_new_tokens` 作为上限交给调度器；`token_count` 已经进入 processor 消息。这两个运行只是演示这条约定，不给出围绕 50 的分布、概率或期望误差。
+
+### 接下来
+
+第 4 步在新的构造运行中去掉模型 stop，让 `max_new_tokens=30` 来结束生成。
+
+出处：`docs/cookbook/moss_tts_local.md:189-215,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:286-303,411-430`；第 29 章第 3 步。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
