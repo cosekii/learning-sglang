@@ -2,12 +2,7 @@
 
 ## 2026-12-22 · lane k2 作者材料 · ML-261 Step 5 事件顺序与同相标题
 
-**只记录 Step 5 与 Step 4→5→6 的可重跑作者证据，不转成协调 verdict，ML-261 留待固定复审；Ch.38 保持 `ready:false`。** 先前口头 reviewer 分数没有仓库内 artifact，本节不再引用它。下表是作者按 EVAL 复评，机制结论以逐相 DOM 断言为准。
-
-| 范围 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 | 作者检查 |
-|---|---|---:|---:|---:|---:|---:|---|
-| Step 5 | B 经过 600 ms 失败，所以只用 A、C、D 的 300 ms；四个请求成功三个，整段仍用 1,800 ms。 | 12 | 24 | 0 | 0 | 0 | 通过 |
-| Step 4→5→6 | 先看实际启动，再按完成和失败形成记录，最后把同一批记录交给客户端设置回顾。 | 12 | 24 | 0 | 0 | 0 | 通过 |
+**ML-261 保持开放，留待固定复审；Ch.38 保持 `ready:false`。本节只记录可重跑证据，不记录 reviewer-GO、作者分数或洞数结论。**
 
 - 相位依次是 A 已成功／B 等待、C 启动、B 在 1,100 ms 失败且历时 600 ms、C 完成、D 启动、D 完成、median（中间值）、wall、throughput。样本依次为 `[300]`、`[300,300]`、`[300,300,300]`；最终 median **300 ms**、wall **1,800 ms**、throughput **1.67 requests/s** 不变。
 - **同相标题跟进**：手机标题改由 `traceSuccessCount` 推导，依次为 `1 / 4 succeeded`、`2 / 4 succeeded`、`3 / 4 succeeded`，中文同步。新增断言在 `.bot/out/ml261-title-before/report.json` 复现 **28 条**「D 完成前泄露最终标题」失败；修复后 `.bot/out/ml261-audit/report.json` 为 `failures=[]`，phase 0–4 不再出现最终标题，phase 5 起才出现。
