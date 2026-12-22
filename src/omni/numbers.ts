@@ -2529,3 +2529,13 @@ export const MING_DEFAULT_AGGREGATE_WAV_COUNT = 1;
 if (MING_DEFAULT_STAGE_COUNT !== 7 || MING_STREAMING_STAGE_COUNT !== 8 || MING_DEFAULT_AGGREGATE_WAV_COUNT !== 1) {
   throw new Error('Default speech has seven stages and one aggregate WAV; streaming speech has eight stages');
 }
+
+// Step 3: the public streaming tokenizer fixture forks each token into two payload types.
+export const MING_TOKEN_IDS = [5, 6, 7, 8] as const;
+export const MING_TOKEN_DELTAS = ['Hello', ' world', '.', ' Tail'] as const;
+export const MING_TOKEN_UTF8_BYTES = MING_TOKEN_DELTAS.map((text) => text.length);
+export const MING_TOKEN_FULL_TEXT = MING_TOKEN_DELTAS.join('');
+if (MING_TOKEN_IDS.length !== MING_TOKEN_DELTAS.length || MING_TOKEN_UTF8_BYTES.join(',') !== '5,6,1,5'
+  || MING_TOKEN_FULL_TEXT !== 'Hello world. Tail') {
+  throw new Error('The public token fixture must decode 5,6,7,8 to Hello world. Tail');
+}

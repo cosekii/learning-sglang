@@ -18,9 +18,13 @@
     MING_DEFAULT_STAGE_COUNT,
     MING_STREAMING_STAGE_COUNT,
     MING_DEFAULT_AGGREGATE_WAV_COUNT,
+    MING_TOKEN_IDS,
+    MING_TOKEN_DELTAS,
+    MING_TOKEN_UTF8_BYTES,
+    MING_TOKEN_FULL_TEXT,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'controls';
+  type Scene = 'opening' | 'controls' | 'tokens';
   type Step = {
     scene: Scene;
     caption: string;
@@ -52,6 +56,15 @@
     phoneTitle: 'GRAPH ≠ OUTPUT ≠ WIRE',
     phoneTitleZh: '图 ≠ 输出 ≠ 传递',
     phases: ['request', 'graphs', 'sse', 'outcomes', 'question'],
+  }, {
+    scene: 'tokens',
+    caption: 'Each token forks into a raw ID and new text. Decode gets the ID; segmenter gets the text.',
+    captionZh: '每个 token 分成原始 ID 和新文本。decode 接收 ID，segmenter 接收文本。',
+    title: 'ONE THINKER TOKEN · TWO PAYLOADS',
+    titleZh: '一个 thinker token · 两份数据',
+    phoneTitle: 'ID → DECODE · TEXT → SEGMENTER',
+    phoneTitleZh: 'ID 给 decode · 文本给 segmenter',
+    phases: ['input', 'hello', 'world', 'punctuation', 'tail', 'question'],
   }];
 
   let step = $state(0);
@@ -112,6 +125,10 @@
   const controlSse = $derived(cur.scene === 'controls' && phase >= 2);
   const controlOutcomes = $derived(cur.scene === 'controls' && phase >= 3);
   const controlQuestion = $derived(cur.scene === 'controls' && phase >= 4);
+  const tokenForkCount = $derived(cur.scene === 'tokens' ? Math.min(phase, MING_TOKEN_IDS.length) : 0);
+  const tokenDecodeIds = $derived(MING_TOKEN_IDS.slice(0, tokenForkCount).join(','));
+  const tokenFullText = $derived(MING_TOKEN_DELTAS.slice(0, tokenForkCount).join(''));
+  const tokenQuestion = $derived(cur.scene === 'tokens' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -120,7 +137,8 @@
       data-scene={cur.scene} data-stream-time-width={streamTimeWidth} data-nonstream-time-width={nonstreamTimeWidth}
       data-stream-qps-width={streamQpsWidth} data-nonstream-qps-width={nonstreamQpsWidth}
       data-opening-delta={openingDeltaVisible} data-opening-throughput={openingThroughputVisible}
-      data-control-sse={controlSse} data-control-outcomes={controlOutcomes}>
+      data-control-sse={controlSse} data-control-outcomes={controlOutcomes}
+      data-token-fork-count={tokenForkCount} data-token-decode-ids={tokenDecodeIds} data-token-full-text={tokenFullText}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -201,6 +219,29 @@
       <text x={W / 2} y={phone ? 438 : 424} text-anchor="middle" class="result" opacity={controlOutcomes ? 1 : 0}>{t('SSE does not turn graph A into graph B.', 'SSE 不会把图 A 变成图 B。')}</text>
       <text x={W / 2} y={phone ? 452 : 458} text-anchor="middle" class="result" opacity={controlQuestion ? 1 : 0}>{t('How does one thinker token reach decode and segmenter?', '一个 thinker token 怎样同时到达 decode 和 segmenter？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'modalities = outputs · stream = JSON/SSE' : 'modalities chooses outputs · stream chooses JSON or SSE · launch chooses topology', phone ? 'modalities = 输出 · stream = JSON/SSE' : 'modalities 选输出 · stream 选 JSON 或 SSE · 启动配置选拓扑')}</text>
+      {/if}
+
+      {#if cur.scene === 'tokens'}
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'PUBLIC TOKENIZER · token ID = thinker integer' : 'PUBLIC FAKE TOKENIZER · a token ID is the integer produced by thinker', phone ? '公开 tokenizer · token ID = thinker 整数' : '公开 fake tokenizer · token ID 是 thinker 产生的整数')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 86} class="small strong">{t('ONE REQUEST R · each row arrives in order', '同一请求 R · 每行按序到达')}</text>
+      <g data-token-table>
+        <text x={phone ? 30 : 50} y={phone ? 76 : 110} class="code strong">ID</text>
+        <text x={phone ? 65 : 170} y={phone ? 76 : 110} class="code strong">decode: raw ID</text>
+        <text x={phone ? 145 : 400} y={phone ? 76 : 110} class="code strong">segmenter: UTF-8 delta</text>
+        {#each MING_TOKEN_IDS as id, i}
+          <g data-token-row={i} opacity={tokenForkCount > i ? 1 : 0.16} style="transition: opacity 300ms">
+            <rect x={phone ? 18 : 30} y={phone ? 88 + i * 54 : 124 + i * 60} width={phone ? 264 : 660} height={phone ? 46 : 48} rx="7" fill={tokenForkCount > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={tokenForkCount > i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 30 : 50} y={phone ? 117 + i * 54 : 154 + i * 60} class="result">{id}</text>
+            <text x={phone ? 65 : 170} y={phone ? 117 + i * 54 : 154 + i * 60} class="code">tensor([{id}])</text>
+            <text x={phone ? 145 : 400} y={phone ? 117 + i * 54 : 154 + i * 60} class="code">'{MING_TOKEN_DELTAS[i]}'</text>
+            <text x={phone ? 270 : 668} y={phone ? 117 + i * 54 : 154 + i * 60} text-anchor="end" class="code">{MING_TOKEN_UTF8_BYTES[i]} B</text>
+          </g>
+        {/each}
+      </g>
+      <text x={phone ? 18 : 30} y={phone ? 374 : 390} class="result">decode IDs: [{tokenDecodeIds}]</text>
+      <text x={phone ? 18 : 30} y={phone ? 406 : 424} class="result">segmenter emitted_text: "{tokenFullText}"</text>
+      <text x={W / 2} y={phone ? 450 : 458} text-anchor="middle" class="result" opacity={tokenQuestion ? 1 : 0}>{t('When will segmenter release this text for speech?', 'segmenter 什么时候会把这些文本交给语音生成？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'UTF-8 delta = newly decoded text only' : 'public FakeTokenizer fixture · a UTF-8 delta contains only newly decoded text', phone ? 'UTF-8 增量 = 只含新解码文本' : '公开 FakeTokenizer fixture · UTF-8 增量只含新解码文本')}</text>
       {/if}
     </svg>
   </div>

@@ -80,3 +80,44 @@ $$N_A=6+1=7,\qquad N_B=6+2=8$$
 Step 3 opens graph B at one thinker token. The same token becomes a raw ID for `decode` and a new UTF-8 text delta for `segmenter`.
 
 Sources: `sglang_omni/models/ming_omni/config.py:179-301,338-395`; `sglang_omni/serve/openai_api.py:1093-1203`; `tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`; `docs/cookbook/ming_omni.md:44-54,116-123,362-432`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 3 · One thinker token, two payloads
+
+> **In one line:** Every thinker token sends a raw ID to `decode` and only its newly decoded UTF-8 text to `segmenter`.
+
+### On the stage
+
+- A **token ID** is the integer produced by the thinker. `decode` receives that integer in a one-element tensor. A **UTF-8 delta** is only the new text produced since the previous emission; it is not the whole prefix.
+- The public FakeTokenizer maps `5→'Hello'`, `6→' world'`, `7→'.'` and `8→' Tail'`. Quotation marks preserve the leading spaces in the second and fourth strings.
+- Each row shows both payloads and the delta's UTF-8 byte count. The raw IDs accumulate as `[5,6,7,8]`; the segmenter builder's emitted-prefix record becomes `Hello world. Tail`.
+- The final frame retains all four mappings so the reader can still verify the complete fork.
+
+### Formula
+
+$$D_i=\operatorname{decode}([t_0,\ldots,t_i])\setminus\operatorname{decode}([t_0,\ldots,t_{i-1}])$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $t_i$ | Current thinker token ID | 5, 6, 7, 8 | Public FakeTokenizer fixture |
+| $D_i$ | New UTF-8 delta sent to segmenter | 'Hello', ' world', '.', ' Tail' | Streaming output builder |
+| `tensor([t_i])` | Raw payload sent to decode | One ID per row | Text output builder |
+| `emitted_text` | Already emitted prefix used to find the new suffix | Empty, then through `Hello world. Tail` | Builder state |
+
+### The numbers on the stage
+
+| ID | decode receives | segmenter receives | UTF-8 bytes |
+|---:|---|---|---:|
+| 5 | `tensor([5])` | 'Hello' | 5 |
+| 6 | `tensor([6])` | ' world' | 6 |
+| 7 | `tensor([7])` | '.' | 1 |
+| 8 | `tensor([8])` | ' Tail' | 5 |
+
+### Source background · not drawn
+
+The speech builder decodes the accumulated IDs, holds a trailing replacement character until UTF-8 is complete, and excludes EOS from the accumulated text. Message construction lists `decode` before `segmenter`, but that does not guarantee ordering between the two downstream branches.
+
+### Next
+
+Step 4 starts a labelled segmenter fixture with different input records. It shows when `Hello world.` becomes segment 0 and why ` Tail piece` remains buffered until two finalization conditions hold.
+
+Sources: `sglang_omni/models/ming_omni/bootstrap.py:294-495`; `tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

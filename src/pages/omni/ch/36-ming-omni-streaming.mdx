@@ -19,6 +19,8 @@ Step 1 uses the cookbook's paired historical c=1 row. Streaming reports a first 
 
 Step 2 separates launch and request controls. Default speech has seven stages and a `talker`; streaming speech has eight stages with `segmenter` and `talker_stream`. `modalities` selects requested outputs, while `stream` selects JSON or SSE. Neither request field changes the launched graph. Default speech with `stream=true` still returns one aggregate audio WAV; incremental audio needs the streaming variant (`sglang_omni/models/ming_omni/config.py:179-301,338-395`; `sglang_omni/serve/openai_api.py:1093-1203`; `tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`; `docs/cookbook/ming_omni.md:44-54,116-123,362-432`).
 
+Step 3 uses the public streaming tokenizer fixture. IDs `[5,6,7,8]` decode to `'Hello'`, `' world'`, `'.'`, `' Tail'`. For a text-and-audio streaming request, each thinker token forks into a raw one-ID tensor for `decode` and a newly decoded UTF-8 delta for `segmenter`. The delta contains only new text, while the builder's emitted-prefix record grows to `Hello world. Tail` (`sglang_omni/models/ming_omni/bootstrap.py:294-495`; `tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 1 步使用 cookbook 配对的历史 c=1 数据。流式首音频 chunk 为 0.236 秒、每秒完成 1.206 个请求；非流式完整响应为 0.509 秒、每秒完成 1.956 个请求。差值是 0.273 秒，时间比是 2.16×，吞吐下降 38.34%。配置为 H100 级、TP4 thinker、独立 talker GPU、DB30、统一 prompt 和匹配设置。这些是 PR/local-patch 测量，未报告次数和离散程度，不保证当前生产表现。首 chunk 与完整响应是不同终点，两者都不是扬声器开播时间（`docs/cookbook/ming_omni.md:461-517`）。
 
 第 2 步分清启动和请求控制。默认 speech 有七个 stage 和一个 `talker`；streaming speech 有八个 stage，使用 `segmenter` 和 `talker_stream`。`modalities` 选择请求输出，`stream` 选择 JSON 或 SSE，两个请求字段都不改变已启动的图。默认 speech 即使 `stream=true`，仍只返回一个聚合音频 WAV；增量音频需要 streaming 变体（`sglang_omni/models/ming_omni/config.py:179-301,338-395`；`sglang_omni/serve/openai_api.py:1093-1203`；`tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`；`docs/cookbook/ming_omni.md:44-54,116-123,362-432`）。
+
+第 3 步使用公开流式 tokenizer fixture。ID `[5,6,7,8]` 解码为 `'Hello'`、`' world'`、`'.'`、`' Tail'`。对于文本加音频的流式请求，每个 thinker token 分成送给 `decode` 的单 ID 原始张量，以及送给 `segmenter` 的新 UTF-8 文本增量。增量只含新文本，构造器的已发前缀记录则增长到 `Hello world. Tail`（`sglang_omni/models/ming_omni/bootstrap.py:294-495`；`tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 

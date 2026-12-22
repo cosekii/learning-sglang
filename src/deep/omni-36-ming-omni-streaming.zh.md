@@ -80,3 +80,44 @@ $$N_A=6+1=7,\qquad N_B=6+2=8$$
 第 3 步打开图 B 中的一个 thinker token。同一 token 变成送给 `decode` 的原始 ID，以及送给 `segmenter` 的新 UTF-8 文本增量。
 
 出处：`sglang_omni/models/ming_omni/config.py:179-301,338-395`；`sglang_omni/serve/openai_api.py:1093-1203`；`tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`；`docs/cookbook/ming_omni.md:44-54,116-123,362-432`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 3 步 · 一个 thinker token，两份数据
+
+> **一句话：** 每个 thinker token 把原始 ID 送给 `decode`，只把新解码的 UTF-8 文本送给 `segmenter`。
+
+### 图上是什么
+
+- **token ID** 是 thinker 产生的整数。`decode` 在单元素张量里接收这个整数。**UTF-8 增量**只含上次发送后新产生的文本，不是整个前缀。
+- 公开 FakeTokenizer 把 `5→'Hello'`、`6→' world'`、`7→'.'`、`8→' Tail'`。引号保留第二和第四个字符串开头的空格。
+- 每行同时显示两份数据和增量的 UTF-8 字节数。原始 ID 累成 `[5,6,7,8]`，segmenter 构造器的已发前缀记录变成 `Hello world. Tail`。
+- 末相保留全部四行，读者仍能核对完整分叉。
+
+### 公式
+
+$$D_i=\operatorname{decode}([t_0,\ldots,t_i])\setminus\operatorname{decode}([t_0,\ldots,t_{i-1}])$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---|---|
+| $t_i$ | 当前 thinker token ID | 5、6、7、8 | 公开 FakeTokenizer fixture |
+| $D_i$ | 送给 segmenter 的新 UTF-8 增量 | 'Hello'、' world'、'.'、' Tail' | 流式输出构造器 |
+| `tensor([t_i])` | 送给 decode 的原始数据 | 每行一个 ID | 文本输出构造器 |
+| `emitted_text` | 用来找新后缀的已发前缀 | 从空串到 `Hello world. Tail` | 构造器状态 |
+
+### 代入图上的数
+
+| ID | decode 接收 | segmenter 接收 | UTF-8 字节 |
+|---:|---|---|---:|
+| 5 | `tensor([5])` | 'Hello' | 5 |
+| 6 | `tensor([6])` | ' world' | 6 |
+| 7 | `tensor([7])` | '.' | 1 |
+| 8 | `tensor([8])` | ' Tail' | 5 |
+
+### 源码背景 · 未画出
+
+语音构造器解码累计 ID，遇到末尾的 UTF-8 替代字符会等待完整字符，并从累计文本中排除 EOS。消息构造顺序先写 `decode`，再写 `segmenter`，但这不保证两个下游分支的到达顺序。
+
+### 接下来
+
+第 4 步另起一个标明的 segmenter fixture，使用不同输入记录。`Hello world.` 成为分段 0，` Tail piece` 则要等两个结束条件同时成立。
+
+出处：`sglang_omni/models/ming_omni/bootstrap.py:294-495`；`tests/unit_test/ming_omni/test_streaming_e2e_glue.py:20-81`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
