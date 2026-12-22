@@ -64,19 +64,20 @@ Every GPU therefore receives $y=[10,10,10,10]$. `Reduce` returns the total to on
 
 ### Next
 
-Which processes represent these GPUs, and how does the program know the participant count? The next step draws the process group.
+Before that operation, which processes owned the four inputs, and how does the program know the participant count? The next step returns to that earlier process-group view.
 
 Sources: `Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:510-526`; [zero-to-sglang Part II Chapter 9: Multi-process and Tensor Parallelism](https://zero-to-sglang.datawhale.cc/eng/part2/Chapter9_Multi-process-and-Tensor-Parallelism.html) §3.1, `course-material/ch/part2/第9章_多进程与张量并行.md:82-105`.
 
 ## Step 3 · The process group numbers four participants
 
-**One sentence.** This example uses four processes to drive four GPUs, with `rank` identifying each process and `world size` counting them.
+**One sentence.** Returning to the inputs before Step 2's all-reduce, this example uses four processes to drive four GPUs, with `rank` identifying each process and `world size` counting them.
 
 ### On the stage
 
+- The title and caption explicitly return to the four local inputs from before Step 2. The reduced `[10,10,10,10]` results have not been undone; this is an earlier view of who owns each input.
 - The dashed box is a process group, which organizes existing processes so they can exchange data.
 - Each row connects a process to its GPU. `rank 0` through `rank 3` are their identifiers within the group.
-- All four rows join the same all-reduce, so `world size = 4`. The tensors from Step 2 show that each process still owns a separate input.
+- All four rows join the same all-reduce, so `world size = 4`. The tensors match Step 2's local inputs so each process has a distinct owner.
 - One process per GPU is this example's mapping, not a requirement for every framework or deployment.
 
 ### Formula and symbols

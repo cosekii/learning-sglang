@@ -16,8 +16,8 @@
     caption: `Each GPU starts with its own four-number tensor. All-reduce updates each one to ${COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}.`,
     captionZh: `每张卡先有自己的四格张量。all-reduce 把每份都更新为 ${COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}。`,
   }, {
-    caption: `One process drives each GPU in this example. Rank names the process; world size counts all ${COMM_WORLD_SIZE}.`,
-    captionZh: `这个例子里，一个进程管一张 GPU。rank 是进程编号，world size 是总数 ${COMM_WORLD_SIZE}。`,
+    caption: `Before that all-reduce, one process drives each GPU. Rank names the process; world size counts all ${COMM_WORLD_SIZE}.`,
+    captionZh: `在刚才的归约前，一个进程管一张 GPU。rank 是进程编号，world size 是总数 ${COMM_WORLD_SIZE}。`,
   }, {
     caption: 'torch.distributed exposes the all-reduce call. Its NCCL backend moves GPU tensors.',
     captionZh: 'torch.distributed 提供 all-reduce 接口。NCCL 后端负责搬 GPU 张量。',
@@ -74,7 +74,7 @@
     return () => timers.forEach(clearTimeout);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 5 ? 660 : step === 6 ? 665 : 510) : (step === 5 ? 520 : step === 6 ? 540 : 410));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 5 ? 660 : step === 6 ? 665 : step === 1 ? 280 : 510) : (step === 5 ? 520 : step === 6 ? 540 : 410));
   const barScale = 22;
   const ring = $derived(COMM_RING_SCHEDULE[phase]);
   const ringArrived = (rank: number, chunk: number) => ring.transfers.some((transfer) => transfer.to === rank && transfer.chunk === chunk);
@@ -158,25 +158,23 @@
         {:else}
           {#each COMM_PARTIAL_TENSORS as tensor, i}
             <g data-mech="all-reduce-tensor" data-id={`gpu-${i}`} data-rank={i} data-state={phase >= 2 ? 'reduced' : 'local'} data-values={COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}>
-              <rect x={18 + (i % 2) * 137} y={78 + Math.floor(i / 2) * 112} width="127" height="102" rx="10" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--accent)'} />
-              <text x={81 + (i % 2) * 137} y={101 + Math.floor(i / 2) * 112} text-anchor="middle" class="small strong">GPU {i} · x{i}</text>
-              <text x={81 + (i % 2) * 137} y={133 + Math.floor(i / 2) * 112} text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}</text>
-              <text x={81 + (i % 2) * 137} y={159 + Math.floor(i / 2) * 112} text-anchor="middle" class="small">{phase >= 2 ? t(`was ${COMM_TENSOR_TEXT(tensor)}`, `原值 ${COMM_TENSOR_TEXT(tensor)}`) : t('local input', '本地输入')}</text>
+              <rect x={18 + (i % 2) * 137} y={70 + Math.floor(i / 2) * 61} width="127" height="55" rx="9" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--accent)'} />
+              <text x={81 + (i % 2) * 137} y={84 + Math.floor(i / 2) * 61} text-anchor="middle" class="small strong">GPU {i} · x{i}</text>
+              <text x={81 + (i % 2) * 137} y={102 + Math.floor(i / 2) * 61} text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}</text>
+              <text x={81 + (i % 2) * 137} y={117 + Math.floor(i / 2) * 61} text-anchor="middle" class="small">{phase >= 2 ? t(`was ${COMM_TENSOR_TEXT(tensor)}`, `原值 ${COMM_TENSOR_TEXT(tensor)}`) : t('local input', '本地输入')}</text>
             </g>
           {/each}
           <g opacity={phase >= 1 ? 1 : 0}>
-            <text x="150" y="322" text-anchor="middle" class="result">1 + 2 + 3 + 4 = 10</text>
-            <text x="150" y="347" text-anchor="middle" class="result">{t('all 4 positions sum to 10', '4 格求和都是 10')}</text>
+            <text x="150" y="207" text-anchor="middle" class="result">1 + 2 + 3 + 4 = 10</text>
+            <text x="150" y="227" text-anchor="middle" class="result">{t('all 4 positions sum to 10', '4 格求和都是 10')}</text>
           </g>
-          <text x="150" y="382" text-anchor="middle" class="small">{t('conceptual · no communication schedule', '概念对照 · 不表示通信日程')}</text>
           <g opacity={phase >= 2 ? 1 : 0}>
-            <text x="150" y="418" text-anchor="middle" class="small strong">{t('same cards · new reduced values', '同一张卡 · 更新为归约值')}</text>
-            <text x="150" y="456" text-anchor="middle" class="small"><tspan fill="var(--accent)">■</tspan> {t('local', '本地值')}   <tspan fill="var(--gen)">■</tspan> {t('reduced', '归约值')}</text>
+            <text x="150" y="252" text-anchor="middle" class="small"><tspan fill="var(--accent)">■</tspan> {t('local', '本地值')}   <tspan fill="var(--gen)">■</tspan> {t('reduced · conceptual, no schedule', '归约值 · 概念对照，非日程')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed values; the operation is SUM.', '构造数值；这里的归约操作是求和。')}</text>
       {:else if step === 2}
-        <text x={phone ? 18 : 36} y="30" class="title">{t('One process group · four GPUs', '一个进程组 · 四个 GPU 工作者')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Before Step 2 · four GPUs', '回到第 2 步前 · 四个 GPU 工作者')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('rank = process # · world size = process count', 'rank = 进程编号 · world size = 进程总数')}</text>
         {#if !phone}
           <rect x="40" y="72" width="640" height="264" rx="15" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="7 5" />
