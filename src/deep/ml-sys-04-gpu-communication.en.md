@@ -35,13 +35,14 @@ Source: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.
 
 ## Step 2 · All-reduce gives every GPU the same total
 
-**One sentence.** Four GPUs hold different four-number tensors; SUM all-reduce adds matching positions and returns `[10,10,10,10]` to every GPU.
+**One sentence.** Four GPUs hold different four-number tensors; SUM all-reduce adds matching positions and updates each GPU's own tensor to `[10,10,10,10]`.
 
 ### On the stage
 
-- The four blue boxes are different local tensors, not four copies of one input.
+- The four cards keep their GPU ranks and tensor names $x_0$ through $x_3$. Each starts as a different local tensor, not a copy of one input.
 - The center adds by position: every column computes $1+2+3+4=10$, so all four positions contain 10.
-- The orange panel shows GPU 0–3 holding the same complete result afterward. Color separates local inputs from reduced outputs.
+- The same four cards then change from blue to orange, and their values change to `[10,10,10,10]`. The old local value stays below each result so the before/after chain remains visible.
+- This is a conceptual before/after view, not a communication schedule. Step 6 later draws one Ring data-movement schedule with explicit senders, receivers and rounds.
 
 ### Formula and symbols
 

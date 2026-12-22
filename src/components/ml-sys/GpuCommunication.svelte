@@ -13,8 +13,8 @@
     caption: `Compute halves to ${COMM_EXAMPLE_COMPUTE_AFTER_MS} ms, but communication grows from ${COMM_EXAMPLE_WAIT_BEFORE_MS} ms to ${COMM_EXAMPLE_WAIT_AFTER_MS} ms. Total time rises by ${COMM_EXAMPLE_TOTAL_ADDED_MS} ms.`,
     captionZh: `计算从 ${COMM_EXAMPLE_COMPUTE_BEFORE_MS} ms 减到 ${COMM_EXAMPLE_COMPUTE_AFTER_MS} ms，通信却从 ${COMM_EXAMPLE_WAIT_BEFORE_MS} ms 增到 ${COMM_EXAMPLE_WAIT_AFTER_MS} ms。总时间多了 ${COMM_EXAMPLE_TOTAL_ADDED_MS} ms。`,
   }, {
-    caption: `Each GPU computes a four-number tensor. All-reduce adds them and gives every GPU ${COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}.`,
-    captionZh: `每张卡算出自己的四格张量。all-reduce 求和，让四卡都得到 ${COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}。`,
+    caption: `Each GPU starts with its own four-number tensor. All-reduce updates each one to ${COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}.`,
+    captionZh: `每张卡先有自己的四格张量。all-reduce 把每份都更新为 ${COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}。`,
   }, {
     caption: `One process drives each GPU in this example. Rank names the process; world size counts all ${COMM_WORLD_SIZE}.`,
     captionZh: `这个例子里，一个进程管一张 GPU。rank 是进程编号，world size 是总数 ${COMM_WORLD_SIZE}。`,
@@ -136,43 +136,42 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Teaching values, not a local benchmark.', '构造的教学数值，不是本机实测。')}</text>
       {:else if step === 1}
-        <text x={phone ? 18 : 36} y="30" class="title">{t('All-reduce · add, then share', 'all-reduce · 求和，再发回每卡')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('All-reduce · update each tensor', 'all-reduce · 更新每份张量')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('a tensor is a row of numbers · four numbers here', '张量就是一排数 · 这里每份有 4 格')}</text>
         {#if !phone}
           {#each COMM_PARTIAL_TENSORS as tensor, i}
-            <rect x={25 + i * 172} y="86" width="150" height="82" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={100 + i * 172} y="115" text-anchor="middle" class="small strong">GPU {i}</text>
-            <text x={100 + i * 172} y="148" text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(tensor)}</text>
+            <g data-mech="all-reduce-tensor" data-id={`gpu-${i}`} data-rank={i} data-state={phase >= 2 ? 'reduced' : 'local'} data-values={COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}>
+              <rect x={25 + i * 172} y="86" width="150" height="116" rx="11" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--accent)'} />
+              <text x={100 + i * 172} y="114" text-anchor="middle" class="small strong">GPU {i} · x{i}</text>
+              <text x={100 + i * 172} y="150" text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}</text>
+              <text x={100 + i * 172} y="180" text-anchor="middle" class="small">{phase >= 2 ? t(`was ${COMM_TENSOR_TEXT(tensor)}`, `原值 ${COMM_TENSOR_TEXT(tensor)}`) : t('local input', '本地输入')}</text>
+            </g>
           {/each}
           <g opacity={phase >= 1 ? 1 : 0}>
-            <text x="360" y="198" text-anchor="middle" class="result">{t('1 + 2 + 3 + 4 = 10 · the same sum in all 4 positions', '每一格都是 1 + 2 + 3 + 4 = 10，共 4 格')}</text>
-            <line x1="360" y1="214" x2="360" y2="245" stroke="var(--gen)" stroke-width="3" />
-            <path d="M360,249 l-8,-13 h16 z" fill="var(--gen)" />
+            <text x="360" y="239" text-anchor="middle" class="result">{t('1 + 2 + 3 + 4 = 10 · the same sum in all 4 positions', '每一格都是 1 + 2 + 3 + 4 = 10，共 4 格')}</text>
           </g>
+          <text x="360" y="278" text-anchor="middle" class="small">{t('conceptual before/after · no communication schedule', '概念上的前后对照 · 不表示通信日程')}</text>
           <g opacity={phase >= 2 ? 1 : 0}>
-            <rect x="40" y="260" width="640" height="91" rx="13" fill="var(--gen-soft)" stroke="var(--gen)" />
-            {#each COMM_PARTIAL_TENSORS as _, i}
-              <text x={110 + i * 165} y="293" text-anchor="middle" class="small strong">GPU {i}</text>
-              <text x={110 + i * 165} y="328" text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}</text>
-            {/each}
-            <text x="360" y="378" text-anchor="middle" class="small">{t('blue = local part · orange = same reduced result on every GPU', '蓝 = 各卡自己的部分 · 橙 = 每卡相同的求和结果')}</text>
+            <text x="360" y="320" text-anchor="middle" class="small strong">{t('same GPU cards and tensor names · local values become reduced values', 'GPU 卡和张量名不变 · 本地值变成归约值')}</text>
+            <text x="360" y="360" text-anchor="middle" class="small"><tspan fill="var(--accent)">■</tspan> {t('local input', '本地输入')}   <tspan fill="var(--gen)">■</tspan> {t('reduced value', '归约值')}</text>
           </g>
         {:else}
           {#each COMM_PARTIAL_TENSORS as tensor, i}
-            <rect x={18 + (i % 2) * 137} y={78 + Math.floor(i / 2) * 85} width="127" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={81 + (i % 2) * 137} y={103 + Math.floor(i / 2) * 85} text-anchor="middle" class="small strong">GPU {i}</text>
-            <text x={81 + (i % 2) * 137} y={132 + Math.floor(i / 2) * 85} text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(tensor)}</text>
+            <g data-mech="all-reduce-tensor" data-id={`gpu-${i}`} data-rank={i} data-state={phase >= 2 ? 'reduced' : 'local'} data-values={COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}>
+              <rect x={18 + (i % 2) * 137} y={78 + Math.floor(i / 2) * 112} width="127" height="102" rx="10" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--accent)'} />
+              <text x={81 + (i % 2) * 137} y={101 + Math.floor(i / 2) * 112} text-anchor="middle" class="small strong">GPU {i} · x{i}</text>
+              <text x={81 + (i % 2) * 137} y={133 + Math.floor(i / 2) * 112} text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(phase >= 2 ? COMM_REDUCED_TENSOR : tensor)}</text>
+              <text x={81 + (i % 2) * 137} y={159 + Math.floor(i / 2) * 112} text-anchor="middle" class="small">{phase >= 2 ? t(`was ${COMM_TENSOR_TEXT(tensor)}`, `原值 ${COMM_TENSOR_TEXT(tensor)}`) : t('local input', '本地输入')}</text>
+            </g>
           {/each}
           <g opacity={phase >= 1 ? 1 : 0}>
-            <text x="150" y="267" text-anchor="middle" class="result">1 + 2 + 3 + 4 = 10</text>
-            <text x="150" y="291" text-anchor="middle" class="result">{t('all 4 positions sum to 10', '4 格求和都是 10')}</text>
+            <text x="150" y="322" text-anchor="middle" class="result">1 + 2 + 3 + 4 = 10</text>
+            <text x="150" y="347" text-anchor="middle" class="result">{t('all 4 positions sum to 10', '4 格求和都是 10')}</text>
           </g>
+          <text x="150" y="382" text-anchor="middle" class="small">{t('conceptual · no communication schedule', '概念对照 · 不表示通信日程')}</text>
           <g opacity={phase >= 2 ? 1 : 0}>
-            <rect x="18" y="312" width="264" height="121" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="339" text-anchor="middle" class="small strong">{t('every GPU receives', '每张 GPU 都得到')}</text>
-            <text x="150" y="374" text-anchor="middle" class="tensor">{COMM_TENSOR_TEXT(COMM_REDUCED_TENSOR)}</text>
-            <text x="150" y="407" text-anchor="middle" class="small">GPU 0 · GPU 1 · GPU 2 · GPU 3</text>
-            <text x="150" y="462" text-anchor="middle" class="small">{t('blue = local part · orange = shared total', '蓝 = 自己的部分 · 橙 = 共同结果')}</text>
+            <text x="150" y="418" text-anchor="middle" class="small strong">{t('same cards · new reduced values', '同一张卡 · 更新为归约值')}</text>
+            <text x="150" y="456" text-anchor="middle" class="small"><tspan fill="var(--accent)">■</tspan> {t('local', '本地值')}   <tspan fill="var(--gen)">■</tspan> {t('reduced', '归约值')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed values; the operation is SUM.', '构造数值；这里的归约操作是求和。')}</text>
