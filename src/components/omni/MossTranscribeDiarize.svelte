@@ -8,6 +8,7 @@
   import {
     MOSS_DIA_DURATION_S,
     MOSS_DIA_SHORT_DURATION_S,
+    MOSS_DIA_MIN_TOKENS,
     MOSS_DIA_DEFAULT_BUDGET,
     MOSS_DIA_SHORT_BUDGET,
     MOSS_DIA_TOKENS_PER_AUDIO_SECOND,
@@ -34,9 +35,17 @@
     MOSS_DIA_HOTWORD_SUFFIX,
     MOSS_DIA_HOTWORD_INSTRUCTION,
     MOSS_DIA_HOTWORD_COUNT,
+    MOSS_DIA_COMPARE_DURATION_S,
+    MOSS_DIA_COMPARE_REQUEST_BUDGET,
+    MOSS_DIA_COMPARE_OPERATOR_BUDGET,
+    MOSS_DIA_COMPARE_DURATION_BUDGET,
+    MOSS_DIA_COMPARE_REMAINING_CONTEXT,
+    MOSS_DIA_COMPARE_OPERATOR_FINAL,
+    MOSS_DIA_COMPARE_REQUEST_FINAL,
+    MOSS_DIA_COMPARE_DURATION_FINAL,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'embeddings' | 'markup' | 'streaming' | 'hotwords';
+  type Scene = 'budget' | 'embeddings' | 'markup' | 'streaming' | 'hotwords' | 'response' | 'precedence';
   type Step = {
     scene: Scene;
     caption: string;
@@ -95,6 +104,24 @@
     phoneTitle: 'HOTWORDS → INSTRUCTION',
     phoneTitleZh: 'hotword → 指令',
     phases: ['prompt', 'terms', 'append', 'model-input', 'question'],
+  }, {
+    scene: 'response',
+    caption: 'The caller reads two labelled segments and applied_keyterms=2.',
+    captionZh: '调用方读取两个带标签的片段和 applied_keyterms=2。',
+    title: '2 SEGMENTS + 2 HOTWORDS FOR THE CALLER',
+    titleZh: '两个片段和两个已应用 hotword 交给调用方',
+    phoneTitle: '2 SEGMENTS OUT',
+    phoneTitleZh: '2 个片段 → 调用方',
+    phases: ['route', 'markup', 'first-segment', 'second-segment', 'caller', 'question'],
+  }, {
+    scene: 'precedence',
+    caption: `Request ${MOSS_DIA_COMPARE_REQUEST_BUDGET} beats fixed ${MOSS_DIA_COMPARE_OPERATOR_BUDGET}. Context ${MOSS_DIA_COMPARE_REMAINING_CONTEXT} clamps it to ${MOSS_DIA_COMPARE_REQUEST_FINAL}.`,
+    captionZh: `请求值 ${MOSS_DIA_COMPARE_REQUEST_BUDGET} 胜过固定值 ${MOSS_DIA_COMPARE_OPERATOR_BUDGET}。剩余上下文 ${MOSS_DIA_COMPARE_REMAINING_CONTEXT} 截到 ${MOSS_DIA_COMPARE_REQUEST_FINAL}。`,
+    title: 'REQUEST → SERVER FIXED → DURATION → CONTEXT CLAMP',
+    titleZh: '请求值 → 服务器固定值 → 时长公式 → 上下文截断',
+    phoneTitle: `${MOSS_DIA_COMPARE_REQUEST_BUDGET} → ${MOSS_DIA_COMPARE_REQUEST_FINAL} CLAMPED`,
+    phoneTitleZh: `${MOSS_DIA_COMPARE_REQUEST_BUDGET} → 截断后 ${MOSS_DIA_COMPARE_REQUEST_FINAL}`,
+    phases: ['inputs', 'operator', 'request', 'duration', 'clamp-a', 'clamp-b', 'clamp-c', 'summary'],
   }];
 
   let step = $state(0);
@@ -137,18 +164,40 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'embeddings' || cur.scene === 'streaming' || cur.scene === 'hotwords' ? 450 : cur.scene === 'markup' ? 460 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'embeddings' || cur.scene === 'streaming' || cur.scene === 'hotwords' ? 450 : cur.scene === 'markup' ? 460 : cur.scene === 'response' ? 304 : cur.scene === 'precedence' ? 324 : 390) : 500);
   const budgetVisible = $derived(phase >= 2);
   const comparisonVisible = $derived(phase >= 3);
   const questionVisible = $derived(phase >= 4);
   const route = ['audio', 'vectors', 'prefill', 'decode', 'response'];
+  const responseRoute = [
+    `${MOSS_DIA_DURATION_S} s audio`,
+    `${MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US')} vectors`,
+    `${MOSS_DIA_PREFILL_CHUNKS.join('+')} prefill`,
+  ];
+  const responsePhoneRoute = [
+    `${MOSS_DIA_DURATION_S} s`,
+    MOSS_DIA_AUDIO_EMBEDDINGS.toLocaleString('en-US'),
+    MOSS_DIA_PREFILL_CHUNKS.join('+'),
+  ];
+  const parsedSegmentCount = $derived(cur.scene === 'response' ? Math.min(Math.max(phase - 1, 0), 2) : 0);
+  const callerSegmentCount = $derived(cur.scene === 'response' && phase >= 4 ? 2 : 0);
+  const precedenceCases = [
+    { id: 'A', title: 'NO REQUEST · SERVER FIXED', titleZh: '无请求值 · 服务器固定', request: '—', operator: MOSS_DIA_COMPARE_OPERATOR_BUDGET, selected: MOSS_DIA_COMPARE_OPERATOR_BUDGET, final: MOSS_DIA_COMPARE_OPERATOR_FINAL },
+    { id: 'B', title: 'REQUEST + SERVER FIXED', titleZh: '请求值 + 服务器固定', request: MOSS_DIA_COMPARE_REQUEST_BUDGET, operator: MOSS_DIA_COMPARE_OPERATOR_BUDGET, selected: MOSS_DIA_COMPARE_REQUEST_BUDGET, final: MOSS_DIA_COMPARE_REQUEST_FINAL },
+    { id: 'C', title: 'NO REQUEST · NO FIXED', titleZh: '无请求值 · 无固定值', request: '—', operator: '—', selected: MOSS_DIA_COMPARE_DURATION_BUDGET, final: MOSS_DIA_COMPARE_DURATION_FINAL },
+  ] as const;
+  const precedenceSelectedCount = $derived(cur.scene === 'precedence' ? Math.min(phase, 3) : 0);
+  const precedenceClampCount = $derived(cur.scene === 'precedence' ? Math.min(Math.max(phase - 3, 0), 3) : 0);
+  const precedenceSummary = $derived(cur.scene === 'precedence' && phase >= 7);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
-      data-scene={cur.scene} data-budget={budgetVisible ? MOSS_DIA_DEFAULT_BUDGET : 0} data-comparison={comparisonVisible}>
-      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      data-scene={cur.scene} data-budget={budgetVisible ? MOSS_DIA_DEFAULT_BUDGET : 0} data-comparison={comparisonVisible}
+      data-parsed-segments={parsedSegmentCount} data-caller-segments={callerSegmentCount}
+      data-precedence-selected={precedenceSelectedCount} data-precedence-clamped={precedenceClampCount} data-precedence-summary={precedenceSummary}>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? (cur.scene === 'response' ? 236 : 214) : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
       {#if cur.scene === 'budget'}
@@ -194,7 +243,7 @@
 
         <g data-one-window opacity={phase >= 2 ? 1 : 0.15} style="transition: opacity 300ms">
           <rect x={phone ? 18 : 30} y={phone ? 146 : 194} width={phone ? 264 : 660} height={phone ? 76 : 84} rx="8" fill="var(--bg)" stroke="var(--accent)" />
-          <text x={phone ? 30 : 50} y={phone ? 168 : 218} class="small strong">{t('ONE WINDOW · feature positions after the 4× time merge', '一个 WINDOW · 4× 时间合并后的特征位置')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 168 : 218} class="small strong">{t(phone ? 'ONE WINDOW · after the 4× time merge' : 'ONE WINDOW · feature positions after the 4× time merge', '一个 WINDOW · 4× 时间合并后的特征位置')}</text>
           <text x={phone ? 30 : 50} y={phone ? 194 : 246} class="result">({MOSS_DIA_WINDOW_SAMPLES.toLocaleString('en-US')}−1) ÷ {MOSS_DIA_FEATURE_STRIDE} floor + 1 = {MOSS_DIA_WINDOW_EMBEDDINGS}</text>
           <text x={phone ? 30 : 50} y={phone ? 212 : 266} class="code">stride = 160 × 2 × 4 = {MOSS_DIA_FEATURE_STRIDE} samples</text>
         </g>
@@ -246,7 +295,7 @@
 
       {#if cur.scene === 'streaming'}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('pending = decoded text waiting for one client delta', 'pending = 等待组成一次客户端 delta 的文字')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 58 : 78} class="small">{t('UTF-8 = bytes that make characters; a trailing incomplete sequence waits', 'UTF-8 = 组成字符的字节；末尾序列不完整时等待')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 78} class="small">{t(phone ? 'UTF-8 = character bytes · partial tail waits' : 'UTF-8 = bytes that make characters; a trailing incomplete sequence waits', 'UTF-8 = 组成字符的字节；末尾序列不完整时等待')}</text>
         <g data-prefill-gate>
           <rect x={phone ? 18 : 30} y={phone ? 72 : 94} width={phone ? 264 : 660} height={phone ? 40 : 48} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--accent)'} />
           <text x={phone ? 30 : 50} y={phone ? 97 : 124} class="code">{phase >= 1 ? t('prefill done → pending buffer opens', 'prefill 完成 → 缓冲区放行') : t(phone ? `${MOSS_DIA_AUDIO_EMBEDDINGS}>${MOSS_DIA_PREFILL_CHUNK_SIZE} · prefill → no delta` : `${MOSS_DIA_AUDIO_EMBEDDINGS} > ${MOSS_DIA_PREFILL_CHUNK_SIZE} · chunked prefill holds stream output`, phone ? `${MOSS_DIA_AUDIO_EMBEDDINGS}>${MOSS_DIA_PREFILL_CHUNK_SIZE} · prefill 中不发 delta` : `${MOSS_DIA_AUDIO_EMBEDDINGS} > ${MOSS_DIA_PREFILL_CHUNK_SIZE} · 分块 prefill 期间不发流式文字`)}</text>
@@ -308,6 +357,101 @@
         </g>
         <text x={W / 2} y={phone ? 420 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('What does the caller finally receive?', '调用方最后收到什么？')}</text>
       {/if}
+
+      {#if cur.scene === 'response'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? '360 s recap · separate 3 s verbose_json' : '360 s request recap above · separate 3 s verbose_json below, not Step 4 deltas', phone ? '上：360 秒回顾 · 下：独立 3 秒 verbose_json' : '上：360 秒请求回顾 · 下：独立 3 秒 verbose_json，不是第 4 步 delta')}</text>
+        <g data-response-route>
+          {#if phone}
+            <text x="18" y="58" class="code">{responsePhoneRoute.join(' → ')}</text>
+          {:else}
+            {#each responseRoute as name, i}
+              <rect x={30 + i * 132} y="82" width="116" height="54" rx="6" fill="var(--bg)" stroke="var(--line)" />
+              <text x={88 + i * 132} y="108" text-anchor="middle" class="code">{name}</text>
+            {/each}
+          {/if}
+        </g>
+
+        <g data-response-markup opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+          {#if !phone}<rect x="30" y="154" width="320" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
+          <text x={phone ? 18 : 48} y={phone ? 76 : 178} class="small strong">{t('SEPARATE 3 s PARSER FIXTURE', '独立 3 秒 parser fixture')}</text>
+          {#if !phone}<text x="48" y="198" class="code">decoded markup → parse_segments</text>{/if}
+          {#each MOSS_DIA_MARKUP_ROWS as row, i}
+            <text x={phone ? 18 : 48} y={phone ? 94 + i * 18 : 239 + i * 50} class="code">{row}</text>
+          {/each}
+        </g>
+
+        <g data-response-records>
+          {#if !phone}
+            <rect x="370" y="154" width="320" height="170" rx="8" fill="var(--bg)" stroke="var(--gen)" />
+            <text x="388" y="198" class="code">parsed: {parsedSegmentCount} / {MOSS_DIA_SEGMENTS.length}</text>
+          {/if}
+          <text x={phone ? 18 : 388} y={phone ? 130 : 178} class="small strong">{phone ? t(`not Step 4 deltas · parse_segments · ${parsedSegmentCount}/${MOSS_DIA_SEGMENTS.length}`, `不是第 4 步 delta · parse_segments · ${parsedSegmentCount}/${MOSS_DIA_SEGMENTS.length}`) : 'verbose_json · parse_segments'}</text>
+          {#each MOSS_DIA_SEGMENTS as segment, i}
+            <g data-response-segment={segment.id} data-state={parsedSegmentCount > i ? 'parsed' : 'waiting'} opacity={parsedSegmentCount > i ? 1 : 0.28} style="transition: opacity 300ms">
+              <rect x={phone ? 18 : 388} y={phone ? 138 + i * 24 : 214 + i * 50} width={phone ? 264 : 284} height={phone ? 20 : 42} rx="5" fill={parsedSegmentCount > i ? 'var(--gen-soft)' : 'var(--bg)'} stroke={parsedSegmentCount > i ? 'var(--gen)' : 'var(--line)'} />
+              {#if parsedSegmentCount > i}
+                {#if phone}
+                  <text x="26" y={153 + i * 24} class="code">{segment.id} · {segment.start.toFixed(1)}–{segment.end.toFixed(1)} · {segment.text}</text>
+                {:else}
+                  <text x="400" y={231 + i * 50} class="code">id={segment.id} · start={segment.start.toFixed(1)} · end={segment.end.toFixed(1)}</text>
+                  <text x="400" y={249 + i * 50} class="code">text="{segment.text}"</text>
+                {/if}
+              {:else}
+                <text x={phone ? 26 : 400} y={phone ? 153 + i * 24 : 239 + i * 50} class="code">segment {i} · {t('waiting', '等待')}</text>
+              {/if}
+            </g>
+          {/each}
+        </g>
+
+        <g data-response-caller opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+          {#if !phone}<rect x="30" y="342" width="320" height="108" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />{/if}
+          <text x={phone ? 18 : 48} y={phone ? 196 : 366} class="small strong">CALLER · applied_keyterms={MOSS_DIA_HOTWORD_COUNT}{phone ? ` · ${callerSegmentCount}/${MOSS_DIA_SEGMENTS.length}` : ''}</text>
+          <text x={phone ? 18 : 48} y={phone ? 212 : 390} class="code">payload.get("segments", []){phone ? '' : ` → ${callerSegmentCount} / ${MOSS_DIA_SEGMENTS.length}`}</text>
+          {#if callerSegmentCount === MOSS_DIA_SEGMENTS.length}
+            <text x={phone ? 18 : 48} y={phone ? 228 : 412} class="code">[0.00–1.20] {MOSS_DIA_SEGMENTS[0].text}</text>
+            <text x={phone ? 18 : 48} y={phone ? 244 : 434} class="code">[1.30–3.00] {MOSS_DIA_SEGMENTS[1].text}</text>
+          {:else}
+            <text x={phone ? 18 : 48} y={phone ? 228 : 412} class="code">{t('caller display: waiting', '调用方显示：等待')}</text>
+          {/if}
+        </g>
+
+        <g data-response-next opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+          {#if !phone}<rect x="370" y="342" width="320" height="108" rx="8" fill="var(--bg)" stroke="var(--line)" />{/if}
+          <text x={phone ? 18 : 388} y={phone ? 258 : 366} class="small strong">{t(phone ? `NEXT · new 60 s · duration ${MOSS_DIA_COMPARE_DURATION_BUDGET}` : 'NEXT · NEW 60 s COMPARISON', phone ? `下一步 · 新 60 秒比较 · 时长值 ${MOSS_DIA_COMPARE_DURATION_BUDGET}` : '下一步 · 新的 60 秒比较例')}</text>
+          {#if !phone}<text x="388" y="390" class="code">duration candidate = {MOSS_DIA_COMPARE_DURATION_BUDGET} tokens</text>{/if}
+          <text x={phone ? 18 : 388} y={phone ? 276 : 412} class="code">{t(phone ? 'request vs server: which cap wins?' : 'request vs server-fixed cap: which wins?', phone ? '请求值和服务器固定值冲突时，谁先生效？' : '请求值和服务器固定值冲突时，谁先生效？')}</text>
+          {#if !phone}<text x="388" y="434" class="code">{t('Then what does the context clamp do?', '随后上下文截断会做什么？')}</text>{/if}
+        </g>
+      {/if}
+
+      {#if cur.scene === 'precedence'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? `NEW ${MOSS_DIA_COMPARE_DURATION_S} s · duration=${MOSS_DIA_COMPARE_DURATION_BUDGET} · context=${MOSS_DIA_COMPARE_REMAINING_CONTEXT}` : `request = caller field · server fixed = operator cap · remaining context = free output space`, phone ? `新 ${MOSS_DIA_COMPARE_DURATION_S} 秒比较 · 时长值=${MOSS_DIA_COMPARE_DURATION_BUDGET} · 上下文=${MOSS_DIA_COMPARE_REMAINING_CONTEXT}` : '请求值 = 调用方字段 · 服务器固定值 = operator 上限 · 剩余上下文 = 可写输出的空间')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="small">{t(phone ? 'request=caller · fixed=operator · constructed' : `NEW ${MOSS_DIA_COMPARE_DURATION_S} s AUDIO FOR A/B/C · duration=max(${MOSS_DIA_MIN_TOKENS},${MOSS_DIA_COMPARE_DURATION_S}×${MOSS_DIA_TOKENS_PER_AUDIO_SECOND})=${MOSS_DIA_COMPARE_DURATION_BUDGET} · remaining=${MOSS_DIA_COMPARE_REMAINING_CONTEXT} (constructed)`, phone ? '请求值=调用方 · 固定值=operator · 构造例' : `A/B/C 另用新的 ${MOSS_DIA_COMPARE_DURATION_S} 秒比较例 · 时长公式=max(${MOSS_DIA_MIN_TOKENS},${MOSS_DIA_COMPARE_DURATION_S}×${MOSS_DIA_TOKENS_PER_AUDIO_SECOND})=${MOSS_DIA_COMPARE_DURATION_BUDGET} · 剩余=${MOSS_DIA_COMPARE_REMAINING_CONTEXT}（构造）`)}</text>
+        <g data-precedence-cases>
+          {#each precedenceCases as item, i}
+            <g data-precedence-case={item.id} data-selected={precedenceSelectedCount > i} data-final={precedenceClampCount > i ? item.final : 'pending'}>
+              <rect x={phone ? 18 : 30 + i * 225} y={phone ? 72 + i * 68 : 104} width={phone ? 264 : 210} height={phone ? 58 : 280} rx="8" fill={precedenceClampCount > i ? 'var(--gen-soft)' : precedenceSelectedCount > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={precedenceClampCount > i ? 'var(--gen)' : precedenceSelectedCount > i ? 'var(--accent)' : 'var(--line)'} />
+              <text x={phone ? 28 : 48 + i * 225} y={phone ? 88 + i * 68 : 128} class="small strong">{item.id} · {t(item.title, item.titleZh)}</text>
+              <text x={phone ? 28 : 48 + i * 225} y={phone ? 106 + i * 68 : 154} class="code">request={item.request} · fixed={item.operator}{phone ? ` · duration=${MOSS_DIA_COMPARE_DURATION_BUDGET}` : ''}</text>
+              {#if !phone}<text x={48 + i * 225} y="176" class="code">duration={MOSS_DIA_COMPARE_DURATION_BUDGET}</text>{/if}
+              {#if !phone}<text x={48 + i * 225} y="198" class="code">remaining={MOSS_DIA_COMPARE_REMAINING_CONTEXT}</text>{/if}
+              <text data-selected-label x={phone ? 28 : 48 + i * 225} y={phone ? 122 + i * 68 : 230} class="code" style:fill={precedenceSelectedCount > i ? 'var(--accent)' : 'var(--fg)'}>{precedenceSelectedCount > i ? `selected=${item.selected}` : t('selected: pending', '选择值：等待')}</text>
+              {#if phone && precedenceClampCount > i}
+                <text data-clamp-label x="140" y={122 + i * 68} class="code" style:fill="var(--gen)">→ min({item.selected},{MOSS_DIA_COMPARE_REMAINING_CONTEXT})={item.final}</text>
+              {/if}
+              {#if !phone}
+                <text x={48 + i * 225} y="258" class="small strong">{precedenceSelectedCount > i ? t(item.id === 'B' ? 'request value wins' : item.id === 'A' ? 'fixed value wins' : 'duration formula wins', item.id === 'B' ? '请求值生效' : item.id === 'A' ? '固定值生效' : '时长公式生效') : t('waiting for selection', '等待选择')}</text>
+              {/if}
+              {#if !phone}<text x={48 + i * 225} y="286" class="code" style:fill="var(--gen)" opacity={precedenceClampCount > i ? 1 : 0}>{`min(${item.selected},${MOSS_DIA_COMPARE_REMAINING_CONTEXT})=${item.final}`}</text>{/if}
+              {#if !phone}<text x={48 + i * 225} y="316" class="result" opacity={precedenceClampCount > i ? 1 : 0}>final={item.final}</text>{/if}
+            </g>
+          {/each}
+        </g>
+        <g data-precedence-summary opacity={precedenceSummary ? 1 : 0} style="transition: opacity 300ms">
+          <text x={W / 2} y={phone ? 280 : 414} text-anchor="middle" class="result">{t(phone ? 'request → fixed → duration → clamp' : 'request → server fixed → duration → context clamp', phone ? '请求值 → 固定值 → 时长公式 → 截断' : '请求值 → 服务器固定值 → 时长公式 → 上下文截断')}</text>
+          <text x={W / 2} y={phone ? 296 : 444} text-anchor="middle" class="small strong">{t(phone ? `CHAPTER CLOSES · min(selected,${MOSS_DIA_COMPARE_REMAINING_CONTEXT})` : 'CHAPTER CLOSES · choose the first present cap, then clamp', phone ? `本章收尾 · min(选择值,${MOSS_DIA_COMPARE_REMAINING_CONTEXT})` : '本章收尾 · 先选第一个存在的上限，再做上下文截断')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
   </div>
@@ -329,5 +473,7 @@
     .code { font-size: 10px; }
     .footnote { font-size: 11px; }
     :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+    :global(.viz:has(svg[data-scene="response"]) > .controls .caption),
+    :global(.viz:has(svg[data-scene="precedence"]) > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 2); }
   }
 </style>

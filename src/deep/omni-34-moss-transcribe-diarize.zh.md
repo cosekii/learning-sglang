@@ -15,7 +15,7 @@ $$B=\max(\min(D,512),\lceil s\times10\rceil)$$
 
 | 符号 | 是什么 | 本步的值 | 从哪来 |
 |---|---|---:|---|
-| $B$ | 默认输出 token 预算 | 本段录音为 3,600 | `resolve_max_new_tokens` |
+| $B$ | 默认输出 token 预算 | 本段录音为 3,600 | `request_builder` |
 | $D$ | 模型配置的默认上限 | 在这条默认规则中至少为 512 | 模型配置 |
 | $s$ | 输入声音时长，单位为秒 | 360，对照为 6 | 构造录音 |
 | $10$ | 每秒声音预留的默认输出 token 数 | 10 token/s | `DEFAULT_MAX_NEW_TOKENS_PER_AUDIO_SECOND` |
@@ -206,6 +206,88 @@ $$I=P+\text{" Hotwords: "}+\operatorname{join}(K,\text{", "})$$
 
 ### 接下来
 
-第 6 步重新连接录音、4,500 个向量、流式标记和两个最终片段。调用方用这些片段显示谁在什么时候说了什么。
+第 6 步回顾录音和 4,500 个向量，再用一个独立的 decode 标记 fixture 展示最终响应。调用方读取两个片段和 `applied_keyterms=2`。
 
 出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:45-47,253-295`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:665-695`；`docs/cookbook/moss_transcribe_diarize.md:267-268`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。
+
+## 第 6 步 · 调用方读取片段和已应用 hotword
+
+> **一句话：** 最终 `verbose_json` 响应交给调用方两个带说话人标签的片段和 `applied_keyterms=2`。
+
+### 图上是什么
+
+- 顶部路线只回顾 360 秒构造请求：4,500 个连续向量进入 prefill，分成 4,096 和 404 两块。这条路线不把录音连到下面的三秒响应。
+- 独立的三秒公开 parser fixture 提供两行 decode 标记。每个橙色响应记录从 `waiting` 变成解析后的元组，包含 `id`、`start`、`end` 和带说话人前缀的 `text`。最终 `verbose_json` 响应与第 4 步的流式文字 delta 不同。
+- 两条记录解析完后，调用方带着 `applied_keyterms=2` 和两个片段出现。它读取 `payload.get("segments", [])`，再显示 `[0.00–1.20] [S01]Hello there.` 和 `[1.30–3.00] [S02]How are you.`。
+- 下一步卡片另起一个 60 秒比较例，给出时长候选值 600，提出请求值和服务器固定值冲突时谁先生效。本步不展开这条预算规则。
+
+### 公式
+
+$$S_i=(i,start_i,end_i,text_i),\qquad i\in\{0,1\}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $S_i$ | 下标为 $i$ 的响应片段 | 上述两条记录 | `parse_segments` |
+| $start_i,end_i$ | 片段的开始和结束时间，单位为秒 | 0.0–1.2 和 1.3–3.0 | 公开 parser fixture |
+| $text_i$ | 带说话人前缀的转写文字 | `[S01]Hello there.` 和 `[S02]How are you.` | 公开 parser fixture |
+
+### 代入图上的数
+
+| 对象 | 操作 | 调用方可见结果 |
+|---|---|---|
+| 标记行 0 | 解析 `$S_0$` | `id=0,start=0.0,end=1.2,text="[S01]Hello there."` |
+| 标记行 1 | 解析 `$S_1$` | `id=1,start=1.3,end=3.0,text="[S02]How are you."` |
+| 两个响应片段 | 逐个读取并打印 | 两行时间、说话人和文字 |
+| 第 5 步的两个 hotword | 读取响应计数 | `applied_keyterms=2` |
+
+### 源码背景 · 图外说明
+
+公开响应 fixture 提供 `audio_duration_s=3.0`，所以完整响应还包含 `duration=3.0`、`language=None` 和原始转写 `text`。这些字段没有画在图上。文档的 hotword 示例先读取 `applied_keyterms`，再读取片段；这个字段属于 HTTP 响应，不属于单个片段。adapter 会把超过声音时长加五秒容差的时间戳截回上限。没有标记的普通文字会得到一个回退片段，纯空白文字则没有片段。这些回退分支不在本步的两行示例中。
+
+### 接下来
+
+第 7 步用同一段 60 秒声音比较请求值 64、服务器固定值 32 和时长值 600，再用构造的剩余上下文 50 展示 scheduler 随后的截断。
+
+出处：`sglang_omni/serve/transcription_adapters/moss_transcribe_diarize.py:53-150`；`tests/unit_test/moss_transcribe_diarize/test_transcription_adapter.py:18-103`；`docs/cookbook/moss_transcribe_diarize.md:247-268`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。
+
+## 第 7 步 · 先选预算，再做上下文截断
+
+> **一句话：** 请求值 64 胜过服务器固定值 32 和时长值 600，随后剩余上下文 50 把最终预算截到 50。
+
+### 图上是什么
+
+- 三张卡另用同一段 60 秒比较例，不承接此前的 360 秒录音。时长候选值是 `max(512,60×10)=600`。**服务器固定值**是 operator 设置的上限。**剩余上下文**是还能用于生成输出的空间；本步构造 50 来展示随后的截断。
+- A 卡没有请求值，服务器固定值为 32，所以选择 32。B 卡有请求值 64 和固定值 32，所以选择 64。C 卡两个值都没有，所以选择时长值 600。
+- 随后按 A、B、C 的顺序逐卡计算 `min(选择值,50)`。A 最终为 32，B 和 C 最终都为 50。蓝色的 `selected=…` 标签保留在橙色截断结果旁边。
+- 收尾行给出顺序：请求值、服务器固定值、时长公式，最后做上下文截断。
+
+### 公式
+
+$$D_{60}=\max(512,\lceil60\times10\rceil)=600$$
+
+$$F=\min(B,C)$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $D_{60}$ | 60 秒声音对应的时长候选值 | 600 个 token | 默认时长规则 |
+| $B$ | 上下文截断前选择的预算 | 32、64 或 600 | `request_builder` |
+| $C$ | 可用于输出的剩余上下文 | 50 个 token | 构造的截断示例 |
+| $F$ | 上下文截断后的最终预算 | 32、50 或 50 | scheduler 截断规则 |
+
+### 代入图上的数
+
+| 情况 | 请求值 | 服务器固定值 | 时长候选值 | 选择值 $B$ | 最终值 $F=\min(B,50)$ |
+|---|---:|---:|---:|---:|---:|
+| A | — | 32 | 600 | 32 | $\min(32,50)=32$ |
+| B | 64 | 32 | 600 | 64 | $\min(64,50)=50$ |
+| C | — | — | 600 | 600 | $\min(600,50)=50$ |
+
+### 源码背景 · 图外说明
+
+公开测试分别验证 60 秒时长值 600、显式请求值 64 和 operator 固定值 32。共用的剩余上下文 50 是构造的教学输入，不是公开测试结果。显式请求值至少为 1。零时长声音使用另一条 128 token 回退规则，不在这次比较中。
+
+### 接下来
+
+本步收束 `mossListen` 部分。给定请求字段、operator 设置和剩余上下文，读者可以先选出适用的上限，再算出截断后的最终预算。
+
+出处：`sglang_omni/models/moss_transcribe_diarize/request_builders.py:585-632`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:459-499`；`docs/cookbook/moss_transcribe_diarize.md:247-268`。固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。

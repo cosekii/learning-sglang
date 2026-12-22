@@ -25,6 +25,10 @@ Step 4 keeps stream output suppressed while this recording's 4,500-position prom
 
 Step 5 uses the public instruction-construction fixture `prompt="Transcribe the audio."` and `keyterms=["RadixArk","赵晨阳"]`. The builder appends ` Hotwords: RadixArk, 赵晨阳`, producing `Transcribe the audio. Hotwords: RadixArk, 赵晨阳` for the chat template. This changes input text only; it does not restrict the decoding vocabulary or prove better recognition. The response field `applied_keyterms=2` comes from the documented API contract. A Chinese instruction instead receives `热词提示：`, and a prompt that already contains the complete audio placeholder cannot accept this extension (`sglang_omni/models/moss_transcribe_diarize/request_builders.py:45-47,253-295`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:665-695`; `docs/cookbook/moss_transcribe_diarize.md:267-268`).
 
+Step 6 separates the 360-second route recap from a three-second public parser fixture. The fixture's final `verbose_json` payload is not Step 4's streamed text deltas and is not a claimed generation golden for the longer recording. The caller reads `applied_keyterms=2` and `payload.get("segments", [])`, then prints each segment's start, end and speaker-prefixed text (`sglang_omni/serve/transcription_adapters/moss_transcribe_diarize.py:53-150`; `docs/cookbook/moss_transcribe_diarize.md:247-268`).
+
+Step 7 uses the public 60-second fixtures to compare three cases. An operator-fixed 32 beats duration-derived 600 when no request value exists. Request 64 beats both fixed 32 and duration 600 when both are present. Without either value, duration 600 applies. A constructed remaining-context value of 50 then demonstrates the scheduler's later clamp: the three final values are 32, 50 and 50. The request value beats the defaults before that clamp; it is not an unqualified final value (`sglang_omni/models/moss_transcribe_diarize/request_builders.py:585-632`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:459-499`; `docs/cookbook/moss_transcribe_diarize.md:247-268`).
+
 Code references pin to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -43,6 +47,10 @@ Code references pin to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`. P
 第 4 步在这段录音的 4,500 位置 prompt 仍处于分块 prefill 时抑制流式输出。随后复用两个公开流式 fixture。测试间隔为 10 ms 时，token A 立即发出，token B 等待，等待 20 ms 后到来的 token C 发出 `BC`；生产默认间隔是 50 ms。UTF-8 fixture 中，字节 `80` 不产生 delta，随后字节 `6f 6b` 使 replacement character 不再位于末尾，于是发出 `�ok`。EOS 本身不发出文字 delta。本步不声称 EOS 会排空或丢弃非空的限频缓冲区；范围内的公开测试没有覆盖这个终态（`docs/cookbook/moss_transcribe_diarize.md:83-95`；`sglang_omni/models/moss_transcribe_diarize/request_builders.py:702-734`；`tests/unit_test/moss_transcribe_diarize/test_stream_output_builder.py:68-155`；`tests/unit_test/moss_transcribe_diarize/test_pipeline.py:91`）。
 
 第 5 步使用公开的指令构造 fixture：`prompt="Transcribe the audio."`、`keyterms=["RadixArk","赵晨阳"]`。构造器追加 ` Hotwords: RadixArk, 赵晨阳`，得到交给 chat template 的 `Transcribe the audio. Hotwords: RadixArk, 赵晨阳`。这里只改变输入文字，不限制 decode 词表，也不证明识别更准确。响应字段 `applied_keyterms=2` 来自文档的 API 约定。中文指令会改用 `热词提示：`；已经包含完整声音占位符的 prompt 不能接受这种扩展（`sglang_omni/models/moss_transcribe_diarize/request_builders.py:45-47,253-295`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:665-695`；`docs/cookbook/moss_transcribe_diarize.md:267-268`）。
+
+第 6 步把 360 秒路线回顾与三秒公开 parser fixture 分开。fixture 的最终 `verbose_json` 响应不是第 4 步的流式文字 delta，也不声称是长录音的生成结果。调用方读取 `applied_keyterms=2` 和 `payload.get("segments", [])`，再打印每个片段的 start、end 和带说话人前缀的 text（`sglang_omni/serve/transcription_adapters/moss_transcribe_diarize.py:53-150`；`docs/cookbook/moss_transcribe_diarize.md:247-268`）。
+
+第 7 步用公开的 60 秒 fixture 比较三种情况。没有请求值时，operator 固定的 32 胜过时长值 600。请求值 64 和固定值 32 同时存在时，请求值胜出。两个值都没有时使用时长值 600。随后用构造的剩余上下文 50 展示 scheduler 的截断，三个最终值分别是 32、50 和 50。请求值是在截断前胜过默认值，不能直接当作未受限的最终值（`sglang_omni/models/moss_transcribe_diarize/request_builders.py:585-632`；`tests/unit_test/moss_transcribe_diarize/test_request_builders.py:459-499`；`docs/cookbook/moss_transcribe_diarize.md:247-268`）。
 
 代码出处固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`。公开测试只作阅读证据，本章没有运行。
 

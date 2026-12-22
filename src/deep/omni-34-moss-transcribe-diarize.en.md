@@ -15,7 +15,7 @@ $$B=\max(\min(D,512),\lceil s\times10\rceil)$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
-| $B$ | Default output-token budget | 3,600 for the recording | `resolve_max_new_tokens` |
+| $B$ | Default output-token budget | 3,600 for the recording | `request_builder` |
 | $D$ | Model's configured default cap | At least 512 in this stock rule | Model configuration |
 | $s$ | Input audio duration in seconds | 360, compared with 6 | Constructed recordings |
 | $10$ | Default output-token headroom per audio second | 10 tokens/s | `DEFAULT_MAX_NEW_TOKENS_PER_AUDIO_SECOND` |
@@ -206,6 +206,88 @@ The suffix label depends on the instruction's language: an instruction containin
 
 ### Next
 
-Step 6 reconnects the recording, 4,500 embeddings, streamed markup and two final segments. The caller uses those segments to show who spoke and when.
+Step 6 reconnects the recording and 4,500 embeddings with a separate decoded-markup fixture. The caller reads two final segments and `applied_keyterms=2`.
 
 Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:45-47,253-295`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:665-695`; `docs/cookbook/moss_transcribe_diarize.md:267-268`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
+
+## Step 6 · The caller reads segments and applied hotwords
+
+> **In one line:** The final `verbose_json` response gives the caller two speaker-labelled segments and `applied_keyterms=2`.
+
+### On the stage
+
+- The top route recaps only the 360-second constructed request: 4,500 continuous vectors enter prefill in chunks of 4,096 and 404 positions. It does not connect that recording to the three-second response below.
+- A separate three-second public parser fixture supplies the two decoded markup rows. Each orange response record changes from `waiting` to a parsed tuple with `id`, `start`, `end` and speaker-prefixed `text`. The final `verbose_json` payload is distinct from Step 4's streamed text deltas.
+- After both records parse, the caller appears with `applied_keyterms=2` and two segments. It reads `payload.get("segments", [])`, then displays `[0.00–1.20] [S01]Hello there.` and `[1.30–3.00] [S02]How are you.`.
+- The next-step card opens a new 60-second comparison with a duration candidate of 600. It asks which value wins when a request and the server set different caps; this slide does not teach that budget rule.
+
+### Formula
+
+$$S_i=(i,start_i,end_i,text_i),\qquad i\in\{0,1\}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $S_i$ | Response segment at index $i$ | Two records above | `parse_segments` |
+| $start_i,end_i$ | Segment timestamps in seconds | 0.0–1.2 and 1.3–3.0 | Public parser fixture |
+| $text_i$ | Speaker-prefixed transcript text | `[S01]Hello there.` and `[S02]How are you.` | Public parser fixture |
+
+### The numbers on the stage
+
+| Object | Operation | Caller-visible result |
+|---|---|---|
+| Markup row 0 | Parse `$S_0$` | `id=0,start=0.0,end=1.2,text="[S01]Hello there."` |
+| Markup row 1 | Parse `$S_1$` | `id=1,start=1.3,end=3.0,text="[S02]How are you."` |
+| Two response segments | Read and print each segment | Two lines with times, speakers and words |
+| Two hotwords from Step 5 | Read the response count | `applied_keyterms=2` |
+
+### Source background · not drawn
+
+The public response fixture supplies `audio_duration_s=3.0`, so its full response also carries `duration=3.0`, `language=None` and the original transcript `text`. Those fields are not drawn. The documented hotword example reads `applied_keyterms` before reading the segments; the field belongs to the HTTP response, not to an individual segment. The adapter clamps timestamps beyond the audio duration plus a five-second tolerance. Plain text without markup receives one fallback segment, while whitespace-only text produces none. These fallback branches are outside this slide's two-row example.
+
+### Next
+
+Step 7 compares request 64, server-fixed 32 and duration-derived 600 for the same 60-second input. A constructed remaining-context value of 50 then demonstrates the scheduler's later clamp.
+
+Sources: `sglang_omni/serve/transcription_adapters/moss_transcribe_diarize.py:53-150`; `tests/unit_test/moss_transcribe_diarize/test_transcription_adapter.py:18-103`; `docs/cookbook/moss_transcribe_diarize.md:247-268`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
+
+## Step 7 · Select a cap, then clamp it
+
+> **In one line:** Request 64 beats server-fixed 32 and duration-derived 600, after which remaining context 50 clamps the final budget to 50.
+
+### On the stage
+
+- All three cards use a new 60-second comparison, separate from the earlier 360-second recording. The duration-derived candidate is `max(512,60×10)=600`. A **server-fixed cap** is an operator setting. **Remaining context** is the space still available for generated output; this slide constructs a value of 50 to show the later clamp.
+- Card A has no request value and a server-fixed 32, so it selects 32. Card B has request 64 and server-fixed 32, so it selects 64. Card C has neither value, so it selects the duration-derived 600.
+- The clamp then reaches A, B and C in that order, evaluating `min(selected,50)` on one card at a time. The final values are 32 for A, 50 for B and 50 for C. The blue `selected=…` label stays visible beside the orange clamped result.
+- The closing line gives the order: request value, server-fixed value, duration formula, then context clamp.
+
+### Formula
+
+$$D_{60}=\max(512,\lceil60\times10\rceil)=600$$
+
+$$F=\min(B,C)$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $D_{60}$ | Duration-derived candidate for 60 seconds | 600 tokens | Stock duration rule |
+| $B$ | Selected budget before the context clamp | 32, 64 or 600 | `request_builder` |
+| $C$ | Remaining context available for output | 50 tokens | Constructed clamp example |
+| $F$ | Final budget after the context clamp | 32, 50 or 50 | Scheduler clamp rule |
+
+### The numbers on the stage
+
+| Case | Request | Server fixed | Duration candidate | Selected $B$ | Final $F=\min(B,50)$ |
+|---|---:|---:|---:|---:|---:|
+| A | — | 32 | 600 | 32 | $\min(32,50)=32$ |
+| B | 64 | 32 | 600 | 64 | $\min(64,50)=50$ |
+| C | — | — | 600 | 600 | $\min(600,50)=50$ |
+
+### Source background · not drawn
+
+The public tests independently establish the 60-second duration value 600, explicit request value 64 and operator-fixed value 32. The shared remaining-context value 50 is a constructed teaching input, not a public test result. An explicit request value must be at least one. Zero-duration audio uses a separate 128-token fallback, which is outside this comparison.
+
+### Next
+
+This closes the `mossListen` part. Given a request field, an operator setting and remaining context, the reader can select the applicable cap and then compute the final clamp.
+
+Sources: `sglang_omni/models/moss_transcribe_diarize/request_builders.py:585-632`; `tests/unit_test/moss_transcribe_diarize/test_request_builders.py:459-499`; `docs/cookbook/moss_transcribe_diarize.md:247-268`. Pinned to `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`.
