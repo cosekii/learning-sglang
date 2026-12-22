@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-21 · ML-255：Ch.5 Step 8 的 rid=r0 与 t0 请求记录
+
+- **起点与范围**：起点 HEAD＝`6259bab613`，工作树干净。上一轮已推 `f0e075038d`、`52cbcc9fba`、`ea931247e3`，但尚未留下 ML-255 的复核与完成记录，本轮接续该单元。只改 Ch.5 Step 8、Step 7→8→9 接缝、对应双语 deep／出处和生成 transcript，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-255 留待固定复审。
+- **独立复核与修复**：general reviewer 初审给 Step 8 **NO-GO：9/12、19/24、2 内容洞＋2 最终显示洞**，指出手机 TP→rank 0 箭头脱离两卡、桌面返回 worker 仍用输入蓝、deep 未说明手机缩写，以及本步额外引入数值 token ID。`f0901c4989` 把箭头改为 `(242,208)→(242,224)`，返回 worker 改橙色，手机 TP 卡产生 t0 时也转橙；双语 deep 补视口对应，舞台与说明只沿用 Step 7 的符号别名 t0，不再引入数值 token ID。
+- **终审**：同一 reviewer 复核 **scoped GO：Step 8 与 Step 7→8→9 各 12/12、24/24、0 内容洞、0 证据内最终显示洞**，must-fix 0。七相持续记录依次为 HTTP `accepted`、rank 0 `running`、TP workers `running/token`、rank 0 `token`、HTTP `delta`、客户端 `done`；同一 `rid=r0` 与 t0 进入 Step 9 的 325 ms 末个 delta。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml255-request-audit/report.json` 为 **60 entries：50 个 Step 8 舞台状态＋2 个接缝状态＋8 个双语抽屉状态，36 次机制转变，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous、全部 7 相、英中 360／390／430 px、reduced-motion 和双语四宽抽屉。最低可见 SVG 字 **10.760315 CSS px**，手机 controls 最大底边 **837.546875 < 844**。探针检查同一请求属性、箭头端点、输出颜色、文字几何、首屏、抽屉焦点与横向容量。
+- **硬门**：最终 build **147 页**；transcript 双跑同 SHA-256 `e92827a8ef759dfc0d48a9baff8525d0f9456c9a46af98d1213549072af392e7`，**10 steps、0 flags**；Step 8 readability **0**；英文章节与中文 Step 8 三宽 mobile 均 **no layout breaks**；ML `deep-check 05` **ok（10 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml255-request-audit/s8-zh-390-direct-p6.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 Dynamo／SGLang 服务、模型、GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-256**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4997/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`；检查使用本树 4997 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4997 --config .bot/out/astro-k2.mjs`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 证据内最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 8（含 Step 7→8→9） | r0 把问题交给 8 个 worker，最后回答片段 t0 沿原路回到客户端。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-255，Ch.5 Step 8 用同一 rid=r0 记录请求，并把 t0 接到 Step 9。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 147 页，50 stage＋2 seam＋8 deep states，目标检查全过。
+截图 `.bot/out/ml255-request-audit/s8-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实服务／GPU 未运行。
+本地页 `http://localhost:4997/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-21 · Omni Ch.29：MOSS-TTS-Local 从数据行到 PCM 全六步
 
 - **起点与范围**：接续上一轮的六个已推提交 `51e6ac69d4`、`3a2fa41d67`、`f46a9965b4`、`1751bc00f0`、`a43535a31b`、`012b520782`，起点 HEAD＝`012b520782`，工作树有本章六个未收尾文件。按 SOUL 的「上一轮没做完的单元」完成 Ch.29，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.29 最终保持 `ready:false`，Ch.30 尚未写，不能把章间接缝记成已验。

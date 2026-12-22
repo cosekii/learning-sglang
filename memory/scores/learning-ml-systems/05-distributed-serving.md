@@ -1,5 +1,16 @@
 # 第 5 章评分卡 · A distributed serving experiment
 
+## 2026-12-21 ML-255 · Step 8 同一请求记录
+
+- 范围：接续作者提交 `f0e075038d`、`52cbcc9fba`、`ea931247e3`，本轮以 `f0901c4989` 修复独立复核发现的手机返回箭头、输出颜色、双语 deep 视口说明和额外 token ID 概念。只改 Step 8、相邻 Step 7→8→9 接缝及对应双语说明；其他章和其他书未改。ML-255 留待协调固定复审，不自行销项。
+
+| 步／接缝 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 证据内最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| Step 8（含 Step 7→8→9） | 12 | r0 把问题交给 8 个 worker，最后回答片段 t0 沿原路回到客户端。 | 24 | 0 | 0 |
+
+- general reviewer 终审 **scoped GO**，must-fix 0。定向审计 `.bot/out/ml255-request-audit/report.json` 记录 **50 个 Step 8 舞台状态、2 个章内接缝状态、8 个双语抽屉状态、36 次机制转变，`failures=[]`**。最低可见 SVG 字 **10.760315 CSS px**，手机 controls 最大底边 **837.546875 < 844**。PNG 未目检；真实儿童冷读、真实 Dynamo／SGLang 服务、模型、GPU、辅助技术和全站回归未运行。
+- build **147 页**；transcript 双跑同 SHA-256 `e92827a8ef759dfc0d48a9baff8525d0f9456c9a46af98d1213549072af392e7`，10 steps、0 flags；Step 8 readability **0**；英文章节与中文 Step 8 三宽 mobile、ML `deep-check 05`、`zh-check` 和 `git diff --check` 全过。下一 P1 为 **ML-256**，ML-263 保持 P2 次序。
+
 ## 2026-11-26 ML-06 静态机制返工
 
 - 七步加入 `[4,3,3,5,4,6,6]` 个相位，逐步机制变化数为 **3、2、2、4、3、5、5**。启动事件和两节点配置依次形成；worker 就绪后才出现 HTTP；请求逐站进入 rank 0 与 TP 组，再逐站返回答复；客户端逐个收到 250、275、295、325 ms 的 token，最后形成 E2E。
