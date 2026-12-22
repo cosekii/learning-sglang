@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-21 · ML-259：Ch.32 Step 3 的持续候选记录与并列实测
+
+- **起点与范围**：起点 HEAD＝`feb0c48021`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-259**，只改 Ch.32 Step 3 及 Step 2→3→4 接缝、对应双语 deep／prose、构造常量、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-259 留待固定复审。
+- **持续记录**：两个节点各保留六行候选记录。相位依次执行第一轮选择、同一行 `logcnt:1→2` 与分数更新、第二轮选择、第二行更新、并列例与合计。N0 第二轮读取 `61 104 82.5 39 4 73`，所以选 E4；N1 读取 `56 91.5 86 90 132 40`，所以选 E1。`EPLB_NODE_REPLICATION` 从同一份 weight／logcnt 记录推导每轮候选分数、选择、更新后计数和分数，并校验最终副本数。
+- **并列与边界实测**：直接执行固定 `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d` 的 `eplb.py`。PyTorch 2.16.0 CPU 上，`weight=[104,104,40]`、`logcnt=[1,1,1]` 的 `(weight/logcnt).max(dim=-1).indices` 返回 0；公开两轮复制顺序也复现为 N0 E5→E4、N1 E10→E1。空 `[1,0]` 在无新增副本时返回三个空张量，新增一个时抛出 `IndexError: max(): Expected reduction dim 1 to have non-zero size.`；三个零权重返回 index 0 和 `logcnt=[[2,1,1]]`。并列与零权重结果只标记为该运行时实测，不推广到其他设备或版本。
+- **独立复核与返工**：general reviewer 首轮给 **NO-GO：12/12、22/24，1 内容洞＋1 最终显示洞**，指出手机 reduced-motion 缺第二轮候选证明，deep 缺空集和零输入边界。手机末相补入两组完整候选分数及 `max=104→E4 1→2,52`、`max=132→E1 1→2,66`，双语 deep 补入 `Derived · not drawn／图外推导` 后，同一 reviewer 终审 **Step 3 与相邻接缝 scoped GO：12/12、24/24，三类洞均 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml259-replication-audit/report.json` 为 **29 entries、83 个舞台状态、64／64 次机制转变、3 个 reduced-motion 状态、8 个双语抽屉状态、2 个接缝状态，`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位和双语四宽抽屉。最低可见 SVG 字 **10.32625 CSS px**，手机 controls 最大底边 **833 < 844**。`.bot/out/ml259-replication-negative/report.json` 把 E5 在相位 2 的错误预期设为 `logcnt=1`，得到 **2 条预期失败**。
+- **硬门**：最终 build **149 页**；transcript **5 steps、0 flags**，双跑同 SHA-256 `545380f7f105ae6e5bbc1483cf48e95499d4c8d836dc93fa25ba1df352756c30`；Step 3 readability **0**；英文章节及中文目标步三宽 mobile 均 **no layout breaks**；ML `deep-check 32` **ok（5 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **提交**：本步教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Update EPLB replication records`。
+- **证据边界与剩余**：代表图 `.bot/out/ml259-replication-audit/s3-zh-390-direct-p2.png`、`s3-zh-390-direct-p3.png` 与 `s3-zh-390-direct-p5.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实 EPLB 服务／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变；PyTorch 只安装在本目录的 `.bot/out/ml259-venv`。下一 P1 为 **ML-260**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:5002/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=3`；检查使用本树 5002 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5002`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3（含 Step 2→3→4） | 每组先复制最忙的 expert，把它的副本数从 1 改成 2，分数减半，再用这个新分数选下一份。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-259，Ch.32 Step 3 用持续记录演清两轮复制，并加入固定运行时并列实测。
+general reviewer 终审本步及相邻接缝 scoped GO：12/12、24/24，三类洞均 0。
+build 149 页，transcript 双跑同 SHA；83 舞台状态、64 次机制转变、8 抽屉状态和 2 个接缝检查全过。
+截图 `.bot/out/ml259-replication-audit/s3-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实 EPLB 服务／GPU 未执行。
+本地页 `http://localhost:5002/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-258：Ch.26 Steps 7–8 的依赖播放头
 
 - **起点与范围**：起点 HEAD＝`71e8635f46`，工作树干净。按上一轮报告处理最老开放 P1 **ML-258**，只改 Ch.26 Steps 7–8 及其接缝、对应双语 deep／prose、生成 transcript、本章定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-258 留待固定复审。

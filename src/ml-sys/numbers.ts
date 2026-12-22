@@ -1674,6 +1674,25 @@ export const EPLB_NODE_GROUPS = [[1, 2], [3, 0]];
 export const EPLB_NODE_EXPERTS = EPLB_NODE_GROUPS.map((groups) => groups.flatMap((group) => EPLB_GROUP_EXPERTS[group]));
 export const EPLB_NODE_LOADS = EPLB_NODE_GROUPS.map((groups) => groups.reduce((sum, group) => sum + EPLB_GROUP_LOADS[group], 0));
 export const EPLB_NODE_COPY_ROUNDS = [[5, 4], [10, 1]];
+export const EPLB_NODE_REPLICATION = EPLB_NODE_EXPERTS.map((experts, node) => {
+  const logcnt = experts.map(() => 1);
+  const rounds = EPLB_NODE_COPY_ROUNDS[node].map((expert) => {
+    const index = experts.indexOf(expert);
+    const scores = experts.map((id, i) => EPLB_WEIGHT[id] / logcnt[i]);
+    const beforeScore = scores[index];
+    if (beforeScore !== Math.max(...scores)) throw new Error('EPLB replication no longer selects the highest current score');
+    const beforeCount = logcnt[index];
+    logcnt[index]++;
+    return { expert, beforeCount, afterCount: logcnt[index], beforeScore, afterScore: EPLB_WEIGHT[expert] / logcnt[index], candidateScores: scores };
+  });
+  return { experts, logcnt, rounds };
+});
+export const EPLB_TIE_WEIGHT = [EPLB_WEIGHT[4], EPLB_WEIGHT[4], EPLB_WEIGHT[2]];
+export const EPLB_TIE_LOGCNT = [1, 1, 1];
+export const EPLB_TIE_SCORES = EPLB_TIE_WEIGHT.map((weight, i) => weight / EPLB_TIE_LOGCNT[i]);
+// Executed pinned eplb.py with PyTorch 2.16.0 on CPU; this observation is not a general tie rule.
+export const EPLB_TIE_RUNTIME = 'PyTorch 2.16.0 CPU';
+export const EPLB_TIE_OBSERVED_INDEX = 0;
 export const EPLB_LOGCNT = [1, 2, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1];
 export const EPLB_PHY2LOG = [5, 6, 5, 7, 8, 4, 3, 4, 10, 9, 10, 2, 0, 1, 11, 1];
 export const EPLB_LOG2PHY = { E10: [8, 10], E5: [0, 2], E1: [15, 13], E4: [7, 5] };
@@ -1730,6 +1749,17 @@ if (EPLB_TOTAL_LOAD !== 1033 || EPLB_HOTTEST_EXPERT !== 10 || EPLB_GROUP_LOADS.j
 }
 if (EPLB_NODE_LOADS.join(',') !== '446,587' || EPLB_PHY2LOG.length !== EPLB_CONFIG.replicas) {
   throw new Error('EPLB node packing drifted');
+}
+for (const [node, replication] of EPLB_NODE_REPLICATION.entries()) {
+  if (replication.rounds.map((round) => round.expert).join(',') !== EPLB_NODE_COPY_ROUNDS[node].join(',')) {
+    throw new Error('EPLB replication rounds drifted');
+  }
+  for (const [i, expert] of replication.experts.entries()) {
+    if (replication.logcnt[i] !== EPLB_LOGCNT[expert]) throw new Error('EPLB persistent replica counts drifted');
+  }
+}
+if (EPLB_TIE_SCORES.join(',') !== '104,104,40' || EPLB_TIE_SCORES[0] !== EPLB_TIE_SCORES[1]) {
+  throw new Error('EPLB constructed tie input drifted');
 }
 if (EPLB_GPU_REPLICAS.map((gpu) => Number(gpu.total.toFixed(1))).join(',') !== '121.5,86.5,125,113,147.5,131.5,156,152') {
   throw new Error('EPLB GPU load arithmetic drifted');

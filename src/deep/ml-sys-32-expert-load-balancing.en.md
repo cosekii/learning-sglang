@@ -82,9 +82,11 @@ Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md
 ### On the stage
 
 - N0 holds E3–E8 from G1+G2. N1 holds E9,E10,E11,E0,E1,E2 from G3+G0. Each starts with six logical experts and adds two physical replicas.
-- `logcnt` is the current number of replicas. Each round selects the largest `weight ÷ logcnt`, adds one copy, and increments that expert's count.
-- Round 1 selects E5 on N0 and E10 on N1. Their per-replica estimates become `165 ÷ 2 = 82.5` and `183 ÷ 2 = 91.5`.
-- Round 2 selects E4 on N0 because 104 exceeds 82.5. It selects E1 on N1 because 132 exceeds 91.5, E0's 90 and E11's 86. Their per-replica estimates become 52 and 66.
+- The table keeps all six candidate records visible. `logcnt` is the current number of replicas, and `score` is `weight ÷ logcnt`.
+- On phones, earlier phases show all six rows per node. The final phase keeps the two changed rows and the round-two score lists per node, then folds the per-node totals into `12+4=16`, so the controls stay beside the mechanism.
+- Round 1 selects E5 on N0 and E10 on N1. The same rows then change `logcnt: 1→2` and their scores become `165 ÷ 2 = 82.5` and `183 ÷ 2 = 91.5`.
+- Round 2 reads those updated rows. It selects E4 on N0 because 104 exceeds 82.5, and E1 on N1 because 132 exceeds 91.5, E0's 90 and E11's 86. The selected rows then change `logcnt: 1→2`, with scores 52 and 66.
+- A separate constructed tie uses `weight=[104,104,40]` and `logcnt=[1,1,1]`, giving scores `[104,104,40]`. The pinned `(weight/logcnt).max(dim=-1).indices` call returned index 0 when executed with PyTorch 2.16.0 on CPU. This observation does not establish a tie rule on another device or PyTorch version.
 - The final total is `12 logical + 4 extra = 16 physical replicas`. Dividing weight by `logcnt` is the planner's estimate, not a promise about how later token routing splits traffic.
 
 ### Formula and symbols
@@ -102,6 +104,16 @@ $$s_e=\frac{w_e}{c_e},\qquad (e^*,c_{e^*})\leftarrow(\arg\max_e s_e,\ c_{e^*}+1)
 
 $$N0:\ E5:\ 165/1\to165/2=82.5;\qquad E4:\ 104>82.5,\ 104/2=52$$
 $$N1:\ E10:\ 183/1\to183/2=91.5;\qquad E1:\ 132>91.5,\ 132/2=66$$
+
+Tie check: `weight / logcnt = [104,104,40]`. The pinned call returned index `0` on `PyTorch 2.16.0 CPU`.
+
+### Derived · not drawn
+
+The same pinned runtime gives these boundary results. They are not additional stage examples.
+
+- With `weight` of shape `[1,0]` and `num_phy=0`, `replicate_experts` returns three empty tensors of shape `[1,0]`. The loop makes no selection and never calls `max`.
+- With the same empty input and `num_phy=1`, the first selection raises `IndexError: max(): Expected reduction dim 1 to have non-zero size.`
+- With `weight=[[0,0,0]]` and `num_phy=4`, the observed extra index is `0` and `logcnt` becomes `[[2,1,1]]`. Like the nonzero tie, this is only the observed PyTorch 2.16.0 CPU result, not a general tie rule.
 
 ### Background
 
