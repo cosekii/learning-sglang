@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-21 · Omni Ch.31 Step 3：先后到达与 Step 4 时间回跳
+
+- **起点与范围**：起点 HEAD＝`3be8e4a59c`，工作树干净。接续上一轮已经推送、但尚未收尾的 Step 3 修改。只改本步组件、Step 4 接缝、双语 deep、双语 MDX 和生成 transcript，不改其他章、其他书或 `.bot/memory/`。Ch.31 保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。协调 finding 新增／关闭 **0／0**。
+- **相位修复**：上一轮 caption 说 R 先到、S 随后结束，但两者仍在同一相出现。现在相位 0 为 R=5、S=0；相位 1 只有 R 变为 10；相位 2 才有 S=3 和 done；相位 3 选择 `{S}` 并排除 R；相位 4 单独解码 S；相位 5 释放 S 的 slot；相位 6 提问。`5+5=10`、`10→10` 和 `[5,5,3]=13` 在末相保留。
+- **接缝修复**：独立 reviewer 初审给 Step 3 scoped GO，但给 Step 2→3→4 scoped NO-GO：Step 3 已释放 slot 0，Step 4 又让 S 占用它，却没有说明回到更早时刻。现在 Step 3 的问题和 Step 4 的 caption、标题、双语 deep、MDX 都明确写出 U 的到来发生在 S 释放 slot 0 之前。Step 4 依次展示 slot 0=S、U=8；slot 0=free、U=8；slot 0=free、U=0、fallback。终审两项均 **scoped GO：12/12、24/24，内容洞／证据内最终显示洞／中间显示洞均 0，must-fix 0**。
+- **定向审计**：`.bot/out/omni31-followup-audit/report.json` 为 **17 entries、43 stage states、6 seam states、8 deep states，failures=[]**。覆盖英中桌面、中文 390 px、direct／previous、全部相位、reduced-motion、Step 3→4 实际进入，以及双语四宽抽屉。探针逐相检查 R/S 数值、参与者、slot 释放、caption、ARIA、文字几何、首屏和抽屉焦点。负控把相位 0 的 R 预期改为 6，得到 1 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **148 页**；transcript 双跑同 SHA-256 `5039236c2368f6a8b987e411444184cd8d7edfadb139b4874e886c25b8521b15`，**5 steps、0 flags**；Steps 3／4 readability 均 **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节及中文 Steps 3／4 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni31-followup-audit/zh-390-direct-p2.png` 与 `.bot/out/omni31-followup-audit/seam-zh-390-p0.png` 已生成。当前模型不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型／GPU／服务器／音频 session、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。mossLocal 已收束，不虚构下一章；下一单元按 direction／review 取最老合格项。
+- **提交**：教程提交 **`d7c54ba0`** 已推到 origin。
+- **复看**：`http://localhost:4971/learning-sglang/omni/ch/31-moss-tts-streaming/?step=3`；检查使用本树 4971 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 4971`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 证据内最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3 | R 有 10 个声音小段等待，S 只剩 3 个，所以机器单独处理 S 的 3 个，R 的 10 个继续等待。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2→3→4 | R 先收到新帧，S 再结束；U 的故事回到 S 释放 slot 之前。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.31 Step 3 收尾，R 的 5 帧与 S 的 3 帧现在分相到达。
+独立 reviewer 终审 Step 3 与 Step 2→3→4 均 scoped GO：12/12、24/24，三类洞均 0。
+build 148 页，transcript 双跑同 SHA，17 entries、43 stage＋6 seam＋8 deep states，目标检查全过。
+截图 `.bot/out/omni31-followup-audit/zh-390-direct-p2.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4971/learning-sglang/omni/ch/31-moss-tts-streaming/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-255 跟进：手机返回箭头线穿字与审计补洞
 
 - **问题与范围**：起点 HEAD＝`0e103330fd`，工作树干净。独立复测发现 Step 8 手机标签 `torch distributed · Ch. 4`（y=218）与返回箭头 x=242 在第 4–6 相相撞，英中 360／390／430 px 和 reduced 末相同样成立。上一节「0 证据内最终显示洞」的作者结论撤回。只改 Ch.5 Step 8 手机几何、桌面构造标签说明、本章审计和生成 transcript，不改其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，ML-255 留待固定复审。
