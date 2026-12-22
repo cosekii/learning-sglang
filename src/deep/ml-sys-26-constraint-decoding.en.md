@@ -287,8 +287,9 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compil
 - The previous accepted token advances the retained parser state. That state determines the next mask; the current logits do not.
 - $G$ is GPU forward, $M$ is CPU mask generation, $A$ is transfer/apply, and $S$ is sample/accept.
 - The serial timeline waits for $G$, then runs $M$, $A$ and $S$: $8+5+1+1=15$ constructed milliseconds.
-- The overlapped timeline starts $G$ and $M$ together. Apply still waits for both the mask and logits, then sampling and matcher acceptance follow.
-- Both timelines use the same millisecond scale and the same four operations.
+- One red playhead marks the constructed time on the overlapped timeline. $G$ and $M$ start together; $M$ finishes at 5 ms while $G$ continues to 8 ms.
+- Apply waits for both inputs, runs from 8 to 9 ms, and then sampling and matcher acceptance run from 9 to 10 ms. The final phase retains this causal chain for reduced motion.
+- Both timelines use the same millisecond scale and the same four operations. The phone layout keeps those records and timings but omits the repeated parser-state arrow and next-step prompt.
 
 ### Formula and symbols
 

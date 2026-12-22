@@ -90,7 +90,7 @@
     mobileTitle: '3 of 3 · overlap work', mobileTitleZh: '3 of 3 · 重叠工作',
     foot: 'XGrammar integration pattern · constructed ms · not an SGLang timing claim.', footZh: 'XGrammar 集成模式 · 构造毫秒 · 不声称 SGLang 实测时序。',
     mobileFoot: 'Integration pattern · constructed ms.', mobileFootZh: '集成模式 · 构造毫秒。',
-    phaseCount: 5, desktopH: 730, phoneH: 900,
+    phaseCount: 7, desktopH: 730, phoneH: 303,
   }, {
     caption: 'When mask generation exceeds GPU forward, the excess stays visible. Overlap cannot remove that dependency.',
     captionZh: 'mask 比 GPU forward 慢时，多出的时间仍会露出。overlap 不能删掉这段等待。',
@@ -140,17 +140,28 @@
   const cur = $derived(steps[step]);
   const parserA = $derived(parserState('A', phase));
   const parserB = $derived(parserState('B', phase));
-  const W = $derived(phone ? 300 : 720);
+  const W = $derived(phone ? (step >= 6 ? 340 : 300) : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const timeX = $derived(phone ? 65 : 170);
   const timeScale = $derived(phone ? 14 : 30);
   const boundaryScale = $derived(phone ? 10 : 22);
+  const operationState = (clock: number, start: number, duration: number) =>
+    clock < start ? 'waiting' : clock < start + duration ? 'running' : 'done';
+  const operationStateText = (clock: number, start: number, duration: number) => {
+    const state = operationState(clock, start, duration);
+    return t(state, state === 'waiting' ? '等待' : state === 'running' ? '运行中' : '完成');
+  };
+  const operationWidth = (clock: number, start: number, duration: number, scale: number) =>
+    Math.max(0, Math.min(duration, clock - start)) * scale;
+  const overlapClock = $derived(step === 6 ? [0, 0, 1, 5, 8, 9, 10][phase] : 0);
+  const overlapReady = Math.max(T.gpuMs, T.maskMs);
+  const overlapPlayX = $derived(timeX + overlapClock * timeScale);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? (step >= 6 ? 284 : 214) : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y={phone && step === 5 ? 24 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{phone ? t('JSON = named fields · parser = reader', 'JSON = 命名字段 · parser = 读取程序') : t('JSON = text with named fields · parser = the program reading it', 'JSON = 带命名字段的文本 · parser = 读取它的程序')}</text>
@@ -345,48 +356,55 @@
       {/if}
       {#if step === 6}
         {#if phone}
-          <text x="18" y="46" class="tiny">G = GPU forward · 8 ms</text>
-          <text x="18" y="68" class="tiny">M = CPU mask · 5 ms</text>
-          <text x="18" y="90" class="tiny">A = apply · 1 ms</text>
-          <text x="18" y="112" class="tiny">S = sample + accept · 1 ms</text>
+          <text x="18" y="46" class="tiny">G = GPU forward · 8 ms · M = CPU mask · 5 ms</text>
+          <text x="18" y="64" class="tiny">A = apply · 1 ms · S = sample + accept · 1 ms</text>
         {:else}
           <text x="30" y="56" class="tiny">G = GPU forward · 8 ms · M = CPU mask · 5 ms</text>
           <text x="30" y="80" class="tiny">A = apply · 1 ms · S = sample + accept · 1 ms</text>
         {/if}
-        <text x={phone ? 266 : 660} y={phone ? 112 : 80} text-anchor="end" class="tiny">{timeScale} px/ms</text>
-        <text x={phone ? 18 : 30} y={phone ? 134 : 104} class="tiny">{phone ? t('accepted token → parser state → mask', 'token 接受 → 解析状态 → mask') : t('accepted token → retained parser state → next mask', 'token 接受 → 保留的解析状态 → 下一份 mask')}</text>
+        <text x={phone ? 320 : 660} y={phone ? 82 : 80} text-anchor="end" class="tiny">{timeScale} px/ms</text>
+        {#if !phone}<text x="30" y="104" class="tiny">{t('accepted token → retained parser state → next mask', 'token 接受 → 保留的解析状态 → 下一份 mask')}</text>{/if}
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={phone ? 20 : 30} y={phone ? 150 : 122} class="small strong">{t('SERIAL', '串行')}</text>
-          <rect data-serial="G" x={timeX} y={phone ? 170 : 140} width={T.gpuMs * timeScale} height="48" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={timeX + 6} y={phone ? 200 : 170} class="tiny">G</text>
-          <rect data-serial="M" x={timeX + T.gpuMs * timeScale} y={phone ? 170 : 140} width={T.maskMs * timeScale} height="48" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={timeX + T.gpuMs * timeScale + 6} y={phone ? 200 : 170} class="tiny">M</text>
-          <rect data-serial="A" x={timeX + (T.gpuMs + T.maskMs) * timeScale} y={phone ? 170 : 140} width={T.applyMs * timeScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
-          <text x={timeX + (T.gpuMs + T.maskMs) * timeScale + 4} y={phone ? 200 : 170} class="tiny">A</text>
-          <rect data-serial="S" x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale} y={phone ? 170 : 140} width={T.sampleMs * timeScale} height="48" rx="3" fill="var(--bg)" stroke="var(--fg)" />
-          <text x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale + 4} y={phone ? 200 : 170} class="tiny">S</text>
+          <text x={phone ? 18 : 30} y={phone ? 94 : 122} class="small strong">{phone ? t(`SERIAL · 8+5+1+1 = ${T.serialMs} ms`, `串行 · 8+5+1+1 = ${T.serialMs} ms`) : t('SERIAL', '串行')}</text>
+          <rect data-serial="G" x={timeX} y={phone ? 104 : 140} width={T.gpuMs * timeScale} height={phone ? 20 : 48} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={timeX + 6} y={phone ? 118 : 170} class="tiny">G</text>
+          <rect data-serial="M" x={timeX + T.gpuMs * timeScale} y={phone ? 104 : 140} width={T.maskMs * timeScale} height={phone ? 20 : 48} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={timeX + T.gpuMs * timeScale + 6} y={phone ? 118 : 170} class="tiny">M</text>
+          <rect data-serial="A" x={timeX + (T.gpuMs + T.maskMs) * timeScale} y={phone ? 104 : 140} width={T.applyMs * timeScale} height={phone ? 20 : 48} rx="3" fill="var(--panel)" stroke="var(--muted)" />
+          <text x={timeX + (T.gpuMs + T.maskMs) * timeScale + 4} y={phone ? 118 : 170} class="tiny">A</text>
+          <rect data-serial="S" x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale} y={phone ? 104 : 140} width={T.sampleMs * timeScale} height={phone ? 20 : 48} rx="3" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale + 4} y={phone ? 118 : 170} class="tiny">S</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text x={phone ? 20 : 30} y={phone ? 300 : 302} class="small strong">{t('OVERLAP', '重叠')}</text>
-          <text x={phone ? 20 : 30} y={phone ? 360 : 362} class="tiny">GPU</text>
-          <rect data-overlap="G" x={timeX} y={phone ? 330 : 320} width={T.gpuMs * timeScale} height="48" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={timeX + 6} y={phone ? 360 : 350} class="tiny">G</text>
-        </g>
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={phone ? 20 : 30} y={phone ? 450 : 442} class="tiny">CPU</text>
-          <rect data-overlap="M" x={timeX} y={phone ? 420 : 400} width={T.maskMs * timeScale} height="48" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={timeX + 6} y={phone ? 450 : 430} class="tiny">M</text>
-          <line x1={timeX + T.gpuMs * timeScale} y1={phone ? 310 : 300} x2={timeX + T.gpuMs * timeScale} y2={phone ? 588 : 570} stroke="var(--muted)" stroke-dasharray="4 3" />
-          <text x={timeX + T.gpuMs * timeScale - 8} y={phone ? 508 : 500} text-anchor="end" class="tiny">{t('both ready', '两者就绪')}</text>
-          <rect data-overlap="A" x={timeX + T.gpuMs * timeScale} y={phone ? 520 : 480} width={T.applyMs * timeScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
-          <text x={timeX + T.gpuMs * timeScale + 4} y={phone ? 550 : 510} class="tiny">A</text>
-          <rect data-overlap="S" x={timeX + (T.gpuMs + T.applyMs) * timeScale} y={phone ? 520 : 480} width={T.sampleMs * timeScale} height="48" rx="3" fill="var(--bg)" stroke="var(--fg)" />
-          <text x={timeX + (T.gpuMs + T.applyMs) * timeScale + 4} y={phone ? 550 : 510} class="tiny">S</text>
+          <text x={phone ? 18 : 30} y={phone ? 140 : 262} class="small strong">{phone ? t(`OVERLAP · max(8,5)+1+1 = ${T.overlapMs} ms`, `重叠 · max(8,5)+1+1 = ${T.overlapMs} ms`) : t('OVERLAP', '重叠')}</text>
+          <text x={phone ? 320 : 660} y={phone ? 140 : 262} text-anchor="end" class="tiny">t = {overlapClock} ms</text>
+          <line x1={timeX} y1={phone ? 154 : 286} x2={timeX + T.overlapMs * timeScale} y2={phone ? 154 : 286} stroke="var(--line)" />
+          <line data-playhead data-clock-ms={overlapClock} x1={overlapPlayX} y1={phone ? 144 : 276} x2={overlapPlayX} y2={phone ? 164 : 296} stroke="var(--eos)" stroke-width="3" />
+          <text x={phone ? 18 : 30} y={phone ? 182 : 362} class="tiny">GPU</text>
+          <rect data-overlap-track="G" x={timeX} y={phone ? 164 : 320} width={T.gpuMs * timeScale} height={phone ? 20 : 48} rx="5" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3" />
+          <rect data-overlap="G" data-state={operationState(overlapClock, 0, T.gpuMs)} x={timeX} y={phone ? 164 : 320} width={operationWidth(overlapClock, 0, T.gpuMs, timeScale)} height={phone ? 20 : 48} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={timeX + 6} y={phone ? 178 : 350} class="tiny">G</text>
+          <text data-overlap-status="G" x={phone ? 320 : timeX} y={phone ? 182 : 386} text-anchor={phone ? 'end' : 'start'} class="tiny">G {operationStateText(overlapClock, 0, T.gpuMs)} · 0–{T.gpuMs} ms</text>
+          <text x={phone ? 18 : 30} y={phone ? 212 : 442} class="tiny">CPU</text>
+          <rect data-overlap-track="M" x={timeX} y={phone ? 194 : 400} width={T.maskMs * timeScale} height={phone ? 20 : 48} rx="5" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3" />
+          <rect data-overlap="M" data-state={operationState(overlapClock, 0, T.maskMs)} x={timeX} y={phone ? 194 : 400} width={operationWidth(overlapClock, 0, T.maskMs, timeScale)} height={phone ? 20 : 48} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={timeX + 6} y={phone ? 208 : 430} class="tiny">M</text>
+          <text data-overlap-status="M" x={phone ? 320 : timeX} y={phone ? 212 : 466} text-anchor={phone ? 'end' : 'start'} class="tiny">M {operationStateText(overlapClock, 0, T.maskMs)} · 0–{T.maskMs} ms</text>
+          <rect data-overlap-track="A" x={timeX + overlapReady * timeScale} y={phone ? 224 : 480} width={T.applyMs * timeScale} height={phone ? 20 : 48} rx="3" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3" />
+          <rect data-overlap="A" data-state={operationState(overlapClock, overlapReady, T.applyMs)} x={timeX + overlapReady * timeScale} y={phone ? 224 : 480} width={operationWidth(overlapClock, overlapReady, T.applyMs, timeScale)} height={phone ? 20 : 48} rx="3" fill="var(--panel)" stroke="var(--muted)" />
+          <text x={timeX + overlapReady * timeScale + 4} y={phone ? 238 : 510} class="tiny">A</text>
+          <rect data-overlap-track="S" x={timeX + (overlapReady + T.applyMs) * timeScale} y={phone ? 224 : 480} width={T.sampleMs * timeScale} height={phone ? 20 : 48} rx="3" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3" />
+          <rect data-overlap="S" data-state={operationState(overlapClock, overlapReady + T.applyMs, T.sampleMs)} x={timeX + (overlapReady + T.applyMs) * timeScale} y={phone ? 224 : 480} width={operationWidth(overlapClock, overlapReady + T.applyMs, T.sampleMs, timeScale)} height={phone ? 20 : 48} rx="3" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={timeX + (overlapReady + T.applyMs) * timeScale + 4} y={phone ? 238 : 510} class="tiny">S</text>
+          <text data-overlap-status="A" x={W / 2} y={phone ? 258 : 552} text-anchor="middle" class="tiny">{overlapClock < overlapReady ? t(overlapClock < T.maskMs ? 'A waiting · mask + logits not ready' : 'A waiting · logits not ready', overlapClock < T.maskMs ? 'A 等待 · mask 和 logit 未就绪' : 'A 等待 · logit 未就绪') : overlapClock < overlapReady + T.applyMs ? t(`both ready ${overlapReady} ms → A running ${overlapReady}–${overlapReady + T.applyMs} ms`, `两者 ${overlapReady} ms 就绪 → A 运行 ${overlapReady}–${overlapReady + T.applyMs} ms`) : t(`both ready ${overlapReady} ms → A done ${overlapReady}–${overlapReady + T.applyMs} ms`, `两者 ${overlapReady} ms 就绪 → A 完成 ${overlapReady}–${overlapReady + T.applyMs} ms`)}</text>
+          <text data-overlap-status="S" x={W / 2} y={phone ? 278 : 576} text-anchor="middle" class="tiny">{overlapClock < overlapReady + T.applyMs ? t('S waiting · apply not done', 'S 等待 · apply 未完成') : overlapClock < T.overlapMs ? t(`A done ${overlapReady + T.applyMs} ms → S running ${overlapReady + T.applyMs}–${T.overlapMs} ms`, `A 于 ${overlapReady + T.applyMs} ms 完成 → S 运行 ${overlapReady + T.applyMs}–${T.overlapMs} ms`) : t(`A done ${overlapReady + T.applyMs} ms → S done ${overlapReady + T.applyMs}–${T.overlapMs} ms`, `A 于 ${overlapReady + T.applyMs} ms 完成 → S 完成 ${overlapReady + T.applyMs}–${T.overlapMs} ms`)}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 650 : 620} text-anchor="middle" class="result">{t('serial', '串行')} = 8 + 5 + 1 + 1 = {T.serialMs} ms</text>
-          <text x={W / 2} y={phone ? 690 : 656} text-anchor="middle" class="result">{t('overlap', '重叠')} = max(8, 5) + 1 + 1 = {T.overlapMs} ms</text>
-          <text x={W / 2} y={phone ? 800 : 700} text-anchor="middle" class="small strong">{phone ? t('Next: what if M > G?', '下一步：M > G 会怎样？') : t('Next: what if mask generation takes longer than GPU forward?', '下一步：mask 生成比 GPU forward 更慢会怎样？')}</text>
+          {#if !phone}
+            <text x={W / 2} y="620" text-anchor="middle" class="result">{t('serial', '串行')} = 8 + 5 + 1 + 1 = {T.serialMs} ms</text>
+            <text x={W / 2} y="656" text-anchor="middle" class="result">{t('overlap', '重叠')} = max(8, 5) + 1 + 1 = {T.overlapMs} ms</text>
+            <text x={W / 2} y="700" text-anchor="middle" class="small strong">{t('Next: what if mask generation takes longer than GPU forward?', '下一步：mask 生成比 GPU forward 更慢会怎样？')}</text>
+          {/if}
         </g>
       {/if}
       {#if step === 7}
@@ -465,6 +483,7 @@
     .label, .small { font-size: 12px; }
     .code { font-size: 16px; }
     .result { font-size: 13px; }
+    figure[data-animation-step="6"] :is(.tiny, .small, .footnote) { font-size: 12.1px; }
   }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>
