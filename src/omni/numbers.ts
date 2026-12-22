@@ -2516,3 +2516,16 @@ if (MING_C1_FIRST_DELTA_S.toFixed(3) !== '0.273' || MING_C1_FIRST_RATIO.toFixed(
   || MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2) !== '38.34') {
   throw new Error('The historical c=1 row must give 0.273 s, 2.16× and 38.34%');
 }
+
+// Step 2: launch-time graph selection is separate from request-time output and wire controls.
+export const MING_SHARED_STREAMING_STAGES = [
+  'preprocessing', 'audio_encoder', 'image_encoder', 'mm_aggregate', 'thinker', 'decode',
+] as const;
+export const MING_DEFAULT_TERMINAL_STAGE = 'talker';
+export const MING_STREAMING_TERMINAL_STAGES = ['segmenter', 'talker_stream'] as const;
+export const MING_DEFAULT_STAGE_COUNT = MING_SHARED_STREAMING_STAGES.length + 1;
+export const MING_STREAMING_STAGE_COUNT = MING_SHARED_STREAMING_STAGES.length + MING_STREAMING_TERMINAL_STAGES.length;
+export const MING_DEFAULT_AGGREGATE_WAV_COUNT = 1;
+if (MING_DEFAULT_STAGE_COUNT !== 7 || MING_STREAMING_STAGE_COUNT !== 8 || MING_DEFAULT_AGGREGATE_WAV_COUNT !== 1) {
+  throw new Error('Default speech has seven stages and one aggregate WAV; streaming speech has eight stages');
+}

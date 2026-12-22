@@ -40,3 +40,43 @@ The cookbook labels this directional H100-class evidence. The setup uses a TP4 t
 Step 2 separates launch-time topology from request fields. It shows why `stream=true` alone cannot add the streaming speech stages.
 
 Sources: `docs/cookbook/ming_omni.md:461-517`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 2 · Launch picks the graph, request picks delivery
+
+> **In one line:** The launched graph has seven or eight stages; request fields independently select outputs and the JSON or SSE envelope.
+
+### On the stage
+
+- A **stage** is one named worker in the request route. Launch configuration constructs that route before request R arrives.
+- Alternative A is default `speech`: six shared stages through `decode`, plus `talker`, for seven stages. Alternative B is `streaming_speech`: the same six, plus `segmenter` and `talker_stream`, for eight stages.
+- Request R asks for `modalities=["text","audio"]`, so the response includes text and audio. The `stream` record changes from `false` and JSON to `true` and SSE. The stage counts and graph identities stay unchanged.
+- With SSE on default speech, the audio outcome is still one aggregate WAV. With streaming speech, it is incremental audio chunks. The two outcomes belong to separate launched alternatives, not two fates of one running server.
+
+### Formula
+
+$$N_A=6+1=7,\qquad N_B=6+2=8$$
+
+| Symbol | What it is | Value | Source |
+|---|---|---:|---|
+| $N_A$ | Default speech stage count | 7 | `MingOmniSpeechPipelineConfig` |
+| $N_B$ | Streaming speech stage count | 8 | `MingOmniStreamingSpeechPipelineConfig` |
+| $6$ | Shared stages from preprocessing through decode | Six names on both panels | `create_pipeline` |
+| `modalities` | Requested output kinds | Text and audio | Chat request |
+| `stream` | Response envelope | JSON when false, SSE when true | OpenAI-compatible API |
+
+### The numbers on the stage
+
+| Alternative | Shared stages | Terminal stages | Total | Audio over SSE |
+|---|---:|---|---:|---|
+| A · default speech | 6 | `talker` | 7 | One aggregate WAV |
+| B · streaming speech | 6 | `segmenter`, `talker_stream` | 8 | Incremental chunks |
+
+### Source background · not drawn
+
+`--text-only` selects a separate six-stage text-output topology and is outside this comparison. It does not remove multimodal input support. The generic CLI can resolve a streaming variant in code; the cookbook's supported copy-paste streaming launch and its historical measurement revision are separate questions. Current source emits incremental text deltas, despite the cookbook's stale aggregate-only-text warning.
+
+### Next
+
+Step 3 opens graph B at one thinker token. The same token becomes a raw ID for `decode` and a new UTF-8 text delta for `segmenter`.
+
+Sources: `sglang_omni/models/ming_omni/config.py:179-301,338-395`; `sglang_omni/serve/openai_api.py:1093-1203`; `tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`; `docs/cookbook/ming_omni.md:44-54,116-123,362-432`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

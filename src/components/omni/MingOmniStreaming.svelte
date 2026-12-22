@@ -15,9 +15,12 @@
     MING_C1_THROUGHPUT_COST_PERCENT,
     MING_BENCHMARK_TIME_SCALE_S,
     MING_BENCHMARK_QPS_SCALE,
+    MING_DEFAULT_STAGE_COUNT,
+    MING_STREAMING_STAGE_COUNT,
+    MING_DEFAULT_AGGREGATE_WAV_COUNT,
   } from '../../omni/numbers';
 
-  type Scene = 'opening';
+  type Scene = 'opening' | 'controls';
   type Step = {
     scene: Scene;
     caption: string;
@@ -40,6 +43,15 @@
     phoneTitle: '0.273 s EARLIER · −38.34%',
     phoneTitleZh: '早 0.273 秒 · 吞吐 −38.34%',
     phases: ['routes', 'stream', 'nonstream', 'throughput', 'question'],
+  }, {
+    scene: 'controls',
+    caption: `Launch chooses ${MING_DEFAULT_STAGE_COUNT} or ${MING_STREAMING_STAGE_COUNT} stages. Request fields choose outputs and delivery.`,
+    captionZh: `启动配置选择 ${MING_DEFAULT_STAGE_COUNT} 或 ${MING_STREAMING_STAGE_COUNT} 个 stage。请求字段选择输出和传递方式。`,
+    title: 'LAUNCH PICKS THE GRAPH · REQUEST PICKS DELIVERY',
+    titleZh: '启动选图 · 请求选输出和传递',
+    phoneTitle: 'GRAPH ≠ OUTPUT ≠ WIRE',
+    phoneTitleZh: '图 ≠ 输出 ≠ 传递',
+    phases: ['request', 'graphs', 'sse', 'outcomes', 'question'],
   }];
 
   let step = $state(0);
@@ -87,7 +99,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 490 : 500);
+  const H = $derived(phone ? (cur.scene === 'controls' ? 500 : 490) : 500);
   const timeWidth = (seconds: number) => (phone ? 264 : 500) * seconds / MING_BENCHMARK_TIME_SCALE_S;
   const qpsWidth = (qps: number) => (phone ? 194 : 400) * qps / MING_BENCHMARK_QPS_SCALE;
   const streamTimeWidth = $derived(cur.scene === 'opening' && phase >= 1 ? timeWidth(MING_C1_STREAM_FIRST_S) : 0);
@@ -97,6 +109,9 @@
   const openingDeltaVisible = $derived(cur.scene === 'opening' && phase >= 2);
   const openingThroughputVisible = $derived(cur.scene === 'opening' && phase >= 3);
   const openingQuestionVisible = $derived(cur.scene === 'opening' && phase >= 4);
+  const controlSse = $derived(cur.scene === 'controls' && phase >= 2);
+  const controlOutcomes = $derived(cur.scene === 'controls' && phase >= 3);
+  const controlQuestion = $derived(cur.scene === 'controls' && phase >= 4);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -104,7 +119,8 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-scene={cur.scene} data-stream-time-width={streamTimeWidth} data-nonstream-time-width={nonstreamTimeWidth}
       data-stream-qps-width={streamQpsWidth} data-nonstream-qps-width={nonstreamQpsWidth}
-      data-opening-delta={openingDeltaVisible} data-opening-throughput={openingThroughputVisible}>
+      data-opening-delta={openingDeltaVisible} data-opening-throughput={openingThroughputVisible}
+      data-control-sse={controlSse} data-control-outcomes={controlOutcomes}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -149,6 +165,42 @@
       <text x={W / 2} y={phone ? 452 : 458} text-anchor="middle" class="result" opacity={openingQuestionVisible ? 1 : 0}>{t('Where can streaming release audio before the reply ends?', '流式路径能在回答结束前，从哪里提前发出音频？')}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'historical PR/local-patch row' : 'historical PR/local-patch evidence · not a current-production guarantee', phone ? '历史 PR/local-patch 数据' : '历史 PR/local-patch 证据 · 不保证当前生产表现')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'run count / spread: not reported' : 'run count and spread: not reported · measurements were not rerun', phone ? '次数／离散程度未报告 · 未重跑' : '未报告次数和离散程度 · 本章没有重跑测量')}</text>
+      {/if}
+
+      {#if cur.scene === 'controls'}
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('A stage is one named worker in the request route.', 'stage 是请求路线里的一个命名工作者。')}</text>
+      <g data-control-request>
+        <rect x={phone ? 18 : 30} y={phone ? 54 : 76} width={phone ? 264 : 660} height={phone ? 56 : 58} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 42} y={phone ? 76 : 100} class="small strong">REQUEST R · modalities=["text","audio"]</text>
+        <text x={phone ? 28 : 42} y={phone ? 96 : 121} class="code">{t(phone ? 'launch picks the graph before R' : 'launch chooses the deployed graph before R arrives', phone ? '启动先于 R 选图' : '启动配置先在 R 到达前决定部署图')}</text>
+      </g>
+      <g data-control-wire>
+        <rect x={phone ? 18 : 30} y={phone ? 118 : 148} width={phone ? 264 : 660} height={phone ? 44 : 52} rx="8" fill={controlSse ? 'var(--accent-soft)' : 'var(--bg)'} stroke={controlSse ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 137 : 171} text-anchor="middle" class="result">{controlSse ? 'stream=true → SSE · same launched graph' : 'stream=false → JSON'}</text>
+        <text x={W / 2} y={phone ? 155 : 190} text-anchor="middle" class="code">{t('request output remains text + audio', '请求输出仍是 text + audio')}</text>
+      </g>
+
+      <g data-control-default-graph opacity={phase >= 1 ? 1 : 0.2} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 30} y={phone ? 178 : 220} width={phone ? 264 : 320} height={phone ? 110 : 160} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 42} y={phone ? 198 : 246} class="small strong">A · DEFAULT SPEECH · {MING_DEFAULT_STAGE_COUNT} stages</text>
+        <text x={phone ? 28 : 42} y={phone ? 218 : 278} class="code">preprocessing → encoders</text>
+        <text x={phone ? 28 : 42} y={phone ? 233 : 298} class="code">audio_encoder + image_encoder</text>
+        <text x={phone ? 28 : 42} y={phone ? 248 : 318} class="code">→ mm_aggregate → thinker → decode</text>
+        <text x={phone ? 28 : 42} y={phone ? 263 : 338} class="code">talker = terminal audio stage</text>
+        <text x={phone ? 28 : 42} y={phone ? 282 : 364} class="result" opacity={controlOutcomes ? 1 : 0.25}>{controlOutcomes ? `${MING_DEFAULT_AGGREGATE_WAV_COUNT} aggregate WAV over SSE` : t('audio outcome: waiting', '音频结果：等待')}</text>
+      </g>
+      <g data-control-streaming-graph opacity={phase >= 1 ? 1 : 0.2} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 370} y={phone ? 298 : 220} width={phone ? 264 : 320} height={phone ? 110 : 160} rx="8" fill={controlOutcomes ? 'var(--accent-soft)' : 'var(--bg)'} stroke={controlOutcomes ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 382} y={phone ? 318 : 246} class="small strong">B · STREAMING_SPEECH · {MING_STREAMING_STAGE_COUNT} stages</text>
+        <text x={phone ? 28 : 382} y={phone ? 338 : 278} class="code">preprocessing → encoders</text>
+        <text x={phone ? 28 : 382} y={phone ? 353 : 298} class="code">audio_encoder + image_encoder</text>
+        <text x={phone ? 28 : 382} y={phone ? 368 : 318} class="code">→ mm_aggregate → thinker → decode</text>
+        <text x={phone ? 28 : 382} y={phone ? 383 : 338} class="code">segmenter → talker_stream</text>
+        <text x={phone ? 28 : 382} y={phone ? 402 : 364} class="result" opacity={controlOutcomes ? 1 : 0.25}>{controlOutcomes ? t('incremental audio chunks over SSE', 'SSE 增量音频 chunk') : t('audio outcome: waiting', '音频结果：等待')}</text>
+      </g>
+      <text x={W / 2} y={phone ? 438 : 424} text-anchor="middle" class="result" opacity={controlOutcomes ? 1 : 0}>{t('SSE does not turn graph A into graph B.', 'SSE 不会把图 A 变成图 B。')}</text>
+      <text x={W / 2} y={phone ? 452 : 458} text-anchor="middle" class="result" opacity={controlQuestion ? 1 : 0}>{t('How does one thinker token reach decode and segmenter?', '一个 thinker token 怎样同时到达 decode 和 segmenter？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'modalities = outputs · stream = JSON/SSE' : 'modalities chooses outputs · stream chooses JSON or SSE · launch chooses topology', phone ? 'modalities = 输出 · stream = JSON/SSE' : 'modalities 选输出 · stream 选 JSON 或 SSE · 启动配置选拓扑')}</text>
       {/if}
     </svg>
   </div>

@@ -17,6 +17,8 @@ This chapter separates historical measurements, public unit fixtures and current
 
 Step 1 uses the cookbook's paired historical c=1 row. Streaming reports a first audio chunk at 0.236 s and 1.206 completed requests/s; non-streaming reports a complete response at 0.509 s and 1.956 requests/s. Their difference is 0.273 s, their time ratio is 2.16×, and the throughput reduction is 38.34%. The setup is H100-class, with a TP4 thinker, a dedicated talker GPU, DB30, a uniform prompt and matched settings. These are PR/local-patch measurements with no reported run count or spread, not a current-production guarantee. First chunk and full response are different milestones, and neither measures speaker onset (`docs/cookbook/ming_omni.md:461-517`).
 
+Step 2 separates launch and request controls. Default speech has seven stages and a `talker`; streaming speech has eight stages with `segmenter` and `talker_stream`. `modalities` selects requested outputs, while `stream` selects JSON or SSE. Neither request field changes the launched graph. Default speech with `stream=true` still returns one aggregate audio WAV; incremental audio needs the streaming variant (`sglang_omni/models/ming_omni/config.py:179-301,338-395`; `sglang_omni/serve/openai_api.py:1093-1203`; `tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`; `docs/cookbook/ming_omni.md:44-54,116-123,362-432`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 本章分清历史测量、公开单元 fixture 和当前实现规则，不运行 checkpoint、服务器、GPU、公开 Python 测试或新 benchmark。
 
 第 1 步使用 cookbook 配对的历史 c=1 数据。流式首音频 chunk 为 0.236 秒、每秒完成 1.206 个请求；非流式完整响应为 0.509 秒、每秒完成 1.956 个请求。差值是 0.273 秒，时间比是 2.16×，吞吐下降 38.34%。配置为 H100 级、TP4 thinker、独立 talker GPU、DB30、统一 prompt 和匹配设置。这些是 PR/local-patch 测量，未报告次数和离散程度，不保证当前生产表现。首 chunk 与完整响应是不同终点，两者都不是扬声器开播时间（`docs/cookbook/ming_omni.md:461-517`）。
+
+第 2 步分清启动和请求控制。默认 speech 有七个 stage 和一个 `talker`；streaming speech 有八个 stage，使用 `segmenter` 和 `talker_stream`。`modalities` 选择请求输出，`stream` 选择 JSON 或 SSE，两个请求字段都不改变已启动的图。默认 speech 即使 `stream=true`，仍只返回一个聚合音频 WAV；增量音频需要 streaming 变体（`sglang_omni/models/ming_omni/config.py:179-301,338-395`；`sglang_omni/serve/openai_api.py:1093-1203`；`tests/unit_test/ming_omni/test_streaming_speech_config.py:32-76`；`docs/cookbook/ming_omni.md:44-54,116-123,362-432`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 
