@@ -10,6 +10,7 @@
 | Step 6→7→8 接缝 | 12 | 先回到四组和每段一片，再逐组拆半交接，最后看哪些已有工作能拆。 | 24 | 0 / 0 / 0 | GO |
 
 - Step 7 先在 A 原来的位置按四行边界拆成 A1、A2，保留 `4+4=8` 行和 `4 MB+4 MB=8 MB`，再把同一对记录从 S0 移到 S1。B、C、D 依次重复，交接数为 `4→5→6→7→8`；全部交接后才出现 makespan 和 bubble 对照。ML-181 的 `2t→1t`、`5t→4.5t`、8t 有效工作、`8→4` 行/份、`4c→8c` 和 50 px = 1t 均未改变。
+- 手机表头现明确写 `original 4 hand-offs／原 4 次交接`，只表示原方案；实时行继续写当前总数。`data-original-header` 探针逐相要求这个限定词，并排除旧的未标计数，因此 p2 的 `交接 5 次` 和 p8 的 `交接 8 次` 不再与另一个未标 `交接 4 次` 并存。
 - Step 6 的双语舞台、deep 和 MDX 都明确回到 Step 5 的 A–D 与每段一片。手机把两张网格压到 308 viewBox 单位，A/B 记录、相位和公式不变，两种网格共用 18-unit 格宽；桌面共用 44-unit 格宽。
 - 定向矩阵 `.bot/out/ml260-split-audit/report.json` 为 **46 entries、294 stage states（含 6 reduced 与 16 条接缝记录）、16 deep states、8 组实际 Step 6→7 接缝、240/240 visible state changes、failures=[]**。最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **842.078125 < 844**。scoped census 为 M=2／S=0／F=0／X=0，覆盖 Steps 7／8；接缝另有八组记录。
 - 最终 build **150 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `59d733089656b9781eef38fbfd57bceb5ccb4aea077f9b2f4695f56da5de67a4`；Steps 6／7 readability 均 **0**；英文章节及中文 Steps 6／7 三宽 mobile 均 **no layout breaks**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过。

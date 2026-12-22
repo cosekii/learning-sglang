@@ -108,7 +108,7 @@ const probe = `(() => { try {
     minFont, outsidePairs, overlapPairs,
     texts: texts.map((el) => el.textContent).join('|'),
     original, smaller, originalHandoffs, smallerHandoffs, equalCells, unequalCells, makespan, bubble, prefill, decode,
-    splitNote: visibleText('[data-split-note]'), splitSummary: visibleText('[data-split-summary]'), handoffAccount: visibleText('[data-handoff-account]'), step6Handoff: visibleText('[data-step6-handoff]'),
+    originalHeader: visibleText('[data-original-header]'), splitNote: visibleText('[data-split-note]'), splitSummary: visibleText('[data-split-summary]'), handoffAccount: visibleText('[data-handoff-account]'), step6Handoff: visibleText('[data-step6-handoff]'),
     workVisible: groupVisible('[data-work-conservation]'), benefitVisible: groupVisible('[data-benefit]'), costVisible: groupVisible('[data-cost]'),
     mechanismBelowFold: keyBottoms.filter((bottom) => bottom > 844),
   };
@@ -161,6 +161,10 @@ function checkStep7(state, wanted, combo, name) {
   check(state.original.every((item) => item.fill !== 'rgb(0, 0, 0)'), `${name} p${wanted}: unresolved original colour`);
   check(state.smaller.length === split * 2, `${name} p${wanted}: expected ${split * 2} visible pieces, got ${state.smaller.length}`);
   check(state.smaller.every((item) => item.rows === 4 && item.activation === 4 && item.fill !== 'rgb(0, 0, 0)'), `${name} p${wanted}: smaller rows/activation/colour changed`);
+  if (mobile) {
+    check(state.originalHeader.includes(zh ? '原 4 次交接' : 'original 4 hand-offs'), `${name} p${wanted}: original hand-off count is not qualified: ${state.originalHeader}`);
+    check(!state.originalHeader.includes(zh ? '· 交接 4 次' : '· 4 hand-offs'), `${name} p${wanted}: unlabeled live-looking hand-off count returned: ${state.originalHeader}`);
+  }
 
   for (let i = 0; i < groups.length; i++) {
     const group = groups[i];

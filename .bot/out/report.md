@@ -2,11 +2,12 @@
 
 - **起点与范围**：起点 HEAD＝`8d04ddfb9b`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-260**，只改 Ch.30 Step 7、Step 6→7→8 接缝、Step 6 手机布局、对应双语 deep／prose、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-260 留待固定复审。
 - **原地拆分与交接**：A 在原位置按四行边界拆成 A1、A2，保留 `4+4=8` 行和 `4 MB+4 MB=8 MB`，同一对记录再从 S0 移到 S1。B、C、D 依次重复，实时交接数为 `4→5→6→7→8`。末相保留四个原记录和八份小份，并说明两组箭头是前后方案，不是十二次交接。全部交接后才出现收益和代价；ML-181 的 `2t→1t`、`5t→4.5t`、8t、`8→4`、`4c→8c` 与 50 px = 1t 均未改变。
+- **同相计数跟进**：手机表头现明确写 `original 4 hand-offs／原 4 次交接`，只表示原方案；实时行继续写当前总数。审计新增 `originalHeader` 逐相断言，要求限定词并排除旧的未标计数。zh-390 的 p2 现为 `原 4 次交接` 加 `交接 5 次`，p8 为 `原 4 次交接` 加 `交接 8 次`，两种计数各自有名字。
 - **接缝与手机**：独立 reviewer 首轮给 Step 7 scoped GO，但指出 Step 6 的 A/B、stage 1 两片与 Step 7 的 A–D、每段一片之间缺少重置说明，接缝为 **23/24、1 内容洞 NO-GO**。现已在双语舞台、deep 和 MDX 明确回到 Step 5。Step 6 手机从 850 收至 308 viewBox 单位，保留 A/B、两张网格、相位和公式，两种网格共用 18-unit 格宽；桌面共用 44-unit 格宽。
 - **独立终审与冷读**：同一 general reviewer 终审 **Step 7 与完整 Step 6→7→8 接缝均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。R1 为「每个大工作框拆成两个小框，同样 32 行和 32 MB 从交接四次变成八次，空闲等待减半」。这是文本与 DOM 冷读，真实儿童冷读未运行。
 - **定向审计**：`.bot/out/ml260-split-audit/report.json` 为 **46 entries、294 stage states（含 6 reduced 与 16 条接缝记录）、16 deep states、8 组实际 Step 6→7 接缝、240/240 visible state changes、failures=[]**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、双语四宽抽屉和 reduced-motion。最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **842.078125 < 844**。scoped census 为 M=2／S=0／F=0／X=0。
 - **硬门**：最终 build **150 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `59d733089656b9781eef38fbfd57bceb5ccb4aea077f9b2f4695f56da5de67a4`；Steps 6／7 readability 均 **0**；英文章节及中文 Steps 6／7 三宽 mobile 均 **no layout breaks**；ML `deep-check 30` **ok（8 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
-- **提交**：本步教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Split pipeline microbatches in place`。
+- **提交**：主提交为 `Split pipeline microbatches in place`；同相计数跟进提交为 `Qualify original pipeline hand-off count`，均以 `[k2]` 开头并推 origin。
 - **证据边界与剩余**：代表图 `.bot/out/ml260-split-audit/s7-zh-390-direct-p1.png`、`s7-zh-390-direct-p2.png` 与 `s7-zh-390-direct-p11.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-261**，ML-263 保持 P2 次序。
 - **复看**：`http://localhost:5003/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`；检查使用本树 5003 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5003`。
 
