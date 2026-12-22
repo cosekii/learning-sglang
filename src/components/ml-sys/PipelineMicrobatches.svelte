@@ -9,6 +9,12 @@
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const splitStart = (index: number) => 1 + index * 2;
+  const splitDelivery = (index: number) => splitStart(index) + 1;
+  const splitCompare = K.originalGroups * 2 + 1;
+  const splitBenefit = splitCompare + 1;
+  const splitCost = splitCompare + 2;
+  const splitPhaseCount = splitCost + 1;
   const steps = [{
     caption: `One ${M.gpuCapacityGb} GB card cannot hold ${M.oneCardTotalGb} GB. Two cards fit; A leaves ${C.singleGroupIdle} idle cells.`,
     captionZh: `${M.totalWeightGb} GB 权重加 ${M.totalKvGb} GB KV，超过一张 ${M.gpuCapacityGb} GB 卡。两张卡各装 ${M.stageTotalGb} GB，A 仍留下两格空闲。`,
@@ -62,7 +68,7 @@
     foot: 'Constructed runtimes · same cell scale · communication excluded.',
     footZh: '构造耗时 · 同一格宽 · 不计通信。',
     mobileFoot: 'Constructed times · same cell scale.', mobileFootZh: '构造耗时 · 同一格宽。',
-    phaseCount: 4, desktopH: 650, phoneH: 850,
+    phaseCount: 4, desktopH: 650, phoneH: 308,
   }, {
     caption: `Eight half-size microbatches cut ideal bubble time from ${K.originalBubbleTime}t to ${K.smallerBubbleTime}t. They double fixed hand-offs; total work stays unchanged.`,
     captionZh: `八个小份把理想气泡时间从 ${K.originalBubbleTime}t 降到 ${K.smallerBubbleTime}t。交接翻倍，总工作不变。`,
@@ -71,7 +77,7 @@
     foot: 'Constructed rows, bytes and t/c units · no measured latency.',
     footZh: '构造的行数、字节与 t/c 单位 · 不是实测延迟。',
     mobileFoot: 'Constructed rows/bytes/t/c · no latency measured.', mobileFootZh: '构造行数、字节与 t/c · 未测延迟。',
-    phaseCount: 4, desktopH: 800, phoneH: 308,
+    phaseCount: splitPhaseCount, desktopH: 800, phoneH: 308,
   }, {
     caption: 'Decode cannot use future tokens as microbatches. Existing prompt chunks flow through prefill; fill and drain leave idle cells.',
     captionZh: 'decode 不能用未来 token 凑组。已有 prompt 分块可走 prefill，填入和收尾会留下空格。',
@@ -178,6 +184,8 @@
     return I.groups[Math.floor((slot - 1) / 2)];
   };
   const smallerGroups = D.microbatches.flatMap((group) => [`${group}1`, `${group}2`]);
+  const activeSplit = $derived(phase >= 1 && phase < splitCompare ? Math.floor((phase - 1) / 2) : -1);
+  const deliveredOriginals = $derived(D.microbatches.filter((_, i) => phase >= splitDelivery(i)).length);
   const ppIndex = $derived(Math.min(Math.max(phase - 1, 0), D.decodeSequence.length - 1));
   const ppCurrent = $derived(D.decodeBatches[D.decodeSequence[ppIndex]]);
   const ppPrevious = $derived(ppIndex === 0 ? null : D.decodeBatches[D.decodeSequence[ppIndex - 1]]);
@@ -427,67 +435,113 @@
       {/if}
 
       {#if step === 5}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Same groups A, B · same cell width', '同样 A、B 两组 · 相同格宽') : t('Same groups A and B · stage 1 now takes two slots per group', '同样 A、B 两组 · 现在 stage 1 每组用两片')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
-        <text x={phone ? 34 : 46} y="140" class="small strong">{t('EQUAL · 1 slot each', '相等 · 每段一片')}</text>
-        <text x={phone ? 34 : 416} y={phone ? 450 : 140} class="small strong">{t('UNEQUAL · S1 = 2 slots', '不均 · S1 每份两片')}</text>
-        {#each [0, 1] as stage}
-          {@const rowY = 180 + stage * 80}
-          <text x={phone ? 34 : 46} y={rowY + 32} class="tiny">S{stage}</text>
-          {#each equalSlotIds as slot}
-            {@const state = equalState(stage, slot)}
-            {@const x = (phone ? 64 : 80) + slot * (phone ? 40 : 50)}
-            <rect data-equal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{equalValue(stage, slot)}</text>
+        {#if phone}
+          <text x="18" y="48" class="label">{t('Same groups A, B · same cell width', '同样 A、B 两组 · 相同格宽')}</text>
+          <text x="18" y="64" class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+          <text x="18" y="82" class="tiny">{t('Two separate grids · unequal S1 adds waiting', '两个独立网格 · S1 不均增加等待')}</text>
+          <text x="18" y="102" class="small strong">{t('EQUAL · 1 slot', '相等 · 一片')}</text>
+          <text x="158" y="102" class="small strong">{t('UNEQUAL · S1 = 2', '不均 · S1 两片')}</text>
+          {#each [0, 1] as stage}
+            {@const rowY = 122 + stage * 32}
+            <text x="18" y={rowY + 15} class="tiny">S{stage}</text>
+            {#each equalSlotIds as slot}
+              {@const state = equalState(stage, slot)}
+              {@const x = 36 + slot * 21}
+              <rect data-equal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width="18" height="22" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 9} y={rowY + 15} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{equalValue(stage, slot)}</text>
+            {/each}
+            <text x="158" y={rowY + 15} class="tiny">S{stage}</text>
+            {#each unequalSlotIds as slot}
+              {@const state = unequalState(stage, slot)}
+              {@const x = 176 + slot * 21}
+              <rect data-unequal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width="18" height="22" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+              <text x={x + 9} y={rowY + 15} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{unequalValue(stage, slot)}</text>
+            {/each}
           {/each}
-        {/each}
-        <text data-equal-count x={phone ? 34 : 46} y="365" class="small strong" opacity={phase >= 2 ? 1 : 0}>{I.equalSlots} {t('slots', '片')} · {I.equalUseful} {t('compute', '计算')} + {I.equalIdle} {t('idle', '空闲')}</text>
-        {#each [0, 1] as stage}
-          {@const rowY = (phone ? 490 : 180) + stage * 80}
-          <text x={phone ? 34 : 416} y={rowY + 32} class="tiny">S{stage}</text>
-          {#each unequalSlotIds as slot}
-            {@const state = unequalState(stage, slot)}
-            {@const x = (phone ? 64 : 416) + slot * (phone ? 40 : 50)}
-            <rect data-unequal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
-            <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{unequalValue(stage, slot)}</text>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <text data-equal-count x="18" y="195" class="small strong">{I.equalSlots} {t('slots', '片')} · {I.equalUseful}+{I.equalIdle}</text>
+            <text data-unequal-count x="158" y="195" class="small strong">{I.unequalSlots} {t('slots', '片')} · {I.unequalUseful}+{I.unequalIdle}</text>
+            <text data-unequal-arithmetic x={W / 2} y="220" text-anchor="middle" class="result">2 × 1 + 2 × 2 = {I.unequalUseful} · 2 × {I.unequalSlots} − {I.unequalUseful} = {I.unequalIdle}</text>
+            <text x={W / 2} y="245" text-anchor="middle" class="small">{t('S0 finishes B in slot 2, then waits in slots 3–5', 'S0 第 2 片算完 B，第 3–5 片等待')}</text>
+          </g>
+          <text data-step6-handoff x={W / 2} y="275" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Step 5’s A–D · equal stages · split each group?', '第 5 步 A–D · 每段一片 · 每组拆半？')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('Same groups A and B · stage 1 now takes two slots per group', '同样 A、B 两组 · 现在 stage 1 每组用两片')}</text>
+          <text x="30" y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+          <text x="46" y="140" class="small strong">{t('EQUAL · 1 slot each', '相等 · 每段一片')}</text>
+          <text x="416" y="140" class="small strong">{t('UNEQUAL · S1 = 2 slots', '不均 · S1 每份两片')}</text>
+          {#each [0, 1] as stage}
+            {@const rowY = 180 + stage * 80}
+            <text x="46" y={rowY + 32} class="tiny">S{stage}</text>
+            {#each equalSlotIds as slot}
+              {@const state = equalState(stage, slot)}
+              {@const x = 80 + slot * 50}
+              <rect data-equal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width="44" height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 22} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{equalValue(stage, slot)}</text>
+            {/each}
           {/each}
-        {/each}
-        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text data-unequal-count x={phone ? 34 : 416} y={phone ? 675 : 365} class="small strong">{I.unequalSlots} {t('slots', '片')} · {I.unequalUseful} {t('compute', '计算')} + {I.unequalIdle} {t('idle', '空闲')}</text>
-          <text data-unequal-arithmetic x={W / 2} y={phone ? 745 : 470} text-anchor="middle" class="result">2 × 1 + 2 × 2 = {I.unequalUseful} · 2 × {I.unequalSlots} − {I.unequalUseful} = {I.unequalIdle}</text>
-          <text x={W / 2} y={phone ? 780 : 510} text-anchor="middle" class="small">{t('S0 finishes B in slot 2, then waits in slots 3–5', 'S0 第 2 片算完 B，第 3–5 片等待')}</text>
-        </g>
-        <text x={W / 2} y={phone ? 815 : 570} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What changes when the same requests become smaller microbatches?', '同样请求拆成更小 microbatch，又会改变什么？')}</text>
+          <text data-equal-count x="46" y="365" class="small strong" opacity={phase >= 2 ? 1 : 0}>{I.equalSlots} {t('slots', '片')} · {I.equalUseful} {t('compute', '计算')} + {I.equalIdle} {t('idle', '空闲')}</text>
+          {#each [0, 1] as stage}
+            {@const rowY = 180 + stage * 80}
+            <text x="416" y={rowY + 32} class="tiny">S{stage}</text>
+            {#each unequalSlotIds as slot}
+              {@const state = unequalState(stage, slot)}
+              {@const x = 416 + slot * 50}
+              <rect data-unequal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width="44" height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+              <text x={x + 22} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{unequalValue(stage, slot)}</text>
+            {/each}
+          {/each}
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <text data-unequal-count x="416" y="365" class="small strong">{I.unequalSlots} {t('slots', '片')} · {I.unequalUseful} {t('compute', '计算')} + {I.unequalIdle} {t('idle', '空闲')}</text>
+            <text data-unequal-arithmetic x={W / 2} y="470" text-anchor="middle" class="result">2 × 1 + 2 × 2 = {I.unequalUseful} · 2 × {I.unequalSlots} − {I.unequalUseful} = {I.unequalIdle}</text>
+            <text x={W / 2} y="510" text-anchor="middle" class="small">{t('S0 finishes B in slot 2, then waits in slots 3–5', 'S0 第 2 片算完 B，第 3–5 片等待')}</text>
+          </g>
+          <text data-step6-handoff x={W / 2} y="570" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Back to Step 5’s A–D and equal one-slot stages: what changes when each group splits?', '回到第 5 步的 A–D 和每段一片：每组拆半会怎样？')}</text>
+        {/if}
       {/if}
 
       {#if step === 6}
         <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{t(phone ? 'matrix row = one row of request work · 1 MB/row' : 'matrix row = one row of a request’s matrix work · 1 MB/row', '矩阵行 = 请求矩阵工作中的一行 · 1 MB/行')}</text>
         <text x={phone ? 18 : 30} y={phone ? 64 : 86} class="small">{t(phone ? 't = original stage time · c = fixed cost/hand-off' : 't = one original microbatch’s stage time · c = fixed scheduling + hand-off cost', phone ? 't = 原 microbatch 的段耗时 · c = 每次固定交接成本' : 't = 一个原 microbatch 的段耗时 · c = 每次固定的调度与交接成本')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 80 : 112} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('work', '工作')} <tspan fill="var(--muted)">■</tspan> {t('bubble', '气泡')} · {t(phone ? 'box = microbatch' : 'box = microbatch · hand-off = S0→S1 delivery', phone ? '框 = microbatch' : '框 = microbatch · 交接 = S0→S1 传送')}</text>
-        <text x={W / 2} y={phone ? 94 : 145} text-anchor="middle" class="small strong">{phone ? t(`${K.originalGroups} microbatches · ${K.rowsPerOriginal} rows · hand-off = S0→S1`, `${K.originalGroups} 个 microbatch · 每个 ${K.rowsPerOriginal} 行 · 交接 = S0→S1`) : t(`${K.originalGroups} microbatches · ${K.rowsPerOriginal} rows each`, `${K.originalGroups} 个 microbatch · 每个 ${K.rowsPerOriginal} 行`)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 80 : 112} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('work', '工作')} <tspan fill="var(--muted)">■</tspan> {t('bubble', '气泡')} · {t(phone ? 'hand-off: microbatch S0→S1' : 'box = microbatch · hand-off = S0→S1 delivery', phone ? '交接：microbatch S0→S1' : '框 = microbatch · 交接 = S0→S1 传送')}</text>
+        <text x={W / 2} y={phone ? 94 : 145} text-anchor="middle" class="small strong">{phone ? t(`${K.originalGroups} microbatches · ${K.rowsPerOriginal} rows · ${K.originalDeliveries} hand-offs`, `${K.originalGroups} 个 microbatch · 每个 ${K.rowsPerOriginal} 行 · 交接 ${K.originalDeliveries} 次`) : t(`${K.originalGroups} microbatches · ${K.rowsPerOriginal} rows each`, `${K.originalGroups} 个 microbatch · 每个 ${K.rowsPerOriginal} 行`)}</text>
         {#each D.microbatches as group, i}
           {@const cardW = phone ? 60 : 120}
           {@const x = (W - K.originalGroups * cardW) / 2 + i * cardW}
-          <rect data-original-group={group} data-rows={K.rowsPerOriginal} data-activation-mb={K.originalActivationMb} x={x + 2} y={phone ? 106 : 175} width={cardW - 4} height={phone ? 22 : 50} rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={x + cardW / 2} y={(phone ? 106 : 175) + (phone ? 16 : 32)} text-anchor="middle" class="result">{group}</text>
-          <text data-original-handoff={group} x={x + cardW / 2} y={phone ? 140 : 255} text-anchor="middle" class={phone ? 'small' : 'result'}>↓</text>
+          <rect data-original-group={group} data-rows={K.rowsPerOriginal} data-activation-mb={K.originalActivationMb} x={x + 2} y={phone ? 106 : 175} width={cardW - 4} height={phone ? 22 : 50} rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-dasharray={activeSplit === i ? '3 3' : undefined} opacity={activeSplit === i ? 0.25 : 1} />
+          <text x={x + cardW / 2} y={(phone ? 106 : 175) + (phone ? 16 : 32)} text-anchor="middle" class="result" opacity={activeSplit === i ? 0 : 1}>{group}</text>
+          {#if phase >= splitCompare || phase < splitDelivery(i)}
+            <text data-original-handoff={group} x={x + cardW / 2} y={phone ? 140 : 255} text-anchor="middle" class={phone ? 'small' : 'result'}>↓</text>
+          {/if}
         {/each}
-        {#if !phone}<text x={W / 2} y="280" text-anchor="middle" class="small strong">S0 → S1 · {K.originalDeliveries} {t('boundary deliveries', '次边界交接')}</text>{/if}
+        {#if !phone}
+          <text data-handoff-account x={W / 2} y="280" text-anchor="middle" class="small strong">{phase === 0 ? t(`S0 → S1 · ${K.originalDeliveries} boundary deliveries`, `S0 → S1 · ${K.originalDeliveries} 次边界交接`) : phase < splitCompare ? t(`S0 → S1 · ${K.originalDeliveries - deliveredOriginals} original + ${deliveredOriginals * 2} smaller = ${K.originalDeliveries + deliveredOriginals} hand-offs`, `S0 → S1 · ${K.originalDeliveries - deliveredOriginals} 份原 microbatch + ${deliveredOriginals * 2} 份小份 = ${K.originalDeliveries + deliveredOriginals} 次交接`) : t(`S0 → S1 · ${K.originalDeliveries} original → ${K.smallerDeliveries} smaller deliveries`, `S0 → S1 · 原 ${K.originalDeliveries} 次 → 小份 ${K.smallerDeliveries} 次交接`)}</text>
+        {/if}
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 158 : 320} text-anchor="middle" class="small strong">{K.smallerGroups} {t(`half-size microbatches · ${K.rowsPerSmaller} rows each · A = A1 + A2`, `个半量 microbatch · 每个 ${K.rowsPerSmaller} 行 · A = A1 + A2`)}</text>
+          {#if activeSplit >= 0}
+            {@const group = D.microbatches[activeSplit]}
+            <text data-split-note={group} x={W / 2} y={phone ? 158 : 320} text-anchor="middle" class="small strong">{t(phone ? `${group}: ${K.rowsPerSmaller}+${K.rowsPerSmaller}=${K.rowsPerOriginal} rows · ${K.smallerActivationMb}+${K.smallerActivationMb}=${K.originalActivationMb} MB · hand-offs ${K.originalDeliveries + deliveredOriginals}` : `${group}: ${K.rowsPerSmaller} + ${K.rowsPerSmaller} = ${K.rowsPerOriginal} rows · ${K.smallerActivationMb} MB + ${K.smallerActivationMb} MB = ${K.originalActivationMb} MB`, phone ? `${group}: ${K.rowsPerSmaller}+${K.rowsPerSmaller}=${K.rowsPerOriginal} 行 · ${K.smallerActivationMb}+${K.smallerActivationMb}=${K.originalActivationMb} MB · 交接 ${K.originalDeliveries + deliveredOriginals} 次` : `${group}: ${K.rowsPerSmaller} + ${K.rowsPerSmaller} = ${K.rowsPerOriginal} 行 · ${K.smallerActivationMb} MB + ${K.smallerActivationMb} MB = ${K.originalActivationMb} MB`)}</text>
+          {:else}
+            <text data-split-summary x={W / 2} y={phone ? 158 : 320} text-anchor="middle" class="small strong">{t(phone ? `${K.smallerGroups} half-size · ${K.rowsPerSmaller}+${K.rowsPerSmaller}=${K.rowsPerOriginal} rows/original · ${K.originalDeliveries}→${K.smallerDeliveries} hand-offs` : `${K.smallerGroups} half-size microbatches · ${K.rowsPerSmaller} rows each · ${K.rowsPerSmaller} + ${K.rowsPerSmaller} = ${K.rowsPerOriginal} per original`, phone ? `${K.smallerGroups} 小份 · 每组 ${K.rowsPerSmaller}+${K.rowsPerSmaller}=${K.rowsPerOriginal} 行 · 交接 ${K.originalDeliveries}→${K.smallerDeliveries}` : `${K.smallerGroups} 个半量 microbatch · 每个 ${K.rowsPerSmaller} 行 · 每组 ${K.rowsPerSmaller} + ${K.rowsPerSmaller} = ${K.rowsPerOriginal} 行`)}</text>
+          {/if}
           {#each smallerGroups as group, i}
-            {@const cardW = phone ? 30 : 60}
-            {@const x = (W - K.smallerGroups * cardW) / 2 + i * cardW}
-            <rect data-smaller-group={group} data-rows={K.rowsPerSmaller} data-activation-mb={K.smallerActivationMb} x={x + 2} y={phone ? 170 : 345} width={cardW - 4} height={phone ? 22 : 50} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={x + cardW / 2} y={(phone ? 170 : 345) + (phone ? 16 : 32)} text-anchor="middle" class="result">{group}</text>
-            <text data-smaller-handoff={group} x={x + cardW / 2} y={phone ? 204 : 425} text-anchor="middle" class={phone ? 'small' : 'result'}>↓</text>
+            {@const originalIndex = Math.floor(i / 2)}
+            {#if phase >= splitStart(originalIndex)}
+              {@const delivered = phase >= splitDelivery(originalIndex)}
+              {@const cardW = phone ? 30 : 60}
+              {@const x = (W - K.smallerGroups * cardW) / 2 + i * cardW}
+              <g class="split-piece" data-source-stage="S0" data-destination-stage="S1" style:transform={`translateY(${delivered ? 0 : phone ? -64 : -170}px)`}>
+                <rect data-smaller-group={group} data-split-for={D.microbatches[originalIndex]} data-piece-state={delivered ? 'delivered' : 'split-at-original'} data-rows={K.rowsPerSmaller} data-activation-mb={K.smallerActivationMb} x={x + 2} y={phone ? 170 : 345} width={cardW - 4} height={phone ? 22 : 50} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <text x={x + cardW / 2} y={(phone ? 170 : 345) + (phone ? 16 : 32)} text-anchor="middle" class="result">{group}</text>
+                <text data-smaller-handoff={group} x={x + cardW / 2} y={phone ? 204 : 425} text-anchor="middle" class={phone ? 'small' : 'result'} opacity={delivered ? 1 : 0}>↓</text>
+              </g>
+            {/if}
           {/each}
-          {#if !phone}<text x={W / 2} y="450" text-anchor="middle" class="small strong">S0 → S1 · {K.smallerDeliveries} {t('boundary deliveries', '次边界交接')}</text>{/if}
         </g>
-        <g data-work-conservation opacity={phase >= 1 ? 1 : 0} class="reveal">
+        <g data-work-conservation opacity={phase >= splitCompare ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 220 : 480} text-anchor="middle" class="small strong">{t(phone ? `${K.originalGroups}×${K.rowsPerOriginal}=${K.smallerGroups}×${K.rowsPerSmaller}=${K.rowsPerStage} rows/stage · ${K.totalActivationMb} MB both` : `${K.originalGroups}×${K.rowsPerOriginal} = ${K.smallerGroups}×${K.rowsPerSmaller} = ${K.rowsPerStage} rows/stage · ${K.originalGroups}×${K.originalActivationMb} MB = ${K.smallerGroups}×${K.smallerActivationMb} MB = ${K.totalActivationMb} MB`, phone ? `${K.originalGroups}×${K.rowsPerOriginal}=${K.smallerGroups}×${K.rowsPerSmaller}=${K.rowsPerStage} 行/段 · 都是 ${K.totalActivationMb} MB` : `每段 ${K.originalGroups}×${K.rowsPerOriginal} = ${K.smallerGroups}×${K.rowsPerSmaller} = ${K.rowsPerStage} 行 · 激活都是 ${K.totalActivationMb} MB`)}</text>
         </g>
-        <g data-benefit opacity={phase >= 2 ? 1 : 0} class="reveal">
+        <g data-benefit opacity={phase >= splitBenefit ? 1 : 0} class="reveal">
           {#if phone}
             <text x={W / 2} y="238" text-anchor="middle" class="small strong">{t(`${K.originalBubbleTime}t→${K.smallerBubbleTime}t bubble · ${K.originalMakespan}t→${K.smallerMakespan}t batch · ${K.usefulComputeTime}t work`, `气泡 ${K.originalBubbleTime}t→${K.smallerBubbleTime}t · 整批 ${K.originalMakespan}t→${K.smallerMakespan}t · 工作 ${K.usefulComputeTime}t`)}</text>
           {:else}
@@ -504,7 +558,7 @@
             <text x={W / 2} y="620" text-anchor="middle" class="tiny">{t(`50 px = 1t · useful compute = ${K.usefulComputeTime}t in both`, `50 px = 1t · 两边有效计算都是 ${K.usefulComputeTime}t`)}</text>
           {/if}
         </g>
-        <g data-cost opacity={phase >= 3 ? 1 : 0} class="reveal">
+        <g data-cost opacity={phase >= splitCost ? 1 : 0} class="reveal">
           {#if phone}
             <text data-cost-comparison x={W / 2} y="256" text-anchor="middle" class="small strong">{t(`rows/job ${K.rowsPerOriginal}→${K.rowsPerSmaller} · fixed cost ${K.originalDeliveries}c→${K.smallerDeliveries}c`, `矩阵行/份 ${K.rowsPerOriginal}→${K.rowsPerSmaller} · 固定成本 ${K.originalDeliveries}c→${K.smallerDeliveries}c`)}</text>
             <text x={W / 2} y="278" text-anchor="middle" class="small">{t('Which existing work can become a microbatch?', '哪些已有工作能组成 microbatch？')}</text>
@@ -605,6 +659,10 @@
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; }
   .code { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .reveal { transition: none; }
+  .split-piece { transition: transform 400ms ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .split-piece { transition: none; }
+  }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }

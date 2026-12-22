@@ -2,15 +2,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const base = process.env.BASE || 'http://localhost:4878/learning-sglang';
+const base = process.env.BASE || 'http://localhost:5003/learning-sglang';
 const chapter = `${base}/ml-sys/ch/30-pipeline-microbatches/`;
-const out = process.env.OUT || '.bot/out/ml181-audit';
-const finalPhases = { 7: 3, 8: 4 };
+const out = process.env.OUT || '.bot/out/ml260-split-audit';
+const finalPhases = { 6: 3, 7: 11, 8: 4 };
+const selectedSteps = process.env.STEP ? [Number(process.env.STEP)] : [7, 8];
 mkdirSync(out, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
 const states = [];
 const deepStates = [];
+const seamStates = [];
 const entries = new Set();
 let visibleStateChanges = 0;
 let visibleStateChecks = 0;
@@ -32,7 +34,8 @@ const probe = `(() => { try {
   };
   const texts = [...svg.querySelectorAll('text')].filter((el) => visible(el) && !el.classList.contains('loops'));
   const svgRect = svg.getBoundingClientRect();
-  const scale = svgRect.width / svg.viewBox.baseVal.width;
+  const scale = Math.min(svgRect.width / svg.viewBox.baseVal.width, svgRect.height / svg.viewBox.baseVal.height);
+  const offsetY = (svgRect.height - svg.viewBox.baseVal.height * scale) / 2;
   const boxes = texts.map((el) => el.getBoundingClientRect());
   let minFont = Infinity;
   const overlapPairs = [], outsidePairs = [];
@@ -49,10 +52,20 @@ const probe = `(() => { try {
       }
     }
   });
-  const groups = (selector) => [...svg.querySelectorAll(selector)].filter(visible).map((el) => ({
-    id: el.getAttribute('data-original-group') || el.getAttribute('data-smaller-group'),
-    rows: Number(el.getAttribute('data-rows')), activation: Number(el.getAttribute('data-activation-mb')),
-    fill: getComputedStyle(el).fill, bottom: el.getBoundingClientRect().bottom,
+  const groups = (selector) => [...svg.querySelectorAll(selector)].filter(visible).map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      id: el.getAttribute('data-original-group') || el.getAttribute('data-smaller-group'),
+      splitFor: el.getAttribute('data-split-for'), pieceState: el.getAttribute('data-piece-state'),
+      rows: Number(el.getAttribute('data-rows')), activation: Number(el.getAttribute('data-activation-mb')),
+      fill: getComputedStyle(el).fill, bottom: rect.bottom, viewY: (rect.top - svgRect.top - offsetY) / scale,
+    };
+  });
+  const handoffs = (selector, kind) => [...svg.querySelectorAll(selector)].filter(visible).map((el) => ({
+    id: el.getAttribute('data-original-handoff') || el.getAttribute('data-smaller-handoff'), kind,
+  }));
+  const scheduleCells = (selector) => [...svg.querySelectorAll(selector)].filter(visible).map((el) => ({
+    state: el.getAttribute('data-state'), width: el.width.baseVal.value, height: el.height.baseVal.value,
   }));
   const bars = (selector, kind) => [...svg.querySelectorAll(selector)].filter(visible).map((el) => ({
     kind, name: el.getAttribute('data-' + kind + '-bar'), time: Number(el.getAttribute('data-time')),
@@ -67,10 +80,13 @@ const probe = `(() => { try {
   }));
   const caption = document.querySelector('.caption');
   const original = groups('[data-original-group]'), smaller = groups('[data-smaller-group]');
+  const originalHandoffs = handoffs('[data-original-handoff]', 'original'), smallerHandoffs = handoffs('[data-smaller-handoff]', 'smaller');
+  const equalCells = scheduleCells('[data-equal-cell]'), unequalCells = scheduleCells('[data-unequal-cell]');
   const makespan = bars('[data-makespan-bar]', 'makespan'), bubble = bars('[data-bubble-bar]', 'bubble');
   const prefill = cells('[data-prefill-cell]');
   const decode = [...cells('[data-decode-current]'), ...cells('[data-decode-future]')];
   const groupVisible = (selector) => { const el = svg.querySelector(selector); return !!el && visible(el); };
+  const visibleText = (selector) => { const el = svg.querySelector(selector); return el && visible(el) ? el.textContent : ''; };
   const keyBottoms = [...original, ...smaller, ...makespan, ...bubble, ...prefill, ...decode].map((item) => item.bottom);
   for (const selector of ['[data-work-conservation]', '[data-benefit]', '[data-cost]']) {
     const group = svg.querySelector(selector);
@@ -91,7 +107,8 @@ const probe = `(() => { try {
     pageOverflow: document.documentElement.scrollWidth - innerWidth,
     minFont, outsidePairs, overlapPairs,
     texts: texts.map((el) => el.textContent).join('|'),
-    original, smaller, makespan, bubble, prefill, decode,
+    original, smaller, originalHandoffs, smallerHandoffs, equalCells, unequalCells, makespan, bubble, prefill, decode,
+    splitNote: visibleText('[data-split-note]'), splitSummary: visibleText('[data-split-summary]'), handoffAccount: visibleText('[data-handoff-account]'), step6Handoff: visibleText('[data-step6-handoff]'),
     workVisible: groupVisible('[data-work-conservation]'), benefitVisible: groupVisible('[data-benefit]'), costVisible: groupVisible('[data-cost]'),
     mechanismBelowFold: keyBottoms.filter((bottom) => bottom > 844),
   };
@@ -128,20 +145,64 @@ function checkShared(state, wanted, combo, name) {
 function checkStep7(state, wanted, combo, name) {
   const zh = combo.lang === 'zh';
   const mobile = combo.tab.mobile;
+  const compare = 9, benefit = 10, cost = 11;
+  const groups = ['A', 'B', 'C', 'D'];
+  const active = wanted >= 1 && wanted < compare ? Math.floor((wanted - 1) / 2) : -1;
+  const delivered = Math.min(Math.floor(wanted / 2), 4);
+  const split = Math.min(Math.ceil(wanted / 2), 4);
   checkShared(state, wanted, combo, name);
   for (const required of zh
-    ? ['矩阵行 = 请求矩阵工作中的一行', '1 MB', '每次固定', 'microbatch', '交接 = S0→S1']
-    : [mobile ? 'matrix row = one row of request work' : 'matrix row = one row of a request’s matrix work', '1 MB', 'fixed', 'microbatch', 'hand-off = S0→S1']) {
+    ? ['矩阵行 = 请求矩阵工作中的一行', '1 MB', '每次固定', 'microbatch', mobile ? '交接：microbatch S0→S1' : '交接 = S0→S1']
+    : [mobile ? 'matrix row = one row of request work' : 'matrix row = one row of a request’s matrix work', '1 MB', 'fixed', 'microbatch', mobile ? 'hand-off: microbatch S0→S1' : 'hand-off = S0→S1']) {
     check(state.texts.includes(required), `${name} p${wanted}: missing definition ${required}`);
   }
   check(!state.texts.includes('row = one request’s matrix work') && !state.texts.includes('一行 = 一个请求的矩阵工作'), `${name} p${wanted}: old request-as-row wording returned`);
   check(state.original.length === 4 && state.original.every((item) => item.rows === 8 && item.activation === 8), `${name} p${wanted}: original rows/activation changed ${JSON.stringify(state.original)}`);
   check(state.original.every((item) => item.fill !== 'rgb(0, 0, 0)'), `${name} p${wanted}: unresolved original colour`);
-  check(!state.workVisible && !state.benefitVisible && !state.costVisible || wanted > 0, `${name} p0: comparison appeared early`);
-  if (wanted === 0) check(state.smaller.length === 0, `${name} p0: smaller microbatches appeared early`);
-  if (wanted >= 1) {
-    check(state.smaller.length === 8 && state.smaller.every((item) => item.rows === 4 && item.activation === 4), `${name} p${wanted}: smaller rows/activation changed`);
-    check(state.smaller.every((item) => item.fill !== 'rgb(0, 0, 0)'), `${name} p${wanted}: unresolved smaller colour`);
+  check(state.smaller.length === split * 2, `${name} p${wanted}: expected ${split * 2} visible pieces, got ${state.smaller.length}`);
+  check(state.smaller.every((item) => item.rows === 4 && item.activation === 4 && item.fill !== 'rgb(0, 0, 0)'), `${name} p${wanted}: smaller rows/activation/colour changed`);
+
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    const pieces = state.smaller.filter((item) => item.splitFor === group);
+    const shouldBeSplit = wanted >= 1 + i * 2;
+    const shouldBeDelivered = wanted >= 2 + i * 2;
+    check(pieces.length === (shouldBeSplit ? 2 : 0), `${name} p${wanted}: wrong ${group} piece count ${pieces.length}`);
+    for (const piece of pieces) {
+      check(piece.pieceState === (shouldBeDelivered ? 'delivered' : 'split-at-original'), `${name} p${wanted}: wrong ${piece.id} state ${piece.pieceState}`);
+      const expectedY = shouldBeDelivered ? (mobile ? 170 : 345) : (mobile ? 106 : 175);
+      check(Math.abs(piece.viewY - expectedY) < 0.02, `${name} p${wanted}: ${piece.id} did not ${shouldBeDelivered ? 'move S0→S1' : 'split at the original position'}: y=${piece.viewY}, expected=${expectedY}`);
+    }
+  }
+  const expectedOriginalHandoffs = wanted >= compare ? 4 : 4 - delivered;
+  const expectedSmallerHandoffs = wanted >= compare ? 8 : delivered * 2;
+  check(state.originalHandoffs.length === expectedOriginalHandoffs && state.smallerHandoffs.length === expectedSmallerHandoffs, `${name} p${wanted}: hand-off objects ${state.originalHandoffs.length}+${state.smallerHandoffs.length}, expected ${expectedOriginalHandoffs}+${expectedSmallerHandoffs}`);
+
+  if (active >= 0) {
+    const group = groups[active];
+    check(state.splitNote.startsWith(`${group}:`), `${name} p${wanted}: split note does not identify ${group}: ${state.splitNote}`);
+    check(state.splitNote.includes(zh ? '4+4=8 行' : '4+4=8 rows') || state.splitNote.includes(zh ? '4 + 4 = 8 行' : '4 + 4 = 8 rows'), `${name} p${wanted}: four-row split arithmetic missing`);
+    check(state.splitNote.includes('8 MB'), `${name} p${wanted}: per-group activation conservation missing`);
+    if (mobile) check(state.splitNote.includes(zh ? `交接 ${4 + delivered} 次` : `hand-offs ${4 + delivered}`), `${name} p${wanted}: live hand-off count missing`);
+    check(!state.splitSummary, `${name} p${wanted}: final split summary appeared during ${group}`);
+  } else {
+    check(!state.splitNote, `${name} p${wanted}: stale split note ${state.splitNote}`);
+  }
+  if (!mobile) {
+    if (wanted === 0) check(state.handoffAccount.includes(zh ? '4 次边界交接' : '4 boundary deliveries'), `${name} p0: original hand-off account missing`);
+    if (wanted >= 1 && wanted < compare) {
+      const expected = zh
+        ? `${4 - delivered} 份原 microbatch + ${delivered * 2} 份小份 = ${4 + delivered} 次交接`
+        : `${4 - delivered} original + ${delivered * 2} smaller = ${4 + delivered} hand-offs`;
+      check(state.handoffAccount.includes(expected), `${name} p${wanted}: wrong live account ${state.handoffAccount}; expected ${expected}`);
+    }
+    if (wanted >= compare) check(state.handoffAccount.includes(zh ? '原 4 次 → 小份 8 次交接' : '4 original → 8 smaller deliveries'), `${name} p${wanted}: before/after hand-off account missing`);
+  }
+  if (wanted >= compare) {
+    const summary = zh
+      ? mobile ? '每组 4+4=8 行' : '每组 4 + 4 = 8 行'
+      : mobile ? '4+4=8 rows/original' : '4 + 4 = 8 per original';
+    check(state.splitSummary.includes(summary), `${name} p${wanted}: final per-original split arithmetic missing`);
     check(state.workVisible, `${name} p${wanted}: work conservation missing`);
     const originalRows = state.original.reduce((sum, item) => sum + item.rows, 0);
     const smallerRows = state.smaller.reduce((sum, item) => sum + item.rows, 0);
@@ -150,9 +211,9 @@ function checkStep7(state, wanted, combo, name) {
     check(originalRows === 32 && smallerRows === 32 && originalBytes === 32 && smallerBytes === 32, `${name} p${wanted}: work/bytes not conserved ${originalRows}/${smallerRows}/${originalBytes}/${smallerBytes}`);
     check(state.texts.includes('4×8') && state.texts.includes('8×4') && state.texts.includes('32'), `${name} p${wanted}: conservation arithmetic missing`);
   } else {
-    check(!state.workVisible, `${name} p${wanted}: work conservation appeared early`);
+    check(!state.workVisible && !state.splitSummary, `${name} p${wanted}: completed comparison appeared early`);
   }
-  if (wanted >= 2) {
+  if (wanted >= benefit) {
     check(state.benefitVisible, `${name} p${wanted}: benefit missing`);
     check(state.texts.includes(zh ? (mobile ? '工作 8t' : '两边有效计算都是 8t') : mobile ? '8t work' : 'useful compute = 8t in both'), `${name} p${wanted}: useful compute missing`);
     if (mobile) {
@@ -169,9 +230,9 @@ function checkStep7(state, wanted, combo, name) {
       }
     }
   } else {
-    check(!state.benefitVisible, `${name} p${wanted}: benefit appeared early`);
+    check(!state.benefitVisible, `${name} p${wanted}: benefit appeared before every split and delivery`);
   }
-  if (wanted === 3) {
+  if (wanted === cost) {
     check(state.costVisible, `${name}: cost missing`);
     check(state.texts.includes(zh ? (mobile ? '矩阵行/份 8→4' : '每份矩阵行数 8 → 4') : mobile ? 'rows/job 8→4' : 'matrix rows/job 8 → 4'), `${name}: matrix work cost missing`);
     check(state.texts.includes(zh ? (mobile ? '固定成本 4c→8c' : '固定交接 4 → 8') : mobile ? 'fixed cost 4c→8c' : 'fixed hand-offs 4 → 8'), `${name}: fixed hand-off cost missing`);
@@ -218,6 +279,7 @@ const combos = [
   { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
   { name: 'zh-430', lang: 'zh', tab: { width: 430, height: 844, mobile: true } },
 ];
+const activeCombos = process.env.COMBO ? combos.filter((combo) => combo.name === process.env.COMBO) : combos;
 
 async function openChapter(page, lang) {
   await page.goto(base);
@@ -225,7 +287,7 @@ async function openChapter(page, lang) {
 }
 
 try {
-  for (const step of [7, 8]) for (const combo of combos) {
+  for (const step of selectedSteps) for (const combo of activeCombos) {
     const finalText = new Map();
     for (const entry of ['direct', 'previous']) {
       const page = await browser.tab(combo.tab);
@@ -236,18 +298,20 @@ try {
       await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${entry === 'direct' ? step - 1 : step - 2}'`);
       if (entry === 'previous') await page.press('ArrowRight');
       await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
-      const wantedPhases = entry === 'direct' ? Array.from({ length: finalPhases[step] + 1 }, (_, i) => i) : [0, finalPhases[step]];
+      const wantedPhases = Array.from({ length: finalPhases[step] + 1 }, (_, i) => i);
       const signatures = [];
       for (const wanted of wantedPhases) {
         await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${wanted}'`);
-        await sleep(150);
+        await sleep(step === 7 ? 550 : 150);
         const state = await page.evaluate(probe);
         if (state.probeError) throw new Error(state.probeError);
         states.push({ name, entry, ...state });
         if (step === 7) checkStep7(state, wanted, combo, name);
         else checkStep8(state, wanted, combo, name);
         signatures.push([state.texts,
-          ...state.smaller.map((item) => `${item.id}:${item.rows}:${item.activation}`),
+          ...state.smaller.map((item) => `${item.id}:${item.rows}:${item.activation}:${item.pieceState}:${item.viewY}`),
+          ...state.originalHandoffs.map((item) => `original:${item.id}`),
+          ...state.smallerHandoffs.map((item) => `smaller:${item.id}`),
           ...state.makespan.map((item) => `${item.name}:${item.time}:${item.width}`),
           ...state.bubble.map((item) => `${item.name}:${item.time}:${item.width}`),
           ...state.prefill.map((item) => `${item.id}:${item.state}:${item.fill}`),
@@ -270,13 +334,14 @@ try {
       await page.close();
     }
   }
-  for (const step of [7, 8]) for (const combo of [combos[0], combos[4], combos[6]]) {
+  for (const step of selectedSteps) for (const combo of [combos[0], combos[4], combos[6]].filter((candidate) => activeCombos.includes(candidate))) {
     const page = await browser.tab({ ...combo.tab, reducedMotion: true });
     const name = `s${step}-${combo.name}-reduced`;
     entries.add(name);
     await openChapter(page, combo.lang);
     await page.goto(`${chapter}?step=${step}`);
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhases[step]}'`);
+    await sleep(900);
     const state = await page.evaluate(probe);
     states.push({ name, entry: 'reduced', ...state });
     if (step === 7) checkStep7(state, finalPhases[step], combo, name);
@@ -287,7 +352,36 @@ try {
     writeFileSync(join(out, `${name}-p${finalPhases[step]}.png`), await page.screenshot());
     await page.close();
   }
-  for (const step of [7, 8]) for (const combo of combos) {
+  for (const combo of activeCombos) {
+    const page = await browser.tab(combo.tab);
+    const name = `seam-${combo.name}`;
+    entries.add(name);
+    await openChapter(page, combo.lang);
+    await page.goto(`${chapter}?step=6`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '3'`);
+    await sleep(150);
+    const before = await page.evaluate(probe);
+    checkShared(before, 3, combo, `${name}-step6`);
+    check(before.texts.includes(combo.lang === 'zh' ? '同样 A、B 两组' : combo.tab.mobile ? 'Same groups A, B' : 'Same groups A and B'), `${name}-step6: unequal-stage A/B example missing`);
+    check(before.step6Handoff.includes(combo.lang === 'zh' ? '第 5 步' : 'Step 5'), `${name}-step6: reset to Step 5 is not named`);
+    check(before.step6Handoff.includes('A–D') && before.step6Handoff.includes(combo.lang === 'zh' ? '每段一片' : 'equal'), `${name}-step6: A–D or equal-stage reset missing: ${before.step6Handoff}`);
+    check(before.equalCells.length === 6 && before.unequalCells.length === 10, `${name}-step6: equal/unequal grid records missing`);
+    const cellWidths = new Set([...before.equalCells, ...before.unequalCells].map((cell) => cell.width));
+    check(cellWidths.size === 1 && cellWidths.has(combo.tab.mobile ? 18 : 44), `${name}-step6: grids do not share one cell width: ${[...cellWidths]}`);
+    if (combo.name === 'en-desktop' || combo.name === 'zh-390') writeFileSync(join(out, `${name}-step6.png`), await page.screenshot());
+    await page.press('ArrowRight');
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '6' && document.querySelector('figure.viz')?.dataset.animationPhase === '0'`);
+    const after = await page.evaluate(probe);
+    checkStep7(after, 0, combo, `${name}-step7`);
+    check(after.original.map((item) => item.id).join('') === 'ABCD' && after.smaller.length === 0, `${name}-step7: Step 5's four original groups were not restored`);
+    states.push({ name: `${name}-step6`, entry: 'seam', ...before }, { name: `${name}-step7`, entry: 'seam', ...after });
+    seamStates.push({ name, step6Handoff: before.step6Handoff, originalGroups: after.original.map((item) => item.id), smallerCount: after.smaller.length });
+    if (combo.name === 'en-desktop' || combo.name === 'zh-390') {
+      writeFileSync(join(out, `${name}-step7.png`), await page.screenshot());
+    }
+    await page.close();
+  }
+  for (const step of selectedSteps) for (const combo of activeCombos) {
     const page = await browser.tab(combo.tab);
     const name = `s${step}-${combo.name}-deep`;
     await openChapter(page, combo.lang);
@@ -299,7 +393,8 @@ try {
       const body = document.querySelector('.deep-body'), panel = document.querySelector('#deep-panel');
       const bodyRect = body.getBoundingClientRect();
       const fig = document.querySelector('figure.viz'), svg = fig.querySelector('svg');
-      const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      const bounds = svg.getBoundingClientRect();
+      const scale = Math.min(bounds.width / svg.viewBox.baseVal.width, bounds.height / svg.viewBox.baseVal.height);
       const fonts = [...svg.querySelectorAll('text')].filter((el) => {
         if (!el.getBoundingClientRect().width) return false;
         let opacity = 1;
@@ -327,7 +422,7 @@ try {
     check(deep.focusInside && deep.focusContainedAfterTabs && deep.escapeReturnedFocus && deep.modal, `${name}: drawer focus or modal state failed`);
     check(!deep.captionClipped && (combo.tab.mobile || deep.minStageFont >= 10), `${name}: open-drawer stage failed font ${deep.minStageFont}`);
     const required = step === 7
-      ? combo.lang === 'zh' ? ['不是一个请求', '第一条带', '第二条带', '32 MB', '4.5t', '图外推导', 'c<t/8', '没有测出 c'] : ['not a whole request', 'first strip', 'second strip', '32 MB', '4.5t', 'Derived', 'c<t/8', 'No value of c is measured']
+      ? combo.lang === 'zh' ? ['不是一个请求', 'A 原来的位置', '4→5→6→7→8', '前后两种方案', '四组都拆分并交接后', '32 MB', '4.5t', '图外推导', 'c<t/8', '没有测出 c'] : ['not a whole request', 'A in that same position', '4→5→6→7→8', 'before-and-after alternatives', 'only after all four splits and deliveries', '32 MB', '4.5t', 'Derived', 'c<t/8', 'No value of c is measured']
       : combo.lang === 'zh' ? ['填入和收尾留下的空闲格', '更小分块增加交接', '没有新增分块大小', '实测延迟'] : ['idle cells left by fill and drain', 'smaller chunks add hand-offs', 'No new chunk size', 'measured latency'];
     for (const text of required) check(deep.text.includes(text), `${name}: missing deep mechanism ${text}`);
     deepStates.push({ name, ...deep, text: undefined });
@@ -339,7 +434,7 @@ try {
 
 const phoneStates = states.filter((state) => /-360|-390|-430/.test(state.name));
 const summary = {
-  failures, entries: entries.size, stageStates: states.length, reducedStates: 6, deepStates: deepStates.length,
+  failures, entries: entries.size, stageStates: states.length, reducedStates: states.filter((state) => state.entry === 'reduced').length, deepStates: deepStates.length, seamStates: seamStates.length,
   minFont: Math.min(...states.map((state) => state.minFont)),
   maxPhoneControlsBottom: Math.max(...phoneStates.map((state) => state.controlsBottom)),
   maxPhoneDocumentHeight: Math.max(...phoneStates.map((state) => state.documentHeight)),
@@ -349,7 +444,8 @@ const summary = {
     meaning: 'M counts steps with object-level mechanism changes, not text-signature transitions.',
     evidenceByStep: {
       7: [
-        'Eight smaller microbatch records appear with rows=4 and activation=4 MB; A=A1+A2 preserves total work.',
+        'A1/A2 appear at A’s original y=175 (106 on phones), then the same records move to y=345 (170) as S0→S1 deliveries; B/C/D repeat in order.',
+        'Hand-off objects and live arithmetic advance 4→5→6→7→8 before the completed 32-row/32-MB comparison. Benefit waits for phase 10 and cost for phase 11.',
         'Desktop makespan/bubble objects expose time and width (5t/250, 4.5t/225, 2t/100, 1t/50), then cost records expose 4c→8c.',
       ],
       8: [

@@ -1,5 +1,20 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-22 作者复核 · ML-260 Step 7 原地拆分与 Step 6→7→8 接缝
+
+**ML-260 保持开放；本节是作者修复材料，不转成协调 verdict。** general reviewer 首轮指出 Step 6→7 的对象与耗时重置未解释；补上回到 Step 5 的桥接后，同一 reviewer 终审 Step 7 与完整接缝均 **scoped GO，must-fix 0**。
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 / 中间显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 7 · ML-260 | 12 | 每个大工作框拆成两个小框，同样 32 行和 32 MB 从交接四次变成八次，空闲等待减半。 | 24 | 0 / 0 / 0 | GO |
+| Step 6→7→8 接缝 | 12 | 先回到四组和每段一片，再逐组拆半交接，最后看哪些已有工作能拆。 | 24 | 0 / 0 / 0 | GO |
+
+- Step 7 先在 A 原来的位置按四行边界拆成 A1、A2，保留 `4+4=8` 行和 `4 MB+4 MB=8 MB`，再把同一对记录从 S0 移到 S1。B、C、D 依次重复，交接数为 `4→5→6→7→8`；全部交接后才出现 makespan 和 bubble 对照。ML-181 的 `2t→1t`、`5t→4.5t`、8t 有效工作、`8→4` 行/份、`4c→8c` 和 50 px = 1t 均未改变。
+- Step 6 的双语舞台、deep 和 MDX 都明确回到 Step 5 的 A–D 与每段一片。手机把两张网格压到 308 viewBox 单位，A/B 记录、相位和公式不变，两种网格共用 18-unit 格宽；桌面共用 44-unit 格宽。
+- 定向矩阵 `.bot/out/ml260-split-audit/report.json` 为 **46 entries、294 stage states（含 6 reduced 与 16 条接缝记录）、16 deep states、8 组实际 Step 6→7 接缝、240/240 visible state changes、failures=[]**。最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **842.078125 < 844**。scoped census 为 M=2／S=0／F=0／X=0，覆盖 Steps 7／8；接缝另有八组记录。
+- 最终 build **150 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `59d733089656b9781eef38fbfd57bceb5ccb4aea077f9b2f4695f56da5de67a4`；Steps 6／7 readability 均 **0**；英文章节及中文 Steps 6／7 三宽 mobile 均 **no layout breaks**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-15 协调固定复审 `7d8bbce6deea` · ML-181 follow-up
 
 **Steps 7／8 及 Step 7→8 接缝各 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞；ML-181 保持关闭。** 不重开或关闭 ML-179／180，不扩为整章 verdict。

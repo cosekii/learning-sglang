@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-22 · ML-260：Ch.30 Step 7 的原地拆分与逐组交接
+
+- **起点与范围**：起点 HEAD＝`8d04ddfb9b`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-260**，只改 Ch.30 Step 7、Step 6→7→8 接缝、Step 6 手机布局、对应双语 deep／prose、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-260 留待固定复审。
+- **原地拆分与交接**：A 在原位置按四行边界拆成 A1、A2，保留 `4+4=8` 行和 `4 MB+4 MB=8 MB`，同一对记录再从 S0 移到 S1。B、C、D 依次重复，实时交接数为 `4→5→6→7→8`。末相保留四个原记录和八份小份，并说明两组箭头是前后方案，不是十二次交接。全部交接后才出现收益和代价；ML-181 的 `2t→1t`、`5t→4.5t`、8t、`8→4`、`4c→8c` 与 50 px = 1t 均未改变。
+- **接缝与手机**：独立 reviewer 首轮给 Step 7 scoped GO，但指出 Step 6 的 A/B、stage 1 两片与 Step 7 的 A–D、每段一片之间缺少重置说明，接缝为 **23/24、1 内容洞 NO-GO**。现已在双语舞台、deep 和 MDX 明确回到 Step 5。Step 6 手机从 850 收至 308 viewBox 单位，保留 A/B、两张网格、相位和公式，两种网格共用 18-unit 格宽；桌面共用 44-unit 格宽。
+- **独立终审与冷读**：同一 general reviewer 终审 **Step 7 与完整 Step 6→7→8 接缝均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。R1 为「每个大工作框拆成两个小框，同样 32 行和 32 MB 从交接四次变成八次，空闲等待减半」。这是文本与 DOM 冷读，真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml260-split-audit/report.json` 为 **46 entries、294 stage states（含 6 reduced 与 16 条接缝记录）、16 deep states、8 组实际 Step 6→7 接缝、240/240 visible state changes、failures=[]**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、双语四宽抽屉和 reduced-motion。最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **842.078125 < 844**。scoped census 为 M=2／S=0／F=0／X=0。
+- **硬门**：最终 build **150 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `59d733089656b9781eef38fbfd57bceb5ccb4aea077f9b2f4695f56da5de67a4`；Steps 6／7 readability 均 **0**；英文章节及中文 Steps 6／7 三宽 mobile 均 **no layout breaks**；ML `deep-check 30` **ok（8 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **提交**：本步教程改动、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Split pipeline microbatches in place`。
+- **证据边界与剩余**：代表图 `.bot/out/ml260-split-audit/s7-zh-390-direct-p1.png`、`s7-zh-390-direct-p2.png` 与 `s7-zh-390-direct-p11.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-261**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:5003/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`；检查使用本树 5003 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5003`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 7（ML-260） | 每个大工作框拆成两个小框，同样 32 行和 32 MB 从交接四次变成八次，空闲等待减半。 | 12 | 24 | 0 | 0 | 0 |
+| Step 6→7→8 | 先回到四组和每段一片，再逐组拆半交接，最后看哪些已有工作能拆。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-260 作者修复，Ch.30 Step 7 逐组演清原地拆分、S0→S1 交接和 4→8 计数。
+general reviewer 终审本步及完整接缝 scoped GO：12/12、24/24，三类洞均 0。
+build 150 页，transcript 双跑同 SHA；294 舞台状态、16 抽屉状态和 8 组实际接缝检查全过。
+截图 `.bot/out/ml260-split-audit/s7-zh-390-direct-p11.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未执行。
+本地页 `http://localhost:5003/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-259：Ch.32 Step 3 的持续候选记录与并列实测
 
 - **起点与范围**：起点 HEAD＝`feb0c48021`，工作树干净。按上一轮报告处理最老未完成 P1 **ML-259**，只改 Ch.32 Step 3 及 Step 2→3→4 接缝、对应双语 deep／prose、构造常量、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-259 留待固定复审。

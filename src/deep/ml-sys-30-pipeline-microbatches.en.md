@@ -271,7 +271,7 @@ The ideal formula in Step 5 assumes equal stage times. Unequal stages add waitin
 
 ### Next
 
-Step 7 repacks the same requests into twice as many microbatches and counts the boundary hand-offs.
+Step 7 returns to Step 5's four A–D groups and equal one-slot stages. It splits each group into two microbatches and counts the boundary hand-offs.
 
 Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
@@ -282,9 +282,10 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 ### On the stage
 
 - A matrix row is one row of a request's matrix work, not a whole request. The constructed activation size is 1 MB per matrix row; this is a teaching input, not a measured tensor. Blue boxes are microbatches, and grey bars are bubble time.
-- The first strip has four microbatches with eight matrix rows each. The second strip splits A into A1 + A2 and does the same for B, C and D. Each smaller microbatch has four matrix rows. Both choices therefore have `4×8 = 8×4 = 32` matrix rows per stage.
+- The example returns to Step 5's four A–D groups and equal one-slot stages. The first strip has four microbatches with eight matrix rows each. The animation starts with A in that same position and divides its rows at the four-row boundary. A1 and A2 preserve `4 + 4 = 8` rows and `4 MB + 4 MB = 8 MB`, then travel from S0 to S1. The live hand-off count changes from four to five. B, C and D repeat the same split and delivery one at a time, so the count goes `4→5→6→7→8`. Phones keep the per-group arithmetic and live count in one compact line.
+- The completed view places the four original records above the eight delivered pieces. Every original has `4 + 4 = 8` rows after splitting, and both choices have `4×8 = 8×4 = 32` matrix rows per stage. The four original and eight smaller arrows are before-and-after alternatives, not twelve deliveries in one schedule.
 - One hand-off delivers one microbatch's boundary activations from S0 to S1. Four original hand-offs carry 8 MB each; eight smaller hand-offs carry 4 MB each. Both totals are 32 MB, so splitting does not reduce the constructed activation payload.
-- The benefit appears next. The original schedule has 2t of bubble time and a 5t ideal makespan. Each smaller job takes t/2, so its two bubble cells total 1t and its nine half-size slots make 4.5t. Desktop bars use one shared scale, 50 px = 1t. Phones show the same arithmetic without the bars.
+- The benefit appears only after all four splits and deliveries. The original schedule has 2t of bubble time and a 5t ideal makespan. Each smaller job takes t/2, so its two bubble cells total 1t and its nine half-size slots make 4.5t. Desktop bars use one shared scale, 50 px = 1t. Phones show the same arithmetic without the bars.
 - Both schedules have 8t of useful computation. The ideal makespan falls by 0.5t and ideal bubble time falls by 1t.
 - The cost appears last. Matrix work per job falls from eight rows to four, while fixed hand-offs rise from four to eight. Desktop writes the total model as `5t + 4c` against `4.5t + 8c`; phones show the fixed-cost increase from 4c to 8c. Here c is the fixed scheduling and hand-off cost per microbatch. Smaller jobs may use the GPU less efficiently. Neither c nor real latency is measured.
 
