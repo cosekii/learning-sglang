@@ -85,7 +85,7 @@
     caption: 'Three successes enter latency stats; B’s failure still leaves the clock running.',
     captionZh: '三个成功请求进入延迟统计。B 失败后，计时仍继续。',
     title: 'Failures leave the latency list, not the clock', titleZh: '失败不进入延迟列表，但仍占墙钟时间',
-    mobileTitle: '3 / 4 succeeded', mobileTitleZh: '4 个请求，3 个成功',
+    mobileTitle: 'Outcomes in time order', mobileTitleZh: '按时间顺序得出结果',
     subtitle: L('same trace as Step 4 · outcomes in time order', '与第 4 步相同的 trace · 按时间顺序得出结果'),
     footnote: L('failure ≠ 0, null or ∞ latency', '失败 ≠ 0、null 或 ∞ 延迟'),
     note: L('Throughput divides successful work by the full wall time.', '吞吐量用成功完成量除以整段墙钟时间。'),
@@ -201,7 +201,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
-      <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 14 : 20} y="32" class="title">{step === 4 && phone ? t(`${traceSuccessCount} / ${BENCH_TRACE_TOTAL_COUNT} succeeded`, `${BENCH_TRACE_TOTAL_COUNT} 个请求，${traceSuccessCount} 个成功`) : phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 14 : 20} y="56" class="label">{step === 4 ? (phone ? t('E2E = END − START · in time order', 'E2E = 完成 − 启动 · 按时间顺序') : t('E2E = END − START · same trace as Step 4 · in time order', 'E2E = 完成 − 启动 · 与第 4 步相同 · 按时间顺序')) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}

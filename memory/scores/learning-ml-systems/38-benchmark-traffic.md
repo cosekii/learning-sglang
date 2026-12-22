@@ -1,18 +1,19 @@
 # 第 38 章评分卡 · 协调固定复审
 
-## 2026-12-22 · lane k2 作者材料 · ML-261 Step 5 事件顺序 scoped GO
+## 2026-12-22 · lane k2 作者材料 · ML-261 Step 5 事件顺序与同相标题
 
-**只评 Step 5 与 Step 4→5→6 的作者修复范围，不转成协调 verdict，ML-261 留待固定复审；Ch.38 保持 `ready:false`。** 同一 general reviewer 初审为 **10/12、22/24、2 内容洞＋2 中间显示洞 NO-GO**，修正 600 ms 的英文解释、median→wall→throughput 顺序、median 白话和英文 deep 的两类分母后，终审如下。
+**只记录 Step 5 与 Step 4→5→6 的可重跑作者证据，不转成协调 verdict，ML-261 留待固定复审；Ch.38 保持 `ready:false`。** 先前口头 reviewer 分数没有仓库内 artifact，本节不再引用它。下表是作者按 EVAL 复评，机制结论以逐相 DOM 断言为准。
 
-| 范围 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 | 结论 |
+| 范围 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 | 作者检查 |
 |---|---|---:|---:|---:|---:|---:|---|
-| Step 5 | B 经过 600 ms 失败，所以只用 A、C、D 的 300 ms；四个请求成功三个，整段仍用 1,800 ms。 | 12 | 24 | 0 | 0 | 0 | scoped GO |
-| Step 4→5→6 | 先看实际启动，再按完成和失败形成记录，最后把同一批记录交给客户端设置回顾。 | 12 | 24 | 0 | 0 | 0 | scoped GO |
+| Step 5 | B 经过 600 ms 失败，所以只用 A、C、D 的 300 ms；四个请求成功三个，整段仍用 1,800 ms。 | 12 | 24 | 0 | 0 | 0 | 通过 |
+| Step 4→5→6 | 先看实际启动，再按完成和失败形成记录，最后把同一批记录交给客户端设置回顾。 | 12 | 24 | 0 | 0 | 0 | 通过 |
 
 - 相位依次是 A 已成功／B 等待、C 启动、B 在 1,100 ms 失败且历时 600 ms、C 完成、D 启动、D 完成、median（中间值）、wall、throughput。样本依次为 `[300]`、`[300,300]`、`[300,300,300]`；最终 median **300 ms**、wall **1,800 ms**、throughput **1.67 requests/s** 不变。
-- `.bot/out/ml261-audit/report.json` 为 **12 entries、92 stage states（含 2 reduced）、78/78 机制转变、`failures=[]`**。direct 覆盖相位 0–8，previous 覆盖 0、2、5、6、7、8；最低可见 SVG 字 **10.760416666666666 CSS px**，手机 controls 最大底边 **837.546875 < 844**。
-- 最终 build **150 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `2e63af219c60ae4d01cdc44fdcc1c41820e3b010648e9c211f2832e56e4fc4ce`；Step 5 readability **0**；英中目标步三宽 mobile 均 **no layout breaks**；deep-check **ok（6 steps）**；八组双语抽屉状态 `failures=[]`；zh-check **all clear**；`git diff --check` 通过。
-- 代表图 `.bot/out/ml261-audit/s5-zh-390-direct-p8.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、固定外部实现的本次复核、真实 benchmark／GPU、辅助技术和全站回归未运行。
+- **同相标题跟进**：手机标题改由 `traceSuccessCount` 推导，依次为 `1 / 4 succeeded`、`2 / 4 succeeded`、`3 / 4 succeeded`，中文同步。新增断言在 `.bot/out/ml261-title-before/report.json` 复现 **28 条**「D 完成前泄露最终标题」失败；修复后 `.bot/out/ml261-audit/report.json` 为 `failures=[]`，phase 0–4 不再出现最终标题，phase 5 起才出现。
+- `.bot/out/ml261-audit/report.json` 为 **12 entries、92 stage states（含 2 reduced）、78/78 状态变化记录、`failures=[]`**。direct 覆盖相位 0–8，previous 覆盖 0、2、5、6、7、8；最低可见 SVG 字 **10.760416666666666 CSS px**，手机 controls 最大底边 **837.546875 < 844**。78/78 只记录包含行动行的状态变化，真正的机制证据是逐相 START／END／OUTCOME／E2E、样本增长和标题相位断言。
+- 最终 build **150 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `2e63af219c60ae4d01cdc44fdcc1c41820e3b010648e9c211f2832e56e4fc4ce`；Step 5 readability **0**；英文章节与中文目标步三宽 mobile 均 **no layout breaks**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- 代表图 `.bot/out/ml261-audit/s5-zh-390-direct-p0.png` 与 `s5-zh-390-direct-p8.png`。当前模型不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、固定外部实现的本次复核、真实 benchmark／GPU、辅助技术和全站回归未运行。
 
 ## 2026-12-14 · `5d333c45` · Step 5 的 ML-176 回归 scoped GO
 

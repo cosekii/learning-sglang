@@ -122,6 +122,11 @@ function checkStage(state, wanted, combo, name) {
   const sampleText = combo.tab.mobile ? `E2E [${sampleValues.join(',')}] ms` : `E2E = [${sampleValues.join(', ')}] ms`;
   check(state.texts.includes(`${successCount} / 4`), `${name} p${wanted}: success/total should be ${successCount}/4`);
   check(state.texts.includes(sampleText), `${name} p${wanted}: missing ${sampleText}`);
+  if (combo.tab.mobile) {
+    const finalTitle = combo.lang === 'zh' ? '4 个请求，3 个成功' : '3 / 4 succeeded';
+    if (wanted < 5) check(!state.texts.includes(finalTitle), `${name} p${wanted}: final phone title revealed before D completes`);
+    else check(state.texts.includes(finalTitle), `${name} p${wanted}: final phone title missing after D completes`);
+  }
   if (wanted < 2) {
     check(!state.texts.includes(combo.lang === 'zh' ? '失败 · 终结' : 'failed · terminal'), `${name} p${wanted}: B failed before 1,100 ms`);
   } else {
