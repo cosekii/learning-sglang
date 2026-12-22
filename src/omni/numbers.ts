@@ -2178,3 +2178,14 @@ if (MOSS_DELAY_ALONE_PAD_ROWS !== 1 || MOSS_DELAY_BESIDE_PAD_ROWS !== 0
   || MOSS_DELAY_ALONE_STEP_BUFFER.join(',') !== '5,0' || MOSS_DELAY_BESIDE_STEP_BUFFER.join(',') !== '5,5') {
   throw new Error('Bucket-2 replay must pad A alone once and preserve B then A in physical order');
 }
+
+// MOSS-TTS delayed rows to streamed sound, pinned to sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485.
+export const MOSS_STREAM_SOURCE_SHA = 'b9a4ef4367e8d896cea10eed74acccd4f7afa485';
+export const MOSS_STREAM_REAL_CODEBOOKS = 32;
+export const MOSS_STREAM_MINI_CODEBOOKS = 2;
+export const MOSS_STREAM_PAD = 99;
+export const MOSS_STREAM_FIRST_FRAME_ROWS = MOSS_STREAM_REAL_CODEBOOKS;
+export const MOSS_STREAM_MINI_FIRST_FRAME_ROWS = MOSS_STREAM_MINI_CODEBOOKS;
+if (MOSS_STREAM_FIRST_FRAME_ROWS !== 32 || MOSS_STREAM_MINI_FIRST_FRAME_ROWS !== 2) {
+  throw new Error('The first restored frame needs one delayed row per codebook');
+}

@@ -1,0 +1,174 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    MOSS_STREAM_REAL_CODEBOOKS,
+    MOSS_STREAM_MINI_CODEBOOKS,
+    MOSS_STREAM_FIRST_FRAME_ROWS,
+    MOSS_STREAM_MINI_FIRST_FRAME_ROWS,
+  } from '../../omni/numbers';
+
+  type Scene = 'cost';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+    phases: readonly string[];
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'cost',
+    caption: 'Ch. 32 Step 5 leaves 32 codebooks in staggered rows. One complete time frame needs all 32 rows.',
+    captionZh: '第 32 章第 5 步留下 32 个码本的错行。凑齐一个完整时间帧，需要全部 32 行。',
+    title: '32 DELAYED ROWS BEFORE ONE COMPLETE FRAME',
+    titleZh: '凑齐一帧，先读 32 个错峰行',
+    phoneTitle: '32 ROWS → ONE FRAME',
+    phoneTitleZh: '32 行 → 一帧',
+    phases: ['input', 'first', 'almost', 'complete', 'mini', 'question'],
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  let reducedMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_MS = 1400, REST_MS = 2400;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = cur.phases.length;
+    phase = 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(cur.phases.length - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? 330 : 500);
+  const readyRows = $derived(phase === 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 31 : MOSS_STREAM_FIRST_FRAME_ROWS);
+  const frameReady = $derived(readyRows === MOSS_STREAM_FIRST_FRAME_ROWS);
+  const miniReadyRows = $derived(phase >= 4 ? MOSS_STREAM_MINI_FIRST_FRAME_ROWS : phase >= 3 ? 1 : 0);
+  const questionReady = $derived(phase >= 5);
+  const realRows = [
+    { label: 'r0', need: 1, cell: 'c0 at [0,0]' },
+    { label: 'r1', need: 2, cell: 'c1 at [1,1]' },
+    { label: '…', need: 31, cell: '…' },
+    { label: 'r31', need: 32, cell: 'c31 at [31,31]' },
+  ] as const;
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
+      data-ready-rows={readyRows} data-frame-ready={frameReady} data-mini-ready-rows={miniReadyRows}>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+      <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('codebook = one audio-choice table · Ch. 32 Step 1', '码本 = 一张声音选择表 · 第 32 章第 1 步')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
+      <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'frame = one code from every codebook at one time' : 'time frame = one code from every codebook at the same time', phone ? '时间帧 = 同一时刻从每个码本各取一码' : '时间帧 = 同一时刻从每个码本各取一码')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
+      <text x={phone ? 28 : 42} y={phone ? 76 : 102} class="small">{t(phone ? 'delayed row = staggered input, not a frame' : 'delayed row = a staggered input row, not a time frame', '错峰行 = 错开排列的一行输入，不是一个时间帧')}</text>
+
+      <g data-real-example>
+        <rect x={phone ? 18 : 30} y={phone ? 90 : 122} width={phone ? 264 : 400} height={phone ? 122 : 282} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 48} y={phone ? 107 : 148} class="small strong">{t(`REAL MODEL · ${MOSS_STREAM_REAL_CODEBOOKS} codebooks`, `真实模型 · ${MOSS_STREAM_REAL_CODEBOOKS} 个码本`)}</text>
+        <text x={phone ? 28 : 48} y={phone ? 127 : 174} class="code">arrived: {readyRows} / {MOSS_STREAM_FIRST_FRAME_ROWS} rows</text>
+        {#if phone}
+          <text x="28" y="151" class="code">r0 → r1 → … → r31</text>
+          <text x="28" y="171" class="small">{t('frame 0[c] = delayed[c,c]', 'frame 0[c] = 错峰行[c,c]')}</text>
+          <rect x="28" y="184" width="244" height="18" rx="5" fill={frameReady ? 'var(--gen-soft)' : 'var(--bg)'} stroke={frameReady ? 'var(--gen)' : 'var(--line)'} />
+          <text x="36" y="197" class="code">{frameReady ? t('frame 0 complete: c0…c31', 'frame 0 完整：c0…c31') : t('frame 0: waiting for r31', 'frame 0：等待 r31')}</text>
+        {:else}
+          {#each realRows as row, i}
+            <g opacity={readyRows >= row.need ? 1 : 0.16} style="transition: opacity 300ms">
+              <rect x="48" y={190 + i * 34} width="364" height="26" rx="5" fill={readyRows >= row.need ? 'var(--accent-soft)' : 'var(--bg)'} stroke={readyRows >= row.need ? 'var(--accent)' : 'var(--line)'} />
+              <text x="58" y={208 + i * 34} class="code">{row.label}</text>
+              <text x="106" y={208 + i * 34} class="code">{row.cell}</text>
+            </g>
+          {/each}
+          <rect x="48" y="334" width="364" height="30" rx="6" fill={frameReady ? 'var(--gen-soft)' : 'var(--bg)'} stroke={frameReady ? 'var(--gen)' : 'var(--line)'} />
+          <text x="58" y="354" class="code">{frameReady ? 'frame 0 = [c0,c1,…,c31] ✓' : 'frame 0 = [c0,c1,…,?] · r31 missing'}</text>
+          <text x="48" y="388" class="code">last needed cell: frame 0[31] = delayed[31,31]</text>
+        {/if}
+      </g>
+
+      <g data-mini-example opacity={phase >= 3 ? 1 : 0.2} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 455} y={phone ? 220 : 122} width={phone ? 264 : 235} height={phone ? 72 : 282} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 473} y={phone ? 237 : 148} class="small strong">{t(`TEACHING · N=${MOSS_STREAM_MINI_CODEBOOKS}`, `教学小例 · N=${MOSS_STREAM_MINI_CODEBOOKS}`)}</text>
+        {#if phone}
+          <text x="28" y="257" class="code">r0[c0] + r1[c1] → frame 0</text>
+          <text x="28" y="278" class="code">arrived: {miniReadyRows} / {MOSS_STREAM_MINI_FIRST_FRAME_ROWS} rows</text>
+        {:else}
+          <text x="473" y="180" class="small">{t('Same diagonal rule', '同一条斜线规则')}</text>
+          <rect x="473" y="202" width="199" height="34" rx="6" fill={miniReadyRows >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={miniReadyRows >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="483" y="224" class="code">r0 · c0 at [0,0]</text>
+          <rect x="473" y="248" width="199" height="34" rx="6" fill={miniReadyRows >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={miniReadyRows >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="483" y="270" class="code">r1 · c1 at [1,1]</text>
+          <text x="473" y="312" class="code">arrived: {miniReadyRows} / {MOSS_STREAM_MINI_FIRST_FRAME_ROWS}</text>
+          <rect x="473" y="334" width="199" height="30" rx="6" fill={miniReadyRows >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={miniReadyRows >= 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="483" y="354" class="code">{miniReadyRows >= 2 ? 'frame 0 = [c0,c1] ✓' : 'frame 0 = [c0,?]'}</text>
+        {/if}
+      </g>
+
+      <g opacity={questionReady ? 1 : 0} style="transition: opacity 300ms">
+        <text x={W / 2} y={phone ? 314 : 438} text-anchor="middle" class="result">{t('Which control tokens write those delayed rows?', '哪些控制 token 写出这些错峰行？')}</text>
+      </g>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'blue = arrived rows · orange = complete frame' : 'blue = arrived rows · orange = complete frame · constructed index example, no model run', phone ? '蓝 = 已到行 · 橙 = 完整帧' : '蓝 = 已到行 · 橙 = 完整帧 · 构造索引例，未运行模型')}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .pt { font-size: 13px; fill: var(--fg); }
+  .footnote { font-size: 12px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small, .pt { font-size: 11px; }
+    .result { font-size: 11px; }
+    .code { font-size: 10px; }
+    .footnote { font-size: 11px; }
+    :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+  }
+</style>

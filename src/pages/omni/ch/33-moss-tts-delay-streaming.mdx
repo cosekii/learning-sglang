@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 33-moss-tts-delay-streaming
+---
+import MossTtsDelayStreaming from '../../../components/omni/MossTtsDelayStreaming.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-33-moss-tts-delay-streaming');
+
+<MossTtsDelayStreaming client:load {...omniNeighbors('33-moss-tts-delay-streaming')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter opens a new part after Ch. 32 Step 5, which left Delay handling and waveform production undrawn. It uses the real model's 32 codebooks for the opening cost, then a two-codebook teaching example so every cell and state transition fits on the stage. The values are constructed from source rules and public fake-codec tests. This chapter does not run a model, server, GPU, vocoder or audio-quality measurement.
+
+Step 1 defines a time frame as one code from every codebook at the same time. MOSS-TTS restores frame `t` from `delayed[t+c,c]`, so frame zero needs delayed row 31 when there are 32 codebooks. The miniature keeps the same rule with two rows (`sglang_omni/models/moss_tts/delay_pattern.py:38-51`; `sglang_omni/models/moss_tts/streaming_vocoder.py:244-259`). This is an index and readiness calculation, not a latency measurement.
+
+Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. Public tests are read as evidence, not run in this chapter.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章在第 32 章第 5 步之后另起一部分；那一步没有展开 Delay 处理和波形生成。开头用真实模型的 32 个码本算首帧代价，随后改用两个码本的教学例，让每个格子和状态变化都能画上舞台。数值按源码规则和公开 fake-codec 测试构造。本章不运行模型、服务器、GPU、vocoder，也不测量音质。
+
+第 1 步把时间帧定义为同一时刻从每个码本各取一码。MOSS-TTS 用 `delayed[t+c,c]` 还原第 `t` 帧，所以 32 个码本时，第 0 帧需要第 31 个错峰行。教学小例沿用同一规则，只需要两行（`sglang_omni/models/moss_tts/delay_pattern.py:38-51`；`sglang_omni/models/moss_tts/streaming_vocoder.py:244-259`）。这里只计算索引和就绪条件，不测量延迟。
+
+代码出处固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。公开测试只作阅读证据，本章没有运行。
+
+</details>
