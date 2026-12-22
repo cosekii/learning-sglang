@@ -173,3 +173,45 @@ Async decode can publish device-side feedback before host output collection. Hos
 Step 5 follows accepted rows into the generation-to-vocoder outbox. Four rows wait, five rows send, and the final flush releases the two-row tail.
 
 Sources: `sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests/unit_test/voxtral_tts/test_pipeline.py:424-561`; `docs/cookbook/voxtral_tts.md:56-61`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
+
+## Step 5 · Five frames send, then finish sends the tail
+
+> **In one line:** The generation outbox sends at five pending frames and flushes any shorter tail once on finish.
+
+### On the stage
+
+- **Pending** means generated rows are still waiting in the outbox. **Flush** means sending every row still waiting. Every message targets the `vocoder`.
+- The public transport test starts with four pending semantic values `[0,1,2,3]`. Since `4<5`, no message appears. The fifth row completes `[0,1,2,3,4]`, so one message ships and pending becomes empty.
+- Two later rows form the tail `[5,6]`. An explicit finish flush sends them even though `2<5`. A second flush finds no rows and sends nothing. The message counter therefore reaches two, not three.
+- The main message contains `5×37=185` codes; the tail contains `2×37=74`. The last line distinguishes the transport threshold from the vocoder's separate decode-readiness rules.
+
+### Formula
+
+$$m=\begin{cases}0,&0\leq p<5\\1,&p\geq5\end{cases}\qquad\text{plus one final flush if }p>0$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $p$ | Pending rows before a send | 4, then 5, then a tail of 2 | Public transport fixture |
+| $m$ | Ordinary message emitted | 0 below threshold, 1 at threshold | `VoxtralStreamOutput.__call__` |
+| $5$ | Transport threshold in frames | Five rows | `transport_frames` |
+| $185$ | Codes in the main message | $5\times37$ | Frame width from Step 1 |
+| $74$ | Codes in the tail message | $2\times37$ | Two remaining fixture rows |
+
+### The numbers on the stage
+
+| Event | Pending before | Message and pending after |
+|---|---|---|
+| Four rows arrive | 4 | None; 4 remain |
+| Fifth row arrives | 5 | `[0,1,2,3,4]`; 0 remain |
+| Finish with two rows | 2 | `[5,6]`; 0 remain |
+| Flush again | 0 | No new message; 0 remain |
+
+### Source background · not drawn
+
+The fixture checks only the first codebook column, `[0,1,2,3,4]` and `[5,6]`. The real message contains full rows of 37 codes and metadata `{"modality":"audio_codes","stream":true}`. Flushing stacks the rows, clears pending and yields one `OutgoingMessage`. A short tail is allowed; five is a threshold, not a requirement to pad.
+
+### Next
+
+Step 6 opens the vocoder's independent rules: five frames for initial readiness, 25 for later readiness, 25 old frames of context and bounded windows.
+
+Sources: `sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.

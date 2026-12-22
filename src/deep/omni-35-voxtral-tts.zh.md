@@ -173,3 +173,45 @@ async decode 可以先发布设备侧 feedback，再收集主机输出。host st
 第 5 步跟随接受的行进入 generation→vocoder outbox。四行等待，五行发出，最后的 flush 发出两行尾部。
 
 出处：`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`；`tests/unit_test/voxtral_tts/test_pipeline.py:424-561`；`docs/cookbook/voxtral_tts.md:56-61`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
+
+## 第 5 步 · 五帧发出，结束时发尾部
+
+> **一句话：** generation outbox 攒到五帧就发送，结束时把不足五帧的尾部也发一次。
+
+### 图上是什么
+
+- **pending** 表示生成行仍在 outbox 等待。**flush** 表示把仍在等待的行全部发出。每条消息的目标都是 `vocoder`。
+- 公开传输测试先放入四个 pending semantic 值 `[0,1,2,3]`。因为 `4<5`，没有消息。第五行凑成 `[0,1,2,3,4]`，发出一条消息，pending 清空。
+- 后来的两行形成尾部 `[5,6]`。显式的结束 flush 即使面对 `2<5` 也会发出。第二次 flush 没有行，不再发消息。因此消息计数是两条，不是三条。
+- 主消息有 `5×37=185` 个码，尾部有 `2×37=74` 个。末行区分传输门槛和 vocoder 独立的 decode 就绪规则。
+
+### 公式
+
+$$m=\begin{cases}0,&0\leq p<5\\1,&p\geq5\end{cases}\qquad\text{plus one final flush if }p>0$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $p$ | 发送前的 pending 行数 | 4，随后 5，尾部为 2 | 公开传输 fixture |
+| $m$ | 普通发送产生的消息数 | 低于门槛为 0，达到门槛为 1 | `VoxtralStreamOutput.__call__` |
+| $5$ | 传输门槛，单位为帧 | 五行 | `transport_frames` |
+| $185$ | 主消息的码数 | $5\times37$ | 第 1 步的帧宽 |
+| $74$ | 尾消息的码数 | $2\times37$ | fixture 剩余两行 |
+
+### 代入图上的数
+
+| 事件 | 此前 pending | 消息与之后的 pending |
+|---|---|---|
+| 四行到达 | 4 | 无消息，剩 4 行 |
+| 第五行到达 | 5 | 发 `[0,1,2,3,4]`，剩 0 行 |
+| 两行时结束 | 2 | 发 `[5,6]`，剩 0 行 |
+| 再次 flush | 0 | 无新消息，剩 0 行 |
+
+### 源码背景 · 图外说明
+
+fixture 只检查第一个码本列 `[0,1,2,3,4]` 和 `[5,6]`。真实消息包含完整的 37 码行和 metadata `{"modality":"audio_codes","stream":true}`。flush 把行堆叠起来，清空 pending，再产生一个 `OutgoingMessage`。短尾可以发出，五帧是门槛，不需要补齐。
+
+### 接下来
+
+第 6 步打开 vocoder 的独立规则：首次五帧就绪，后续 25 帧就绪，重读 25 个旧帧作为上下文，并使用有界窗口。
+
+出处：`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。

@@ -2434,3 +2434,13 @@ if (VOXTRAL_ACTIVE_SEMANTIC_CODES.length !== 3 || VOXTRAL_SKIPPED_REQUESTS !== 2
   || VOXTRAL_FEEDBACK_SUM.join(',') !== '4,6') {
   throw new Error('The active fixture must emit 11, 22 and 33 while two requests skip output; toy embeddings sum to 4 and 6');
 }
+
+// Step 5: the public transport fixture sends five rows, then a two-row tail.
+export const VOXTRAL_TRANSPORT_MAIN_VALUES = [0, 1, 2, 3, 4] as const;
+export const VOXTRAL_TRANSPORT_TAIL_VALUES = [5, 6] as const;
+export const VOXTRAL_TRANSPORT_TAIL_CODES = VOXTRAL_TRANSPORT_TAIL_VALUES.length * VOXTRAL_CODEBOOKS;
+if (VOXTRAL_TRANSPORT_MAIN_VALUES.length !== VOXTRAL_TRANSPORT_FRAMES
+  || VOXTRAL_TRANSPORT_MAIN_VALUES[0] !== 0 || VOXTRAL_TRANSPORT_MAIN_VALUES[4] !== 4
+  || VOXTRAL_TRANSPORT_TAIL_VALUES.join(',') !== '5,6' || VOXTRAL_TRANSPORT_TAIL_CODES !== 74) {
+  throw new Error('The public transport fixture must send 0 through 4, then tail rows 5 and 6 with 74 codes');
+}

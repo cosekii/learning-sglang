@@ -33,9 +33,12 @@
     VOXTRAL_SKIPPED_REQUESTS,
     VOXTRAL_FEEDBACK_EMBEDDINGS,
     VOXTRAL_FEEDBACK_SUM,
+    VOXTRAL_TRANSPORT_MAIN_VALUES,
+    VOXTRAL_TRANSPORT_TAIL_VALUES,
+    VOXTRAL_TRANSPORT_TAIL_CODES,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'voice' | 'codes' | 'feedback';
+  type Scene = 'opening' | 'voice' | 'codes' | 'feedback' | 'transport';
   type Step = {
     scene: Scene;
     caption: string;
@@ -85,6 +88,15 @@
     phoneTitle: '37 FORWARD · EOS DROPPED',
     phoneTitleZh: '37 码前进 · EOS 丢弃',
     phases: ['first', 'feedback', 'second', 'skip', 'third', 'question'],
+  }, {
+    scene: 'transport',
+    caption: 'Four frames wait. The fifth sends five, and finish sends two.',
+    captionZh: '四帧等待。第五帧凑五帧发出，结束时再发两帧。',
+    title: 'FIVE FRAMES SEND · FINISH SENDS THE TAIL',
+    titleZh: '五帧发出 · 结束时发尾部',
+    phoneTitle: '4 WAIT · 5 SEND · 2 TAIL',
+    phoneTitleZh: '4 等待 · 5 发出 · 2 尾部',
+    phases: ['four', 'five', 'tail', 'empty', 'question'],
   }];
 
   let step = $state(0);
@@ -127,7 +139,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'codes' || cur.scene === 'feedback' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'codes' || cur.scene === 'feedback' || cur.scene === 'transport' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
@@ -140,6 +152,8 @@
   const skippedRequestCount = $derived(cur.scene === 'feedback' && phase >= 3 ? VOXTRAL_SKIPPED_REQUESTS : 0);
   const feedbackVisible = $derived(cur.scene === 'feedback' && phase >= 1);
   const activeCodes = $derived(VOXTRAL_ACTIVE_SEMANTIC_CODES.slice(0, activeCodeCount));
+  const transportPending = $derived(cur.scene === 'transport' && phase === 0 ? 4 : 0);
+  const transportMessages = $derived(cur.scene !== 'transport' ? 0 : phase === 0 ? 0 : phase === 1 ? 1 : 2);
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
 </script>
 
@@ -149,7 +163,8 @@
       data-scene={cur.scene} data-transport-frames={frameCount} data-transport-codes={codeCount}
       data-voice-rows={voiceRowCount} data-voice-cache-different={voiceCacheDifferent}
       data-semantic-code={semanticCode} data-euler-updates={eulerCount} data-generated-codes={generatedFrameCount}
-      data-active-codes={activeCodeCount} data-skipped-requests={skippedRequestCount} data-feedback-visible={feedbackVisible}>
+      data-active-codes={activeCodeCount} data-skipped-requests={skippedRequestCount} data-feedback-visible={feedbackVisible}
+      data-transport-pending={transportPending} data-transport-messages={transportMessages}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -260,6 +275,32 @@
           {#if !phone}<text x={W / 2} y="426" text-anchor="middle" class="code">2 of 37 shown · constructed embedding sum → next step</text>{/if}
         </g>
         <text x={W / 2} y={phone ? 426 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When do accepted frames cross into the vocoder?', '接受的帧何时进入 vocoder？')}</text>
+      {/if}
+
+      {#if cur.scene === 'transport'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'TRANSPORT TEST · flush = send waiting rows' : 'PUBLIC TRANSPORT TEST · flush = send every row still waiting · target = vocoder', phone ? '公开传输测试 · flush = 发出所有等待行' : '公开传输测试 · flush = 发出仍在等待的所有行 · 目标是 vocoder')}</text>
+        <g data-transport-pending-card>
+          <rect x={phone ? 18 : 30} y={phone ? 64 : 90} width={phone ? 264 : 300} height={phone ? 112 : 230} rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 30 : 50} y={phone ? 88 : 118} class="small strong">PENDING · generation outbox</text>
+          <text x={phone ? 30 : 50} y={phone ? 116 : 152} class="result">{phase === 0 ? 'rows [0,1,2,3]' : 'rows []'}</text>
+          <text x={phone ? 30 : 50} y={phone ? 142 : 184} class="code">{phase === 0 ? '4 < 5 → no message' : 'pending cleared after each send'}</text>
+          {#if !phone}<text x="50" y="232" class="result">{transportPending} waiting</text>{/if}
+          {#if !phone}<text x="50" y="272" class="code">second empty flush sends nothing</text>{/if}
+        </g>
+        <g data-transport-message-log>
+          <rect x={phone ? 18 : 370} y={phone ? 188 : 90} width={phone ? 264 : 320} height={phone ? 142 : 230} rx="8" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+          <text x={phone ? 30 : 390} y={phone ? 212 : 118} class="small strong">MESSAGES → vocoder</text>
+          <text x={phone ? 30 : 390} y={phone ? 238 : 152} class="code">{phase >= 1 ? `1 · [${VOXTRAL_TRANSPORT_MAIN_VALUES.join(',')}]` : 'no message yet'}</text>
+          <text x={phone ? 30 : 390} y={phone ? 264 : 184} class="code">{phase >= 2 ? `2 · finish flush [${VOXTRAL_TRANSPORT_TAIL_VALUES.join(',')}]` : 'tail: waiting'}</text>
+          <text x={phone ? 30 : 390} y={phone ? 290 : 216} class="code">{phase >= 3 ? 'flush again → no new message' : ''}</text>
+          {#if !phone}<text x="390" y="272" class="result">{transportMessages} messages</text>{/if}
+        </g>
+        <g data-transport-counts opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x={phone ? 18 : 30} y={phone ? 342 : 356} width={phone ? 264 : 660} height={phone ? 54 : 76} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 366 : 388} text-anchor="middle" class="result">main 5 × 37 = {VOXTRAL_TRANSPORT_CODES} codes · tail 2 × 37 = {VOXTRAL_TRANSPORT_TAIL_CODES}</text>
+          {#if !phone}<text x={W / 2} y="416" text-anchor="middle" class="code">transport threshold is not the vocoder decode threshold</text>{/if}
+        </g>
+        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('When does the vocoder decode these frames?', 'vocoder 何时解码这些帧？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>

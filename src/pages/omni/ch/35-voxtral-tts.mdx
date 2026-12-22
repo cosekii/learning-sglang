@@ -23,6 +23,8 @@ Step 3 separates one semantic argmax from 36 flow-matching acoustic codes. Eight
 
 Step 4 uses the public async fixture: the active request collects semantic codes 11, 22 and 33 in order, while EOS, finished and retracted requests retain no output, stream rows or feedback. All 37 code embeddings in an active row sum into the next step's feedback. The displayed `[1,2]+[3,4]=[4,6]` is a two-entry constructed miniature, not a checkpoint embedding (`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests/unit_test/voxtral_tts/test_pipeline.py:424-561`).
 
+Step 5 follows the public transport fixture. Four pending rows emit nothing; the fifth sends `[0,1,2,3,4]` to the vocoder. A finish flush sends the two-row tail `[5,6]`, and a second empty flush sends nothing. The main batch has 185 codes and the tail has 74. Five is a transport threshold, not padding and not the vocoder's decode threshold (`sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/unit_test/voxtral_tts/test_pipeline.py:406-421`).
+
 Code references pin to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -39,6 +41,8 @@ Code references pin to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`. P
 第 3 步分开一个 semantic argmax 和 36 个 flow-matching acoustic code。八个时间点产生七次 Euler 更新。构造的 semantic 分数选出码 3；两个构造的更新后数值量化成 14 和 4，再加实现的两 ID offset 成为 16 和 6。这些数值解释规则，不是 checkpoint 输出。acoustic 生成仍抽取噪声，因此本章不声称不同请求会得到相同波形（`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/acoustic_transformer.py:294-354,422-501`）。
 
 第 4 步使用公开 async fixture：活跃请求按序收集 semantic code 11、22、33，EOS、finished 和 retracted 请求不保留输出、stream 行或 feedback。活跃行的全部 37 个码 embedding 求和后成为下一步 feedback。图上的 `[1,2]+[3,4]=[4,6]` 是两项构造小例，不是 checkpoint embedding（`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`；`tests/unit_test/voxtral_tts/test_pipeline.py:424-561`）。
+
+第 5 步跟随公开传输 fixture。四个 pending 行不发送，第五行把 `[0,1,2,3,4]` 发给 vocoder。结束 flush 发出两行尾部 `[5,6]`，第二次空 flush 不再发送。主批次有 185 码，尾部有 74 码。五帧是传输门槛，不是补齐规则，也不是 vocoder 的 decode 门槛（`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`）。
 
 代码出处固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。公开测试只作阅读证据，本章没有运行。
 
