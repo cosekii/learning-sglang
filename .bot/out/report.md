@@ -17,6 +17,31 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 147 页，
 截图 `.bot/out/ml255-request-audit/s8-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实服务／GPU 未运行。
 本地页 `http://localhost:4997/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`（server 轮末关闭）。
 
+## lane k1 · 2026-12-21 · Omni Ch.30：duration 提示、模型 stop 与帧上限全五步
+
+- **起点与范围**：起点 HEAD＝`16e071b584`，工作树干净。接续 Ch.29 报告写下一整章 Ch.30；Omni-200／201／204 等待固定复审的既有材料保持原样，不重做。只改 Ch.30 的组件、双语 deep、双语 MDX、`src/omni/numbers.ts`、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.30 保持 `ready:false`，Ch.31 尚未写，章末只作计划中的交棒。协调 finding 新增／关闭 **0／0**。
+- **逐步提交**：`1271eff43c` 分开 R 的模型 stop 与默认上限；`3413644cf2` 把两种 duration 写法送入 processor 的 `tokens` 字段；`99d0def448` 用同样提示 50 对照 37 和 62；`6259bab613` 让无 `audio_end` 的 U 停在上限 30；最终 rebase 后的 `9f9fed25ae` 推导默认与 streaming 上限并收束全章。origin 当前与本地 HEAD 同为 `9f9fed25ae06c4b2716f17f330e4c43cda5f42b2`。
+- **五步内容**：Step 1 用 R 的 23 帧说明模型 stop 与硬上限不同；Step 2 让 `${token:50}` 和 `token_count: 50` 都到达 `tokens=50`，并展示去前缀、0 拒绝和缺省 `None`；Step 3 在同一 0–62 尺上比较 D-A 的 37 与 D-B 的 62，`Δ=输出−提示`；Step 4 先有 30 个 continue 行，再由上限阻止第 31 帧；Step 5 推导 `4096÷12.5=327.68` 个名义帧秒和 `1800×12.5=22500` 的 streaming 位置表上限，并区分 streaming 拒绝 22,501、非 streaming 接受 22,501。
+- **独立复核与修复**：pstack-explorer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，指出 stop 行虽不增加声音帧，却仍占一个调度位置；另指出 processor、Δ、中文计数和 streaming 标签的解释问题。公开 SGLang v1.0.0 `schedule_batch.py:1306-1310,1466-1492` 证实 `finished_len=matched_pos+1` 且长度门读取 `len(output_ids)`。因此把剩余上限从错误的 4073 全部改为 **`4096−(23+1)=4072`**，同步常量、舞台、双语 deep、MDX 和 transcript。手机补回 `audio_end`、`Δ=输出−提示`、`帧` 和位置表标签。最终同一 reviewer 给 **scoped GO（作者级，不是协调 verdict）**：五步各 **12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。Ch.31 未 ready 不视为本轮 blocker，因为本章明确保持 `ready:false`。真实儿童冷读未运行。
+- **布局返工**：首轮手机门发现 Steps 1–4 英文脚注出界；首轮动画矩阵另发现 Step 1 中文总结出界、Steps 2／4 桌面字小于 10 px、Steps 2／4／5 手机 controls 超出首屏、Step 5 标题碰撞和回顾出界。逐项缩短手机脚注、压低桌面场景、合并手机 streaming 记录并缩短总结。最终 40 个 stage entries、214 个 stage states（含 10 个 reduced）、40 个 drawer states，**failures=[]，M5／S0／F0／X0**。最低桌面字 **10.51428125 CSS px**，最低手机字 **10.999999885416667 CSS px**，手机 controls 最大底边 **837.8125 < 844**。抽屉覆盖双语四宽度、KaTeX／表格边界、焦点进入、Tab 圈定和 Esc 返回。探针两次自身问题也已分开：章节首页 deep 在 hydration 前按 D 的等待已修正，两个英文断言已改为对应实际文案。
+- **硬门**：最终 `ready:false` 树上 build **147 页**；transcript **5 steps、0 flags、1,483 词**，双跑同 SHA-256 `1915f3a6d07eb54534046be70a36e7f41e94dcc10bb10cef19e1a645ddafd44e`；五步 readability 均 **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节、中文章节及中文五步的三宽 mobile 均 **no layout breaks**，中文逐步字号门全过；`git diff --check` 通过。transcript 在临时 `ready:true` 时生成，随后恢复 `ready:false`，`transcript/README.md` 未保留索引行。五步覆盖规划主线；1,483 词低于约 2,000 词的警戒线，少讲的是实际模型运行、真实时长测量和 Ch.31 的流式细节，不用补字充数。
+- **证据边界与剩余**：代表图 `.bot/out/omni30-audit/s1-zh-390-direct-p4.png` 与 `.bot/out/omni30-audit/s5-zh-390-direct-p7.png` 已重新生成；当前模型不能读取 PNG，未目检或声称视觉通过，以上呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型／GPU／服务器／音频／30 分钟 session、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元写 Ch.31，展示流式边界、slot 合批、短尾 drain 和逐请求 PCM 身份，再复核 Ch.30→31 接缝。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/30-moss-tts-duration/?step=5`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 1 | R 做出 23 个声音帧后自己停下；stop 还占一个调度位置，所以上限剩下 4072 位。 | 12 | 24 | 0 | 0 |
+| Step 2 | 两种写法都把 50 交给 processor；带前缀的写法还会把前缀从文字里拿走。 | 12 | 24 | 0 | 0 |
+| Step 3 | 两个运行都得到 50 的提示，一个 37 帧停，另一个 62 帧停。 | 12 | 24 | 0 | 0 |
+| Step 4 | 模型一直不停时，30 帧的上限会拦住第 31 帧。 | 12 | 24 | 0 | 0 |
+| Step 5 | 默认最多 4096 位；streaming 接受 22,500，遇到 22,501 就在生成前报错。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.30 全五步，讲清 duration 提示、模型 stop、硬上限和 streaming 边界。
+reviewer 初审的 stop 位置错误已修为 23＋1＝24、剩余 4072；终审五步各 12/12、24/24、0＋0 洞。
+build 147 页，transcript 双跑同 SHA，40 stage entries、214 stage＋40 deep states、目标检查全过。
+截图 `.bot/out/omni30-audit/s5-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/30-moss-tts-duration/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-21 · Omni Ch.29：MOSS-TTS-Local 从数据行到 PCM 全六步
 
 - **起点与范围**：接续上一轮的六个已推提交 `51e6ac69d4`、`3a2fa41d67`、`f46a9965b4`、`1751bc00f0`、`a43535a31b`、`012b520782`，起点 HEAD＝`012b520782`，工作树有本章六个未收尾文件。按 SOUL 的「上一轮没做完的单元」完成 Ch.29，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.29 最终保持 `ready:false`，Ch.30 尚未写，不能把章间接缝记成已验。
