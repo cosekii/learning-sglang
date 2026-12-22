@@ -136,10 +136,10 @@ Sources: `sglang_omni/models/voxtral_tts/model_config.py:31-39`; `sglang_omni/mo
 
 ### On the stage
 
-- The public async fixture shows only semantic codes to keep the request paths readable. Every real row still has 37 codes. **Feedback** means the next backbone step reads embeddings of the row just produced. **Retracted** means a request was removed from the active batch.
-- The active request collects semantic codes 11, then 22, then 33 in order. Its current semantic code also enters `next_token_ids`, the field SGLang uses for stopping and request accounting.
-- The feedback card constructs two of the 37 embeddings: `e(11)=[1,2]` and `e(12)=[3,4]`. Their sum `[4,6]` demonstrates how code embeddings combine into the next input. It is a miniature, not a checkpoint embedding.
-- The skipped card covers EOS, finished and retracted requests. Those two requests have zero output rows, zero stream rows and zero pending feedback rows. The active row remains visible beside them.
+- This is a new public async fixture, independent of Step 3's code 3. It shows only semantic codes 11, 22 and 33 to keep request A's path readable. Every real row still has 37 codes. **Feedback** means combined code embeddings that the next backbone step reads. **Retracted** means removed from the active batch.
+- Active request A collects semantic codes 11, then 22, then 33 in order. Its current semantic code also enters `next_token_ids`, the field SGLang uses for stopping and request accounting.
+- The independent toy card constructs two of the 37 embeddings: `e(11)=[1,2]` and `e(12)=[3,4]`. Their sum `[4,6]` demonstrates that embeddings, not raw code IDs, combine into the next input. The two-of-37 qualifier remains visible on phones.
+- Request B starts active with semantic code 11, then the same B record changes to `11→EOS` and joins C in the skipped panel. C represents the finished/retracted path. B and C have zero output rows, zero stream rows and zero pending feedback rows; A stays active beside them.
 
 ### Formula
 
@@ -169,7 +169,7 @@ Async decode can publish device-side feedback before host output collection. Hos
 
 ### Next
 
-Step 5 follows accepted rows into the generation-to-vocoder outbox. Four rows wait, five rows send, and the final flush releases the two-row tail.
+Step 5 starts another labelled transport fixture with values 0 through 6. Four rows wait, five rows send, two tail rows wait for finish, and the final flush releases them.
 
 Sources: `sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`; `tests/unit_test/voxtral_tts/test_pipeline.py:424-561`; `docs/cookbook/voxtral_tts.md:56-61`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
 

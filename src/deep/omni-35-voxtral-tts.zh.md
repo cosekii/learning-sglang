@@ -136,10 +136,10 @@ acoustic transformer 每帧重新抽取 Gaussian 噪声，在七次更新中应�
 
 ### 图上是什么
 
-- 公开 async fixture 只画 semantic code，方便看清请求路径。真实每行仍有 37 码。**feedback** 表示下一个 backbone step 读取刚生成行的 embedding。**retracted** 表示请求已从活跃 batch 移除。
-- 活跃请求依次收集 semantic code 11、22、33。当前 semantic code 也进入 `next_token_ids`，SGLang 用这个字段处理停止和请求计数。
-- feedback 卡构造 37 个 embedding 中的两个：`e(11)=[1,2]` 和 `e(12)=[3,4]`。它们的和 `[4,6]` 演示码 embedding 怎样合成下一次输入。这是小例，不是 checkpoint embedding。
-- skipped 卡覆盖 EOS、finished 和 retracted 请求。这两个请求有 0 行输出、0 行 stream、0 行待处理 feedback。活跃行仍留在旁边。
+- 这是新的公开 async fixture，与第 3 步的码 3 独立。它只画 semantic code 11、22、33，方便看清请求 A 的路径。真实每行仍有 37 码。**feedback** 是合并后的码向量，由下一个 backbone step 读取。**retracted** 表示从活跃 batch 移除。
+- 活跃请求 A 依次收集 semantic code 11、22、33。当前 semantic code 也进入 `next_token_ids`，SGLang 用这个字段处理停止和请求计数。
+- 独立的 toy 卡构造 37 个 embedding 中的两个：`e(11)=[1,2]` 和 `e(12)=[3,4]`。它们的和 `[4,6]` 演示下一步合并的是 embedding，不是原始码 ID。手机也保留「37 个里画 2 个」的限定。
+- 请求 B 先以 semantic code 11 保持活跃，随后同一条 B 记录变成 `11→EOS`，与 C 一起进入 skipped 面板。C 代表 finished／retracted 路径。B 和 C 有 0 行输出、0 行 stream、0 行待处理 feedback；A 在旁边保持活跃。
 
 ### 公式
 
@@ -169,7 +169,7 @@ async decode 可以先发布设备侧 feedback，再收集主机输出。host st
 
 ### 接下来
 
-第 5 步跟随接受的行进入 generation→vocoder outbox。四行等待，五行发出，最后的 flush 发出两行尾部。
+第 5 步另起传输 fixture，使用 0 到 6。四行等待，五行发出，两行尾部等结束，最后由 flush 发出。
 
 出处：`sglang_omni/models/voxtral_tts/model_runner.py:69-147,202-270`；`tests/unit_test/voxtral_tts/test_pipeline.py:424-561`；`docs/cookbook/voxtral_tts.md:56-61`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
 

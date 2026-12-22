@@ -109,8 +109,8 @@
     phases: ['hidden', 'semantic', 'noise', 'flow', 'quantize', 'frame', 'question'],
   }, {
     scene: 'feedback',
-    caption: 'Active rows feed all 37 codes forward. The semantic code can stop them.',
-    captionZh: '活跃行把 37 码喂给下一步。semantic code 能停止该行。',
+    caption: 'Active rows combine 37 code embeddings for the next step. A semantic EOS removes the row.',
+    captionZh: '活跃行合并 37 个码向量，交给下一步。semantic EOS 让该行退出。',
     title: 'ACTIVE ROWS FEED FORWARD · EOS ROWS DROP OUT',
     titleZh: '活跃行继续前进 · EOS 行退出',
     phoneTitle: '37 FORWARD · EOS DROPPED',
@@ -320,29 +320,29 @@
       {/if}
 
       {#if cur.scene === 'feedback'}
-        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'PUBLIC ASYNC FIXTURE · semantic codes only' : 'PUBLIC ASYNC FIXTURE · semantic codes shown; every real row has 37 codes', phone ? '公开 async fixture · 只画 semantic code' : '公开 async fixture · 只画 semantic code；真实每行有 37 码')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW ASYNC FIXTURE · codes 11,22,33' : 'NEW ASYNC FIXTURE · semantic codes 11,22,33 shown; every real row has 37 codes', phone ? '新 async fixture · 码 11、22、33' : '新的 async fixture · 展示 semantic code 11、22、33；真实每行有 37 码')}</text>
         <g data-active-request>
           <rect x={phone ? 18 : 30} y={phone ? 64 : 88} width={phone ? 264 : 400} height={phone ? 170 : 250} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={phone ? 30 : 50} y={phone ? 88 : 116} class="small strong">ACTIVE · output + stream + feedback</text>
+          <text x={phone ? 30 : 50} y={phone ? 88 : 116} class="small strong">A · ACTIVE · output + stream + feedback</text>
           <text x={phone ? 30 : 50} y={phone ? 116 : 150} class="result">semantic codes = [{activeCodes.join(',')}]</text>
           <text x={phone ? 30 : 50} y={phone ? 142 : 182} class="code">next_token_ids = {activeCodes[activeCodes.length - 1]}</text>
           <text x={phone ? 30 : 50} y={phone ? 166 : 214} class="code">{activeCodeCount} output row(s) · {activeCodeCount} stream row(s)</text>
-          <text x={phone ? 30 : 50} y={phone ? 190 : 246} class="code">{phase >= 3 ? 'EOS / finished / retracted stay out' : 'all 37 code embeddings can feed next'}</text>
+          <text x={phone ? 30 : 50} y={phone ? 190 : 246} class="code">feedback = combined embeddings → next input</text>
           {#if !phone}<text x="50" y="292" class="result">{activeCodeCount} / 3 steps collected</text>{/if}
         </g>
-        <g data-skipped-requests opacity={phase >= 3 ? 1 : 0.14} style="transition: opacity 300ms">
-          <rect x={phone ? 18 : 450} y={phone ? 246 : 88} width={phone ? 264 : 240} height={phone ? 90 : 250} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 30 : 470} y={phone ? 268 : 116} class="small strong">SKIPPED · 2 requests</text>
-          <text x={phone ? 30 : 470} y={phone ? 290 : 150} class="code">EOS + finished + retracted</text>
-          <text x={phone ? 30 : 470} y={phone ? 314 : 184} class="code">0 output · 0 stream · 0 feedback</text>
-          {#if !phone}<text x="470" y="226" class="result">{skippedRequestCount} dropped</text>{/if}
+        <g data-skipped-requests>
+          <rect x={phone ? 18 : 450} y={phone ? 246 : 88} width={phone ? 264 : 240} height={phone ? 90 : 250} rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} style="transition: fill 300ms, stroke 300ms" />
+          <text x={phone ? 30 : 470} y={phone ? 268 : 116} class="small strong">{phase >= 3 ? 'SKIPPED · B + C' : 'B · ACTIVE'}</text>
+          <text x={phone ? 30 : 470} y={phone ? 290 : 150} class="code">{phase >= 3 ? 'B: 11 → EOS · C: finished/retracted' : 'B · semantic 11 · output + feedback'}</text>
+          <text x={phone ? 30 : 470} y={phone ? 314 : 184} class="code">{phase >= 3 ? '0 output · 0 stream · 0 feedback' : 'retracted = removed from active batch'}</text>
+          {#if !phone}<text x="470" y="226" class="result">{phase >= 3 ? `${skippedRequestCount} dropped` : 'B can stop on EOS'}</text>{/if}
         </g>
         <g data-feedback-sum opacity={feedbackVisible ? 1 : 0.12} style="transition: opacity 300ms">
           <rect x={phone ? 18 : 30} y={phone ? 348 : 364} width={phone ? 264 : 660} height={phone ? 54 : 70} rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 381 : 406} text-anchor="middle" class="result">e(11)=[1,2] + e(12)=[3,4] → [{VOXTRAL_FEEDBACK_SUM.join(',')}]</text>
-          {#if !phone}<text x={W / 2} y="426" text-anchor="middle" class="code">2 of 37 shown · constructed embedding sum → next step</text>{/if}
+          <text x={W / 2} y={phone ? 377 : 400} text-anchor="middle" class="result">toy: e(11)=[1,2] + e(12)=[3,4] → [{VOXTRAL_FEEDBACK_SUM.join(',')}]</text>
+          <text x={W / 2} y={phone ? 398 : 424} text-anchor="middle" class="code">2 of 37 shown · toy sum → next input</text>
         </g>
-        <text x={W / 2} y={phone ? 426 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When do accepted frames cross into the vocoder?', '接受的帧何时进入 vocoder？')}</text>
+        <text x={W / 2} y={phone ? 426 : 466} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('When do rows 0–6 cross in a new transport fixture?', '新的传输 fixture 中，0–6 行何时发出？')}</text>
       {/if}
 
       {#if cur.scene === 'transport'}
