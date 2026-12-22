@@ -223,8 +223,9 @@ Sources: `sglang_omni/models/voxtral_tts/request_builders.py:98-150`; `tests/uni
 
 - **Ready** means enough new frames exist to decode. **Lead-in** means warmup or old frames included before the new work so the causal codec has context. It is not emitted again.
 - Production uses three independent values: initial readiness 5, later readiness 25 and left context 25. A full window can contain `25 old + 50 new = 75` frames. The 50-frame limit applies per window, not to the whole final drain.
-- The public backlog fixture deliberately uses smaller test values: initial 2, steady chunk 3 and context 2. Twenty frames pass through windows of `[8,6,8,6]` frames. Each has two lead-in frames and respectively 6, 4, 6 and 4 new frames.
-- The first window's two lead-in frames are warmup. Later windows use old frames. The new counts sum to `6+4+6+4=20`, so the backlog drains without losing or repeating an input frame.
+- This is a new public backlog fixture, separate from transport rows 0–6. It deliberately uses smaller test values: initial 2, steady chunk 3 and context 2. Twenty frames pass through windows of `[8,6,8,6]` frames. The rule cards also give 5 frames as 0.4 seconds and 25 as 2 seconds.
+- The cards identify each window's members: warmup `w0,w1` plus new `f0…f5`; old `f4,f5` plus new `f6…f9`; old `f8,f9` plus new `f10…f15`; then old `f14,f15` plus new `f16…f19`. The first lead-in is warmup and later lead-ins are old frames.
+- The final sum `6+4+6+4=20` stays below the cards, so the backlog visibly drains without losing or repeating an input frame.
 
 ### Formula
 
@@ -254,7 +255,7 @@ Readiness uses `new_frames>0` and either `is_final` or the relevant threshold. T
 
 ### Next
 
-Step 7 follows a public causal fake codec. Its streamed chunks contain 12, 15 and 3 samples, and their concatenation matches full-utterance decoding.
+Step 7 starts a new public causal fake-codec fixture. Its streamed chunks contain 12, 15 and 3 samples, and their actual concatenated values match full-utterance decoding.
 
 Sources: `sglang_omni/models/voxtral_tts/vocoder.py:151-185,216-323`; `tests/unit_test/voxtral_tts/test_pipeline.py:369-403`. Pinned to `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`.
 

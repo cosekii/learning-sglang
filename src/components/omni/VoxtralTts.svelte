@@ -127,8 +127,8 @@
     phases: ['four', 'five', 'tail-pending', 'tail', 'empty', 'question'],
   }, {
     scene: 'windows',
-    caption: `The vocoder waits for ${VOXTRAL_INITIAL_CHUNK_FRAMES}, then ${VOXTRAL_CHUNK_FRAMES}. It rereads ${VOXTRAL_LEFT_CONTEXT_FRAMES} old frames.`,
-    captionZh: `vocoder 先等 ${VOXTRAL_INITIAL_CHUNK_FRAMES} 帧，后等 ${VOXTRAL_CHUNK_FRAMES} 帧。它会重读 ${VOXTRAL_LEFT_CONTEXT_FRAMES} 个旧帧。`,
+    caption: 'The vocoder decodes bounded windows. It waits for new frames and rereads old context.',
+    captionZh: 'vocoder 按有界窗口解码。它等待新帧，并重读旧上下文。',
     title: 'VOCODER READINESS AND BOUNDED WINDOWS',
     titleZh: 'vocoder 就绪规则与有界窗口',
     phoneTitle: '5 FIRST · 25 NEXT · 25 OLD',
@@ -216,6 +216,15 @@
   const wavBytesVisible = $derived(cur.scene === 'response' && phase >= 2);
   const responseHeadersVisible = $derived(cur.scene === 'response' && phase >= 3);
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
+  const backlogWindowRecords = VOXTRAL_BACKLOG_NEW_FRAMES.map((count, i) => {
+    const start = VOXTRAL_BACKLOG_NEW_FRAMES.slice(0, i).reduce((sum, n) => sum + n, 0);
+    return {
+      size: VOXTRAL_BACKLOG_WINDOWS[i], count,
+      lead: i === 0 ? 'warmup w0,w1' : `old f${start - 2},f${start - 1}`,
+      fresh: `new f${start}…f${start + count - 1}`,
+    };
+  });
+  const backlogNewTotal = VOXTRAL_BACKLOG_NEW_FRAMES.reduce((sum, n) => sum + n, 0);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -381,7 +390,7 @@
           ] as rule, i}
             <rect x={phone ? 18 + i * 90 : 30 + i * 225} y={phone ? 64 : 88} width={phone ? 84 : 210} height={phone ? 92 : 118} rx="8" fill={phase >= i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
             <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 86 : 114} class="small strong">{t(rule.name, rule.nameZh)} {rule.value}</text>
-            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 112 : 146} class="result">{rule.value} frames</text>
+            <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 112 : 146} class="code">{rule.value} frames · {rule.value * VOXTRAL_FRAME_MS / 1000} s</text>
             <text x={phone ? 28 + i * 90 : 48 + i * 225} y={phone ? 138 : 176} class="code">{t(rule.note, rule.noteZh)}</text>
           {/each}
         </g>
@@ -389,17 +398,19 @@
           <rect x={phone ? 18 : 30} y={phone ? 172 : 232} width={phone ? 264 : 660} height={phone ? 54 : 64} rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x={W / 2} y={phone ? 205 : 271} text-anchor="middle" class="result">{t(phone ? 'max' : 'production max window', phone ? '生产最大窗口' : '生产最大窗口')} = {VOXTRAL_LEFT_CONTEXT_FRAMES} old + {VOXTRAL_MAX_NEW_FRAMES} new = {VOXTRAL_MAX_WINDOW_FRAMES} frames</text>
         </g>
-        <text x={phone ? 18 : 30} y={phone ? 250 : 326} class="small strong">{t(phone ? `PUBLIC BACKLOG · ${VOXTRAL_BACKLOG_FRAMES} frames · test 2/3/2` : `PUBLIC BACKLOG FIXTURE · ${VOXTRAL_BACKLOG_FRAMES} frames · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`, phone ? `公开 backlog · ${VOXTRAL_BACKLOG_FRAMES} 帧 · 测试 2/3/2` : `公开 backlog fixture · ${VOXTRAL_BACKLOG_FRAMES} 帧 · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 250 : 326} class="small strong">{phase >= 3 ? t(phone ? `NEW BACKLOG · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · test 2/3/2` : `NEW BACKLOG FIXTURE · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`, phone ? `新 backlog · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · 测试 2/3/2` : `新的 backlog fixture · f0…f${VOXTRAL_BACKLOG_FRAMES - 1} · initial=${VOXTRAL_TEST_INITIAL_FRAMES}, chunk=${VOXTRAL_TEST_CHUNK_FRAMES}, context=${VOXTRAL_TEST_CONTEXT_FRAMES}`) : t('backlog: waiting', 'backlog：等待')}</text>
         <g data-backlog-windows>
-          {#each VOXTRAL_BACKLOG_WINDOWS as size, i}
+          {#each backlogWindowRecords as record, i}
             <g data-backlog-window={i} opacity={backlogWindowCount > i ? 1 : 0.12} style="transition: opacity 300ms">
               <rect x={phone ? 18 + (i % 2) * 138 : 30 + i * 165} y={phone ? 266 + Math.floor(i / 2) * 66 : 344} width={phone ? 126 : 150} height={phone ? 56 : 74} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 288 + Math.floor(i / 2) * 66 : 374} class="result">{size} = {VOXTRAL_TEST_CONTEXT_FRAMES} + {VOXTRAL_BACKLOG_NEW_FRAMES[i]}</text>
-              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 310 + Math.floor(i / 2) * 66 : 400} class="code">window {i} · {VOXTRAL_BACKLOG_NEW_FRAMES[i]} new</text>
+              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 281 + Math.floor(i / 2) * 66 : 362} class="result">{record.size} = {VOXTRAL_TEST_CONTEXT_FRAMES} + {record.count}</text>
+              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 299 + Math.floor(i / 2) * 66 : 384} class="code">{record.lead}</text>
+              <text x={phone ? 28 + (i % 2) * 138 : 48 + i * 165} y={phone ? 317 + Math.floor(i / 2) * 66 : 406} class="code">{record.fresh}</text>
             </g>
           {/each}
         </g>
-        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How can reread frames emit their samples only once?', '重读的帧怎样只发一次采样？')}</text>
+        <text x={W / 2} y={phone ? 400 : 442} text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0}>{VOXTRAL_BACKLOG_NEW_FRAMES.join(' + ')} = {backlogNewTotal} · backlog drained</text>
+        <text x={W / 2} y={phone ? 424 : 466} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('How does a new fake codec reread without duplicates?', '新的 fake codec 怎样重读而不重复输出？')}</text>
       {/if}
 
       {#if cur.scene === 'equality'}
