@@ -1,3 +1,28 @@
+## lane k1 · 2026-12-22 · Omni Ch.34 Steps 6–7：最终响应与预算截断
+
+- **起点与范围**：起点 HEAD＝`74482aeb12`，工作树干净。接续已推的 Ch.34 前五步，完成本章收尾。只改本章组件、构造常量、双语 deep、双语 MDX、生成 transcript、两份定向审计脚本和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.34 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。协调 finding 新增／关闭 **0／0**。
+- **Step 6 响应链**：顶部只回顾 360 秒请求的 4,500 个向量和 4,096＋404 prefill。独立三秒公开 parser fixture 再逐相变成两个 `verbose_json` 片段，避免把 3 秒输出误接成 360 秒录音的生成结果。调用方读取 `applied_keyterms=2` 和两个片段，打印说话人、文字和 start／end。Step 5 的 Next 改为 decoded markup，双语 deep 同步说明响应字段与流式 delta 的区别。
+- **Step 7 预算链**：另起 60 秒比较例，A/B/C 分别输入无请求值＋固定 32、请求 64＋固定 32、两个值都缺省。三卡依次选择 32、64、600，再逐卡执行构造的剩余上下文 50 截断，最终为 32、50、50。蓝色 `selected=…` 标签在橙色截断结果旁持续可见。公开 fixture 与构造截断输入在舞台、deep 和 MDX 中分开标注；请求值只在截断前胜过默认值，不冒充最终值。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出一步两个知识点、缺完整预算比较、请求值缺少 clamp、失效函数名、360→3 秒身份断裂、漏 `applied_keyterms` 和调用方计数不符；后续又指出 360→60 接缝、三卡同相截断、末相缺蓝色选择态和中文桌面缺新例标签。逐项修复后，同一 reviewer 终审 **Step 6、Step 7、Step 5→6→7 接缝均 scoped GO：各 12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，剩余 must-fix 0**。这是文本、源码和 DOM 冷读，真实儿童冷读未运行。
+- **Step 6 定向审计**：`.bot/out/omni34-step6-audit/report-s6.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states，`failures=[]`，M1／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、六相、reduced-motion 和双语四宽抽屉。逐相核对 markup、两个解析记录、调用方字段和下一问。最低桌面／手机字 **11.000006／10.760417 CSS px**，手机 controls 最大底边 **794.25 < 844**。
+- **Step 7 定向审计**：`.bot/out/omni34-step7-audit/report-s7.json` 为 **13 entries、90 stage states（含 2 reduced）＋8 deep states，`failures=[]`，M1／S0／F0／X0**。覆盖同一语言、视口、入口和抽屉矩阵。探针逐卡验证选择顺序、A→B→C 截断顺序、末相蓝色 computed paint 和中文新例标签。最低桌面／手机字 **11.000006／10.760417 CSS px**，手机 controls 最大底边 **820.4375 < 844**。
+- **硬门**：最终 `ready:false` 树上 build **152 页**；transcript **7 steps、0 flags**，双跑同 SHA-256 `97e7ce1097102cf8088e6df5ebeb2c4a71b5de47b693dad0c08a795527dce5df`；七步 readability 均 **0**；英文章节与中文 Steps 6／7 三宽 mobile 均 **no layout breaks**；Omni `deep-check 34` **ok（7 steps）**；`zh-check` **7 steps、all clear**；`git diff --check` 通过。源码固定到 `sglang-omni@867003445d86fd83cfa543b5fb546e1b35681cfe`，公开测试只读未跑。
+- **提交**：本章两步教程改动、生成 transcript 和定向审计脚本由 **`6de5c509f98aa39a9064f9771639e805600fcdcf`** 提交并推 origin，提交信息为 `Close MOSS diarization response and budgets`。本报告随后记录并推送。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/omni34-step6-audit/s6-zh-390-direct-p5.png`、`.bot/out/omni34-step7-audit/s7-zh-390-direct-p4.png`（仅 A 截断）和 `s7-zh-390-direct-p7.png`（全部截断）已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、公开 Python 测试、真实模型／服务器／GPU、辅助技术和全站回归未运行。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:5125/learning-sglang/omni/ch/34-moss-transcribe-diarize/?step=6` 与 `?step=7`；检查使用本树 5125 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5125`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | 调用方拿到两条谁在何时说什么的片段，还看到两个 hotword 已应用。 | 12 | 24 | 0 | 0 | 0 |
+| Step 7 | 先选请求、服务器或时长给出的上限，再看 50 个剩余空间能装下多少。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6→7 | hotword 先进指令，响应带回计数和片段，预算再按顺序选择并截断。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.34 Steps 6–7，演清最终响应和先选预算再截断。
+general reviewer 终审两步与 Step 5→6→7 均 scoped GO：12/12、24/24，三类洞均 0。
+build 152 页，transcript 双跑同 SHA；68＋90 舞台状态、16 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni34-step7-audit/s7-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5125/learning-sglang/omni/ch/34-moss-transcribe-diarize/?step=7`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 1：直接分配 W4 槽，不做 BF16 转换
 
 - **起点与范围**：起点 HEAD＝`049632ddba`，工作树干净。核对 direction／review 后，开放 P0／P1 均已有已推作者修复，等待复审的批次保持原样；按 SOUL 扩展规划到 Ch.51，只交付 Step 1 与全书接线。只改本章规划、roster、组件、构造常量、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。协调 finding 新增／关闭 **0／0**。
