@@ -95,8 +95,8 @@
     captionZh: '三个占位符接收 voice 向量。voice 也改变缓存键。',
     title: 'THE VOICE CHANGES VECTORS AND THE CACHE KEY',
     titleZh: 'voice 改变向量和缓存键',
-    phoneTitle: '3 PLACEHOLDERS → VOICE ROWS',
-    phoneTitleZh: '3 个占位符 → voice 向量',
+    phoneTitle: 'VOICE → ROWS + CACHE',
+    phoneTitleZh: 'voice → 向量＋缓存键',
     phases: ['ids', 'voice-rows', 'cache', 'question'],
   }, {
     scene: 'codes',
@@ -113,8 +113,8 @@
     captionZh: '活跃行合并 37 个码向量，交给下一步。semantic EOS 让该行退出。',
     title: 'ACTIVE ROWS FEED FORWARD · EOS ROWS DROP OUT',
     titleZh: '活跃行继续前进 · EOS 行退出',
-    phoneTitle: '37 FORWARD · EOS DROPPED',
-    phoneTitleZh: '37 码前进 · EOS 丢弃',
+    phoneTitle: '37 FEED · EOS OUT',
+    phoneTitleZh: '37 码前进 · EOS 退出',
     phases: ['first', 'feedback', 'second', 'skip', 'third', 'question'],
   }, {
     scene: 'transport',
@@ -122,8 +122,8 @@
     captionZh: '四帧等待。第五帧凑五帧发出，结束时再发两帧。',
     title: 'FIVE FRAMES SEND · FINISH SENDS THE TAIL',
     titleZh: '五帧发出 · 结束时发尾部',
-    phoneTitle: '4 WAIT · 5 SEND · 2 TAIL',
-    phoneTitleZh: '4 等待 · 5 发出 · 2 尾部',
+    phoneTitle: '5 SEND · 2 TAIL',
+    phoneTitleZh: '5 帧发出 · 2 帧尾部',
     phases: ['four', 'five', 'tail-pending', 'tail', 'empty', 'question'],
   }, {
     scene: 'windows',
@@ -131,8 +131,8 @@
     captionZh: 'vocoder 按有界窗口解码。它等待新帧，并重读旧上下文。',
     title: 'VOCODER READINESS AND BOUNDED WINDOWS',
     titleZh: 'vocoder 就绪规则与有界窗口',
-    phoneTitle: '5 FIRST · 25 NEXT · 25 OLD',
-    phoneTitleZh: '首次 5 · 后续 25 · 旧帧 25',
+    phoneTitle: '5 / 25 / 25 FRAMES',
+    phoneTitleZh: '5 / 25 / 25 帧',
     phases: ['rules', 'initial', 'steady', 'backlog', 'first-windows', 'last-windows', 'question'],
   }, {
     scene: 'equality',
@@ -140,8 +140,8 @@
     captionZh: `流式 chunk 与整段 decode 含相同采样，分别是 ${VOXTRAL_FAKE_CHUNK_SAMPLES.join('、')} 个。`,
     title: 'REREAD CONTEXT · EMIT EACH SAMPLE ONCE',
     titleZh: '重读上下文 · 每个采样只发一次',
-    phoneTitle: '12 + 15 + 3 = FULL DECODE',
-    phoneTitleZh: '12 + 15 + 3 = 整段 decode',
+    phoneTitle: '12 + 15 + 3 = FULL',
+    phoneTitleZh: '12 + 15 + 3 = 整段',
     phases: ['fixture', 'hold', 'first', 'second', 'eos', 'final', 'question'],
   }, {
     scene: 'response',
@@ -149,8 +149,8 @@
     captionZh: `一秒有 ${VOXTRAL_BYTE_EXAMPLE_PCM_BYTES.toLocaleString('en-US')} 字节 PCM。这个实现的 WAV 再加 ${VOXTRAL_WAV_HEADER_BYTES} 字节头。`,
     title: 'PCM16 BYTES OR A WAV CONTAINER',
     titleZh: 'PCM16 字节或 WAV 容器',
-    phoneTitle: '48,000 B PCM · +44 B WAV',
-    phoneTitleZh: '48,000 B PCM · WAV +44 B',
+    phoneTitle: '48,000 B · +44 B',
+    phoneTitleZh: '48,000 B · WAV +44 B',
     phases: ['samples', 'pcm', 'wav', 'headers', 'recap'],
   }];
 
@@ -194,7 +194,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'equality' ? 500 : cur.scene === 'codes' || cur.scene === 'response' ? 470 : cur.scene === 'feedback' || cur.scene === 'transport' || cur.scene === 'windows' ? 450 : cur.scene === 'voice' ? 420 : 390) : 500);
+  const H = $derived(phone ? (cur.scene === 'windows' ? 310 : 300) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
   const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
@@ -246,7 +246,38 @@
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
-      {#if cur.scene === 'opening'}
+      {#if cur.scene === 'opening' && phone}
+      <text x="18" y="40" class="small">{t('REQUEST R · stream chunks · raw PCM bytes', '请求 R · 流式 chunk · raw PCM 字节')}</text>
+      <text x="18" y="60" class="small">{t('37 codes/frame · vocoder = sound · PCM16 = 16 bit', '帧 = 37 码 · vocoder 发声 · PCM16 = 16 位采样')}</text>
+      <g data-opening-route>
+        {#each ['text', '37 codes', '5 frames', 'vocoder', 'PCM16'] as name, i}
+          <rect x={18 + i * 54} y="72" width="48" height="34" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={42 + i * 54} y="94" text-anchor="middle" class="code">{name}</text>
+        {/each}
+      </g>
+      <text x="18" y="124" class="small strong">{t('TRANSPORT · generation → vocoder', '传输 · generation → vocoder')}</text>
+      <g data-opening-frames>
+        {#each Array.from({ length: VOXTRAL_TRANSPORT_FRAMES }, (_, i) => i) as i}
+          <g data-frame={i} opacity={frameCount > i ? 1 : 0.16} style="transition: opacity 300ms">
+            <rect x={18 + i * 54} y="132" width="48" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={42 + i * 54} y="151" text-anchor="middle" class="result">{VOXTRAL_CODEBOOKS}</text>
+            <text x={42 + i * 54} y="168" text-anchor="middle" class="code">frame {i}</text>
+          </g>
+        {/each}
+      </g>
+      <g data-opening-code-count opacity={phase >= 1 ? 1 : 0.18} style="transition: opacity 300ms">
+        <rect x="18" y="182" width="264" height="48" rx="8" fill={frameCount === 5 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={frameCount === 5 ? 'var(--gen)' : 'var(--accent)'} />
+        <text x="150" y="201" text-anchor="middle" class="result">{phase === 0 ? t('transport: waiting for frames', '传输：等待帧') : phase === 1 ? `4 × 37 = 148 ${t('codes · waiting', '码 · 等待')}` : '5 × 37 = 185 codes → vocoder'}</text>
+        {#if phase >= 2}<text x="150" y="221" text-anchor="middle" class="code">{t('earlier: 4 × 37 = 148 · below 5, so it waited', '此前 4 × 37 = 148 · 不足 5，所以等待')}</text>{/if}
+      </g>
+      <g data-opening-time opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x="18" y="238" width="264" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="150" y="256" text-anchor="middle" class="result">5 × 80 ms = 400 ms {t('of sound · not latency', '声音 · 不是延迟')}</text>
+        <text x="150" y="275" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0}>{t('Next: how does voice change the input?', '下一问：voice 怎样改变输入？')}</text>
+      </g>
+      {/if}
+
+      {#if cur.scene === 'opening' && !phone}
       <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'REQUEST R · stream chunks · raw PCM bytes' : 'NEW REQUEST R · stream=true = chunks arrive as made · response_format=pcm = raw sound bytes', phone ? '请求 R · 流式 chunk · raw PCM 字节' : '新构造请求 R · stream=true = 边生成边发 chunk · response_format=pcm = raw 声音字节')}</text>
       <text x={phone ? 18 : 30} y={phone ? 60 : 80} class="small">{t(phone ? '37 codes/frame · PCM16 = 16-bit samples' : 'frame = one row of 37 codes · vocoder turns codes into sound · PCM16 = signed 16-bit samples', phone ? '帧 = 一行 37 个码 · PCM16 = 16 位采样' : '帧 = 一行 37 个码 · vocoder 把码变成声音 · PCM16 = 有符号 16 位采样')}</text>
 
