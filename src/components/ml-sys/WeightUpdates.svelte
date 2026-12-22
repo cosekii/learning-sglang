@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { UPDATE_DEBUG_BF16_BYTES, UPDATE_DEBUG_WEIGHT_GB, UPDATE_DEBUG_INITIAL_S, UPDATE_DEBUG_INNER_S, UPDATE_DEBUG_OUTER_S, UPDATE_GROUP_SIZE_TP_ONE, UPDATE_GROUP_SIZE_TP_TWO, UPDATE_EXAMPLE_FULL_ROWS, UPDATE_EXAMPLE_FULL_COLS, UPDATE_EXAMPLE_FSDP_TP, UPDATE_EXAMPLE_FSDP_ROWS, UPDATE_EXAMPLE_FULL_ELEMENTS, UPDATE_DEBUG_SLEEP_COUNT, UPDATE_DEBUG_SLEEP_MS, UPDATE_DEBUG_SLEEP_TOTAL_MS, UPDATE_DEBUG_OUTER_MS, UPDATE_DEBUG_INNER_MS, UPDATE_DEBUG_OTHER_MS, UPDATE_DEBUG_NO_SLEEP_S, UPDATE_DEBUG_WARMUP_1B_S, UPDATE_DEBUG_WARMUP_8B_S, UPDATE_DEBUG_SAVED_S, UPDATE_DEBUG_SPEEDUP, UPDATE_DEBUG_YARDSTICK_MS, UPDATE_DEBUG_FULL_YARDSTICK_RATIO, UPDATE_DEBUG_SLEEP_CALLS } from '../../ml-sys/numbers';
+  import { UPDATE_DEBUG_BF16_BYTES, UPDATE_DEBUG_WEIGHT_GB, UPDATE_DEBUG_INITIAL_S, UPDATE_DEBUG_INNER_S, UPDATE_DEBUG_OUTER_S, UPDATE_GROUP_SIZE_TP_ONE, UPDATE_GROUP_SIZE_TP_TWO, UPDATE_BROADCAST_TENSOR, UPDATE_BROADCAST_SHARDS, UPDATE_BROADCAST_TEXT, UPDATE_EXAMPLE_FULL_ROWS, UPDATE_EXAMPLE_FULL_COLS, UPDATE_EXAMPLE_FSDP_TP, UPDATE_EXAMPLE_FSDP_ROWS, UPDATE_EXAMPLE_FULL_ELEMENTS, UPDATE_DEBUG_SLEEP_COUNT, UPDATE_DEBUG_SLEEP_MS, UPDATE_DEBUG_SLEEP_TOTAL_MS, UPDATE_DEBUG_OUTER_MS, UPDATE_DEBUG_INNER_MS, UPDATE_DEBUG_OTHER_MS, UPDATE_DEBUG_NO_SLEEP_S, UPDATE_DEBUG_WARMUP_1B_S, UPDATE_DEBUG_WARMUP_8B_S, UPDATE_DEBUG_SAVED_S, UPDATE_DEBUG_SPEEDUP, UPDATE_DEBUG_YARDSTICK_MS, UPDATE_DEBUG_FULL_YARDSTICK_RATIO, UPDATE_DEBUG_SLEEP_CALLS } from '../../ml-sys/numbers';
 
   type Tone = 'plain' | 'blue' | 'orange';
   type MobileItem = { title: string; titleZh: string; body: string; bodyZh: string; body2?: string; body2Zh?: string; tone: Tone };
@@ -70,19 +70,20 @@
     captionZh: '训练 rank 0 广播每个完整张量。推理 rank 留下并装入各自部分。',
     title: 'Three routes · 2 of 3: broadcast values', titleZh: '三条路线 · 第 2 条：广播数值',
     subtitle: 'rank = member number · broadcast = send identical values to every member', subtitleZh: 'rank = 成员编号 · broadcast = 把相同数值发给每个成员',
-    foot: 'This example\'s process group has 1 training rank plus inference TP ranks.', footZh: '本例 process group 有 1 个训练 rank 和推理端 TP rank。',
+    foot: `Constructed X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}; the group has 1 training rank plus inference TP ranks.`, footZh: `X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)} 是构造值；通信组有 1 个训练 rank 和推理 TP rank。`,
     mobileTitle: '2 of 3 · broadcast values', mobileTitleZh: '第 2 条 · 广播数值',
     mobileSubtitle: 'rank = member · broadcast = send to all', mobileSubtitleZh: 'rank = 编号 · broadcast = 全员发送',
-    mobileFoot: 'process group = 1 training + inference TP', mobileFootZh: '通信组 = 1 个训练 rank + 推理 TP',
+    mobileFoot: 'Constructed X · disaggregated only', mobileFootZh: 'X 是构造值 · 仅限 disaggregated',
     mobile: [
-      { title: 'TRAINING RANK 0', titleZh: '训练端 RANK 0', body: 'send full weight tensors', bodyZh: '发出完整权重张量', tone: 'orange' },
-      { title: 'PROCESS GROUP', titleZh: 'PROCESS GROUP', body: 'broadcast full tensor', bodyZh: '广播完整张量', body2: 'deployment: disaggregated only', body2Zh: '部署：仅限 disaggregated', tone: 'orange' },
-      { title: 'INFERENCE RANKS', titleZh: '推理端各 RANK', body: 'keep and load their own parts', bodyZh: '留下并装入各自部分', tone: 'blue' },
+      { title: 'TRAINING RANK 0', titleZh: '训练端 RANK 0', body: `X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}`, bodyZh: `X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}`, tone: 'orange' },
+      { title: 'INFERENCE RANK 1', titleZh: '推理端 RANK 1', body: 'empty → full X → [1,2]', bodyZh: '空 → 完整 X → [1,2]', tone: 'blue' },
+      { title: 'INFERENCE RANK 2', titleZh: '推理端 RANK 2', body: 'empty → full X → [3,4]', bodyZh: '空 → 完整 X → [3,4]', tone: 'blue' },
     ],
     formulas: [
-      { en: `TP 1 → ${UPDATE_GROUP_SIZE_TP_ONE} ranks · TP 2 → ${UPDATE_GROUP_SIZE_TP_TWO} ranks`, zh: `TP 1 → 组内 ${UPDATE_GROUP_SIZE_TP_ONE} 人 · TP 2 → 组内 ${UPDATE_GROUP_SIZE_TP_TWO} 人` },
-      { en: 'world size = 1 + inference TP', zh: '组大小 = 1 + 推理 TP' },
-      { en: 'broadcast tensor → keep part → load', zh: '广播完整张量 → 留自己部分 → 装入' },
+      { en: `X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}`, zh: `X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}` },
+      { en: 'rank 1: [1,2] · rank 2: [3,4]', zh: 'rank 1：[1,2] · rank 2：[3,4]' },
+      { en: 'empty → full X → own shard → loaded', zh: '空 → 完整 X → 自己的分片 → 已装入' },
+      { en: `TP 1 → ${UPDATE_GROUP_SIZE_TP_ONE} ranks · TP 2 → ${UPDATE_GROUP_SIZE_TP_TWO} ranks`, zh: `TP 1 → ${UPDATE_GROUP_SIZE_TP_ONE} 个 rank · TP 2 → ${UPDATE_GROUP_SIZE_TP_TWO} 个 rank` },
     ],
   }, {
     caption: 'The tensor route assembles one full parameter. It sends handles that locate GPU memory, not the parameter\'s bytes.',
@@ -305,6 +306,33 @@
         {:else if phase >= 1}
           <text x="150" y="298" text-anchor="middle" class="tiny">{t('Orange = training weights', '橙 = 训练权重')}</text>
         {/if}
+      {:else if phone && step === 2}
+        <g data-mech="broadcast-source" data-id="rank-0" data-state="full" data-values={UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}>
+          <rect x="25" y="80" width="250" height="78" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="104" text-anchor="middle" class="small strong">{t('TRAINING RANK 0', '训练端 RANK 0')}</text>
+          <text x="150" y="130" text-anchor="middle" class="result">X = {UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}</text>
+          <text x="150" y="150" text-anchor="middle" class="small">{phase === 0 ? t('full tensor ready', '完整张量已准备好') : phase === 1 ? t('broadcasting to both ranks', '正在广播给两个 rank') : t('full tensor sent', '完整张量已发出')}</text>
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0}>
+          <line x1="150" y1="158" x2="150" y2="166" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
+          <path d="M275 119 H288 V299 H279" fill="none" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
+        </g>
+        {#each UPDATE_BROADCAST_SHARDS as shard, i}
+          {@const rank = i + 1}
+          {@const y = 170 + i * 90}
+          <g data-mech="broadcast-receiver" data-id={`rank-${rank}`} data-rank={rank} data-state={phase === 0 ? 'empty' : phase === 1 ? 'full' : 'loaded'} data-values={phase === 0 ? 'empty' : phase === 1 ? UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR) : UPDATE_BROADCAST_TEXT(shard)}>
+            <rect x="25" {y} width="250" height="78" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y={y + 24} text-anchor="middle" class="small strong">{t(`INFERENCE RANK ${rank}`, `推理端 RANK ${rank}`)}</text>
+            <text x="150" y={y + 49} text-anchor="middle" class="small">{phase === 0 ? t('destination: empty', '接收区：空') : phase === 1 ? `destination: X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}` : `loaded shard: ${UPDATE_BROADCAST_TEXT(shard)}`}</text>
+            <text x="150" y={y + 69} text-anchor="middle" class="small">{phase === 0 ? t('waiting for broadcast', '等待广播') : phase === 1 ? t('full tensor received', '已收到完整张量') : t('full X received · own shard loaded', '已收完整 X · 已装入自己的分片')}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
+          {#each cur.formulas as line, i}
+            <text x="150" y={365 + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>
+          {/each}
+          <text x="150" y="473" text-anchor="middle" class="small"><tspan fill="var(--gen)">■</tspan> {t('sender', '发送方')}   <tspan fill="var(--accent)">■</tspan> {t('receive/load', '接收／装入')}</text>
+        </g>
       {:else if phone}
         {#each cur.mobile as item, i}
           {@const y = 80 + i * 91}
@@ -392,38 +420,31 @@
           <text x="360" y="444" text-anchor="middle" class="small">{t('SPMD = every rank runs the same program', 'SPMD = 每个 rank 都运行同一程序')}</text>
         </g>
       {:else if step === 2}
-        <rect x="35" y="86" width="310" height="235" rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x="190" y="116" text-anchor="middle" class="section">TP = 1</text>
-        <rect x="55" y="160" width="110" height="62" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="110" y="185" text-anchor="middle" class="small strong">{t('TRAINING', '训练端')}</text>
-        <text x="110" y="207" text-anchor="middle" class="small">rank 0</text>
-        <line x1="165" y1="191" x2="207" y2="191" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
-        <rect x="215" y="160" width="110" height="62" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="270" y="185" text-anchor="middle" class="small strong">{t('INFERENCE', '推理端')}</text>
-        <text x="270" y="207" text-anchor="middle" class="small">rank 1</text>
-        <text x="190" y="266" text-anchor="middle" class="result">world size = 1 + 1 = {UPDATE_GROUP_SIZE_TP_ONE}</text>
-        <text x="190" y="296" text-anchor="middle" class="small">{t('two members in this example', '本例组内两个成员')}</text>
-        <g opacity={phase >= 1 ? 1 : 0}>
-          <rect x="375" y="86" width="310" height="235" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="530" y="116" text-anchor="middle" class="section">TP = 2</text>
-          <rect x="395" y="160" width="105" height="62" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="447" y="185" text-anchor="middle" class="small strong">{t('TRAINING', '训练端')}</text>
-          <text x="447" y="207" text-anchor="middle" class="small">rank 0</text>
-          <line x1="500" y1="182" x2="545" y2="149" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
-          <line x1="500" y1="201" x2="545" y2="232" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
-          <rect x="555" y="123" width="110" height="52" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="610" y="143" text-anchor="middle" class="small strong">{t('INFERENCE', '推理端')}</text>
-          <text x="610" y="163" text-anchor="middle" class="small">rank 1</text>
-          <rect x="555" y="207" width="110" height="52" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="610" y="227" text-anchor="middle" class="small strong">{t('INFERENCE', '推理端')}</text>
-          <text x="610" y="247" text-anchor="middle" class="small">rank 2</text>
-          <text x="530" y="286" text-anchor="middle" class="result">world size = 1 + 2 = {UPDATE_GROUP_SIZE_TP_TWO}</text>
-          <text x="530" y="310" text-anchor="middle" class="small">{t('three members in this example', '本例组内三个成员')}</text>
+        <g data-mech="broadcast-source" data-id="rank-0" data-state="full" data-values={UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}>
+          <rect x="35" y="150" width="230" height="110" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="179" text-anchor="middle" class="small strong">{t('TRAINING RANK 0', '训练端 RANK 0')}</text>
+          <text x="150" y="214" text-anchor="middle" class="result">X = {UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}</text>
+          <text x="150" y="242" text-anchor="middle" class="small">{phase === 0 ? t('full tensor ready', '完整张量已准备好') : phase === 1 ? t('broadcasting', '正在广播') : t('full tensor sent', '完整张量已发出')}</text>
         </g>
-        <text x="360" y="355" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0}>{t('make receiving space → broadcast full tensor → keep own part → load own part', '分配接收空间 → 广播完整张量 → 留下自己的部分 → 装入自己的部分')}</text>
+        <g opacity={phase >= 1 ? 1 : 0}>
+          <line x1="265" y1="185" x2="342" y2="142" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
+          <line x1="265" y1="225" x2="342" y2="267" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#update-arrow-orange)" />
+        </g>
+        {#each UPDATE_BROADCAST_SHARDS as shard, i}
+          {@const rank = i + 1}
+          {@const y = 86 + i * 125}
+          <g data-mech="broadcast-receiver" data-id={`rank-${rank}`} data-rank={rank} data-state={phase === 0 ? 'empty' : phase === 1 ? 'full' : 'loaded'} data-values={phase === 0 ? 'empty' : phase === 1 ? UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR) : UPDATE_BROADCAST_TEXT(shard)}>
+            <rect x="350" {y} width="335" height="112" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="370" y={y + 27} class="small strong">{t(`INFERENCE RANK ${rank}`, `推理端 RANK ${rank}`)}</text>
+            <text x="370" y={y + 60} class="result">{phase === 0 ? t('destination: empty', '接收区：空') : phase === 1 ? `destination: X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}` : `loaded shard: ${UPDATE_BROADCAST_TEXT(shard)}`}</text>
+            <text x="370" y={y + 89} class="small">{phase === 0 ? t('waiting for broadcast', '等待广播') : phase === 1 ? t('full tensor received', '已收到完整张量') : t('full X received · own shard loaded', '已收完整 X · 已装入自己的分片')}</text>
+          </g>
+        {/each}
+        <text x="360" y="350" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0}>{t('empty → full X → own shard → loaded', '空 → 完整 X → 自己的分片 → 已装入')}</text>
         <g opacity={phase >= 3 ? 1 : 0}>
-          <text x="360" y="390" text-anchor="middle" class="small">{t('Orange = sends values · blue = receives values', '橙 = 发出数值 · 蓝 = 接收数值')}</text>
-          <text x="360" y="422" text-anchor="middle" class="small">{t('deployment: disaggregated only · separate training and inference resource groups', 'deployment: disaggregated only · 训练和推理分放不同资源组')}</text>
+          <text x="360" y="378" text-anchor="middle" class="small strong">rank 1: {UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_SHARDS[0])} · rank 2: {UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_SHARDS[1])}</text>
+          <text x="360" y="405" text-anchor="middle" class="small">world size = 1 + inference TP: TP 1 → {UPDATE_GROUP_SIZE_TP_ONE} · TP 2 → {UPDATE_GROUP_SIZE_TP_TWO}</text>
+          <text x="360" y="429" text-anchor="middle" class="small"><tspan fill="var(--gen)">■</tspan> {t('training source', '训练发送方')}   <tspan fill="var(--accent)">■</tspan> {t('inference receive/load · disaggregated only', '推理接收／装入 · 仅限 disaggregated')}</text>
         </g>
       {:else if step === 3}
         <text x="360" y="88" text-anchor="middle" class="small strong">{t('ONE PARAMETER · FOUR TRAINING PIECES', '一个参数 · 训练端的四块分片')}</text>

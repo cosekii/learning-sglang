@@ -82,9 +82,11 @@ $$c\in\{\text{disk},\text{values},\text{locations}\},\qquad d:\;v1\rightarrow C\
 
 ### 图上是什么
 
-- Deployment 行把这条路线限定为 disaggregated，训练和推理分放不同资源组。它不能用于 co-locate。
+- Deployment 标签把这条路线限定为 disaggregated；第 2 步已把它定义为训练和推理分放不同资源组。它不能用于 co-locate。
 - Process group 是参与这次传输的一组 rank。Rank 是成员编号，不一定对应一个独立的顶层进程。
 - `broadcast` 把相同的权重张量数值发给每个成员。橙色是训练发送方，蓝色是推理接收方。TP 1 有一个推理接收方，TP 2 有两个。
+- 构造张量 $X=[1,2,3,4]$ 始终保持同一个身份。两个推理接收区起初都是空，随后都收到同一份完整 $X$。
+- 随后，同两张接收卡分别保留自己的分片：rank 1 装入 `[1,2]`，rank 2 装入 `[3,4]`。卡上仍写着先收到完整 $X$，所以「收到完整张量」和「装入本地分片」是两个状态。
 - 下方顺序对每个权重张量重复：先分配接收空间，从 rank 0 广播完整张量，留下本推理 rank 负责的部分，再装入。
 
 ### 公式与符号
@@ -96,12 +98,18 @@ $$W=R_{\text{train}}+T$$
 | $R_{\text{train}}$ | 本例提供数值的训练 rank 数 | 1 |
 | $T$ | 推理端张量并行 rank 数 | `tp_size` |
 | $W$ | 更新 process group 的 `world_size` | 两侧相加 |
+| $X$ | rank 卡上的构造广播张量 | 本步画出的四个值 |
 
 ### 代入图上的数
 
 $$T=1\Rightarrow W=1+1=2,\qquad T=2\Rightarrow W=1+2=3$$
 
-图中只标通信组的成员数，不表示顶层只有两个或三个进程。
+卡上的构造张量按下面的顺序改变接收区并装入分片：
+
+$$\texttt{rank 1: empty}\rightarrow[1,2,3,4]\rightarrow[1,2]\ \texttt{loaded}$$
+$$\texttt{rank 2: empty}\rightarrow[1,2,3,4]\rightarrow[3,4]\ \texttt{loaded}$$
+
+通信组的成员数不表示顶层只有两个或三个进程。四个张量值是为展示缓冲区变化而构造的，不是来源日志里的 checkpoint 内容。
 
 ### 接下来
 

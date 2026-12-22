@@ -237,6 +237,10 @@ export const UPDATE_TP_ONE = 1;
 export const UPDATE_TP_TWO = 2;
 export const UPDATE_GROUP_SIZE_TP_ONE = UPDATE_TRAINING_RANKS + UPDATE_TP_ONE;
 export const UPDATE_GROUP_SIZE_TP_TWO = UPDATE_TRAINING_RANKS + UPDATE_TP_TWO;
+// Constructed four-value tensor for the broadcast buffer states, not a real checkpoint.
+export const UPDATE_BROADCAST_TENSOR = [1, 2, 3, 4];
+export const UPDATE_BROADCAST_SHARDS = [UPDATE_BROADCAST_TENSOR.slice(0, 2), UPDATE_BROADCAST_TENSOR.slice(2, 4)];
+export const UPDATE_BROADCAST_TEXT = (values: number[]) => `[${values.join(',')}]`;
 export const UPDATE_EXAMPLE_FULL_ROWS = 1024;
 export const UPDATE_EXAMPLE_FULL_COLS = 1024;
 export const UPDATE_EXAMPLE_FSDP_TP = 4;

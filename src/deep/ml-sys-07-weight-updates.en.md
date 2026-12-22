@@ -82,9 +82,11 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-1.md:400-409`; `python/
 
 ### On the stage
 
-- The deployment row limits this route to disaggregated deployments, with training and inference in separate resource groups. Co-locate is not an option for this route.
+- The deployment label limits this route to disaggregated, which Step 2 defined as separate training and inference resource groups. Co-locate is not an option for this route.
 - A process group is the named set of ranks that participate in this transfer. A rank is one member's number, not necessarily a separate top-level process.
 - `Broadcast` sends the same weight-tensor values to every member. Orange marks the training sender, and blue marks inference receivers. TP 1 has one inference receiver; TP 2 has two.
+- One constructed tensor $X=[1,2,3,4]$ keeps its identity. Both inference destinations start empty, then both hold the same full $X$.
+- The same receiver cards then keep different owned shards: rank 1 loads `[1,2]`, and rank 2 loads `[3,4]`. Their labels still say that full $X$ arrived first, so receiving the full tensor and loading the local shard remain separate states.
 - The bottom sequence runs for every weight tensor: allocate the destination, broadcast the full tensor from rank 0, keep the part owned by this inference rank, then load it.
 
 ### Formula and symbols
@@ -96,12 +98,18 @@ $$W=R_{\text{train}}+T$$
 | $R_{\text{train}}$ | Training ranks supplying values in this example | 1 |
 | $T$ | Inference tensor-parallel rank count | `tp_size` |
 | $W$ | Update process-group `world_size` | Sum of both sides |
+| $X$ | Constructed broadcast tensor on the rank cards | Four values drawn in this step |
 
 ### The numbers on the stage
 
 $$T=1\Rightarrow W=1+1=2,\qquad T=2\Rightarrow W=1+2=3$$
 
-The figure labels group membership only. It does not claim that two or three top-level processes exist.
+For the constructed tensor on the cards, the receive/load sequence is:
+
+$$\texttt{rank 1: empty}\rightarrow[1,2,3,4]\rightarrow[1,2]\ \texttt{loaded}$$
+$$\texttt{rank 2: empty}\rightarrow[1,2,3,4]\rightarrow[3,4]\ \texttt{loaded}$$
+
+The group counts do not claim that two or three top-level processes exist. The four tensor values are constructed to make the buffer transitions visible; they are not checkpoint contents from the source log.
 
 ### Next
 
