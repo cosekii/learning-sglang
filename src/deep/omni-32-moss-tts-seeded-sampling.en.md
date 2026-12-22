@@ -139,3 +139,57 @@ The runner gathers `sampling_seed` and `generation_steps` from each request obje
 Step 4 opens the key preview. A's seed and position 165 join original token IDs 12 and 13 in the seeded Gumbel calculation, producing a numeric winner in both runs.
 
 Sources: `sglang_omni/models/moss_tts/request_builders.py:62-70`; `sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`; `tests/unit_test/moss_tts/test_pipeline.py:2091-2122`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 4 · The seeded choice selects token 13 in both runs
+
+> **In one line:** A's seed, position 165 and original candidate IDs produce the same numeric Gumbel-max choice before and after B's seed changes.
+
+### On the stage
+
+- An **original token ID** is the candidate's vocabulary ID. The compact input stores IDs 12 and 13 in local columns 0 and 1, but the hash uses 12 and 13 rather than those column numbers. Both constructed post-filter scores are zero.
+- Each lane computes `h`, then `u=h/4294967295`, then seeded Gumbel noise `G=-ln(-ln u)`. The source clamps the inner logarithm at its uint32 endpoints before applying the outer logarithm.
+- ID 12 has adjusted score `0 + 0.051295944996`; ID 13 has `0 + 0.086752752713`. The larger value belongs to local column 1, which maps back to original token ID 13.
+- Run 1 selects token 13. Run 2 initially gives B internal seed 22, then changes it to 999. A's seed, position, candidate IDs, scores, hashes and result stay unchanged.
+
+### Formula
+
+$$h_t=\operatorname{MurmurHash32}(s_A,p,t),\qquad u_t=\frac{h_t}{4294967295}$$
+
+$$\ell_t=\operatorname{clamp}(\ln u_t,\,-1.7976931348623157\mathrm{e}308,\,-2.3283064365386963\mathrm{e}{-10})$$
+
+$$G_t=-\ln(-\ell_t),\qquad z_t=\mathrm{score}_t+G_t$$
+
+$$j=\operatorname{argmax}(z_{12},z_{13})=1,\qquad \mathrm{token}=[12,13][j]=13$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $s_A$ | A's internal request seed | 1246815780 | Step 2 |
+| $p$ | Text sampling position | 165 | Step 1, $5\times33$ |
+| $t$ | Original candidate token ID | 12 or 13 | Public compact-candidate fixture |
+| $h_t$ | uint32 Murmur hash | See the candidate table | $(s_A,p,t)$ |
+| $u_t$ | Hash scaled into the unit interval | See the candidate table | $h_t/4294967295$ |
+| $\ell_t$ | Clamped $\ln u_t$ | Endpoint-limited | Source clamp rule |
+| $G_t$ | Seeded Gumbel noise | See the candidate table | $-\ln(-\ell_t)$ |
+| $z_t$ | Adjusted score | See the candidate table | Constructed score 0 plus $G_t$ |
+| $j$ | Winning local column | 1 | $\operatorname{argmax}$ |
+
+### The numbers on the stage
+
+| Candidate | $h_t$ | $u_t$ | $G_t=z_t$ | Result |
+|---|---:|---:|---:|---|
+| ID 12, local column 0 | 1661044230 | 0.386741997298 | 0.051295944996 | Smaller |
+| ID 13, local column 1 | 1716934050 | 0.399754860066 | 0.086752752713 | Larger, selected |
+| A alone | Same key | Same values | Same adjusted scores | Token 13 |
+| A beside B, seed 22 → 999 | A's key unchanged | A's values unchanged | A's adjusted scores unchanged | Token 13 |
+
+### Source background · not drawn
+
+The text defaults are temperature 1.5, `top_p=1` and `top_k=50`. With two candidates, those filters remove neither. The stage starts from the resulting constructed scores `[0,0]`; it does not claim these are production logits or production control-token IDs. The kernel mixes the seed's low and high 32-bit words, position and original token ID before `fmix32`. A local standard-library implementation of those public operations produced every numeric value shown above; no GPU kernel ran.
+
+The CUDA compact helper hashes original vocabulary IDs and maps the selected local column back to them. The public parity test compares compact candidates against a full-vocabulary row. A separate endpoint test covers `UINT32_MAX`, whose logarithm receives the upper cap shown here. Temperature at most zero or a fully masked probability row instead uses greedy `argmax`; those branches are outside this stochastic example.
+
+### Next
+
+Step 5 puts A's seed and generation step into a captured bucket-2 graph. A alone needs one zero pad row, while A beside B needs none. Replay and raw-row slicing preserve the selected token without turning the result into an end-to-end audio guarantee.
+
+Sources: `sglang_omni/models/moss_tts/model_runner.py:855-965`; `sglang_omni/models/moss_tts/sampling_kernels.py:31-80,151-166`; `sglang_omni/models/moss_tts/sampler.py:207-220`; `sglang_omni/models/moss_tts/payload_types.py:25-36`; `tests/unit_test/moss_tts/test_pipeline.py:1992-2033`; `tests/unit_test/moss_tts/test_sampling_kernels.py:51-92`. Pinned to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

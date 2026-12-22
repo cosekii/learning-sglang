@@ -23,9 +23,12 @@
     MOSS_DELAY_NEIGHBOR_SEED_BEFORE,
     MOSS_DELAY_NEIGHBOR_SEED_AFTER,
     MOSS_DELAY_CONSTRUCTED_SCORES,
+    MOSS_DELAY_CANDIDATES,
+    MOSS_DELAY_WINNER,
+    MOSS_DELAY_UINT32_MAX,
   } from '../../omni/numbers';
 
-  type Scene = 'positions' | 'seed' | 'row';
+  type Scene = 'positions' | 'seed' | 'row' | 'choice';
   type Step = {
     scene: Scene;
     caption: string;
@@ -66,6 +69,15 @@
     phoneTitle: 'ROW CHANGES · KEY DOES NOT',
     phoneTitleZh: '行改变 · key 不变',
     phases: ['rows', 'seed-fixed', 'positions-fixed', 'scores-fixed', 'record', 'question'],
+  }, {
+    scene: 'choice',
+    caption: "Hashing A's seed, position 165, and original IDs selects token 13 in both runs.",
+    captionZh: 'A 的 seed、位置 165 和原始 ID 一起哈希，两次都选中 token 13。',
+    title: 'SEED + POSITION + ORIGINAL ID → TOKEN 13',
+    titleZh: 'seed + 位置 + 原始 ID → token 13',
+    phoneTitle: 'SAME KEY → TOKEN 13',
+    phoneTitleZh: '相同键 → token 13',
+    phases: ['candidates', 'hashes', 'noise', 'choice', 'neighbor', 'question'],
   }];
 
   let step = $state(0);
@@ -109,7 +121,7 @@
   const finalPhase = $derived(cur.phases.length - 1);
   const show = (at: number) => (phase >= at ? 1 : 0);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(cur.scene === 'seed' ? (phone ? 520 : 500) : cur.scene === 'row' ? (phone ? 580 : 500) : (phone ? 420 : 500));
+  const H = $derived(cur.scene === 'seed' ? (phone ? 520 : 500) : cur.scene === 'row' ? (phone ? 580 : 500) : cur.scene === 'choice' ? (phone ? 480 : 600) : (phone ? 420 : 500));
   const alonePositions = $derived(phase >= 1 ? MOSS_DELAY_ALONE_POSITION_COUNT : 0);
   const neighborPositions = $derived(phase >= 2 ? MOSS_DELAY_CHANNELS : 0);
   const besidePositions = $derived(phase >= 3 ? MOSS_DELAY_BATCH_POSITION_COUNT : neighborPositions);
@@ -125,6 +137,12 @@
   const rowScoresReady = $derived(cur.scene === 'row' && phase >= 3);
   const rowRecordReady = $derived(cur.scene === 'row' && phase >= 4);
   const rowQuestionReady = $derived(cur.scene === 'row' && phase >= 5);
+  const hashReady = $derived(cur.scene === 'choice' && phase >= 1);
+  const noiseReady = $derived(cur.scene === 'choice' && phase >= 2);
+  const choiceReady = $derived(cur.scene === 'choice' && phase >= 3);
+  const neighborChanged = $derived(cur.scene === 'choice' && phase >= 4);
+  const choiceQuestionReady = $derived(cur.scene === 'choice' && phase >= 5);
+  const formatSample = (value: number) => value.toFixed(12);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -133,7 +151,8 @@
       data-alone-positions={alonePositions} data-neighbor-positions={neighborPositions} data-beside-positions={besidePositions}
       data-a-text-position={compareReady ? MOSS_DELAY_TEXT_POSITION : 'pending'} data-audio-position-start={compareReady ? MOSS_DELAY_FIRST_AUDIO_POSITION : 'pending'} data-audio-position-end={compareReady ? MOSS_DELAY_LAST_AUDIO_POSITION : 'pending'}
       data-seed-input={seedInputReady ? MOSS_DELAY_NAMESPACE_INPUT : 'pending'} data-seed-digest={digestReady ? MOSS_DELAY_DIGEST_HEX.join(' ') : 'pending'} data-sampling-seed={seedResultReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-seed-boundary={seedBoundaryReady ? 'missing-random-invalid-rejected' : 'pending'}
-      data-row-seed={rowSeedReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-row-positions={rowPositionsReady ? `${MOSS_DELAY_TEXT_POSITION}-${MOSS_DELAY_LAST_AUDIO_POSITION}` : 'pending'} data-row-scores={rowScoresReady ? MOSS_DELAY_CONSTRUCTED_SCORES.join(',') : 'pending'} data-row-record={rowRecordReady ? 'physical-row-excluded' : 'pending'}>
+      data-row-seed={rowSeedReady ? MOSS_DELAY_SAMPLING_SEED : 'pending'} data-row-positions={rowPositionsReady ? `${MOSS_DELAY_TEXT_POSITION}-${MOSS_DELAY_LAST_AUDIO_POSITION}` : 'pending'} data-row-scores={rowScoresReady ? MOSS_DELAY_CONSTRUCTED_SCORES.join(',') : 'pending'} data-row-record={rowRecordReady ? 'physical-row-excluded' : 'pending'}
+      data-hash-12={hashReady ? MOSS_DELAY_CANDIDATES[0].hash : 'pending'} data-hash-13={hashReady ? MOSS_DELAY_CANDIDATES[1].hash : 'pending'} data-choice-winner={choiceReady ? MOSS_DELAY_WINNER.tokenId : 'pending'} data-choice-neighbor-seed={neighborChanged ? MOSS_DELAY_NEIGHBOR_SEED_AFTER : MOSS_DELAY_NEIGHBOR_SEED_BEFORE}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -274,6 +293,61 @@
         <text x={W / 2} y={phone ? 496 : 458} text-anchor="middle" class="result" opacity={rowQuestionReady ? 1 : 0}>{t('Which token does that key choose?', '这个键会选中哪个 token？')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'independent runs · not a move inside one batch' : 'Independent runs, not a request moving inside one live batch', phone ? '独立运行 · 不是同一 batch 内移动' : '独立运行，不是请求在同一个运行中 batch 内移动')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'fixed scores · not a forward-pass promise' : 'Fixed score inputs, not a promise about batched forward logits', phone ? '固定分数 · 不保证 batch 前向 logits' : '固定分数输入，不保证 batch 前向会产生相同 logits')}</text>
+      {:else if cur.scene === 'choice'}
+        {#if phone}
+          <text x="18" y="36" class="small">{t('original ID = vocabulary ID, not local column', '原始 ID = 词表 ID，不是局部列号')}</text>
+          <text x="18" y="52" class="small">{t('G = seeded Gumbel noise added to each score', 'G = 加到每个分数上的 seeded Gumbel 噪声')}</text>
+        {:else}
+          <text x="30" y="56" class="small">{t('original token ID = the vocabulary ID, not compact local column 0 or 1', '原始 token ID = 词表中的 ID，不是紧凑局部列 0 或 1')}</text>
+          <text x="30" y="78" class="small">{t('G = seeded Gumbel noise · adjusted score = constructed score + G · choose the largest', 'G = seeded Gumbel 噪声 · 调整后分数 = 构造分数 + G · 选择最大者')}</text>
+        {/if}
+
+        {#each MOSS_DELAY_CANDIDATES as candidate, i}
+          {@const x = phone ? 18 + i * 136 : 30 + i * 345}
+          {@const y = phone ? 72 : 110}
+          {@const w = phone ? 128 : 315}
+          <g data-candidate={candidate.tokenId}>
+            <rect {x} {y} width={w} height={phone ? 112 : 220} rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + 10} y={y + (phone ? 15 : 25)} class="small strong">ID {candidate.tokenId} · {t(`local column ${candidate.column}`, `局部列 ${candidate.column}`)}</text>
+            <text x={x + 10} y={y + (phone ? 33 : 55)} class="code">score = {candidate.score}</text>
+            <g opacity={hashReady ? 1 : 0.1}>
+              <text x={x + 10} y={y + (phone ? 51 : 90)} class="code">h = {candidate.hash}</text>
+            </g>
+            <g opacity={noiseReady ? 1 : 0.1}>
+              <text x={x + 10} y={y + (phone ? 69 : 125)} class="code">u = {formatSample(candidate.uniform)}</text>
+              <text x={x + 10} y={y + (phone ? 87 : 160)} class="code">G = {formatSample(candidate.gumbel)}</text>
+            </g>
+            <g opacity={choiceReady ? 1 : 0.1}>
+              <text x={x + 10} y={y + (phone ? 105 : 200)} class="code">0 + G = {formatSample(candidate.adjusted)}</text>
+            </g>
+          </g>
+        {/each}
+
+        <g opacity={hashReady ? 1 : 0.12}>
+          <text x={W / 2} y={phone ? 208 : 356} text-anchor="middle" class="code">{phone ? `h_t = MurmurHash(${MOSS_DELAY_SAMPLING_SEED},${MOSS_DELAY_TEXT_POSITION},t)` : `h_t = MurmurHash32(${MOSS_DELAY_SAMPLING_SEED}, ${MOSS_DELAY_TEXT_POSITION}, t), t ∈ {12,13}`}</text>
+        </g>
+        <g opacity={noiseReady ? 1 : 0.12}>
+          <text x={W / 2} y={phone ? 230 : 380} text-anchor="middle" class="code">u = h / {MOSS_DELAY_UINT32_MAX} · G = −ln(−ln u)</text>
+        </g>
+
+        <g data-choice-alone>
+          <rect x={phone ? 18 : 30} y={phone ? 252 : 412} width={phone ? 264 : 315} height={phone ? 40 : 76} rx="8" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 48} y={phone ? 267 : 437} class="small strong">RUN 1 · A ALONE</text>
+          <text x={phone ? 30 : 48} y={phone ? 283 : 474} class="result" opacity={choiceReady ? 1 : 0.1}>{t('A selects token', 'A 选中 token')} {choiceReady ? MOSS_DELAY_WINNER.tokenId : '?'}</text>
+        </g>
+        <g data-choice-beside>
+          <rect x={phone ? 18 : 375} y={phone ? 300 : 412} width={phone ? 264 : 315} height={phone ? 52 : 76} rx="8" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 30 : 393} y={phone ? 315 : 437} class="small strong">RUN 2 · B + A</text>
+          <text x={phone ? 30 : 393} y={phone ? 333 : 455} class="code" fill="var(--gen)">B: seed {MOSS_DELAY_NEIGHBOR_SEED_BEFORE} → {neighborChanged ? MOSS_DELAY_NEIGHBOR_SEED_AFTER : MOSS_DELAY_NEIGHBOR_SEED_BEFORE}</text>
+          <text x={phone ? 30 : 393} y={phone ? 347 : 474} class="result" opacity={choiceReady ? 1 : 0.1}>{t('A still selects token', 'A 仍选中 token')} {choiceReady ? MOSS_DELAY_WINNER.tokenId : '?'}</text>
+        </g>
+        <g opacity={choiceReady ? 1 : 0} style="transition: opacity 300ms">
+          <text x={W / 2} y={phone ? 374 : 510} text-anchor="middle" class="code">{t(phone ? 'argmax → column 1 → original ID 13' : `argmax(${formatSample(MOSS_DELAY_CANDIDATES[0].adjusted)}, ${formatSample(MOSS_DELAY_CANDIDATES[1].adjusted)}) = local column 1 → original ID 13`, phone ? 'argmax → 局部列 1 → 原始 ID 13' : 'argmax 选择较大的调整后分数，映射回原始 ID 13')}</text>
+          <text x={W / 2} y={phone ? 398 : 534} text-anchor="middle" class="small strong">{t('B’s seed changes 22 → 999 · A’s key and token stay fixed', 'B 的 seed 从 22 变为 999 · A 的键和 token 不变')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 430 : 558} text-anchor="middle" class="result" opacity={choiceQuestionReady ? 1 : 0}>{t('How does graph replay preserve this choice?', 'graph replay 怎样保留这次选择？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'public test IDs 12,13 · uint32 clamps kept' : 'Public test candidate IDs 12 and 13 · uint32 endpoint clamps retained', phone ? '公开测试 ID 12、13 · 保留 uint32 边界 clamp' : '公开测试候选 ID 12、13 · 保留 uint32 边界 clamp')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'standard-library arithmetic · no kernel run' : 'Standard-library arithmetic from the pinned algorithm · no kernel or model run', phone ? '按固定算法重算 · 未运行 kernel 或模型' : '按固定算法用标准库重算 · 未运行 kernel 或模型')}</text>
       {/if}
     </svg>
   </div>

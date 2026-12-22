@@ -139,3 +139,57 @@ runner 从每个请求对象读取 `sampling_seed` 和 `generation_steps`。位�
 第 4 步展开键预览。A 的 seed 和位置 165 与原始 token ID 12、13 一起进入 seeded Gumbel 计算，在两次运行中得到同一个数值结果。
 
 出处：`sglang_omni/models/moss_tts/request_builders.py:62-70`；`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`；`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`。固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 4 步 · 两次 seeded 选择都选中 token 13
+
+> **一句话：** A 的 seed、位置 165 和原始候选 ID 算出同一个 Gumbel-max 结果，B 的 seed 改变也不影响它。
+
+### 图上是什么
+
+- **原始 token ID** 是候选在词表中的 ID。紧凑输入把 ID 12 和 13 存在局部列 0 和 1，但哈希使用 12 和 13，不使用列号。两个构造的过滤后分数都是 0。
+- 每条候选路线先算 `h`，再算 `u=h/4294967295`，最后算 seeded Gumbel 噪声 `G=-ln(-ln u)`。源码先做内层对数的 uint32 边界 clamp，再做外层对数。
+- ID 12 的调整后分数是 `0 + 0.051295944996`，ID 13 是 `0 + 0.086752752713`。较大的值属于局部列 1，映射回原始 token ID 13。
+- 运行 1 选中 token 13。运行 2 先给 B 内部 seed 22，再改成 999。A 的 seed、位置、候选 ID、分数、哈希和结果都不变。
+
+### 公式
+
+$$h_t=\operatorname{MurmurHash32}(s_A,p,t),\qquad u_t=\frac{h_t}{4294967295}$$
+
+$$\ell_t=\operatorname{clamp}(\ln u_t,\,-1.7976931348623157\mathrm{e}308,\,-2.3283064365386963\mathrm{e}{-10})$$
+
+$$G_t=-\ln(-\ell_t),\qquad z_t=\mathrm{score}_t+G_t$$
+
+$$j=\operatorname{argmax}(z_{12},z_{13})=1,\qquad \mathrm{token}=[12,13][j]=13$$
+
+| 符号 | 是什么 | 大小 | 从哪来 |
+|---|---|---:|---|
+| $s_A$ | A 的内部请求 seed | 1246815780 | 第 2 步 |
+| $p$ | 文本采样位置 | 165 | 第 1 步，$5\times33$ |
+| $t$ | 原始候选 token ID | 12 或 13 | 公开紧凑候选 fixture |
+| $h_t$ | uint32 Murmur hash | 见候选表 | $(s_A,p,t)$ |
+| $u_t$ | 缩放到单位区间的 hash | 见候选表 | $h_t/4294967295$ |
+| $\ell_t$ | 经过 clamp 的 $\ln u_t$ | 受端点限制 | 源码 clamp 规则 |
+| $G_t$ | seeded Gumbel 噪声 | 见候选表 | $-\ln(-\ell_t)$ |
+| $z_t$ | 调整后分数 | 见候选表 | 构造分数 0 加 $G_t$ |
+| $j$ | 获胜的局部列 | 1 | $\operatorname{argmax}$ |
+
+### 代入图上的数
+
+| 候选 | $h_t$ | $u_t$ | $G_t=z_t$ | 结果 |
+|---|---:|---:|---:|---|
+| ID 12，局部列 0 | 1661044230 | 0.386741997298 | 0.051295944996 | 较小 |
+| ID 13，局部列 1 | 1716934050 | 0.399754860066 | 0.086752752713 | 较大，选中 |
+| 只有 A | 同一个键 | 同样数值 | 同样调整后分数 | token 13 |
+| A 与 B 同批，B 的 seed 22 → 999 | A 的键不变 | A 的数值不变 | A 的调整后分数不变 | token 13 |
+
+### 源码背景 · 本步未画
+
+文本默认 temperature 为 1.5，`top_p=1`，`top_k=50`。只有两个候选时，这些过滤不会删去任何一个。舞台从构造的过滤后分数 `[0,0]` 开始，不声称它们是生产 logits 或生产控制 token ID。kernel 先混合 seed 的低、高 32 位、位置和原始 token ID，再执行 `fmix32`。本章用标准库实现这些公开运算，算出上面的全部数值，没有运行 GPU kernel。
+
+CUDA 紧凑候选辅助函数哈希原始词表 ID，再把选中的局部列映射回去。公开等价测试把紧凑候选与完整词表行比较。另一个端点测试覆盖 `UINT32_MAX`，其对数使用这里的上限。temperature 不大于 0 或概率行全部被 mask 时，改用贪心 `argmax`；这些分支不在本随机例中。
+
+### 接下来
+
+第 5 步把 A 的 seed 和生成步骤交给已捕获的 bucket-2 graph。A 单独运行需要补一个零行，与 B 同批不用补。replay 和原始行切片保留选中的 token，但不把结果扩大成整段音频保证。
+
+出处：`sglang_omni/models/moss_tts/model_runner.py:855-965`；`sglang_omni/models/moss_tts/sampling_kernels.py:31-80,151-166`；`sglang_omni/models/moss_tts/sampler.py:207-220`；`sglang_omni/models/moss_tts/payload_types.py:25-36`；`tests/unit_test/moss_tts/test_pipeline.py:1992-2033`；`tests/unit_test/moss_tts/test_sampling_kernels.py:51-92`。固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

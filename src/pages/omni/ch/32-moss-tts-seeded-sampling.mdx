@@ -21,6 +21,8 @@ Step 2 derives A's internal seed. The builder accepts a non-negative integer fro
 
 Step 3 changes only A's physical storage slot. A occupies row 0 alone and row 1 beside B, whose internal seed is 22. A retains internal seed 1246815780, generation step 5, positions 165 through 197 and constructed scores `[0,0]`. The runner gathers those seed and step values from the request object rather than deriving them from its list index (`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`). The public sampler test likewise changes only the other row's seed and observes no change in the target row (`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`). These are independent constructed runs with fixed score inputs, not a claim about forward-logit equality.
 
+Step 4 evaluates A's seeded choice. The compact candidates have original vocabulary IDs 12 and 13 in local columns 0 and 1; the hash uses the original IDs, not the local columns (`sglang_omni/models/moss_tts/sampling_kernels.py:151-166`). With internal seed 1246815780 and text position 165, the public Murmur and Gumbel operations give ID 12 hash 1661044230, uniform 0.386741997298 and adjusted score 0.051295944996. ID 13 gives hash 1716934050, uniform 0.399754860066 and adjusted score 0.086752752713. Local column 1 therefore wins and maps back to token 13. A local standard-library probe computed these values from the pinned algorithm; no kernel or model ran. Changing only B's seed from 22 to 999 leaves A's key and result unchanged, matching the public neighbor-independence test (`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`).
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -35,6 +37,8 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`. P
 第 2 步推导 A 的内部 seed。构造器从 `tts_params.seed` 接收非负整数，缺省时回退到 `params.seed`，并拒绝负数、非整数和 bool（`sglang_omni/models/moss_tts/request_builders.py:429-439,480-484`）。公开 seed 为 7 时，`derive_sampling_seed("moss-tts", 7)` 用 BLAKE2b 散列字符串 `"moss-tts:7"`，按 little-endian 读取 8 个 digest 字节，再应用 `0x7fffffff`（`sglang_omni/sampling/seed.py:15-34`；`sglang_omni/models/moss_tts/request_builders.py:58-70,886-916`）。得到的整数是 `0x1533f131ca50e624`，mask 后为 `0x4a50e624 = 1246815780`。缺少 seed 则改用 4 个 OS 随机字节生成新的内部值。这条边界没有把 0 变成非法值。
 
 第 3 步只改变 A 的物理存储槽。A 单独时位于行 0，与 B 同批时位于行 1，B 的内部 seed 是 22。A 保持内部 seed 1246815780、生成步骤 5、位置 165–197 和构造分数 `[0,0]`。runner 从请求对象读取 seed 和步骤，不从列表编号推导（`sglang_omni/models/moss_tts/model_runner.py:638-677,753-805`）。公开采样测试同样只改变另一行的 seed，目标行结果不变（`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`）。这些是用固定分数输入的独立构造运行，不是对前向 logits 相等的保证。
+
+第 4 步计算 A 的 seeded 选择。紧凑候选的原始词表 ID 是 12 和 13，分别位于局部列 0 和 1；哈希使用原始 ID，不使用局部列（`sglang_omni/models/moss_tts/sampling_kernels.py:151-166`）。内部 seed 为 1246815780、文本位置为 165 时，公开 Murmur 和 Gumbel 运算给 ID 12 的 hash 为 1661044230，uniform 为 0.386741997298，调整后分数为 0.051295944996。ID 13 的 hash 为 1716934050，uniform 为 0.399754860066，调整后分数为 0.086752752713。局部列 1 因此获胜，映射回 token 13。本章用标准库探针按固定算法算出这些值，没有运行 kernel 或模型。只把 B 的 seed 从 22 改为 999，A 的键和结果不变，与公开邻居独立性测试一致（`tests/unit_test/moss_tts/test_pipeline.py:2091-2122`）。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。公开测试只作阅读证据，本章没有运行。
 

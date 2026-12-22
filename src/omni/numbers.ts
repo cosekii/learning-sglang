@@ -2114,3 +2114,54 @@ if (MOSS_DELAY_NAMESPACE_INPUT !== 'moss-tts:7' || MOSS_DELAY_DIGEST_HEX.join(' 
 export const MOSS_DELAY_NEIGHBOR_SEED_BEFORE = 22;
 export const MOSS_DELAY_NEIGHBOR_SEED_AFTER = 999;
 export const MOSS_DELAY_CONSTRUCTED_SCORES = [0, 0] as const;
+export const MOSS_DELAY_CANDIDATE_TOKEN_IDS = [12, 13] as const;
+export const MOSS_DELAY_TEXT_TEMPERATURE = 1.5;
+export const MOSS_DELAY_TEXT_TOP_P = 1.0;
+export const MOSS_DELAY_TEXT_TOP_K = 50;
+export const MOSS_DELAY_UINT32_MAX = 0xffffffff;
+const mossDelayRotateLeft = (value: number, shift: number) => ((value << shift) | (value >>> (32 - shift))) >>> 0;
+function mossDelayMurmurMix(hash: number, key: number): number {
+  let mixed = Math.imul(key, 0xcc9e2d51) >>> 0;
+  mixed = mossDelayRotateLeft(mixed, 15);
+  mixed = Math.imul(mixed, 0x1b873593) >>> 0;
+  let next = (hash ^ mixed) >>> 0;
+  next = mossDelayRotateLeft(next, 13);
+  return (Math.imul(next, 5) + 0xe6546b64) >>> 0;
+}
+function mossDelayFmix(hash: number): number {
+  let next = (hash ^ (hash >>> 16)) >>> 0;
+  next = Math.imul(next, 0x85ebca6b) >>> 0;
+  next = (next ^ (next >>> 13)) >>> 0;
+  next = Math.imul(next, 0xc2b2ae35) >>> 0;
+  return (next ^ (next >>> 16)) >>> 0;
+}
+function mossDelayHash(seed: number, position: number, tokenId: number): number {
+  let hash = 0;
+  const blocks = [seed >>> 0, Math.floor(seed / 0x100000000) >>> 0, position >>> 0, tokenId >>> 0];
+  for (const block of blocks) hash = mossDelayMurmurMix(hash, block);
+  return mossDelayFmix((hash ^ 16) >>> 0);
+}
+export const MOSS_DELAY_CANDIDATES = MOSS_DELAY_CANDIDATE_TOKEN_IDS.map((tokenId, column) => {
+  const hash = mossDelayHash(MOSS_DELAY_SAMPLING_SEED, MOSS_DELAY_TEXT_POSITION, tokenId);
+  const uniform = hash / MOSS_DELAY_UINT32_MAX;
+  const logUniform = Math.min(Math.max(Math.log(uniform), -Number.MAX_VALUE), -(2.0 ** -32));
+  const gumbel = -Math.log(-logUniform);
+  return {
+    tokenId,
+    column,
+    score: MOSS_DELAY_CONSTRUCTED_SCORES[column],
+    hash,
+    uniform,
+    gumbel,
+    adjusted: MOSS_DELAY_CONSTRUCTED_SCORES[column] + gumbel,
+  };
+});
+export const MOSS_DELAY_WINNER = MOSS_DELAY_CANDIDATES.reduce((best, candidate) =>
+  candidate.adjusted > best.adjusted ? candidate : best,
+);
+if (MOSS_DELAY_CANDIDATES[0].hash !== 1661044230 || MOSS_DELAY_CANDIDATES[1].hash !== 1716934050
+  || Math.abs(MOSS_DELAY_CANDIDATES[0].gumbel - 0.051295944996) > 1e-12
+  || Math.abs(MOSS_DELAY_CANDIDATES[1].gumbel - 0.086752752713) > 1e-12
+  || MOSS_DELAY_WINNER.tokenId !== 13) {
+  throw new Error('The pinned MOSS-TTS seeded Gumbel example must select original token ID 13');
+}
