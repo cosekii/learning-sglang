@@ -17,6 +17,8 @@ This chapter continues constructed request `R` from Ch. 29 and adds separate con
 
 Step 1 resumes `R` with no duration field. Ch. 29 Step 3 emitted 23 continue rows and then sampled `audio_end=151670`; that stop row added no output frame. The public default `max_new_tokens=4096` is a maximum, not a target, so `R` finished with `4096−23=4073` unused positions. The three controls have different jobs: a duration hint guides the model, the model's stop choice ends generation, and the hard cap bounds generation (`docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`; Ch. 29 Step 3).
 
+Step 2 uses the public test input `${token:50} hello world` for a new constructed request `D`. `resolve_token_count` removes only the prefix and leading space, producing `text="hello world"` and `token_count=50`. `build_processor_message` passes those values as `text` and `tokens` to `build_user_message`. A separate request `P` supplies plain text plus `params.token_count=50` and reaches the same two processor fields. Zero is rejected; an omitted count becomes `None`, leaving the duration choice to the model. Explicit `token_count`, `duration_tokens` and `tokens` fields share one parser, but their precedence rules stay in the deep dive because these examples do not combine them with an inline prefix (`sglang_omni/models/moss_tts/request_builders.py:279-324`; `sglang_omni/models/moss_tts_local/request_builders.py:158-192,286-324`; `tests/unit_test/moss_tts_local/test_pipeline.py:1121-1137`).
+
 Code references pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df01
 本章接续第 29 章的构造请求 R，并增加独立的 duration 控制构造请求。本章不运行模型、服务器或 GPU，也不测量延迟、声音时长或音质。每个生成帧数都是按公开停止规则设计的教学例，不是采样结果。
 
 第 1 步继续使用没有 duration 字段的 R。第 29 章第 3 步发射了 23 个 continue 行，随后采样到 `audio_end=151670`；stop 行没有增加输出帧。公开的默认 `max_new_tokens=4096` 是最大值，不是目标，所以 R 结束时还剩 `4096−23=4073` 个位置。三种控制各有作用：duration 提示引导模型，模型自己的 stop 选择结束生成，硬上限限制生成（`docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`；第 29 章第 3 步）。
+
+第 2 步为新的构造请求 D 使用公开测试输入 `${token:50} hello world`。`resolve_token_count` 只去掉前缀和开头的空格，得到 `text="hello world"` 和 `token_count=50`。`build_processor_message` 把这两个值作为 `text` 和 `tokens` 传给 `build_user_message`。另一个请求 P 提供普通文本和 `params.token_count=50`，到达相同的两个 processor 字段。0 会被拒绝；未提供数量时得到 `None`，由模型自行选择长度。显式 `token_count`、`duration_tokens` 和 `tokens` 共用一个解析器，但这些例子没有把显式字段与行内前缀混用，所以优先级规则只放在深入讲解（`sglang_omni/models/moss_tts/request_builders.py:279-324`；`sglang_omni/models/moss_tts_local/request_builders.py:158-192,286-324`；`tests/unit_test/moss_tts_local/test_pipeline.py:1121-1137`）。
 
 本章代码出处固定到 `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
 

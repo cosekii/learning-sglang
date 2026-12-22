@@ -1800,6 +1800,15 @@ export const MOSS_R_CAP_REMAINING = MOSS_DEFAULT_MAX_NEW_TOKENS - MOSS_R_FRAME_C
 if (MOSS_R_CAP_REMAINING !== 4073) {
   throw new Error('MOSS chapter 29 request must stop below the default frame cap');
 }
+export const MOSS_DURATION_TOKENS = 50;
+export const MOSS_DURATION_PREFIX = '${token:50}';
+export const MOSS_DURATION_TEXT = 'hello world';
+export const MOSS_DURATION_INLINE_INPUT = `${MOSS_DURATION_PREFIX} ${MOSS_DURATION_TEXT}`;
+export const MOSS_DURATION_STATE_TEXT = MOSS_DURATION_INLINE_INPUT.slice(MOSS_DURATION_PREFIX.length).trimStart();
+export const MOSS_DURATION_INVALID_COUNT = 0;
+if (MOSS_DURATION_STATE_TEXT !== MOSS_DURATION_TEXT || MOSS_DURATION_TOKENS <= 0 || MOSS_DURATION_INVALID_COUNT > 0) {
+  throw new Error('MOSS duration parsing must strip only the inline prefix and reject zero');
+}
 
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
