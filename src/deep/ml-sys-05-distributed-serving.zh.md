@@ -320,10 +320,11 @@ curl --fail-with-body --no-buffer http://<node0-ip>:8080/v1/chat/completions \
 ### 图上是什么
 
 - `rid` 是请求标识。顶行把请求 `r0` 和 worker `r0` 分开，后者是 TP rank 0。固定 HTTP handler 会生成 UUID，SGLang adapter 把它当作内部 `rid`；图里的 `r0` 只是教程给这个生成值起的短别名。
-- 蓝色输入路让 `rid=r0` 经过 node 0 的 HTTP 预处理、本地 ZMQ 和 rank 0 scheduler，到达 8 个 TP worker。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
+- 蓝色输入路让 `rid=r0` 经过 node 0 的 HTTP 入口、本地 ZMQ 和 rank 0 scheduler，到达 8 个 TP worker。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
 - TP 组保留第 5 步的 rank：node 0 是 r0–r3，node 1 是 r4–r7。leader 负责派活，不是第 9 个 worker。非 0 节点经 leader 的 PyTorch distributed 路径接收工作；worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
-- 橙色返回路让同一个请求经过 rank 0 和 node 0 的 HTTP 返回路径。第 7 步已经把最后回答片段叫作 `t0`；在这条服务路径里，`t0` 对应构造流最后一个数值输出 token ID。TP worker 产生它，rank 0 送回它，HTTP 把它变成 delta 文本，客户端再收到 `[DONE]` 并走到 `done`。
-- 常驻跟踪行写出 `rid=r0` 当前的 `owner` 和 `state`。这七个 owner/state 标签是构造的教学状态，不是额外的 Dynamo 协议事件。SSE 传文本和 `[DONE]`，不会把内部 `rid` 或数值 token ID 以这些别名传出去。
+- 桌面把 leader 标成 `assigns work`，把输入 worker 标成 `tensors · Ch. 4`。手机缩成 `RANK 0` 和 `torch distributed · Ch. 4`；同一张 worker 卡产生 `t0` 时变成橙色。
+- 橙色返回路让同一个请求经过 rank 0 和 node 0 的 HTTP 返回路径。第 7 步已经把最后回答片段叫作 `t0`，本步沿用这个别名。TP worker 产生 `t0`，rank 0 送回它，HTTP 把它变成 delta 文本，客户端再收到 `[DONE]` 并走到 `done`。
+- 常驻跟踪行写出 `rid=r0` 当前的 `owner` 和 `state`。这七个 owner/state 标签是构造的教学状态，不是额外的 Dynamo 协议事件。SSE 传文本和 `[DONE]`，不传 `rid` 或 `t0` 这些别名。
 
 ### 公式与符号
 
@@ -337,7 +338,7 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 | $o_p$ | 当前持有请求的组件 | 图上的跟踪行 |
 | $s_p$ | 这次交接的构造状态 | `accepted`、`running`、`token`、`delta` 或 `done` |
 | $r0$ | 教程给生成的内部请求 UUID 起的别名 | 本构造例 |
-| $t0$ | 第 7 步的最后回答片段，在这里对应最后一个数值输出 token ID | 第 7 步和本构造服务路径 |
+| $t0$ | 第 7 步的最后回答片段，继续作为符号别名 | 第 7 步和本构造服务路径 |
 | $r_{\mathrm{leader}}$ | 其 scheduler 负责本次请求交接的 TP rank | 固定版本配置，0 |
 | $R_{\mathrm{compute}}$ | 参加本次 TP 计算的 rank 集合 | 第 5 步 |
 | $R_0,R_1$ | 两台节点上的 rank 集合 | 第 5 步，各 4 个 |
@@ -346,19 +347,19 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 
 | 相位 | owner | state | `rid=r0` 在图上的变化 |
 |---|---|---|---|
-| 0 | HTTP | `accepted` | node 0 接收请求，把文本预处理成 token ID |
+| 0 | HTTP | `accepted` | node 0 接收问题，把请求标为 `rid=r0` |
 | 1 | rank 0 | `running` | 本地 ZMQ 把工作交给 leader scheduler |
 | 2 | TP worker | `running` | 8 个 rank 为同一个请求计算 |
-| 3 | TP worker | `token` | worker 产生最后 token，别名为 `t0` |
+| 3 | TP worker | `token` | worker 产生最后回答片段，别名为 `t0` |
 | 4 | rank 0 | `token` | leader 经本地 ZMQ 送回 `t0` |
 | 5 | HTTP | `delta` | node 0 把 `t0` 变成 SSE 文本 delta |
 | 6 | 客户端 | `done` | 末个 delta 和 `[DONE]` 结束这个请求 |
 
-真实路径会创建 context ID、排队一条响应通道、插入 active-request 记录，再用返回的 `rids` 找回请求。图上把这些操作映射成上面的构造状态。固定 output loop 从累计 `decode_ids` 中切出新增数值 ID；一次输出可以装多个 ID，所以 `t0` 不表示每条消息必定只有一个 token。
+真实路径会创建 context ID、排队一条响应通道、插入 active-request 记录，再用返回的 `rids` 找回请求。图上把这些操作映射成上面的构造状态。
 
 ### 来源边界 · 图外说明
 
-固定 HTTP chunk 另有外部格式的 ID 和 `choices[].delta.content`；内部 `rid` 和数值 token ID 不会以这些名字变成 SSE 字段。SGLang 的结束处理会移除 active request，HTTP monitor 再在上游流结束后追加 `[DONE]`。本图不说 TP worker 会发出 `[DONE]`，也不说 SGLang 原始 finish reason 会原样传到客户端。序列化、socket 缓冲、取消和错误路径仍不展开。
+固定 HTTP chunk 另有外部格式的 ID 和 `choices[].delta.content`；两个教程别名都不会以这些名字变成 SSE 字段。SGLang 的结束处理会移除 active request，HTTP monitor 再在上游流结束后追加 `[DONE]`。本图让 `t0` 保持符号别名，不展开内部输出表示。本图不说 TP worker 会发出 `[DONE]`，也不说 SGLang 原始 finish reason 会原样传到客户端。序列化、socket 缓冲、取消和错误路径仍不展开。
 
 ### 接下来
 

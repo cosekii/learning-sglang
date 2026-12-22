@@ -320,10 +320,11 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`; `launch
 ### On the stage
 
 - `rid` means request identifier. The top line separates request `r0` from worker `r0`, which means TP rank 0. The pinned HTTP handler generates a UUID and the SGLang adapter uses it as the internal `rid`; `r0` is only this tutorial's short alias for that generated value.
-- The blue input path carries `rid=r0` through node 0's HTTP preprocessing, local ZMQ and rank 0's scheduler to all eight TP workers. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
+- The blue input path carries `rid=r0` through node 0's HTTP entrance, local ZMQ and rank 0's scheduler to all eight TP workers. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
 - The TP group retains Step 5's ranks: r0–r3 on node 0 and r4–r7 on node 1. The leader assigns work rather than acting as a ninth worker. Nonzero nodes receive work through the leader's PyTorch distributed path, and the workers exchange tensors as Chapter 4 Steps 4 and 6 showed.
-- The orange return path follows the same request back through rank 0 and node 0's HTTP response path. Step 7 already named the last answer piece `t0`; inside this service path, `t0` corresponds to the last numeric output token ID in the constructed stream. The TP workers produce it, rank 0 returns it, HTTP turns it into delta text, and the client reaches `done` after `[DONE]`.
-- The persistent tracker names the current `owner` and `state` of `rid=r0`. These seven owner/state labels are constructed teaching states, not extra Dynamo protocol events. SSE carries text and `[DONE]`; it does not carry the internal `rid` or numeric token ID shown as aliases.
+- Desktop labels the leader `assigns work` and the input workers `tensors · Ch. 4`. Phones shorten these to `RANK 0` and `torch distributed · Ch. 4`; the same worker card turns orange when it produces `t0`.
+- The orange return path follows the same request back through rank 0 and node 0's HTTP response path. Step 7 already named the last answer piece `t0`, so this step reuses that alias. The TP workers produce `t0`, rank 0 returns it, HTTP turns it into delta text, and the client reaches `done` after `[DONE]`.
+- The persistent tracker names the current `owner` and `state` of `rid=r0`. These seven owner/state labels are constructed teaching states, not extra Dynamo protocol events. SSE carries text and `[DONE]`, not the aliases `rid` or `t0`.
 
 ### Formula and symbols
 
@@ -337,7 +338,7 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 | $o_p$ | Component currently holding the request | Tracker on the stage |
 | $s_p$ | Constructed state at that handoff | `accepted`, `running`, `token`, `delta` or `done` |
 | $r0$ | Tutorial alias for the generated internal request UUID | This constructed example |
-| $t0$ | Step 7's last answer piece, corresponding to the last numeric output token ID here | Step 7 and this constructed service path |
+| $t0$ | Step 7's last answer piece, kept as a symbolic alias | Step 7 and this constructed service path |
 | $r_{\mathrm{leader}}$ | TP rank whose scheduler leads this request | Fixed-version configuration: 0 |
 | $R_{\mathrm{compute}}$ | Ranks participating in this TP computation | Step 5 |
 | $R_0,R_1$ | Rank sets on the two nodes | Step 5: four each |
@@ -346,19 +347,19 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 
 | Phase | Owner | State | Visible transition for `rid=r0` |
 |---|---|---|---|
-| 0 | HTTP | `accepted` | Node 0 accepts the request and preprocesses text into token IDs |
+| 0 | HTTP | `accepted` | Node 0 accepts the question and labels the request `rid=r0` |
 | 1 | rank 0 | `running` | Local ZMQ delivers work to the leader scheduler |
 | 2 | TP workers | `running` | All eight ranks compute for the same request |
-| 3 | TP workers | `token` | The workers produce the last token, aliased `t0` |
+| 3 | TP workers | `token` | The workers produce the last answer piece, aliased `t0` |
 | 4 | rank 0 | `token` | The leader returns `t0` through local ZMQ |
 | 5 | HTTP | `delta` | Node 0 turns `t0` into an SSE text delta |
 | 6 | client | `done` | The last delta and `[DONE]` finish this request |
 
-The real path creates a context ID, enqueues one response channel, inserts an active-request record and matches returned `rids`. The figure maps those operations to the constructed states above. The pinned output loop slices new numeric IDs from cumulative `decode_ids`; one output can contain multiple IDs, so `t0` does not assert a one-token-per-message protocol rule.
+The real path creates a context ID, enqueues one response channel, inserts an active-request record and matches returned `rids`. The figure maps those operations to the constructed states above.
 
 ### Source boundary · not drawn
 
-The pinned HTTP chunk has its own externally formatted ID and `choices[].delta.content`; the internal `rid` and numeric token IDs do not become SSE fields with those names. SGLang's finish handling removes the active request, and the HTTP monitor appends `[DONE]` after the upstream stream ends. The figure does not claim that a TP worker emits `[DONE]`, nor that SGLang's original finish reason passes through unchanged. Serialization, socket buffering, cancellation and error paths remain omitted.
+The pinned HTTP chunk has its own externally formatted ID and `choices[].delta.content`; neither tutorial alias becomes an SSE field with those names. SGLang's finish handling removes the active request, and the HTTP monitor appends `[DONE]` after the upstream stream ends. The figure keeps `t0` symbolic and omits the internal output representation. It does not claim that a TP worker emits `[DONE]`, nor that SGLang's original finish reason passes through unchanged. Serialization, socket buffering, cancellation and error paths remain omitted.
 
 ### Next
 

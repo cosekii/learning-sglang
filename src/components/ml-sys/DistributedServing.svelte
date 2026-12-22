@@ -442,7 +442,7 @@
             <line x1="115" y1="136" x2="133" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <rect x="140" y="96" width="130" height="116" rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x="205" y="124" text-anchor="middle" class="small strong">NODE 0 · HTTP</text>
-            <text x="205" y="154" text-anchor="middle" class="small">{t('text → token IDs', '文本 → token')}</text>
+            <text x="205" y="154" text-anchor="middle" class="small">{t('question → request', '问题 → 请求')}</text>
             <text x="205" y="188" text-anchor="middle" class="tiny">rid=r0 · accepted</text>
           </g>
           <g opacity={phase >= 1 ? 1 : 0}>
@@ -476,12 +476,12 @@
             <text x="582" y="262" text-anchor="middle" class="small strong">TP GROUP · 8</text>
             <text x="473" y="286" class="tiny">N0</text>
             {#each [0, 1, 2, 3] as r, i}
-              <rect x={497 + i * 48} y="272" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x={497 + i * 48} y="272" width="44" height="24" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
               <text x={519 + i * 48} y="289" text-anchor="middle" class="tiny">r{r}</text>
             {/each}
             <text x="473" y="320" class="tiny">N1</text>
             {#each [4, 5, 6, 7] as r, i}
-              <rect x={497 + i * 48} y="306" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x={497 + i * 48} y="306" width="44" height="24" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
               <text x={519 + i * 48} y="323" text-anchor="middle" class="tiny">r{r}</text>
             {/each}
             <text x="582" y="345" text-anchor="middle" class="tiny">{t('rank 0 sends', 'rank 0 送出')} rid=r0 · token t0</text>
@@ -497,7 +497,7 @@
             <line x1="295" y1="292" x2="277" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
             <rect x="140" y="247" width="130" height="105" rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x="205" y="273" text-anchor="middle" class="small strong">NODE 0 · HTTP</text>
-            <text x="205" y="301" text-anchor="middle" class="tiny">{t('token IDs → text', 'token → 文本')}</text>
+            <text x="205" y="301" text-anchor="middle" class="tiny">{t('t0 → delta text', 't0 → delta 文本')}</text>
             <text x="205" y="330" text-anchor="middle" class="tiny">rid=r0 · delta t0</text>
           </g>
           <g opacity={phase >= 6 ? 1 : 0}>
@@ -517,7 +517,7 @@
           <rect x="20" y="150" width="76" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="58" y="167" text-anchor="middle" class="tiny strong">HTTP</text>
           <text x="58" y="185" text-anchor="middle" class="tiny">accepted</text>
-          <text x="58" y="200" text-anchor="middle" class="tiny">{t('text→token IDs', '文本→token')}</text>
+          <text x="58" y="200" text-anchor="middle" class="tiny">{t('question', '问题')}</text>
           <g opacity={phase >= 1 ? 1 : 0}>
             <line x1="96" y1="179" x2="108" y2="179" stroke="var(--accent)" stroke-width="2" marker-end="url(#serve-arrow-blue)" />
             <rect x="112" y="150" width="76" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -527,7 +527,7 @@
           </g>
           <g opacity={phase >= 2 ? 1 : 0}>
             <line x1="188" y1="179" x2="200" y2="179" stroke="var(--accent)" stroke-width="2" marker-end="url(#serve-arrow-blue)" />
-            <rect x="204" y="150" width="76" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="204" y="150" width="76" height="58" rx="8" fill={phase >= 3 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} />
             <text x="242" y="167" text-anchor="middle" class="tiny strong">TP · 8</text>
             <text x="242" y="185" text-anchor="middle" class="tiny">{phase >= 3 ? 'token t0' : 'running'}</text>
             <text x="242" y="200" text-anchor="middle" class="tiny">rid=r0</text>
@@ -535,7 +535,7 @@
             <text x="280" y="218" text-anchor="end" class="tiny">torch distributed · Ch. 4</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0}>
-            <line x1="290" y1="208" x2="290" y2="216" stroke="var(--gen)" stroke-width="2" marker-end="url(#serve-arrow-orange)" />
+            <line x1="242" y1="208" x2="242" y2="224" stroke="var(--gen)" stroke-width="2" marker-end="url(#serve-arrow-orange)" />
             <rect x="204" y="224" width="76" height="58" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="242" y="241" text-anchor="middle" class="tiny strong">RANK 0</text>
             <text x="242" y="259" text-anchor="middle" class="tiny">token t0</text>
