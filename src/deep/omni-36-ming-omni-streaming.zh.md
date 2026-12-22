@@ -163,3 +163,43 @@ $$F=D\land P,\qquad N=\begin{cases}0,&\text{初始}\\1,&\text{分段 0 后}\\2,&
 第 5 步另起公开 FakeTalker fixture，沿用两个分段 ID。每段先产生两个构造音频块，再得到最终计数结果。
 
 出处：`sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`；`sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`；`tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 5 步 · 两个分段变成四个音频 chunk
+
+> **一句话：** 公开 FakeTalker 每段产生两个 512 采样的 float32 波形，再给出只有计数的最终结果。
+
+### 图上是什么
+
+- 这是新的公开 FakeTalker fixture，沿用分段 ID 0 和 1。**波形**是一个 chunk 产生的音频采样序列。fixture 每秒有 44,100 个采样，每个 float32 采样占四字节。
+- 分段 0 产生 chunk 0 和 chunk 1，随后分段 1 产生 chunk 2 和 chunk 3。`segment_id` 顺序为 `[0,0,1,1]`，保留每个 chunk 的来源。
+- 每个 chunk 有 512 个采样，原始 fixture 大小是 `512×4=2048` 字节。末相保留四个 chunk，结果再报告 `audio_chunk_count=4` 和 `segment_count=2`。结果只有计数，没有另一个波形。
+
+### 公式
+
+$$N=2\times2=4,\qquad B=512\times4=2048\ \text{字节}$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $N$ | 音频 chunk 总数 | 4 | 每段两个 |
+| $B$ | 每个 fixture 波形的原始字节 | 2,048 | 512 个 float32 采样 |
+| `segment_id` | 产生 chunk 的分段 | 0、0、1、1 | 内部流消息 |
+| `audio_chunk_count` | 已发非空波形数 | 4 | talker 最终结果 |
+| `segment_count` | 完成的文本分段数 | 2 | talker 最终结果 |
+
+### 代入图上的数
+
+| 输入 | 运算 | 结果 |
+|---|---|---:|
+| 两个分段 | $2\times2$ 个 chunk | 四个 chunk |
+| 一个 fixture 波形 | $512\times4$ 字节 | 2,048 字节 |
+| 四个来源 ID | 按发出顺序追加 | `[0,0,1,1]` |
+
+### 源码背景 · 未画出
+
+真实 talker 串行处理 inbox，可以在主 payload 到达前开始合成一个分段。最终结果在满足完成条件、生成此前的音频后到来。真实 chunk 取决于 latent 生成、VAE 输出和静音保持，没有固定采样数或时长。fixture 的 512 采样和原始 float32 字节都不是生产测量。
+
+### 接下来
+
+第 6 步跟随这四个内部 chunk 穿过公开 SSE 边界。内部 ID 和计时元数据消失，每个音频 delta 变成独立 WAV。
+
+出处：`sglang_omni/models/ming_omni/components/streaming_talker.py:188-242,247-407`；`tests/unit_test/ming_omni/test_streaming_talker.py:23-46,101-138`。固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

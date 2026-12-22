@@ -163,3 +163,43 @@ Production uses `min=8`, `max=40`, `first_min=4` and `first_wait=450 ms`. The ma
 Step 5 starts a public FakeTalker fixture with the same two segment IDs. Each segment produces two synthetic audio chunks before the final count result.
 
 Sources: `sglang_omni/models/ming_omni/components/streaming_segmenter.py:40-59,129-288`; `sglang_omni/models/ming_omni/components/streaming_text.py:45-59,107-189`; `tests/unit_test/ming_omni/test_streaming_segmenter.py:71-153`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 5 · Two segments become four audio chunks
+
+> **In one line:** Public FakeTalker emits two 512-sample float32 waveforms per segment, then a count-only final result.
+
+### On the stage
+
+- This is a new public FakeTalker fixture with the same segment IDs 0 and 1. A **waveform** is the sequence of audio samples produced for one chunk. The fixture reports 44,100 samples per second and four bytes per float32 sample.
+- Segment 0 produces chunk 0 and chunk 1. Segment 1 then produces chunk 2 and chunk 3. Their `segment_id` sequence is `[0,0,1,1]`, preserving the source of every chunk.
+- Every chunk contains 512 samples and has a raw fixture size of `512×4=2048` bytes. The final card retains all four chunks before the result reports `audio_chunk_count=4` and `segment_count=2`. That result contains counts, not another waveform.
+
+### Formula
+
+$$N=2\times2=4,\qquad B=512\times4=2048\ \text{bytes}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $N$ | Total audio chunks | 4 | Two per segment |
+| $B$ | Raw bytes per fixture waveform | 2,048 | 512 float32 samples |
+| `segment_id` | Segment that produced a chunk | 0, 0, 1, 1 | Internal stream message |
+| `audio_chunk_count` | Emitted non-empty waveform count | 4 | Final talker result |
+| `segment_count` | Completed text segment count | 2 | Final talker result |
+
+### The numbers on the stage
+
+| Input | Operation | Result |
+|---|---|---:|
+| Two segments | $2\times2$ chunks | Four chunks |
+| One fixture waveform | $512\times4$ bytes | 2,048 bytes |
+| Four source IDs | Append in emission order | `[0,0,1,1]` |
+
+### Source background · not drawn
+
+The real talker processes its inbox serially and can start synthesizing a segment before the main payload arrives. Its final result follows its completion conditions and previously generated audio. Real chunks depend on latent generation, VAE output and silence holding; they have no fixed sample count or duration. The fixture's 512 samples and raw float32 bytes are not production measurements.
+
+### Next
+
+Step 6 follows these four internal chunks across the public SSE boundary. Internal IDs and timing metadata disappear; each audio delta becomes an independent WAV.
+
+Sources: `sglang_omni/models/ming_omni/components/streaming_talker.py:188-242,247-407`; `tests/unit_test/ming_omni/test_streaming_talker.py:23-46,101-138`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

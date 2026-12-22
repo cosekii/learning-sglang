@@ -2552,3 +2552,15 @@ if (MING_SEGMENT_FIRST_WORDS !== MING_SEGMENT_FIXTURE.min || MING_SEGMENT_TAIL_W
   || MING_SEGMENT_COUNT !== 2 || MING_SEGMENT_PRODUCTION.firstWaitMs !== 450) {
   throw new Error('The public segmenter fixture must emit Hello world. and a final Tail piece, totaling two segments');
 }
+
+// Step 5: public FakeTalker emits two synthetic float32 waveforms per segment.
+export const MING_FAKE_CHUNKS_PER_SEGMENT = 2;
+export const MING_FAKE_SAMPLES_PER_CHUNK = 512;
+export const MING_FAKE_BYTES_PER_SAMPLE = 4;
+export const MING_FAKE_BYTES_PER_CHUNK = MING_FAKE_SAMPLES_PER_CHUNK * MING_FAKE_BYTES_PER_SAMPLE;
+export const MING_FAKE_AUDIO_CHUNK_COUNT = MING_SEGMENT_COUNT * MING_FAKE_CHUNKS_PER_SEGMENT;
+export const MING_FAKE_SEGMENT_IDS = [0, 0, 1, 1] as const;
+if (MING_FAKE_BYTES_PER_CHUNK !== 2048 || MING_FAKE_AUDIO_CHUNK_COUNT !== 4
+  || MING_FAKE_SEGMENT_IDS.length !== MING_FAKE_AUDIO_CHUNK_COUNT) {
+  throw new Error('Two FakeTalker segments must produce four 2048-byte chunks with IDs 0,0,1,1');
+}

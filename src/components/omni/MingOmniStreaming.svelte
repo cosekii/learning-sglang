@@ -29,9 +29,16 @@
     MING_SEGMENT_FIRST_WORDS,
     MING_SEGMENT_TAIL_WORDS,
     MING_SEGMENT_COUNT,
+    MING_FAKE_CHUNKS_PER_SEGMENT,
+    MING_FAKE_SAMPLES_PER_CHUNK,
+    MING_FAKE_BYTES_PER_SAMPLE,
+    MING_FAKE_BYTES_PER_CHUNK,
+    MING_FAKE_AUDIO_CHUNK_COUNT,
+    MING_FAKE_SEGMENT_IDS,
+    MING_SAMPLE_RATE,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'controls' | 'tokens' | 'segments';
+  type Scene = 'opening' | 'controls' | 'tokens' | 'segments' | 'talker';
   type Step = {
     scene: Scene;
     caption: string;
@@ -81,6 +88,15 @@
     phoneTitle: 'DONE + PAYLOAD → FLUSH',
     phoneTitleZh: 'DONE＋PAYLOAD → 放出尾部',
     phases: ['config', 'first', 'tail', 'done-only', 'payload', 'question'],
+  }, {
+    scene: 'talker',
+    caption: `Each segment makes two fake ${MING_FAKE_SAMPLES_PER_CHUNK}-sample chunks. Four chunks precede the final counts.`,
+    captionZh: `每段产生两个 ${MING_FAKE_SAMPLES_PER_CHUNK} 采样的 fake chunk。四个 chunk 之后才有最终计数。`,
+    title: 'TWO SEGMENTS → FOUR AUDIO CHUNKS',
+    titleZh: '两个分段 → 四个音频 chunk',
+    phoneTitle: '2 SEGMENTS → 4 CHUNKS',
+    phoneTitleZh: '2 段 → 4 个 chunk',
+    phases: ['fixture', 'segment0a', 'segment0b', 'segment1a', 'segment1b', 'result', 'question'],
   }];
 
   let step = $state(0);
@@ -128,7 +144,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'controls' ? 500 : 490) : 500);
+  const H = $derived(phone ? (cur.scene === 'talker' ? 510 : cur.scene === 'controls' ? 500 : 490) : 500);
   const timeWidth = (seconds: number) => (phone ? 264 : 500) * seconds / MING_BENCHMARK_TIME_SCALE_S;
   const qpsWidth = (qps: number) => (phone ? 194 : 400) * qps / MING_BENCHMARK_QPS_SCALE;
   const streamTimeWidth = $derived(cur.scene === 'opening' && phase >= 1 ? timeWidth(MING_C1_STREAM_FIRST_S) : 0);
@@ -150,6 +166,10 @@
   const segmentStreamDone = $derived(cur.scene === 'segments' && phase >= 3);
   const segmentPayload = $derived(cur.scene === 'segments' && phase >= 4);
   const segmentQuestion = $derived(cur.scene === 'segments' && phase >= 5);
+  const talkerChunkCount = $derived(cur.scene === 'talker' ? Math.min(phase, MING_FAKE_AUDIO_CHUNK_COUNT) : 0);
+  const talkerChunkIds = $derived(MING_FAKE_SEGMENT_IDS.slice(0, talkerChunkCount).join(','));
+  const talkerResult = $derived(cur.scene === 'talker' && phase >= 5);
+  const talkerQuestion = $derived(cur.scene === 'talker' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -160,7 +180,8 @@
       data-opening-delta={openingDeltaVisible} data-opening-throughput={openingThroughputVisible}
       data-control-sse={controlSse} data-control-outcomes={controlOutcomes}
       data-token-fork-count={tokenForkCount} data-token-decode-ids={tokenDecodeIds} data-token-full-text={tokenFullText}
-      data-segment-count={segmentCount} data-segment-buffer={segmentBuffer} data-segment-stream-done={segmentStreamDone} data-segment-payload={segmentPayload}>
+      data-segment-count={segmentCount} data-segment-buffer={segmentBuffer} data-segment-stream-done={segmentStreamDone} data-segment-payload={segmentPayload}
+      data-talker-chunk-count={talkerChunkCount} data-talker-chunk-ids={talkerChunkIds} data-talker-result={talkerResult}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -299,6 +320,31 @@
       <text x={W / 2} y={phone ? 444 : 458} text-anchor="middle" class="result" opacity={segmentQuestion ? 1 : 0}>{t('What does talker_stream emit for each segment?', 'talker_stream 会为每个分段发出什么？')}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `production: ${MING_SEGMENT_PRODUCTION.min}/${MING_SEGMENT_PRODUCTION.max}/${MING_SEGMENT_PRODUCTION.firstMin}/${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · not fixture` : `production defaults: ${MING_SEGMENT_PRODUCTION.min} / ${MING_SEGMENT_PRODUCTION.max} / ${MING_SEGMENT_PRODUCTION.firstMin} / ${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · not this fixture`, phone ? `生产：${MING_SEGMENT_PRODUCTION.min}/${MING_SEGMENT_PRODUCTION.max}/${MING_SEGMENT_PRODUCTION.firstMin}/${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · 非 fixture` : `生产默认值：${MING_SEGMENT_PRODUCTION.min} / ${MING_SEGMENT_PRODUCTION.max} / ${MING_SEGMENT_PRODUCTION.firstMin} / ${MING_SEGMENT_PRODUCTION.firstWaitMs} ms · 不是本 fixture`)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'whitespace words · timeout: first segment only' : 'fixture tokens = whitespace-delimited words · first timeout does not apply to the tail', phone ? '空白分词 · 超时只用于首段' : 'fixture token = 空白分隔单词 · 首段超时不再作用于尾部')}</text>
+      {/if}
+
+      {#if cur.scene === 'talker'}
+      <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'PUBLIC FAKE TALKER · IDs 0,1' : 'NEW PUBLIC FAKE TALKER · same segment IDs 0 and 1', phone ? '公开 FakeTalker · ID 0、1' : '新公开 FakeTalker · 沿用分段 ID 0 和 1')}</text>
+      <g data-talker-fixture>
+        <rect x={phone ? 18 : 30} y={phone ? 54 : 76} width={phone ? 264 : 660} height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 42} y={phone ? 77 : 99} class="code">{phone ? `${MING_FAKE_CHUNKS_PER_SEGMENT}/segment · ${MING_FAKE_SAMPLES_PER_CHUNK} samples · ${MING_SAMPLE_RATE.toLocaleString('en-US')} Hz` : `${MING_FAKE_CHUNKS_PER_SEGMENT} chunks/segment · ${MING_FAKE_SAMPLES_PER_CHUNK} samples/chunk · ${MING_SAMPLE_RATE.toLocaleString('en-US')} Hz`}</text>
+        <text x={phone ? 28 : 42} y={phone ? 98 : 121} class="code">float32 = {MING_FAKE_BYTES_PER_SAMPLE} B/sample · raw {MING_FAKE_SAMPLES_PER_CHUNK}×{MING_FAKE_BYTES_PER_SAMPLE}={MING_FAKE_BYTES_PER_CHUNK.toLocaleString('en-US')} B</text>
+      </g>
+      {#each MING_FAKE_SEGMENT_IDS as segmentId, i}
+        <text x={phone ? 18 : 30} y={phone ? 136 + Math.floor(i / 2) * 140 : 146 + Math.floor(i / 2) * 120} class="small strong" opacity={i % 2 === 0 ? 1 : 0}>{t(`SEGMENT ${Math.floor(i / 2)}`, `分段 ${Math.floor(i / 2)}`)}</text>
+        <g data-talker-chunk={i} opacity={talkerChunkCount > i ? 1 : 0.14} style="transition: opacity 300ms">
+          <rect x={phone ? 18 + (i % 2) * 136 : 150 + (i % 2) * 270} y={phone ? 150 + Math.floor(i / 2) * 140 : 160 + Math.floor(i / 2) * 120} width={phone ? 128 : 240} height={phone ? 112 : 90} rx="8" fill={talkerChunkCount > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={talkerChunkCount > i ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 26 + (i % 2) * 136 : 162 + (i % 2) * 270} y={phone ? 173 + Math.floor(i / 2) * 140 : 185 + Math.floor(i / 2) * 120} class="code">chunk {i} · segment_id={segmentId}</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 162 + (i % 2) * 270} y={phone ? 198 + Math.floor(i / 2) * 140 : 210 + Math.floor(i / 2) * 120} class="code">{MING_FAKE_SAMPLES_PER_CHUNK} float32 samples</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 162 + (i % 2) * 270} y={phone ? 220 + Math.floor(i / 2) * 140 : 232 + Math.floor(i / 2) * 120} class="result">{MING_FAKE_BYTES_PER_CHUNK.toLocaleString('en-US')} B</text>
+          <text x={phone ? 26 + (i % 2) * 136 : 162 + (i % 2) * 270} y={phone ? 244 + Math.floor(i / 2) * 140 : 160 + Math.floor(i / 2) * 120} class="code" opacity={phone ? 1 : 0}>{t('non-empty waveform', '非空波形')}</text>
+        </g>
+      {/each}
+      <g data-talker-result opacity={talkerResult ? 1 : 0.12} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 150} y={phone ? 414 : 392} width={phone ? 264 : 540} height="38" rx="7" fill={talkerResult ? 'var(--gen-soft)' : 'var(--bg)'} stroke={talkerResult ? 'var(--gen)' : 'var(--line)'} />
+        <text x={W / 2 + (phone ? 0 : 120)} y={phone ? 438 : 417} text-anchor="middle" class="result">audio_chunk_count={talkerChunkCount} · segment_count={MING_SEGMENT_COUNT}{phone ? '' : ` · ${t('counts only', '只有计数')}`}</text>
+      </g>
+      <text x={W / 2} y={phone ? 474 : 458} text-anchor="middle" class="result" opacity={talkerQuestion ? 1 : 0}>{t('Which internal fields survive into public SSE?', '哪些内部字段会进入公开 SSE 事件？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'fake 512 samples ≠ production chunk size' : 'FakeTalker: 512 samples are test data, not a production chunk size or cadence', phone ? 'fake 512 采样 ≠ 生产 chunk 大小' : 'FakeTalker：512 采样是测试数据，不是生产 chunk 大小或节奏')}</text>
       {/if}
     </svg>
   </div>
