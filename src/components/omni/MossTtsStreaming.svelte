@@ -76,15 +76,15 @@
     titleZh: `结束短尾 ${MOSS_STREAM_S_SHORT_TAIL} < 合批下限 ${MOSS_STREAM_JOIN_FLOOR_FRAMES}`,
     phoneTitle: `TAIL ${MOSS_STREAM_S_SHORT_TAIL} · S ONLY`,
     phoneTitleZh: `短尾 ${MOSS_STREAM_S_SHORT_TAIL} · 只解 S`,
-    phases: ['r-topup', 'arrival', 'short-tail', 'decode-tail', 'r-kept', 's-complete', 'question'],
+    phases: ['backlogs', 'r-topup', 'arrival', 'short-tail', 'decode-tail', 's-complete', 'question'],
   }, {
     scene: 'starved',
-    caption: `U has ${MOSS_STREAM_U_FRAME_COUNT} frames but no state slot. Its completion uses one full-sequence decode, not a streaming call.`,
-    captionZh: `U 有 ${MOSS_STREAM_U_FRAME_COUNT} 帧，却没有状态 slot。完成时改走整段解码，不做 streaming 调用。`,
-    title: `NEW U · ${MOSS_STREAM_U_FRAME_COUNT} FRAMES · U HAS NO STATE SLOT`,
-    titleZh: `新 U · ${MOSS_STREAM_U_FRAME_COUNT} 帧 · U 没有状态 slot`,
-    phoneTitle: `NEW U${MOSS_STREAM_U_FRAME_COUNT} · SLOT NONE`,
-    phoneTitleZh: `新 U${MOSS_STREAM_U_FRAME_COUNT} · 无 slot`,
+    caption: `Earlier, U finishes with ${MOSS_STREAM_U_FRAME_COUNT} frames and no slot. Completion uses one full-sequence decode, not a streaming call.`,
+    captionZh: `此前，U 带 ${MOSS_STREAM_U_FRAME_COUNT} 帧结束，却没有状态 slot。完成时整段解码一次，不做 streaming 调用。`,
+    title: `EARLIER · U ARRIVES BEFORE SLOT ${MOSS_STREAM_S_SLOT} IS FREE`,
+    titleZh: `更早 · U 到来时 slot ${MOSS_STREAM_S_SLOT} 尚未释放`,
+    phoneTitle: `EARLIER · U${MOSS_STREAM_U_FRAME_COUNT} · SLOT NONE`,
+    phoneTitleZh: `更早 · U${MOSS_STREAM_U_FRAME_COUNT} · 无 slot`,
     phases: ['starved', 'release', 'no-reacquire', 'fallback', 'r-continues', 'question'],
   }, {
     scene: 'final',
@@ -149,10 +149,11 @@
   const sharedPendingS = $derived(sharedConsumeReady ? 0 : MOSS_STREAM_S_PENDING_BEFORE_SHARED);
   const sharedIdentityReady = $derived(cur.scene === 'shared' && phase >= 4);
   const sharedQuestionReady = $derived(cur.scene === 'shared' && phase >= 5);
-  const tailArrived = $derived(cur.scene === 'short-tail' && phase >= 1);
-  const tailRPending = $derived(tailArrived ? MOSS_STREAM_R_PENDING_AT_TAIL : MOSS_STREAM_R_PENDING_AFTER_SHARED);
-  const tailSPending = $derived(cur.scene === 'short-tail' && phase >= 3 ? 0 : tailArrived ? MOSS_STREAM_S_SHORT_TAIL : 0);
-  const tailDecoded = $derived(cur.scene === 'short-tail' && phase >= 3);
+  const tailRArrived = $derived(cur.scene === 'short-tail' && phase >= 1);
+  const tailSArrived = $derived(cur.scene === 'short-tail' && phase >= 2);
+  const tailRPending = $derived(tailRArrived ? MOSS_STREAM_R_PENDING_AT_TAIL : MOSS_STREAM_R_PENDING_AFTER_SHARED);
+  const tailSPending = $derived(cur.scene === 'short-tail' && phase >= 4 ? 0 : tailSArrived ? MOSS_STREAM_S_SHORT_TAIL : 0);
+  const tailDecoded = $derived(cur.scene === 'short-tail' && phase >= 4);
   const tailComplete = $derived(cur.scene === 'short-tail' && phase >= 5);
   const tailQuestionReady = $derived(cur.scene === 'short-tail' && phase >= 6);
   const slotReleased = $derived(cur.scene === 'starved' && phase >= 1);
@@ -234,24 +235,24 @@
         <text x={phone ? 18 : 30} y={phone ? 38 : 58} class="small">{t(phone ? 'done + pending = due' : 'done + pending = due even below the ordinary threshold', phone ? 'done + 等待 = 到期' : 'done + 等待帧 = 即使低于普通门槛也到期')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 80} class="small">{t(phone ? `short < floor ${MOSS_STREAM_JOIN_FLOOR_FRAMES} · steady ${MOSS_STREAM_STEADY_FRAMES}` : `short tail means below join floor ${MOSS_STREAM_JOIN_FLOOR_FRAMES}, not below steady ${MOSS_STREAM_STEADY_FRAMES}`, phone ? `短尾 < 下限 ${MOSS_STREAM_JOIN_FLOOR_FRAMES} · 稳态 ${MOSS_STREAM_STEADY_FRAMES}` : `短尾指低于合批下限 ${MOSS_STREAM_JOIN_FLOOR_FRAMES}，不是低于稳态 ${MOSS_STREAM_STEADY_FRAMES}`)}</text>
         <g data-tail-r>
-          <rect x={phone ? 18 : 30} y={phone ? 66 : 106} width={phone ? 264 : 315} height={phone ? 82 : 150} rx="8" fill="var(--accent-soft)" stroke={phase === 1 || phase === 2 ? 'var(--line)' : 'var(--accent)'} stroke-width={phase === 0 || phase === 3 ? 3 : 1} />
+          <rect x={phone ? 18 : 30} y={phone ? 66 : 106} width={phone ? 264 : 315} height={phone ? 82 : 150} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={phase === 1 ? 3 : 1} />
           <text x={phone ? 30 : 48} y={phone ? 86 : 132} class="small strong">R · ongoing · {tailRPending} pending</text>
-          <text x={phone ? 30 : 48} y={phone ? 108 : 164} class="code">{tailArrived ? `${MOSS_STREAM_R_PENDING_AFTER_SHARED} + ${MOSS_STREAM_JOIN_FLOOR_FRAMES} = ${MOSS_STREAM_R_PENDING_AT_TAIL} ≥ ${MOSS_STREAM_STEADY_FRAMES} → ${t('ordinary due', '普通到期')}` : `${MOSS_STREAM_R_PENDING_AFTER_SHARED} + ${MOSS_STREAM_JOIN_FLOOR_FRAMES} new = ${MOSS_STREAM_R_PENDING_AT_TAIL} next`}</text>
-          <text x={phone ? 30 : 48} y={phone ? 130 : 198} class="result">{tailArrived ? t(`excluded this call · ${MOSS_STREAM_R_PENDING_AT_TAIL} → ${MOSS_STREAM_R_PENDING_AT_TAIL}`, `本轮不参与 · ${MOSS_STREAM_R_PENDING_AT_TAIL} → ${MOSS_STREAM_R_PENDING_AT_TAIL}`) : t(`waiting for ${MOSS_STREAM_JOIN_FLOOR_FRAMES} new frames`, `等待新到 ${MOSS_STREAM_JOIN_FLOOR_FRAMES} 帧`)}</text>
+          <text x={phone ? 30 : 48} y={phone ? 108 : 164} class="code">{tailRArrived ? `${MOSS_STREAM_R_PENDING_AFTER_SHARED} + ${MOSS_STREAM_JOIN_FLOOR_FRAMES} = ${MOSS_STREAM_R_PENDING_AT_TAIL} ≥ ${MOSS_STREAM_STEADY_FRAMES} → ${t('ordinary due', '普通到期')}` : `${MOSS_STREAM_R_PENDING_AFTER_SHARED} + ${MOSS_STREAM_JOIN_FLOOR_FRAMES} new = ${MOSS_STREAM_R_PENDING_AT_TAIL} next`}</text>
+          <text x={phone ? 30 : 48} y={phone ? 130 : 198} class="result">{!tailRArrived ? t(`waiting for ${MOSS_STREAM_JOIN_FLOOR_FRAMES} new frames`, `等待新到 ${MOSS_STREAM_JOIN_FLOOR_FRAMES} 帧`) : phase >= 3 ? t(`excluded this call · ${MOSS_STREAM_R_PENDING_AT_TAIL} → ${MOSS_STREAM_R_PENDING_AT_TAIL}`, `本轮不参与 · ${MOSS_STREAM_R_PENDING_AT_TAIL} → ${MOSS_STREAM_R_PENDING_AT_TAIL}`) : t('not decoded yet', '尚未解码')}</text>
           {#if !phone}<text x="48" y="230" class="small">{t('its ten-frame backlog is not cut to three', '它的 10 帧等待不会被切成 3 帧')}</text>{/if}
         </g>
         <g data-tail-s>
-          <rect x={phone ? 18 : 375} y={phone ? 156 : 106} width={phone ? 264 : 315} height={phone ? 82 : 150} rx="8" fill="var(--gen-soft)" stroke={phase >= 1 && phase <= 3 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase >= 1 && phase <= 3 ? 3 : 1} />
-          <text x={phone ? 30 : 393} y={phone ? 176 : 132} class="small strong">S · {tailArrived ? 'done' : 'ongoing'} · {tailSPending} pending</text>
-          <text x={phone ? 30 : 393} y={phone ? 198 : 164} class="code">{tailArrived ? `${MOSS_STREAM_S_SHORT_TAIL} < floor ${MOSS_STREAM_JOIN_FLOOR_FRAMES} → ${t('short tail', '短尾')}` : t('last 3 frames not here yet', '最后 3 帧尚未到达')}</text>
-          <text x={phone ? 30 : 393} y={phone ? 220 : 198} class="result">{tailDecoded ? t('decoded alone · T=3', '单独解码 · T=3') : tailArrived ? t('waiting for participant selection', '等待选择参与者') : t('waiting for the last 3 frames', '等待最后 3 帧')}</text>
-          {#if !phone}<text x="393" y="230" class="code">participants = {'{S}'}</text>{/if}
+          <rect x={phone ? 18 : 375} y={phone ? 156 : 106} width={phone ? 264 : 315} height={phone ? 82 : 150} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width={(phase >= 2 && phase <= 4) || phase === 5 ? 3 : 1} />
+          <text x={phone ? 30 : 393} y={phone ? 176 : 132} class="small strong">S · {tailSArrived ? 'done' : 'ongoing'} · {tailSPending} pending</text>
+          <text x={phone ? 30 : 393} y={phone ? 198 : 164} class="code">{tailSArrived ? `${MOSS_STREAM_S_SHORT_TAIL} < floor ${MOSS_STREAM_JOIN_FLOOR_FRAMES} → ${t('short tail', '短尾')}` : t('last 3 frames not here yet', '最后 3 帧尚未到达')}</text>
+          <text x={phone ? 30 : 393} y={phone ? 220 : 198} class="result">{tailDecoded ? t('decoded alone · T=3', '单独解码 · T=3') : phase >= 3 ? t('selected alone · decode next', '只选 S · 随后解码') : tailSArrived ? t('waiting for participant selection', '等待选择参与者') : t('waiting for the last 3 frames', '等待最后 3 帧')}</text>
+          {#if !phone}<text x="393" y="230" class="code">{phase >= 3 ? 'participants = {S}' : 'participants = pending'}</text>{/if}
         </g>
         <g data-tail-outcome opacity={tailDecoded ? 1 : 0.12}>
           <text x={W / 2} y={phone ? 250 : 302} text-anchor="middle" class="result">S: {chunks(MOSS_STREAM_S_CHUNKS)} = {MOSS_STREAM_S_FRAME_COUNT} · R: {MOSS_STREAM_R_PENDING_AT_TAIL} pending</text>
           <text x={W / 2} y={phone ? 272 : 334} text-anchor="middle" class="code">{tailComplete ? `slot ${MOSS_STREAM_S_SLOT} released + reset · ${MOSS_STREAM_DEFAULT_INITIAL_FRAMES}+${MOSS_STREAM_SHARED_FRAMES}+${MOSS_STREAM_S_SHORT_TAIL}=${MOSS_STREAM_S_FRAME_COUNT}` : t(phone ? 'audio → empty → slot release' : 'audio before result · slot release follows the empty buffer', phone ? '声音 → 清空 → 释放 slot' : '声音先于结果 · 缓冲区归零后才释放 slot')}</text>
         </g>
-        <text x={W / 2} y={phone ? 292 : 452} text-anchor="middle" class="result" opacity={tailQuestionReady ? 1 : 0}>{t(phone ? 'Both slots full. What happens to U?' : 'What if U arrives while both state slots are occupied?', phone ? 'slot 已满，U 会怎样？' : '如果 U 到来时两个状态 slot 都被占用，会怎样？')}</text>
+        <text x={W / 2} y={phone ? 292 : 452} text-anchor="middle" class="result" opacity={tailQuestionReady ? 1 : 0}>{t(phone ? 'Earlier: slots full. What happens to U?' : 'Earlier, while both state slots are occupied, what happens when U arrives?', phone ? '更早时 slot 已满，U 会怎样？' : '更早时两个状态 slot 都被占用，U 到来后会怎样？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'arrival D · short tails may share; S is alone' : 'constructed arrival D · the special set can hold several short tails; this one holds S', phone ? '到达 D · 短尾可同批；本例只有 S' : '构造到达 D · 特殊集合可容多个短尾；本例只有 S')}</text>
 
       {:else if cur.scene === 'starved'}

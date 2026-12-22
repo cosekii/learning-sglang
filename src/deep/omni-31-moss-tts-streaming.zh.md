@@ -135,7 +135,7 @@ done 尾块恰好为 5 时不走特殊短尾分支，因为比较是严格小于
 
 ### 接下来
 
-第 4 步让 U 带 8 帧到来，而 R 和 S 正占用仅有的两个状态 slot。U 不能进入有 slot 的集合，完成状态会选择另一条解码路径。
+第 4 步回到 U 更早到来的时刻，也就是 S 释放 slot 0 之前。U 带 8 帧到来，而 R 和 S 正占用仅有的两个状态 slot。U 不能进入有 slot 的集合，完成状态会选择另一条解码路径。
 
 出处：`sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-448`；`sglang_omni/scheduling/streaming_simple_scheduler.py:660-695`；`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:751-774`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
 
@@ -145,9 +145,9 @@ done 尾块恰好为 5 时不走特殊短尾分支，因为比较是严格小于
 
 ### 图上是什么
 
-- **U 是新的构造请求**，不是第 30 章的 `U=30`。它到达并结束时有 8 帧等待。虽然 `8≥首块门槛 5`，`slot=None` 仍使 U 不能进入有 slot 的参与者集合。这些帧按到达顺序留在 `U.pending`。
+- **本步回到更早的时刻。** U 在第 3 步的 S 释放 slot 0 之前到来并结束。**U 是新的构造请求**，不是第 30 章的 `U=30`，它有 8 帧等待。虽然 `8≥首块门槛 5`，`slot=None` 仍使 U 不能进入有 slot 的参与者集合。这些帧按到达顺序留在 `U.pending`。
 - slot 1 仍属于 R。S 完成后，slot 0 从 S 变成空闲。空 slot 本身不会让等待者领取；下一次输入到达时才重试。U 已经结束，没有新帧，所以仍无 slot。
-- 完成时先把 `U.pending` 从 8 清为 0，再把这 8 帧以 `[8,12]` 送入**整段解码器**。U 收到一个 8 帧波形块。这不是 streaming session 调用，U 也不借用或重置 R 的状态。标题只说 U 没有 slot，因此后来空出的 slot 0 不与标题矛盾。
+- 完成时先把 `U.pending` 从 8 清为 0，再把这 8 帧以 `[8,12]` 送入**整段解码器**。U 收到一个 8 帧波形块。这不是 streaming session 调用，U 也不借用或重置 R 的状态。caption 说明 U 没有 slot，标题说明这发生在 slot 0 空出之前。
 - R 仍可解码保留下来的 10 帧步。它目前的分块是 `[2,5,10]=17`，还有 6 帧未到。
 
 ### 公式

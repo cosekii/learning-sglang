@@ -135,7 +135,7 @@ A done tail of exactly 5 is not in the special short-tail branch because the com
 
 ### Next
 
-Step 4 introduces U with eight pending frames while R and S occupy the only two state slots. U must wait outside slotted selection, and its completed state chooses a different decode path.
+Step 4 returns to U's earlier arrival, before S releases slot 0. U has eight pending frames while R and S occupy the only two state slots. U must wait outside slotted selection, and its completed state chooses a different decode path.
 
 Sources: `sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-448`; `sglang_omni/scheduling/streaming_simple_scheduler.py:660-695`; `tests/unit_test/moss_tts_local/test_streaming_vocoder.py:751-774`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
 
@@ -145,9 +145,9 @@ Sources: `sglang_omni/models/moss_tts_local/streaming_vocoder.py:375-448`; `sgla
 
 ### On the stage
 
-- **U is a new constructed request**, distinct from Ch. 30's `U=30`. It arrives and finishes with eight pending frames. Although `8≥initial threshold 5`, `slot=None` excludes U from slotted participant selection. Its frames remain in `U.pending` in arrival order.
+- **This step returns to an earlier moment.** U arrives and finishes before S releases slot 0 in Step 3. **U is a new constructed request**, distinct from Ch. 30's `U=30`, with eight pending frames. Although `8≥initial threshold 5`, `slot=None` excludes U from slotted participant selection. Its frames remain in `U.pending` in arrival order.
 - Slot 1 still belongs to R. Slot 0 changes from S to free after S completes. A free slot alone does not acquire a waiter; acquisition is retried when another chunk is ingested. U is already done and has no new chunk, so it remains slotless.
-- Completion first clears `U.pending` from 8 to 0, then sends those eight frames through the **full-sequence decoder** as `[8,12]`. U receives one eight-frame waveform chunk. This is not a streaming session call, and U neither borrows nor resets R's state. The title scopes the missing slot to U, so the later free slot 0 does not contradict it.
+- Completion first clears `U.pending` from 8 to 0, then sends those eight frames through the **full-sequence decoder** as `[8,12]`. U receives one eight-frame waveform chunk. This is not a streaming session call, and U neither borrows nor resets R's state. The caption scopes the missing slot to U, and the title places that arrival before slot 0 becomes free.
 - R can still decode its preserved ten-frame step. Its chunks so far are `[2,5,10]=17`, with six frames still to arrive.
 
 ### Formula
