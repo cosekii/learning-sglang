@@ -1794,6 +1794,13 @@ if (MOSS_PCM_STEREO[0][3] === MOSS_PCM_STEREO[1][3]
   || MOSS_PCM_BYTE_LENGTH !== 8) {
   throw new Error('MOSS four-sample stereo excerpt must become eight little-endian PCM bytes');
 }
+export const MOSS_DEFAULT_MAX_NEW_TOKENS = 4096;
+export const MOSS_R_FRAME_COUNT = MOSS_CONSTRUCTED_CONTINUE_FRAMES;
+export const MOSS_R_CAP_REMAINING = MOSS_DEFAULT_MAX_NEW_TOKENS - MOSS_R_FRAME_COUNT;
+if (MOSS_R_CAP_REMAINING !== 4073) {
+  throw new Error('MOSS chapter 29 request must stop below the default frame cap');
+}
+
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;

@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 30-moss-tts-duration
+---
+import MossTtsDuration from '../../../components/omni/MossTtsDuration.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-30-moss-tts-duration');
+
+<MossTtsDuration client:load {...omniNeighbors('30-moss-tts-duration')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter continues constructed request `R` from Ch. 29 and adds separate constructed requests for duration control. It does not run a model, server or GPU, and it does not measure latency, audio duration or quality. Every generated frame count is a teaching example derived from the public stopping rules, not a sampled result.
+
+Step 1 resumes `R` with no duration field. Ch. 29 Step 3 emitted 23 continue rows and then sampled `audio_end=151670`; that stop row added no output frame. The public default `max_new_tokens=4096` is a maximum, not a target, so `R` finished with `4096−23=4073` unused positions. The three controls have different jobs: a duration hint guides the model, the model's stop choice ends generation, and the hard cap bounds generation (`docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`; `sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`; Ch. 29 Step 3).
+
+Code references pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章接续第 29 章的构造请求 R，并增加独立的 duration 控制构造请求。本章不运行模型、服务器或 GPU，也不测量延迟、声音时长或音质。每个生成帧数都是按公开停止规则设计的教学例，不是采样结果。
+
+第 1 步继续使用没有 duration 字段的 R。第 29 章第 3 步发射了 23 个 continue 行，随后采样到 `audio_end=151670`；stop 行没有增加输出帧。公开的默认 `max_new_tokens=4096` 是最大值，不是目标，所以 R 结束时还剩 `4096−23=4073` 个位置。三种控制各有作用：duration 提示引导模型，模型自己的 stop 选择结束生成，硬上限限制生成（`docs/cookbook/moss_tts_local.md:189-215,249-265,333-340`；`sglang_omni/models/moss_tts_local/request_builders.py:195-223,411-430`；第 29 章第 3 步）。
+
+本章代码出处固定到 `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+</details>
