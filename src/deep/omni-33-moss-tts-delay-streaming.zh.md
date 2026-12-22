@@ -86,3 +86,49 @@ $$d=N\quad\Longrightarrow\quad \mathrm{next\ text}=E$$
 第 3 步按顺序对一个两码本续写应用这些规则。同一份记录每次调用都会变值，输出帧留在图上，供下一步还原。
 
 出处：`sglang_omni/models/moss_tts/model_runner.py:656-679,747-755,821-906`；`sglang_omni/models/moss_tts/payload_types.py:39-53`；`tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。
+
+## 第 3 步 · 两个码本需要一行错峰收尾
+
+> **一句话：** G 写第一码，首个 D 开始倒计时，一个强制 D 完成收尾，E 结束声音。
+
+### 图上是什么
+
+- 构造的续写从 `[a=1,d=∞,active=1]`、`N=2` 开始。四行输出依次出现并保留。当前记录随每次调用变化，行旁显示 `a`、`d`、`active`。
+- 第 1 次写 `[G,2,P]`，`a` 从 1 变成 2。码本 0 是码 2，码本 1 仍是 pad。
+- 第 2 次写 `[D,3,4]`，`a` 从 2 变成 3。首个 D 先把 `d` 设为 0，再增到图上的 `d=1`。两个码本此时都有码。
+- 因为 `1<2`，第 3 次强制写 D，得到 `[D,P,5]`。码本 0 回到 pad，码本 1 收到 5。记录变成 `a=4,d=2,active=1`。
+- 因为 `d=2=N`，第 4 次强制写 E，得到 `[E,P,P]`。记录变成 `a=0,d=∞,active=0`。E 只有控制信息，不是声音帧。最后的问题问三个声音行怎样还原成两个时间帧。
+
+### 公式
+
+$$d_{\mathrm{first\ D}}: \infty\rightarrow0\rightarrow1$$
+
+$$1<N=2\Rightarrow D,\qquad d=2=N\Rightarrow E$$
+
+$$a:1\xrightarrow{G}2\xrightarrow{D}3\xrightarrow{D}4\xrightarrow{E}0$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $N$ | 声音码本数 | 2 | 第 1 步的小例 |
+| $a$ | 已写声音位置数 | $1→2→3→4→0$ | Delay 更新规则 |
+| $d$ | 收尾倒计时 | $\infty→1→2→\infty$ | 首个 D 和递增规则 |
+| $G,D,E$ | 继续、收尾和结束控制 | 上述四次调用 | 第 2 步的 token 地图 |
+
+### 代入图上的数
+
+| 调用 | 输出行 | 调用后的状态 | 为什么是这个控制 |
+|---|---|---|---|
+| 1 | `[G,2,P]` | `a=2,d=∞,active=1` | G 继续构造的声音续写 |
+| 2 | `[D,3,4]` | `a=3,d=1,active=1` | 首个 D 从 0 开始，再增到 1 |
+| 3 | `[D,P,5]` | `a=4,d=2,active=1` | `d=1<N=2`，所以强制 D |
+| 4 | `[E,P,P]` | `a=0,d=∞,active=0` | `d=2=N`，所以强制 E 并重置记录 |
+
+### 源码背景 · 图外说明
+
+声音采样 mask 用 `a` 判断哪些码本已经激活，用 `d` 判断后面的码本是否仍等待。图中的数字格按这些 mask 构造；公开测试没有记录这段四次调用序列。真实 32 码本会把同一倒计时计到 32，再写 `audio_end`。下一步的交接会移除 E 控制行，只保留三条声音码行。
+
+### 接下来
+
+第 4 步沿斜线读取三个错峰行，还原 `[2,4]` 和 `[3,5]`，再把这两个时间帧交给流式 scheduler。
+
+出处：`sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`；`tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`；`sglang_omni/models/moss_tts/request_builders.py:616-658`。固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。

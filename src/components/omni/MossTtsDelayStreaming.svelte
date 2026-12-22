@@ -13,9 +13,10 @@
     MOSS_STREAM_PAD,
     MOSS_STREAM_MINI_FIRST_CODES,
     MOSS_STREAM_MINI_SECOND_CODES,
+    MOSS_STREAM_MINI_CONTROL_ROWS,
   } from '../../omni/numbers';
 
-  type Scene = 'cost' | 'controls';
+  type Scene = 'cost' | 'controls' | 'sequence';
   type Step = {
     scene: Scene;
     caption: string;
@@ -47,6 +48,15 @@
     phoneTitle: 'CONTROL TOKENS + STATE',
     phoneTitleZh: '控制 token + 状态',
     phases: ['record', 'gen', 'delay', 'end', 'edges', 'question'],
+  }, {
+    scene: 'sequence',
+    caption: 'Two codebooks need one tail row after the first delay. The next call writes audio_end.',
+    captionZh: '两个码本在首个 delay 后再收尾一行。下一次调用写出 audio_end。',
+    title: 'GEN → DELAY → ONE TAIL ROW → AUDIO_END',
+    titleZh: 'gen → delay → 一行收尾 → audio_end',
+    phoneTitle: 'G → D → D → E',
+    phoneTitleZh: 'G → D → D → E',
+    phases: ['initial', 'gen', 'delay', 'tail', 'end', 'question'],
   }];
 
   let step = $state(0);
@@ -89,7 +99,11 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'controls' ? 350 : 330) : 500);
+  const H = $derived(phone ? (cur.scene === 'sequence' ? 400 : cur.scene === 'controls' ? 350 : 330) : 500);
+  const sequenceCalls = $derived(cur.scene === 'sequence' ? Math.min(phase, 4) : 0);
+  const sequenceState = $derived(sequenceCalls === 0 ? { a: 1, d: '∞', active: 1 } : MOSS_STREAM_MINI_CONTROL_ROWS[sequenceCalls - 1]);
+  const sequenceRule = $derived(sequenceCalls === 0 || sequenceCalls === 1 ? 'next: G or D' : sequenceCalls === 2 ? 'd=1<2 → D forced' : sequenceCalls === 3 ? 'd=2=N → E forced' : 'next: text outside audio');
+  const sequenceQuestionReady = $derived(cur.scene === 'sequence' && phase >= 5);
   const controlPreview = $derived(phase === 1 ? 'G' : phase === 2 ? 'D' : phase >= 3 ? 'E' : '?');
   const controlState = $derived(phase >= 3 ? '[a=0,d=∞,active=0]' : '[a=1,d=∞,active=1]');
   const controlEdgesReady = $derived(cur.scene === 'controls' && phase >= 4);
@@ -110,7 +124,8 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-ready-rows={readyRows} data-frame-ready={frameReady} data-mini-ready-rows={miniReadyRows}
-      data-control-preview={controlPreview} data-control-state={controlState} data-control-edges={controlEdgesReady}>
+      data-control-preview={controlPreview} data-control-state={controlState} data-control-edges={controlEdgesReady}
+      data-sequence-calls={sequenceCalls} data-sequence-a={sequenceState.a} data-sequence-d={sequenceState.d} data-sequence-active={sequenceState.active}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -130,7 +145,7 @@
 
         {#each [
           { key: 'G', name: 'gen_slot', rule: 'continue writing audio', ruleZh: '继续写声音', row: `[G,${MOSS_STREAM_MINI_FIRST_CODES[0]},P]`, at: 1 },
-          { key: 'D', name: 'delay_slot', rule: 'start the delayed tail', ruleZh: '开始错峰收尾', row: `[D,${MOSS_STREAM_MINI_SECOND_CODES.join(',')}]`, at: 2 },
+          { key: 'D', name: 'delay_slot', rule: 'start the delayed tail', ruleZh: '开始错峰收尾', row: `[D,${MOSS_STREAM_MINI_SECOND_CODES[0]},${MOSS_STREAM_MINI_FIRST_CODES[1]}]`, at: 2 },
           { key: 'E', name: 'audio_end', rule: 'close this audio segment', ruleZh: '结束这个声音段', row: '[E,P,P]', at: 3 },
         ] as card, i}
           <g data-control-token={card.key} opacity={phase >= card.at ? 1 : 0.3} style="transition: opacity 300ms">
@@ -145,6 +160,38 @@
         </g>
         <text x={W / 2} y={phone ? 328 : 452} text-anchor="middle" class="result" opacity={controlQuestionReady ? 1 : 0}>{t('How do these rules write two codebooks?', '这些规则怎样写出两个码本？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'G/D/E names abbreviated · constructed rows' : 'G/D/E abbreviate the control-token names · constructed rows, no model run', phone ? 'G/D/E 是控制 token 缩写 · 构造行' : 'G/D/E 是控制 token 名缩写 · 构造行，未运行模型')}</text>
+      {:else if cur.scene === 'sequence'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('Start inside audio: [a=1,d=∞,active=1] · N=2', '从声音段内开始：[a=1,d=∞,active=1] · N=2')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 58 : 80} class="small">{t(phone ? 'first D: d=0→1 · next D when d<N' : 'The first D sets d=0, then increments it to 1 · while d<N, the next D is forced', phone ? '首个 D：d=0→1 · d<N 时下一个 D 被强制' : '首个 D 先把 d 设为 0，再增到 1 · d<N 时强制写下一个 D')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 76 : 102} class="pt">·</text>
+        <text x={phone ? 28 : 42} y={phone ? 76 : 102} class="small">{t('Rows stay visible after each call · P=99 is pad', '每次调用的行都保留 · P=99 是 pad')}</text>
+
+        {#each MOSS_STREAM_MINI_CONTROL_ROWS as row, i}
+          <g data-sequence-row={i} opacity={sequenceCalls > i ? 1 : 0.16} style="transition: opacity 300ms">
+            <rect x={phone ? 18 : 30} y={phone ? 100 + i * 47 : 130 + i * 62} width={phone ? 264 : 440} height={phone ? 40 : 52} rx="7" fill={sequenceCalls > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={sequenceCalls > i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={phone ? 28 : 48} y={phone ? 115 + i * 47 : 151 + i * 62} class="small strong">call {i + 1} · {row.token} · [{row.token},{row.codes.join(',')}]</text>
+            <text x={phone ? 28 : 48} y={phone ? 131 + i * 47 : 173 + i * 62} class="code">a={i === 0 ? 1 : MOSS_STREAM_MINI_CONTROL_ROWS[i - 1].a}→{row.a} · d={row.d} · active={row.active}</text>
+          </g>
+        {/each}
+
+        <g data-sequence-state>
+          <rect x={phone ? 18 : 495} y={phone ? 294 : 130} width={phone ? 264 : 195} height={phone ? 50 : 246} rx="8" fill="var(--bg)" stroke="var(--gen)" />
+          <text x={phone ? 28 : 513} y={phone ? 312 : 158} class="small strong">{t('CURRENT RECORD', '当前记录')}</text>
+          {#if phone}
+            <text x="28" y="332" class="code">a={sequenceState.a} · d={sequenceState.d} · active={sequenceState.active}</text>
+          {:else}
+            <text x="513" y="192" class="result">a = {sequenceState.a}</text>
+            <text x="513" y="226" class="result">d = {sequenceState.d}</text>
+            <text x="513" y="260" class="result">active = {sequenceState.active}</text>
+            <text x="513" y="306" class="code">{sequenceRule}</text>
+            <text x="513" y="342" class="small">{t('d counts the delayed tail', 'd 记录错峰收尾进度')}</text>
+          {/if}
+        </g>
+        {#if phone}<text x="28" y="359" class="code">{sequenceRule}</text>{/if}
+        <text x={W / 2} y={phone ? 374 : 438} text-anchor="middle" class="result" opacity={sequenceQuestionReady ? 1 : 0}>{t(phone ? 'Three rows → two time frames?' : 'How do three delayed rows become two time frames?', phone ? '三行怎样还原成两个时间帧？' : '三个错峰行怎样变成两个时间帧？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed sequence · E row is control only' : 'constructed sequence · the E row carries control only, not a sound frame', phone ? '构造序列 · E 行只有控制信息' : '构造序列 · E 行只有控制信息，不是声音帧')}</text>
       {:else}
         <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="pt">·</text>
         <text x={phone ? 28 : 42} y={phone ? 40 : 58} class="small">{t('codebook = one audio-choice table · Ch. 32 Step 1', '码本 = 一张声音选择表 · 第 32 章第 1 步')}</text>

@@ -2188,6 +2188,17 @@ export const MOSS_STREAM_FIRST_FRAME_ROWS = MOSS_STREAM_REAL_CODEBOOKS;
 export const MOSS_STREAM_MINI_FIRST_FRAME_ROWS = MOSS_STREAM_MINI_CODEBOOKS;
 export const MOSS_STREAM_MINI_FIRST_CODES = [2, 4] as const;
 export const MOSS_STREAM_MINI_SECOND_CODES = [3, 5] as const;
+export const MOSS_STREAM_MINI_DELAYED_CODES = [
+  [MOSS_STREAM_MINI_FIRST_CODES[0], MOSS_STREAM_PAD],
+  [MOSS_STREAM_MINI_SECOND_CODES[0], MOSS_STREAM_MINI_FIRST_CODES[1]],
+  [MOSS_STREAM_PAD, MOSS_STREAM_MINI_SECOND_CODES[1]],
+] as const;
+export const MOSS_STREAM_MINI_CONTROL_ROWS = [
+  { token: 'G', codes: MOSS_STREAM_MINI_DELAYED_CODES[0], a: 2, d: '∞', active: 1 },
+  { token: 'D', codes: MOSS_STREAM_MINI_DELAYED_CODES[1], a: 3, d: '1', active: 1 },
+  { token: 'D', codes: MOSS_STREAM_MINI_DELAYED_CODES[2], a: 4, d: '2', active: 1 },
+  { token: 'E', codes: [MOSS_STREAM_PAD, MOSS_STREAM_PAD], a: 0, d: '∞', active: 0 },
+] as const;
 if (MOSS_STREAM_FIRST_FRAME_ROWS !== 32 || MOSS_STREAM_MINI_FIRST_FRAME_ROWS !== 2) {
   throw new Error('The first restored frame needs one delayed row per codebook');
 }
@@ -2195,4 +2206,11 @@ if (MOSS_STREAM_MINI_FIRST_CODES.length !== MOSS_STREAM_MINI_CODEBOOKS
   || MOSS_STREAM_MINI_SECOND_CODES.length !== MOSS_STREAM_MINI_CODEBOOKS
   || [...MOSS_STREAM_MINI_FIRST_CODES, ...MOSS_STREAM_MINI_SECOND_CODES].some((code) => code < 0 || code >= MOSS_STREAM_PAD)) {
   throw new Error('The two miniature frames must contain two valid codes each');
+}
+if (MOSS_STREAM_MINI_DELAYED_CODES.length !== 3
+  || MOSS_STREAM_MINI_DELAYED_CODES[0].join(',') !== `2,${MOSS_STREAM_PAD}`
+  || MOSS_STREAM_MINI_DELAYED_CODES[1].join(',') !== '3,4'
+  || MOSS_STREAM_MINI_DELAYED_CODES[2].join(',') !== `${MOSS_STREAM_PAD},5`
+  || MOSS_STREAM_MINI_CONTROL_ROWS.map((row) => `${row.token}:${row.a}:${row.d}:${row.active}`).join('|') !== 'G:2:∞:1|D:3:1:1|D:4:2:1|E:0:∞:0') {
+  throw new Error('The two-codebook control sequence must write three delayed rows, then force audio_end');
 }

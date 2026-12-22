@@ -19,6 +19,8 @@ Step 1 defines a time frame as one code from every codebook at the same time. MO
 
 Step 2 maps `audio_assistant_gen_slot_token_id` to G, `audio_assistant_delay_slot_token_id` to D and `audio_end_token_id` to E. The runner's three-field `delay_state` stores audio length, delay countdown and audio activity. While audio is active, only gen and delay slots can be sampled. At `d=N`, the runner forces `audio_end`, clears audio activity and resets audio length (`sglang_omni/models/moss_tts/model_runner.py:656-679,747-755,821-906`). The public tests check a gen row and the forced end separately (`tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`). The three example rows on this slide are constructed to define the tokens.
 
+Step 3 applies the control map to a new two-codebook continuation. G writes `[2,pad]`; the first D writes `[3,4]` and changes the countdown from inactive to one. Since `1<2`, the next D is forced and writes `[pad,5]`. At `d=2=N`, E is forced and the record closes (`sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`). The public tests establish the gen mask and the forced-end rule, not this exact four-call sequence. The E row is control only; the audio payload keeps the preceding three audio-code rows (`sglang_omni/models/moss_tts/request_builders.py:616-658`).
+
 Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. Public tests are read as evidence, not run in this chapter.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`. P
 第 1 步把时间帧定义为同一时刻从每个码本各取一码。MOSS-TTS 用 `delayed[t+c,c]` 还原第 `t` 帧，所以 32 个码本时，第 0 帧需要第 31 个错峰行。教学小例沿用同一规则，只需要两行（`sglang_omni/models/moss_tts/delay_pattern.py:38-51`；`sglang_omni/models/moss_tts/streaming_vocoder.py:244-259`）。这里只计算索引和就绪条件，不测量延迟。
 
 第 2 步把 `audio_assistant_gen_slot_token_id` 缩写为 G，`audio_assistant_delay_slot_token_id` 缩写为 D，`audio_end_token_id` 缩写为 E。runner 的三字段 `delay_state` 保存声音长度、delay 倒计时和声音激活状态。声音激活时只能采样 gen 和 delay slot。`d=N` 时，runner 强制写 `audio_end`，关闭声音状态并把声音长度清零（`sglang_omni/models/moss_tts/model_runner.py:656-679,747-755,821-906`）。公开测试分别检查 gen 行和强制结束（`tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`）。本图三行是为解释 token 构造的示例。
+
+第 3 步把控制地图用在一个新的两码本续写上。G 写 `[2,pad]`；首个 D 写 `[3,4]`，把倒计时从未激活变成 1。因为 `1<2`，下一个 D 被强制，写出 `[pad,5]`。`d=2=N` 时强制写 E，记录关闭（`sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`）。公开测试证明 gen mask 和强制结束规则，不是这段四次调用序列。E 行只有控制信息；声音 payload 保留前面的三条声音码行（`sglang_omni/models/moss_tts/request_builders.py:616-658`）。
 
 代码出处固定到 `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`。公开测试只作阅读证据，本章没有运行。
 

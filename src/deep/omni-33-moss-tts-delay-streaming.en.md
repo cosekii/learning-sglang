@@ -86,3 +86,49 @@ The production names are `audio_assistant_gen_slot_token_id`, `audio_assistant_d
 Step 3 applies these rules in order to one two-codebook continuation. The persistent record changes after every call, and the emitted rows remain on screen for the inverse-delay step.
 
 Sources: `sglang_omni/models/moss_tts/model_runner.py:656-679,747-755,821-906`; `sglang_omni/models/moss_tts/payload_types.py:39-53`; `tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.
+
+## Step 3 · Two codebooks need one delayed tail row
+
+> **In one line:** G writes the first code, the first D starts the countdown, one forced D finishes the tail, and E closes audio.
+
+### On the stage
+
+- The constructed continuation starts at `[a=1,d=∞,active=1]` with `N=2`. Four output rows appear in order and remain visible. The current record changes on the same calls, with `a`, `d` and `active` shown beside the rows.
+- Call 1 writes `[G,2,P]` and changes `a` from 1 to 2. Codebook zero has code 2; codebook one still has pad.
+- Call 2 writes `[D,3,4]` and changes `a` from 2 to 3. The first D sets `d=0` and then increments it to the visible `d=1`. Both codebooks now carry a code.
+- Because `1<2`, call 3 forces D and writes `[D,P,5]`. Codebook zero returns to pad while codebook one receives 5. The record reaches `a=4,d=2,active=1`.
+- Because `d=2=N`, call 4 forces E and writes `[E,P,P]`. The record closes at `a=0,d=∞,active=0`. E carries control only, not a sound frame. The last question asks how the three audio rows restore two time frames.
+
+### Formula
+
+$$d_{\mathrm{first\ D}}: \infty\rightarrow0\rightarrow1$$
+
+$$1<N=2\Rightarrow D,\qquad d=2=N\Rightarrow E$$
+
+$$a:1\xrightarrow{G}2\xrightarrow{D}3\xrightarrow{D}4\xrightarrow{E}0$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $N$ | Audio codebooks | 2 | Miniature from Step 1 |
+| $a$ | Audio positions written | $1→2→3→4→0$ | Delay update rule |
+| $d$ | Tail countdown | $\infty→1→2→\infty$ | First-D and increment rules |
+| $G,D,E$ | Continue, delay and end controls | Four calls above | Step 2's token map |
+
+### The numbers on the stage
+
+| Call | Output row | State after the call | Why that control appears |
+|---|---|---|---|
+| 1 | `[G,2,P]` | `a=2,d=∞,active=1` | G continues the constructed audio continuation |
+| 2 | `[D,3,4]` | `a=3,d=1,active=1` | The first D starts at zero, then increments to one |
+| 3 | `[D,P,5]` | `a=4,d=2,active=1` | `d=1<N=2`, so D is forced |
+| 4 | `[E,P,P]` | `a=0,d=∞,active=0` | `d=2=N`, so E is forced and the record resets |
+
+### Source background · not drawn
+
+The audio sampling mask uses `a` to decide which codebooks are already active and `d` to decide which later codebooks still wait. The emitted numeric cells are constructed from those masks; the public tests do not record this exact four-call sequence. With the real 32 codebooks, the same countdown reaches 32 before `audio_end`. The following handoff removes the E control row and keeps only the three audio-code rows.
+
+### Next
+
+Step 4 reads the three delayed rows on diagonals. It restores `[2,4]` and `[3,5]`, then hands those two frames to the streaming scheduler.
+
+Sources: `sglang_omni/models/moss_tts/model_runner.py:747-755,766-906`; `tests/unit_test/moss_tts/test_pipeline.py:1241-1308,1311-1365`; `sglang_omni/models/moss_tts/request_builders.py:616-658`. Pinned to `sglang-omni@b9a4ef4367e8d896cea10eed74acccd4f7afa485`.
