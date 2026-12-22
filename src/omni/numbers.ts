@@ -2388,3 +2388,14 @@ if (VOXTRAL_FRAME_RATE !== 12.5 || VOXTRAL_SAMPLES_PER_FRAME !== 1920 || VOXTRAL
   || VOXTRAL_TRANSPORT_AUDIO_MS !== 400) {
   throw new Error('Five 37-code frames must carry 185 codes and represent 400 ms at 12.5 frames/s');
 }
+
+// Step 2: the public voice-cache fixture.
+export const VOXTRAL_VOICE_IDS = [1, 25, 24, 24, 24, 36, 100, 25] as const;
+export const VOXTRAL_AUDIO_TOKEN_ID = 24;
+export const VOXTRAL_VOICE_PLACEHOLDERS = VOXTRAL_VOICE_IDS.filter((id) => id === VOXTRAL_AUDIO_TOKEN_ID).length;
+export const VOXTRAL_DEFAULT_VOICE = 'cheerful_female';
+export const VOXTRAL_OTHER_VOICE = 'neutral_female';
+export const VOXTRAL_VOICE_CACHE_PREFIX = 'voxtral_voice:';
+if (VOXTRAL_VOICE_PLACEHOLDERS !== 3 || VOXTRAL_DEFAULT_VOICE === VOXTRAL_OTHER_VOICE) {
+  throw new Error('The public voice fixture must have three ID-24 positions and two distinct voices');
+}

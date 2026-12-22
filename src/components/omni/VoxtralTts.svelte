@@ -13,9 +13,15 @@
     VOXTRAL_TRANSPORT_CODES,
     VOXTRAL_FRAME_MS,
     VOXTRAL_TRANSPORT_AUDIO_MS,
+    VOXTRAL_VOICE_IDS,
+    VOXTRAL_AUDIO_TOKEN_ID,
+    VOXTRAL_VOICE_PLACEHOLDERS,
+    VOXTRAL_DEFAULT_VOICE,
+    VOXTRAL_OTHER_VOICE,
+    VOXTRAL_VOICE_CACHE_PREFIX,
   } from '../../omni/numbers';
 
-  type Scene = 'opening';
+  type Scene = 'opening' | 'voice';
   type Step = {
     scene: Scene;
     caption: string;
@@ -38,6 +44,15 @@
     phoneTitle: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} CODES`,
     phoneTitleZh: `5 × ${VOXTRAL_CODEBOOKS} = ${VOXTRAL_TRANSPORT_CODES} 码`,
     phases: ['route', 'pending', 'transport', 'time', 'question'],
+  }, {
+    scene: 'voice',
+    caption: 'Three placeholders receive voice rows. The voice also changes the cache key.',
+    captionZh: '三个占位符接收 voice 向量。voice 也改变缓存键。',
+    title: 'THE VOICE CHANGES VECTORS AND THE CACHE KEY',
+    titleZh: 'voice 改变向量和缓存键',
+    phoneTitle: '3 PLACEHOLDERS → VOICE ROWS',
+    phoneTitleZh: '3 个占位符 → voice 向量',
+    phases: ['ids', 'voice-rows', 'cache', 'question'],
   }];
 
   let step = $state(0);
@@ -80,19 +95,23 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 390 : 500);
+  const H = $derived(phone ? (cur.scene === 'voice' ? 420 : 390) : 500);
   const frameCount = $derived(phase === 0 ? 0 : phase === 1 ? VOXTRAL_PENDING_TRANSPORT_FRAMES : VOXTRAL_TRANSPORT_FRAMES);
   const codeCount = $derived(frameCount * VOXTRAL_CODEBOOKS);
+  const voiceRowCount = $derived(cur.scene === 'voice' && phase >= 1 ? VOXTRAL_VOICE_PLACEHOLDERS : 0);
+  const voiceCacheDifferent = $derived(cur.scene === 'voice' && phase >= 2);
   const route = ['text + voice', '37-code frames', '5-frame batch', 'vocoder', 'PCM16'];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
-      data-scene={cur.scene} data-transport-frames={frameCount} data-transport-codes={codeCount}>
+      data-scene={cur.scene} data-transport-frames={frameCount} data-transport-codes={codeCount}
+      data-voice-rows={voiceRowCount} data-voice-cache-different={voiceCacheDifferent}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
+      {#if cur.scene === 'opening'}
       <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'NEW REQUEST · stream=true · format=pcm' : 'NEW CONSTRUCTED REQUEST · stream=true · response_format=pcm', phone ? '新构造请求 · stream=true · format=pcm' : '新构造请求 · stream=true · response_format=pcm')}</text>
       <text x={phone ? 18 : 30} y={phone ? 60 : 80} class="small">{t(phone ? '37 codes/frame · PCM16 = 16-bit samples' : 'frame = one row of 37 codes · vocoder turns codes into sound · PCM16 = signed 16-bit samples', phone ? '帧 = 一行 37 个码 · PCM16 = 16 位采样' : '帧 = 一行 37 个码 · vocoder 把码变成声音 · PCM16 = 有符号 16 位采样')}</text>
 
@@ -125,6 +144,29 @@
         <text x={W / 2} y={phone ? 316 : 421} text-anchor="middle" class="result">{VOXTRAL_TRANSPORT_FRAMES} × {VOXTRAL_FRAME_MS} ms = {VOXTRAL_TRANSPORT_AUDIO_MS} ms of sound · not first-audio latency</text>
       </g>
       <text x={W / 2} y={phone ? 354 : 466} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('How does the request choose its voice before making these codes?', '请求生成这些码之前，怎样选择 voice？')}</text>
+      {/if}
+
+      {#if cur.scene === 'voice'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'voice = named style · cache = saved prefill' : 'voice = a named speaker style · cache key = the name used to find saved prefill work', phone ? 'voice = 指定声音风格 · cache 找到已存 prefill' : 'voice = 指定的声音风格 · 缓存键 = 用来找到已保存 prefill 工作的名字')}</text>
+        <g data-voice-ids>
+          <rect x={phone ? 18 : 30} y={phone ? 62 : 84} width={phone ? 264 : 660} height={phone ? 62 : 72} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 50} y={phone ? 84 : 108} class="small strong">{t(phone ? 'PUBLIC IDS · same for both' : 'PUBLIC CONSTRUCTED IDS · same for both requests', phone ? '公开 ID · 两请求相同' : '公开构造 ID · 两个请求相同')}</text>
+          <text x={phone ? 30 : 50} y={phone ? 108 : 136} class="code">[{VOXTRAL_VOICE_IDS.join(',')}]</text>
+          <text x={phone ? 30 : 50} y={phone ? 120 : 150} class="code">{VOXTRAL_VOICE_PLACEHOLDERS} positions have ID {VOXTRAL_AUDIO_TOKEN_ID}</text>
+        </g>
+        <g data-voice-comparison>
+          {#each [VOXTRAL_DEFAULT_VOICE, VOXTRAL_OTHER_VOICE] as voice, i}
+            <rect x={phone ? 18 : 30 + i * 340} y={phone ? 142 + i * 104 : 182} width={phone ? 264 : 320} height={phone ? 92 : 174} rx="8" fill={voiceCacheDifferent ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={voiceCacheDifferent ? 'var(--gen)' : 'var(--accent)'} />
+            <text x={phone ? 30 : 48 + i * 340} y={phone ? 162 + i * 104 : 206} class="small strong">{voice}</text>
+            <text x={phone ? 30 : 48 + i * 340} y={phone ? 184 + i * 104 : 232} class="code">{phase >= 1 ? `24 → ${i === 0 ? 'C0' : 'N0'} · 24 → ${i === 0 ? 'C1' : 'N1'} · 24 → ${i === 0 ? 'C2' : 'N2'}` : t('voice rows: waiting', 'voice 向量：等待')}</text>
+            {#if !phone}<text x={48 + i * 340} y="258" class="code">{phase >= 1 ? `${VOXTRAL_VOICE_PLACEHOLDERS} voice rows replace 3 placeholders` : '0 voice rows'}</text>{/if}
+            <text x={phone ? 30 : 48 + i * 340} y={phone ? 210 + i * 104 : 292} class="code">{phase >= 2 ? `same IDs + ${i === 0 ? 'C' : 'N'} → ${VOXTRAL_VOICE_CACHE_PREFIX}${i === 0 ? 'A' : 'B'}` : 'cache key: waiting'}</text>
+            {#if !phone}<text x={48 + i * 340} y="326" class="result">{phase >= 2 ? 'different extra_key' : ''}</text>{/if}
+          {/each}
+        </g>
+        <text x={W / 2} y={phone ? 372 : 410} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{t('same IDs ≠ same input when the voice changes', 'voice 改变时，相同 ID 不等于相同输入')}</text>
+        <text x={W / 2} y={phone ? 396 : 466} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('How does one hidden state become 37 codes?', '一个隐藏状态怎样变成 37 个码？')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · tests read, not run' : 'Constructed example · public implementation and tests read, not run', phone ? '构造例 · 测试只读未跑' : '构造例 · 公开实现和测试只读未跑')}</text>
     </svg>
   </div>

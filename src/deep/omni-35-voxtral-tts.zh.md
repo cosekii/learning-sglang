@@ -44,3 +44,45 @@ $$f=\frac{24000}{240\times2\times2\times2\times1}=12.5\text{ frames/s}$$
 第 2 步打开请求指定的 voice。三个占位 ID 接收该 voice 的向量，voice 也加入 prefix cache 的键。
 
 出处：`sglang_omni/models/voxtral_tts/model_config.py:31-39`；`sglang_omni/models/voxtral_tts/request_builders.py:98-150`；`sglang_omni/models/voxtral_tts/audio_tokenizer.py:38-68,109-113,592-608`；`tests/unit_test/voxtral_tts/test_pipeline.py:406-421`；`docs/cookbook/voxtral_tts.md:112-143`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
+
+## 第 2 步 · voice 改变向量和缓存键
+
+> **一句话：** 三个占位 ID 接收所选 voice 的向量，voice 也改变 prefix cache 的键。
+
+### 图上是什么
+
+- **voice** 是 checkpoint 中指定的声音风格。**缓存键**是用来找到已保存 prefill 工作的名字。只有实际输入相同才能共用这些工作，整数 ID 相同还不够。
+- 两个公开构造请求都包含 `[1,25,24,24,24,36,100,25]`，其中三个位置是 ID 24。第一个请求选择 `cheerful_female`，第二个选择 `neutral_female`。
+- 替换相中，第一个请求的三个占位符变成 C0、C1、C2 三行，第二个请求的变成 N0、N1、N2。C 和 N 只标记两个 voice 来源，不是测试打印的 checkpoint 数值。
+- 缓存相保持 ID 不变，但形成不同的 `extra_key`，图上记为 `voxtral_voice:A` 和 `voxtral_voice:B`。真实实现在这个前缀后保存 voice 名字的 BLAKE2b 摘要，不是字母 A 或 B。
+
+### 公式
+
+$$E_{p_i}\leftarrow V_{\text{voice}}[i],\qquad k=\text{"voxtral\_voice:"}+\operatorname{BLAKE2b}_{16}(\text{voice})$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $p_i$ | 第 $i$ 个占位符的位置 | 三个 ID-24 位置 | 公开 voice fixture |
+| $E_{p_i}$ | 该位置的输入 embedding | C 行或 N 行 | `build_prefill_input_embeds` |
+| $V_{\text{voice}}$ | 所选 voice embedding | cheerful 或 neutral | `voice_embedding/*.pt` |
+| $k$ | prefix cache 的命名空间 | 两个 voice 不同 | `voice_cache_key` |
+| $\operatorname{BLAKE2b}_{16}$ | voice 名字的 16 字节摘要 | 图上只写 A 或 B | `hashlib.blake2b(digest_size=16)` |
+
+### 代入图上的数
+
+| 输入 | 操作 | 结果 |
+|---|---|---|
+| 八个整数 ID | 数 ID 24 | 三个 voice 占位符 |
+| 三个占位符 + cheerful voice | 换成所选行 | C0、C1、C2 |
+| 三个占位符 + neutral voice | 换成所选行 | N0、N1、N2 |
+| 相同 ID、不同 voice 名字 | 给已存 prefill 分命名空间 | 不同的 `extra_key` |
+
+### 源码背景 · 图外说明
+
+未填写 voice 或填写 `default` 时使用 `cheerful_female`。公开测试把两个 voice embedding 都构造成 `torch.ones(4,8)`，因此它检查缓存命名空间，不证明数值向量不同。测试断言 `origin_input_ids` 相同、`extra_key` 不同，并选中 cheerful embedding。fixture 的 voice 文件最多有四行；模型还会统计此前 chunk 的 ID-24 位置，处理分块 prefill。
+
+### 接下来
+
+第 3 步跟随一个隐藏状态进入两条生成分支。一条产生 semantic code，另一条经过七次 flow-matching 更新，形成 36 个 acoustic code。
+
+出处：`sglang_omni/models/voxtral_tts/request_builders.py:40-95`；`sglang_omni/models/voxtral_tts/model_runner.py:159-200`；`sglang_omni/models/voxtral_tts/pipeline/stages.py:49-133,202-222`；`tests/unit_test/voxtral_tts/test_pipeline.py:120-158`；`docs/cookbook/voxtral_tts.md:73-110`。固定到 `sglang-omni@188e164f0786ff38021d8c8a769c69587e40a498`。
