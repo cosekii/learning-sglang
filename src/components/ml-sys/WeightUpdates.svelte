@@ -71,7 +71,7 @@
     title: 'Three routes · 2 of 3: broadcast values', titleZh: '三条路线 · 第 2 条：广播数值',
     subtitle: 'rank = member number · broadcast = send identical values to every member', subtitleZh: 'rank = 成员编号 · broadcast = 把相同数值发给每个成员',
     foot: `Constructed X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)}; the group has 1 training rank plus inference TP ranks.`, footZh: `X = ${UPDATE_BROADCAST_TEXT(UPDATE_BROADCAST_TENSOR)} 是构造值；通信组有 1 个训练 rank 和推理 TP rank。`,
-    mobileTitle: '2 of 3 · broadcast values', mobileTitleZh: '第 2 条 · 广播数值',
+    mobileTitle: '2 of 3 · broadcast', mobileTitleZh: '第 2 条 · 广播数值',
     mobileSubtitle: 'rank = member · broadcast = send to all', mobileSubtitleZh: 'rank = 编号 · broadcast = 全员发送',
     mobileFoot: 'Constructed X · disaggregated only', mobileFootZh: 'X 是构造值 · 仅限 disaggregated',
     mobile: [
@@ -261,7 +261,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone && step === 2 ? 8 : 4} />{/if}
       <defs>
         <marker id="update-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
