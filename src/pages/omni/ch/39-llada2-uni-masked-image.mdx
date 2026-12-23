@@ -17,6 +17,8 @@ This chapter uses public implementation rules and constructed toy values. It doe
 
 Step 1 selects the image-producing branch of the normal text-to-image route. The default 1024×1024 request becomes a 32×32 semantic grid and a budget of 1,024 generated image tokens. That branch contains `preprocessing → image_encoder → thinker → image_decode`; text-only input marks image encoding as skipped. The sibling `decode` branch produces text and is not drawn. The preprocessor sets `max_new_tokens` to the grid area rather than using the general 2,048-token default (`docs/cookbook/llada2_uni.md`; `sglang_omni/models/llada2_uni/config.py:244-287`; `sglang_omni/models/llada2_uni/request_builders.py:418-425`; `sglang_omni/models/llada2_uni/components/preprocessor.py:445-446,488-535,669-677`).
 
+Step 2 constructs a 2×3 masked grid. One forward produces candidate scores and a predicted code for every position in parallel, so the six persistent cells change from `?` to constructed labels `c0`–`c5` together. These labels do not attempt output-ID arithmetic; Step 5 explains the image-token offset separately (`sglang_omni/models/llada2_uni/low_confidence_cfg.py:51-59,78-87,112-125`).
+
 Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 本章使用公开实现规则和构造的玩具数值，不加载模型、不运行服务器或 GPU、不执行公开 Python 测试，也不生成图片。
 
 第 1 步选择普通 text-to-image 路线中生成图片的分支。默认 1024×1024 请求变成 32×32 的语义网格，生成预算为 1,024 个图像 token。这个分支包含 `preprocessing → image_encoder → thinker → image_decode`；纯文本输入会跳过 image encoding。旁边的 `decode` 分支生成文字，本步不画。preprocessor 把 `max_new_tokens` 设为网格面积，不采用通用的 2,048 token 默认值（`docs/cookbook/llada2_uni.md`；`sglang_omni/models/llada2_uni/config.py:244-287`；`sglang_omni/models/llada2_uni/request_builders.py:418-425`；`sglang_omni/models/llada2_uni/components/preprocessor.py:445-446,488-535,669-677`）。
+
+第 2 步构造 2×3 masked 网格。一次前向并行给每个位置产生候选分数和预测码，所以六个持续的格子同时从 `?` 变成构造标签 `c0`–`c5`。这些标签不做输出 ID 算术，第 5 步单独解释图像 token offset（`sglang_omni/models/llada2_uni/low_confidence_cfg.py:51-59,78-87,112-125`）。
 
 代码出处固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
 

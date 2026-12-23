@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 2：一次前向给六格各选一个码
+
+- **范围**：只交付 Step 2 与 Step 1→2 接缝，不改其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造 2×3 masked 网格。一次前向产生六行候选分数，`argmax` 再为每格选择最高分码；六个持续 DOM 节点从 `?` 同时变成 `c0`–`c5`。输出 ID offset 留到第 5 步，避免同一步引入第二个机制。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+- **复核**：reviewer 首轮指出 offset 造成概念过载、中文漏译和图例不一致；复审又指出 deep 把 `argmax` 混进 forward 及桌面重复提醒。逐项修正后，同一 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0**。
+- **硬门**：build **159 页**；transcript **2 steps、0 flags**；readability **0**；英中三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。英中 1440／360／390／430 DOM 矩阵无交叠，最低字 **10 CSS px**，手机 controls 最大底边 **792.40625 < 844**。
+- **证据边界**：代表图 `.bot/out/llada39-step2/s2-en-early.png` 与 `s2-zh-390-final.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的 confidence 揭格。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | 模型跑一次，就给六个空格同时各选一个码。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 第 1 步问是否要前向 1,024 次，第 2 步用六格同时变化回答不是逐个算。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 1：默认请求的 1,024 个图像 token
 
 - **范围**：扩展 `visual` 部分，只交付 Step 1 与新部分入口，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。

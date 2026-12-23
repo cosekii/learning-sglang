@@ -12,9 +12,11 @@
     LLADA_GRID_WIDTH,
     LLADA_GRID_HEIGHT,
     LLADA_IMAGE_TOKEN_COUNT,
+    LLADA_TOY_CELL_COUNT,
+    LLADA_TOY_CODES,
   } from '../../omni/numbers';
 
-  type Scene = 'opening';
+  type Scene = 'opening' | 'parallel';
   type Step = {
     scene: Scene;
     caption: string;
@@ -37,6 +39,15 @@
     phoneTitle: '1,024 TOKENS · ONE IMAGE',
     phoneTitleZh: '1,024 token · 一张图',
     phases: ['request', 'divide', 'grid', 'tokens', 'preprocessing', 'encoder', 'thinker', 'decoder', 'question'],
+  }, {
+    scene: 'parallel',
+    caption: 'One forward gives all six cells a code. They change together.',
+    captionZh: '一次前向给六个格子各选一个码。它们同时变化。',
+    title: 'ONE FORWARD · SIX CELLS SCORED',
+    titleZh: '一次前向 · 六格同时打分',
+    phoneTitle: '1 FORWARD · 6 CELLS',
+    phoneTitleZh: '1 次前向 · 6 格',
+    phases: ['input', 'forward', 'scores', 'question'],
   }];
 
   let step = $state(0);
@@ -101,8 +112,9 @@
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t('BLUE = current change · token budget moves', '蓝色 = 当前变化 · token 预算在移动')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : 'BLUE = current highlight · scored cells', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : '蓝色 = 当前高亮 · 已打分批格')}</text>
 
+      {#if cur.scene === 'opening'}
       <g data-request-record data-grid={phase >= 1 ? '32×32' : 'unknown'} data-budget={phase >= 3 ? LLADA_IMAGE_TOKEN_COUNT : 'unknown'}>
         <rect x={phone ? 18 : 42} y={phone ? 48 : 70} width={phone ? 264 : 636} height={phone ? 60 : 84} rx="8" fill="var(--bg)" stroke={phase === 0 || phase === 1 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
         <text x={phone ? 26 : 54} y={phone ? 64 : 92} class="code">POST /v1/images/generations</text>
@@ -186,6 +198,29 @@
         </g>
         <text data-opening-question x="395" y="330" text-anchor="middle" class="code" opacity={phase >= 8 ? 1 : 0} fill={phase === 8 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: 1,024 tokens', '下一问：1,024 个 token')}</text>
         <text x="395" y="348" text-anchor="middle" class="code" opacity={phase >= 8 ? 1 : 0} fill={phase === 8 ? 'var(--accent)' : 'var(--fg)'}>{t('= 1,024 forward passes?', '要前向 1,024 次吗？')}</text>
+      {/if}
+      {:else if cur.scene === 'parallel'}
+      <g data-parallel-grid>
+        {#each LLADA_TOY_CODES as code, i}
+          {@const scored = phase >= 2}
+          {@const x = phone ? 18 + (i % 3) * 88 : 42 + (i % 3) * 108}
+          {@const y = phone ? 58 + Math.floor(i / 3) * 44 : 82 + Math.floor(i / 3) * 82}
+          <g data-mask-cell={i} data-state={scored ? 'scored' : 'masked'}>
+            <rect x={x} y={y} width={phone ? 80 : 100} height={phone ? 40 : 72} rx="6" fill={scored ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + 8} y={y + (phone ? 15 : 22)} class="tiny">p{i}</text>
+            <text x={x + (phone ? 40 : 50)} y={y + (phone ? 33 : 51)} text-anchor="middle" class="result" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>{scored ? `c${code}` : '?'}</text>
+          </g>
+        {/each}
+      </g>
+      <g data-forward-card opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 408} y={phone ? 150 : 96} width={phone ? 264 : 270} height={phone ? 44 : 112} rx="8" fill="var(--bg)" stroke={phase === 1 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 150 : 543} y={phone ? 168 : 128} text-anchor="middle" class="result">1 forward → {LLADA_TOY_CELL_COUNT} {t('cells', '格')}</text>
+        <text x={phone ? 150 : 543} y={phone ? 186 : 158} text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0}>{t('every cell gets candidate scores', '每格都得到候选分数')}</text>
+        {#if !phone}<text x="543" y="184" text-anchor="middle" class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('same operation for Step 1’s 1,024 cells', '与第 1 步的 1,024 格使用同一操作')}</text>{/if}
+      </g>
+      {#if phone}<text x="150" y="220" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0}>{t('Step 1: 1,024 cells · same operation', '第 1 步：1,024 格 · 同一操作')}</text>{/if}
+      <text data-parallel-question x={W / 2} y={phone ? 268 : 438} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: which cells may take their codes?', '下一问：哪些格子可以填上自己的码？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed code labels · output-ID conversion comes later', '构造 code 标签 · 输出 ID 换算后续再讲')}</text>{/if}
       {/if}
     </svg>
   </div>

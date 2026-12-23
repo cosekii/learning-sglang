@@ -2891,3 +2891,15 @@ export const LLADA_IMAGE_TOKEN_COUNT = LLADA_GRID_WIDTH * LLADA_GRID_HEIGHT;
 if (LLADA_GRID_WIDTH !== 32 || LLADA_GRID_HEIGHT !== 32 || LLADA_IMAGE_TOKEN_COUNT !== 1024) {
   throw new Error('LLaDA default 1024×1024 output must need a 32×32 grid and 1,024 image tokens');
 }
+
+// Step 2 uses six constructed code labels; Step 5 will explain their output-ID offset.
+export const LLADA_IMAGE_TOKEN_OFFSET = 157184;
+export const LLADA_TOY_GRID_WIDTH = 3;
+export const LLADA_TOY_GRID_HEIGHT = 2;
+export const LLADA_TOY_CELL_COUNT = LLADA_TOY_GRID_WIDTH * LLADA_TOY_GRID_HEIGHT;
+export const LLADA_TOY_CODES = Array.from({ length: LLADA_TOY_CELL_COUNT }, (_, code) => code);
+export const LLADA_TOY_OUTPUT_IDS = LLADA_TOY_CODES.map((code) => LLADA_IMAGE_TOKEN_OFFSET + code);
+if (LLADA_TOY_CELL_COUNT !== 6 || LLADA_TOY_CODES.join(',') !== '0,1,2,3,4,5'
+  || LLADA_TOY_OUTPUT_IDS[0] !== 157184 || LLADA_TOY_OUTPUT_IDS[5] !== 157189) {
+  throw new Error('LLaDA must keep six constructed codes aligned with their output IDs');
+}
