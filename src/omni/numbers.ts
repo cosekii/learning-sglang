@@ -2590,3 +2590,25 @@ if (MING_C4_FIRST_DELAY_S.toFixed(3) !== '0.009'
   || MING_C4_THROUGHPUT_COST_PERCENT.toFixed(2) !== '54.25') {
   throw new Error('The historical c=4 row must give 0.009 s later and 54.25% lower throughput');
 }
+
+// VoxCPM, pinned to sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb.
+export const VOXCPM_SOURCE_SHA = '21b825252fb3b6735c2d5a24b4aed743210102eb';
+export const VOXCPM_DEFAULT_MAX_NEW_TOKENS = 4096;
+export const VOXCPM_AUDIO_TEXT_RATIO = 6;
+export const VOXCPM_AUDIO_TEXT_SLACK = 10;
+export const VOXCPM_CAP_FIXTURES = [
+  { targetTokens: 681, requested: VOXCPM_DEFAULT_MAX_NEW_TOKENS, requestLabel: 'default 4096' },
+  { targetTokens: 682, requested: VOXCPM_DEFAULT_MAX_NEW_TOKENS, requestLabel: 'default 4096' },
+  { targetTokens: 682, requested: 5000, requestLabel: '5000' },
+  { targetTokens: 682, requested: 512, requestLabel: '512' },
+].map((fixture) => ({
+  ...fixture,
+  relativeBound: fixture.targetTokens * VOXCPM_AUDIO_TEXT_RATIO + VOXCPM_AUDIO_TEXT_SLACK,
+  cap: Math.min(fixture.requested, fixture.targetTokens * VOXCPM_AUDIO_TEXT_RATIO + VOXCPM_AUDIO_TEXT_SLACK),
+}));
+export const VOXCPM_MOTIVATION_EXTRA_PATCHES = VOXCPM_CAP_FIXTURES[2].requested - VOXCPM_CAP_FIXTURES[2].relativeBound;
+if (VOXCPM_CAP_FIXTURES.map((fixture) => fixture.relativeBound).join(',') !== '4096,4102,4102,4102'
+  || VOXCPM_CAP_FIXTURES.map((fixture) => fixture.cap).join(',') !== '4096,4096,4102,512'
+  || VOXCPM_MOTIVATION_EXTRA_PATCHES !== 898) {
+  throw new Error('The public VoxCPM cap fixtures must choose 4096, 4096, 4102 and 512; the 5000 request is 898 higher');
+}

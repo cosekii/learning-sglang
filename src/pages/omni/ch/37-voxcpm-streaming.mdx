@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 37-voxcpm-streaming
+---
+import VoxCpmStreaming from '../../../components/omni/VoxCpmStreaming.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-37-voxcpm-streaming');
+
+<VoxCpmStreaming client:load {...omniNeighbors('37-voxcpm-streaming')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter uses public unit fixtures and implementation rules. It does not run a checkpoint, server, GPU, public Python test or new audio measurement.
+
+Step 1 uses the public cap fixtures. `target_token_count` counts tokenizer tokens in the target text. An acoustic patch is the bundle of numbers one model step writes, and the sound decoder later turns those numbers into sound. The effective limit is `min(requested max_new_tokens, 6 × target_token_count + 10)`, with a request default of 4,096. The four direct boundary inputs choose 4,096, 4,096, 4,102 and 512. At target count 682, the 5,000 request is 898 above the 4,102 relative allowance; this compares generation allowances, not latency or memory. The tests construct requests with input `"Hello"`; 681 and 682 are direct integer inputs to the cap function, not tokenized prompt lengths (`sglang_omni/models/voxcpm_common/engine_io.py:45-46,403-412,505-513`; `sglang_omni/models/voxcpm_common/core.py:1201-1205,1471-1505`; `tests/unit_test/voxcpm/test_pipeline.py:374-390`; `docs/cookbook/voxcpm.md:63-70`).
+
+Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章使用公开单元 fixture 和实现规则，不运行 checkpoint、服务器、GPU、公开 Python 测试或新的音频测量。
+
+第 1 步使用公开的预算 fixture。`target_token_count` 计算目标文本的 tokenizer token 数。acoustic patch 是一步模型写下的一捆数字，声音解码器随后把这些数字变成声音。有效上限是 `min(请求的 max_new_tokens, 6 × target_token_count + 10)`，请求默认值为 4,096。四个直接边界输入分别选择 4,096、4,096、4,102 和 512。目标 token 数为 682 时，5,000 的请求比文本规则允许的 4,102 多 898 个位置；这里比较生成配额，不是延迟或显存。测试构造的请求输入都是 `"Hello"`；681 和 682 是直接传给预算函数的整数，不是 prompt 的 token 数（`sglang_omni/models/voxcpm_common/engine_io.py:45-46,403-412,505-513`；`sglang_omni/models/voxcpm_common/core.py:1201-1205,1471-1505`；`tests/unit_test/voxcpm/test_pipeline.py:374-390`；`docs/cookbook/voxcpm.md:63-70`）。
+
+代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+</details>

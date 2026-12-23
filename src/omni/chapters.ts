@@ -21,6 +21,7 @@ export const omniParts: Part[] = [
   { id: 'mossListen', title: 'MOSS-Transcribe-Diarize, one recording', blurb: 'Turn audio into continuous embeddings, then stream speaker-labelled timestamped text.', titleZh: 'MOSS-Transcribe-Diarize：一段录音', blurbZh: '把声音变成连续向量，再流式输出带说话人和时间戳的文字。' },
   { id: 'voxtral', title: 'Voxtral TTS, frame by frame', blurb: 'Follow named voices and 37-code frames through bounded streaming windows into PCM16.', titleZh: 'Voxtral TTS：逐帧发声', blurbZh: '跟随指定 voice 和 37 码帧穿过有界流式窗口，变成 PCM16。' },
   { id: 'ming', title: 'Ming-Omni, segment by segment', blurb: 'Follow text deltas into numbered speech segments, independent WAV chunks and a measured concurrency trade-off.', titleZh: 'Ming-Omni：逐段发声', blurbZh: '跟随文本增量经过编号分段、独立 WAV chunk，并比较不同并发的历史测量。' },
+  { id: 'voxcpm', title: 'VoxCPM, patch by patch', blurb: 'Follow acoustic patches through conditioning, stopping and streaming VAE windows into PCM16.', titleZh: 'VoxCPM：逐个 acoustic patch', blurbZh: '跟随 acoustic patch 经过条件输入、停止规则和流式 VAE 窗口，变成 PCM16。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -60,6 +61,7 @@ export const omniChapters: Chapter[] = [
   { part: 'mossListen', slug: '34-moss-transcribe-diarize', title: 'MOSS-Transcribe-Diarize: recording to labelled text', hook: 'One 360-second recording becomes 4,500 embeddings, then two speaker-labelled timestamped segments.', titleZh: 'MOSS-Transcribe-Diarize：录音变成带标签的文字', hookZh: '一段 360 秒录音变成 4,500 个向量，再输出两条带说话人和时间戳的片段。', ready: false },
   { part: 'voxtral', slug: '35-voxtral-tts', title: 'Voxtral TTS: text to streamed PCM', hook: 'Five 37-code frames carry 185 codes and represent 400 ms before bounded vocoder windows emit PCM16.', titleZh: 'Voxtral TTS：文字变成流式 PCM', hookZh: '五帧各 37 码，共 185 码，代表 400 ms 声音，再经有界 vocoder 窗口输出 PCM16。', ready: false },
   { part: 'ming', slug: '36-ming-omni-streaming', title: 'Ming-Omni: speech segment by segment', hook: 'One historical c=1 row starts streaming audio 0.273 s earlier but lowers throughput 38.34%.', titleZh: 'Ming-Omni：逐段流式发声', hookZh: '一条历史 c=1 测量中，流式首块早到 0.273 秒，但吞吐低 38.34%。', ready: false },
+  { part: 'voxcpm', slug: '37-voxcpm-streaming', title: 'VoxCPM: text to streamed PCM', hook: 'The smaller of two limits caps acoustic patches before shared streaming routes emit PCM16.', titleZh: 'VoxCPM：文字变成流式 PCM', hookZh: '两个上限中较小的那个限制 acoustic patch，再由共享流式路线输出 PCM16。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

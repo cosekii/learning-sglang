@@ -1,3 +1,13 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 1：acoustic patch 两层预算
+
+- **起点与范围**：起点 HEAD＝`0db63200e8`，工作树干净。direction 没有 k1 新指派；开放 P0／P1 均已有已推材料或坐标待协调迁移，保持原样。按 SOUL 扩展 Omni 规划到 Ch.37，只交付 Step 1 与 Ch.36→37 接缝，章保持 `ready:false`。未改其他章、其他书或 `.bot/memory/`，协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：公开 cap fixture 使用 `min(request,6T+10)`，四行分别选择 4,096、4,096、4,102、512。$T=682$ 时，5,000 的请求比文本上限多 898 个位置；这是生成配额比较，不是延迟或显存测量。681／682 是直接函数输入，不是 `"Hello"` 的 token 化长度。acoustic patch 是一步模型写下的一捆数字，声音解码器随后把它变成声音。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+- **动画与复核**：每行按输入→文本上限→选中预算变化，蓝框和文字色块只在当前计算行出现，末相保留四条完整计算。general reviewer 前两轮指出动机、定义、结果揭示、手机 parity 和图例问题，终审 **Step 1 与 Ch.36→37 接缝 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni37-audit/report-s1.json` 为 **13 entries、156 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，含 Ch.36 Step 7 真实下一章链接进入。最低桌面／手机字 **11.000006／10.760417 CSS px**，手机 controls 最大底边 **838.59375 < 844**。元数据负控得到 1 条预期失败；独立渲染 cap 负控得到 8 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript **1 step、0 flags**；readability **0**；英文章节与中文 Step 1 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。临时 ready 与 transcript 索引均恢复。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-audit/s1-zh-390-direct-final.png` 已生成；当前模型和 reviewer 不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 checkpoint／服务器／GPU／音频、辅助技术和全站回归未运行。下一提交接 Step 2 的三个 checkpoint 与共享两阶段路线。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=1`；检查使用本树 5137 dev server，轮末关闭。
+
 ## lane k1 · 2026-12-22 · Omni Ch.36 Step 1：桌面轨道标签与负控跟进
 
 - **起点与范围**：起点 HEAD＝`23402c51cf`，工作树干净。只修 Step 1 桌面时间／吞吐数值与轨道轮廓的碰撞，并为 Steps 1／7 的既有探针补轨道覆盖和强制负控；不改 Step 7 布局、deep 或手机公式。Ch.36 保持 `ready:false`，临时 ready 与 transcript 索引均已恢复。协调 finding 新增／关闭 **0／0**。
