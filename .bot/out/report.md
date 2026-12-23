@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-23 · ML Systems Ch.53 Step 1：同尺比较 BNB 显存
+
+- **起点与范围**：起点 HEAD＝`7d4572c317`，工作树干净，Ch.52 Step 6 已接受。按 SOUL 扩展下一部分 `prequantizedModels`，在 `docs/plan-ml-sys.md` 规划 Ch.53 的 BNB 加载和 Ch.54 的 Unsloth 动态加载。本单元只交付 Ch.53 Step 1 与 Ch.52→53 接缝，不改其他章、其他书或 `.bot/memory/`。两章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：文章报告 `Phi-4-mini-instruct` 的 GPU 显存为 7.27 GB，`Phi-4-mini-instruct-bnb-4bit` 为 2.86 GB。两根柱共用 0–8 GB 尺，减少量为 `7.27−2.86=4.41 GB`，占原值约 61%。桌面柱宽为 454.375／178.75 SVG 单位，手机为 181.75／71.5。图上给出完整模型名，说明这些是运行时显存而非 checkpoint 文件大小，并把 4 bit 限定到 BNB 量化的 linear 权重；`lm_head` 和其他跳过模块未量化。来源为 `Awesome/sglang/quantization/unsloth.md:67-89`、固定 SGLang `bitsandbytes.py:39-174,192-263` 和 `unsloth/Phi-4-mini-instruct-bnb-4bit@cece1fd36f04ff79f55ec861f206ca4e16acea6e` 的配置。未运行模型、checkpoint、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 1 为 **11/12、20/24，内容洞 3、最终显示洞 5、中间显示洞 2**；接缝首轮为 **12/12、24/24，0 洞**。修复模型身份、4-bit 范围、颜色、重复交棒、末相尺说明和中英文措辞后，同一 reviewer 终审 **Step 1 与 Ch.52→53 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step1-audit/report-s1.json` 为 **10 entries、42 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。审计逐视口验算柱宽，并检查模型名、`lm_head`、单一交棒和持续尺说明。负控得到 **82** 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **158 页**；transcript 双跑同 SHA-256 `099c93ebec19251efcf431c577114de73839d8889fb6292db41bc392b267a8cf`，**1 step、0 flags**；readability **0**；英中三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step1-audit/s1-direct-en-1440-p4.png`、`s1-direct-zh-390-p4.png` 和 `s1-deep-zh-390.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 2 的 BitsAndBytes 配置选择。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=1`；检查使用本树 5126 dev server，轮末关闭。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | BNB 4-bit 模型用 2.86 GB，比未量化的 7.27 GB 少 4.41 GB，约少 61%。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.52→53 | 第 52 章已把结果送回原 token；第 53 章另起预量化加载，先看能省多少显存。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 扩展预量化模型部分，新增 ML Systems Ch.53 Step 1，用同一尺比较 7.27 GB 与 2.86 GB。
+reviewer 首轮八组问题已修，终审本步与 Ch.52→53 均 scoped GO：12/12、24/24，三类洞均 0。
+build 158 页，transcript 双跑同 SHA；42 舞台状态、8 抽屉状态与目标硬门全过，负控 82 条预期失败。
+截图 `.bot/out/ml53-step1-audit/s1-direct-zh-390-p4.png`；PNG 目检、真实儿童冷读和真实 checkpoint／kernel／GPU 未运行。
+本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 6：post-reorder 加权还原
 
 - **起点与范围**：起点 HEAD＝`126b76ccac`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

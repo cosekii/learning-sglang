@@ -28,6 +28,7 @@ export const mlSysParts: Part[] = [
   { id: 'tensorCoreData', title: 'Feed matrix instructions', blurb: 'Compare where each GPU generation reads matrix inputs and keeps the running result.', titleZh: '为矩阵指令准备数据', blurbZh: '比较各代 GPU 从哪里读取矩阵输入，又把累计结果放在哪里。' },
   { id: 'modelArchitecture', title: 'Connect encoder and decoder', blurb: 'Read encoder outputs from a decoder, then reuse their keys and values.', titleZh: '连接 encoder 与 decoder', blurbZh: '让 decoder 读取 encoder 的结果，再复用其中的 K/V。' },
   { id: 'quantizedWeights', title: 'Run quantized layers', blurb: 'Allocate packed weights, prepare their scales, then call the kernel.', titleZh: '运行量化层', blurbZh: '分配打包权重、准备 scale，再调用 kernel。' },
+  { id: 'prequantizedModels', title: 'Load pre-quantized models', blurb: 'Read packed weights and their metadata, preserve skipped layers, then compare reported outcomes.', titleZh: '装入预量化模型', blurbZh: '读取打包权重和元数据，保留跳过层，再比较公开结果。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -83,6 +84,8 @@ export const mlSysChapters: Chapter[] = [
   { part: 'modelArchitecture', slug: '50-cross-attention', title: 'Cross-attention reads another sequence', hook: 'One decoder query reads three encoder states; the next query reuses their K/V.', titleZh: 'Cross-attention 读取另一条序列', hookZh: '一个 decoder query 读取三个 encoder 状态；下一个 query 复用它们的 K/V。', ready: false },
   { part: 'quantizedWeights', slug: '51-w4afp8-lifecycle', title: 'A W4AFp8 layer', hook: 'Allocate two packed expert tensors, prepare their scales, then follow one apply call.', titleZh: '一个 W4AFp8 层', hookZh: '分配两个打包 expert 张量、准备 scale，再跟随一次 apply 调用。', ready: false },
   { part: 'quantizedWeights', slug: '52-grouped-gemm-metadata', title: 'Grouped GEMM metadata', hook: 'Pack four routes by expert, describe both matrix multiplications, then send each result back to its token.', titleZh: 'grouped GEMM 元数据', hookZh: '把四条 route 按 expert 排好，描述两次矩阵乘法，再把结果送回原 token。', ready: false },
+  { part: 'prequantizedModels', slug: '53-bitsandbytes-loading', title: 'Run a BitsAndBytes checkpoint', hook: 'Compare 7.27 GB with 2.86 GB, then follow packed weights, metadata and skipped layers into the model.', titleZh: '运行 BitsAndBytes checkpoint', hookZh: '对照 7.27 GB 与 2.86 GB，再跟随打包权重、元数据和跳过层进入模型。', ready: false },
+  { part: 'prequantizedModels', slug: '54-unsloth-dynamic-loading', title: 'Unsloth quantizes only some layers', hook: 'See why dynamic BNB reports 3.17 GB, then separate memory, speed and accuracy evidence.', titleZh: 'Unsloth 只量化部分层', hookZh: '看懂动态 BNB 的 3.17 GB，再分清显存、速度与准确率证据。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

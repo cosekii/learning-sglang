@@ -1,0 +1,37 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 53-bitsandbytes-loading
+---
+import BitsAndBytesLoading from '../../../components/ml-sys/BitsAndBytesLoading.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-53-bitsandbytes-loading');
+
+<BitsAndBytesLoading client:load {...mlSysNeighbors('53-bitsandbytes-loading')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses `Awesome/sglang/quantization/unsloth.md:67-89`. Its evaluation table reports 7.27 GB of GPU memory for `Phi-4-mini-instruct` and 2.86 GB for `Phi-4-mini-instruct-bnb-4bit`. On the same 0–8 GB scale, the reported reduction is `7.27−2.86=4.41 GB`, or `4.41÷7.27≈60.66%`, rounded to 61% on the stage. These are article-reported runtime memory values, not checkpoint file sizes or measurements from this tutorial. The article does not provide repeated samples for these table cells.
+
+`BitsAndBytesConfig` and `BitsAndBytesLinearMethod` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`, `python/sglang/srt/layers/quantization/bitsandbytes.py:39-174,192-263`, identify the implementation path that later steps will open. BNB means BitsAndBytes. Ch. 10 Step 1 already introduced 4-bit weights. The public `unsloth/Phi-4-mini-instruct-bnb-4bit@cece1fd36f04ff79f55ec861f206ca4e16acea6e` config selects BNB 4-bit for quantized linear weights and lists `lm_head`, `multi_modal_projector`, `merger` and `modality_projection` as unquantized skip modules. The 4-bit label does not cover every checkpoint weight. No model, checkpoint, kernel or GPU ran for this chapter.
+
+The six-step map next covers configuration, packed uint8 slots, quantization metadata, sharded 4-bit execution and skipped unquantized layers. Later steps are planned until their scenes and deep-dive sections exist. Throughput, latency and accuracy stay outside Step 1.
+
+Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). This chapter covers a pre-quantized BitsAndBytes checkpoint, not a general PTQ workflow or the W4AFp8 path from Chapters 51 and 52.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用 `Awesome/sglang/quantization/unsloth.md:67-89`。评估表报告 `Phi-4-mini-instruct` 的 GPU 显存为 7.27 GB，`Phi-4-mini-instruct-bnb-4bit` 为 2.86 GB。在同一根 0–8 GB 尺上，减少量是 `7.27−2.86=4.41 GB`，比例为 `4.41÷7.27≈60.66%`，图上取整为 61%。这些是文章报告的运行时显存，不是 checkpoint 文件大小，也不是本教程实测。文章没有给这些表格单元提供重复样本。
+
+固定实现 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/layers/quantization/bitsandbytes.py:39-174,192-263` 给出了后续步骤要展开的 `BitsAndBytesConfig` 和 `BitsAndBytesLinearMethod` 路径。BNB 是 BitsAndBytes 的缩写。第 10 章第 1 步已经介绍 4-bit 权重。公开的 `unsloth/Phi-4-mini-instruct-bnb-4bit@cece1fd36f04ff79f55ec861f206ca4e16acea6e` 配置对量化 linear 权重选择 BNB 4-bit，并把 `lm_head`、`multi_modal_projector`、`merger` 和 `modality_projection` 列为未量化的跳过模块。4-bit 标签不覆盖整个 checkpoint 的权重。本章没有运行模型、checkpoint、kernel 或 GPU。
+
+六步地图接下来展开配置、打包 uint8 槽、量化元数据、分片 4-bit 执行和跳过的未量化层。只有场景和深入讲解都实现后，才把后续步骤算作已制作。第 1 步不讲吞吐、延迟和准确率。
+
+相关课程：[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。本章讲预量化的 BitsAndBytes checkpoint，不讲通用 PTQ 流程，也不重讲第 51、52 章的 W4AFp8 路径。
+
+</details>

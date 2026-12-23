@@ -3683,3 +3683,15 @@ if (W4AFP8_GROUPED.routeCapacity !== 4 || W4AFP8_GROUPED.counts.join(',') !== '2
   || W4AFP8_GROUPED.outputFirst.join(',') !== '2,3') {
   throw new Error('W4AFp8 grouped-GEMM metadata drifted');
 }
+
+// Chapter 53 Step 1: article-reported Phi-4-mini GPU memory, not a local benchmark.
+export const BNB_MEMORY_AXIS_GB = 8;
+export const BNB_ORIGINAL_MEMORY_GB = 7.27;
+export const BNB_4BIT_MEMORY_GB = 2.86;
+export const BNB_SAVED_MEMORY_GB = Number((BNB_ORIGINAL_MEMORY_GB - BNB_4BIT_MEMORY_GB).toFixed(2));
+export const BNB_SAVED_MEMORY_SHARE = BNB_SAVED_MEMORY_GB / BNB_ORIGINAL_MEMORY_GB;
+export const BNB_SAVED_MEMORY_PERCENT = Math.round(BNB_SAVED_MEMORY_SHARE * 100);
+
+if (BNB_SAVED_MEMORY_GB !== 4.41 || BNB_SAVED_MEMORY_PERCENT !== 61) {
+  throw new Error('BitsAndBytes memory comparison drifted');
+}
