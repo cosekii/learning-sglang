@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-23 · Omni Ch.38 Step 1：权重差值与三阶段路线
+
+- **起点与范围**：起点 HEAD＝`c3788a8514`，工作树干净。direction 没有新的 k1 指派；旧 P0／P1 已有已推材料或等待坐标迁移，保持原样。按 SOUL 扩展 Omni 规划到 Ch.38，只交付 Step 1 与 Ch.37→38 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：公开文档给出 FP8 引擎权重 37.0 GB、int4 20.8 GB；同尺双柱推出减少 16.2 GB、约 43.8%。默认 `preprocessing → tts_engine → vocoder` 初始都在 GPU 0，分别准备输入、生成声音帧、输出声音。int4 只量化列出的模块，其他组件仍为 bf16；不据此声明整卡可装下。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+- **检查**：build **157 页**；transcript **1 step、0 flags**；Step 1 readability **0**；英文章节与中文 Step 1 三宽 mobile 均通过；`deep-check 38` 与 `zh-check` 通过；`git diff --check` 通过。相位依次显示 FP8、int4、差值和三个阶段，reduced-motion 直接保留完整终相。
+- **证据边界**：代表图 `.bot/out/drama3-step1/s1-en-desktop-early.png`、`s1-en-desktop-final.png`、`s1-zh-phone-final.png` 和 `s1-zh-phone-deep.png` 已生成；当前模型不支持图像输入，未目检或声称视觉通过，呈现结论来自 transcript、实际 DOM 相位和机械几何门。真实儿童冷读、公开 Python 测试、真实 checkpoint／服务器／GPU／音频、辅助技术和全站回归未运行。下一提交接 Step 2 的 speaker tag 校验。
+- **复看**：`http://localhost:5138/learning-sglang/omni/ch/38-fishaudio-drama3/?step=1`；检查使用本树 5138 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | int4 少占 16.2 GB；请求先准备材料，再生成声音帧，最后变成声音。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.37→38 | 上一章结束 VoxCPM 的声音交付，本章另起 Drama 3，先看权重成本和发声路线。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 4 中文层返修
 
 - **计分校正**：`991311dbb0` 的中文舞台仍把 H/I 输入、手机每 expert 一行和 down 输出写成英文，违反 `docs/decisions.md` 的说明性文字翻译规则。该版的 12/12、24/24 满分因此撤回，旧 section 只保留过程记录，以本节为当前评分。

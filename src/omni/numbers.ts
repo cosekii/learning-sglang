@@ -2775,3 +2775,14 @@ if (VOXCPM_DELIVERY_CHUNKS.map((chunk) => chunk.hex).join('|') !== '00 00 01 00|
   || VOXCPM_WAV_TOTAL_BYTES !== 50) {
   throw new Error('The delivery example must encode three PCM16 samples as six bytes and wrap them in a 50-byte WAV file');
 }
+
+// Fish Audio Drama 3, Step 1: documented engine-weight costs and the default stage route.
+export const DRAMA3_FP8_ENGINE_WEIGHT_GB = 37.0;
+export const DRAMA3_INT4_ENGINE_WEIGHT_GB = 20.8;
+export const DRAMA3_WEIGHT_SAVING_GB = Number((DRAMA3_FP8_ENGINE_WEIGHT_GB - DRAMA3_INT4_ENGINE_WEIGHT_GB).toFixed(1));
+export const DRAMA3_WEIGHT_SAVING_PERCENT = DRAMA3_WEIGHT_SAVING_GB / DRAMA3_FP8_ENGINE_WEIGHT_GB * 100;
+export const DRAMA3_WEIGHT_BAR_SCALE_GB = 40;
+export const DRAMA3_DEFAULT_STAGES = ['preprocessing', 'tts_engine', 'vocoder'] as const;
+if (DRAMA3_WEIGHT_SAVING_GB !== 16.2 || DRAMA3_DEFAULT_STAGES.length !== 3) {
+  throw new Error('Drama 3 must compare 37.0 GB with 20.8 GB across three stages');
+}
