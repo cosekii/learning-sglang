@@ -2786,3 +2786,12 @@ export const DRAMA3_DEFAULT_STAGES = ['preprocessing', 'tts_engine', 'vocoder'] 
 if (DRAMA3_WEIGHT_SAVING_GB !== 16.2 || DRAMA3_DEFAULT_STAGES.length !== 3) {
   throw new Error('Drama 3 must compare 37.0 GB with 20.8 GB across three stages');
 }
+
+// Step 2: the cookbook names sixteen tag spellings; the pinned speech preprocessor accepts only speaker 0.
+export const DRAMA3_SPEAKER_COOKBOOK_COUNT = 16;
+export const DRAMA3_SPEAKER_SERVER_COUNT = 1;
+export const DRAMA3_SPEAKER_ACCEPTED_ID = 0;
+export const DRAMA3_SPEAKER_REJECTED_ID = 1;
+if (DRAMA3_SPEAKER_ACCEPTED_ID >= DRAMA3_SPEAKER_REJECTED_ID || DRAMA3_SPEAKER_SERVER_COUNT !== 1) {
+  throw new Error('Drama 3 must contrast accepted speaker 0 with rejected speaker 1');
+}

@@ -36,3 +36,40 @@ The default uses FP8 MoE experts and bf16 elsewhere. Int4 quantizes the routed e
 Step 2 checks speaker tags before reference encoding and distinguishes the cookbook's tag list from the pinned server's accepted set.
 
 Weight sizes and stage route: `docs/cookbook/fishaudio_drama3.md:35-45,69-92`; `docs/cookbook/fishaudio_drama3/reference.md:54-56`; `sglang_omni/models/fishaudio_drama3/config.py:139-204`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 2 · Only speaker 0 passes
+
+> **In one line:** The pinned server accepts speaker 0 and rejects speaker 1 before it encodes a reference.
+
+### On the stage
+
+- The top card separates two sources. The cookbook lists sixteen tag spellings, from `<|speaker:0|>` through `<|speaker:15|>`. The pinned speech preprocessor accepts only speaker 0. This is a version boundary, not sixteen working speakers in this server.
+- Request A uses the public accepted input `<|speaker:0|> Hello`. It reaches the prompt builder and can continue toward `tts_engine`. An untagged `Hello` also receives speaker 0, although that alternative is not drawn.
+- Request B changes only the tag to `<|speaker:1|> Hello`. The preprocessor collects this nonzero ID and raises a bad-request error before constructing `ReferencePart` or calling reference audio encoding. The serving layer maps the request error to **HTTP 400**, which means the caller's request is rejected.
+- The two cards appear in sequence so the accepted path and rejected path never share one successful run. The final frame retains both outcomes and asks how much room a reference clip occupies.
+
+### Formula
+
+$$A(s)=\begin{cases}\text{continue to prompt construction}, & s=0,\\\text{HTTP 400 before reference encoding}, & s\neq0.\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $s$ | Speaker ID parsed from the input or a reference transcript | 0 for A, 1 for B | Public request examples |
+| $A(s)$ | Preprocessing outcome | Accept A, reject B | Pinned `Drama3SpeechPreprocessor` |
+
+### The numbers on the stage
+
+| Request | Tag | Reference encoding | Result |
+|---|---|---|---|
+| A | 0 | May proceed after validation | Prompt construction continues |
+| B | 1 | Does not start | HTTP 400; no prompt rows |
+
+### Source background · not drawn
+
+Malformed spellings, including a leading zero or an ID above 15, fail the prompt builder's separate tag validation. The public multi-reference prompt builder can preserve nonzero tags, but the speech preprocessor rejects them first. This chapter follows the public `/v1/audio/speech` path, not a direct call to the lower-level builder.
+
+### Next
+
+Step 3 turns reference seconds into approximate prompt rows and compares the per-reference and whole-prompt limits.
+
+Cookbook tag list: `docs/cookbook/fishaudio_drama3.md:9`. Gate and call order: `sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`. Public accepted and rejected examples: `tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`. Lower-level tag validation: `sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

@@ -19,6 +19,8 @@ Step 1 compares the documented engine-weight sizes. The default checkpoint uses 
 
 The default stage route is `preprocessing → tts_engine → vocoder`, all initially placed on GPU 0. Preprocessing prepares text and references, the engine generates audio frames, and the vocoder turns those frames into sound (`sglang_omni/models/fishaudio_drama3/config.py:139-204`; `docs/cookbook/fishaudio_drama3.md:35-45`).
 
+Step 2 separates the cookbook's sixteen speaker-tag spellings from the pinned speech preprocessor. The public `/v1/audio/speech` path accepts speaker 0, including an untagged input that receives that default. It rejects any nonzero speaker ID in the input or a reference transcript before constructing references or encoding audio, and the request becomes HTTP 400. The lower-level prompt builder has separate spelling validation and can retain nonzero tags when called directly; this chapter follows the speech path (`docs/cookbook/fishaudio_drama3.md:9`; `sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`; `sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`; `tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 1 步比较文档给出的引擎权重。默认 checkpoint 的 MoE expert 使用 FP8，其余权重保持 bf16，共占 37.0 GB。int4 checkpoint 占 20.8 GB，比 FP8 少 16.2 GB，约 43.8%。int4 量化 routed expert 和列出的 attention projection；shared expert、router、其余列出的 projection、output head 和 audio decoder 保持 bf16。GPTQ-Marlin 需要 compute capability 8.0 或更新。仅凭这组比较，不能证明某个 checkpoint 一定能装进一张 GPU（`docs/cookbook/fishaudio_drama3.md:69-92`；`docs/cookbook/fishaudio_drama3/reference.md:54-56`）。
 
 默认阶段路线是 `preprocessing → tts_engine → vocoder`，初始都放在 GPU 0。preprocessing 准备文本和参考声音，engine 生成声音帧，vocoder 把声音帧变成声音（`sglang_omni/models/fishaudio_drama3/config.py:139-204`；`docs/cookbook/fishaudio_drama3.md:35-45`）。
+
+第 2 步区分 cookbook 的 16 种 speaker tag 写法与固定 speech preprocessor。公开 `/v1/audio/speech` 路线接受 speaker 0，包括未带标签时被补上 speaker 0 的输入。输入或参考 transcript 中任何非零 speaker ID 都会在构造参考或编码音频前被拒绝，请求返回 HTTP 400。底层 prompt 构造器另有格式校验，直接调用时可以保留非零标签；本章跟随 speech 路线（`docs/cookbook/fishaudio_drama3.md:9`；`sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`；`sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`；`tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 

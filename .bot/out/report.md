@@ -1,3 +1,15 @@
+## lane k1 · 2026-12-23 · Omni Ch.38 Step 2：speaker 校验先于参考编码
+
+- **范围**：接续已推 Step 1，只交付 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：cookbook 列出 16 种 tag 写法；固定 `/v1/audio/speech` preprocessor 只接受 speaker 0。公开 A 例通过并继续构造 prompt，B 例只改为 speaker 1，在参考编码前返回 HTTP 400、不生成 prompt 行。底层 prompt builder 可保留非零标签，但 speech 路径先拒绝；舞台明确这个版本边界。
+- **检查**：build **157 页**；transcript **2 steps、0 flags**；Step 2 readability **0**；英文章节与中文 Step 2 三宽 mobile 均通过；`deep-check 38` 与 `zh-check` 通过；`git diff --check` 通过。初次英文手机脚注出界，缩短手机脚注后重跑为零。
+- **证据边界与剩余**：代表图 `.bot/out/drama3-step2/s2-en-desktop-early.png`、`s2-en-desktop-final.png`、`s2-zh-phone-final.png` 和 `s2-zh-phone-deep.png` 已生成；当前模型不支持图像输入，未目检。真实儿童冷读、公开 Python 测试、真实服务器／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的参考声音行数与上限。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | speaker 0 可以继续，speaker 1 在参考编码前就被拒绝。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 第 1 步问哪个标签能通过，第 2 步用相同文本的 0 和 1 给出两个结果。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.38 Step 1：权重差值与三阶段路线
 
 - **起点与范围**：起点 HEAD＝`c3788a8514`，工作树干净。direction 没有新的 k1 指派；旧 P0／P1 已有已推材料或等待坐标迁移，保持原样。按 SOUL 扩展 Omni 规划到 Ch.38，只交付 Step 1 与 Ch.37→38 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

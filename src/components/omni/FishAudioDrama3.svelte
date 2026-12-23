@@ -12,9 +12,13 @@
     DRAMA3_WEIGHT_BAR_SCALE_GB,
     DRAMA3_WEIGHT_SAVING_GB,
     DRAMA3_WEIGHT_SAVING_PERCENT,
+    DRAMA3_SPEAKER_ACCEPTED_ID,
+    DRAMA3_SPEAKER_COOKBOOK_COUNT,
+    DRAMA3_SPEAKER_REJECTED_ID,
+    DRAMA3_SPEAKER_SERVER_COUNT,
   } from '../../omni/numbers';
 
-  type Scene = 'opening';
+  type Scene = 'opening' | 'speakers';
   type Step = {
     scene: Scene;
     caption: string;
@@ -37,6 +41,15 @@
     phoneTitle: '20.8 GB · 3 STAGES',
     phoneTitleZh: '20.8 GB · 三个阶段',
     phases: ['fp8', 'int4', 'saving', 'preprocessing', 'engine', 'vocoder', 'question'],
+  }, {
+    scene: 'speakers',
+    caption: 'Speaker 0 passes. Speaker 1 gets HTTP 400 before reference encoding.',
+    captionZh: 'speaker 0 可以通过。speaker 1 在参考编码前收到 HTTP 400。',
+    title: 'THE SPEAKER GATE · ONLY 0 PASSES',
+    titleZh: 'speaker 校验 · 只有 0 通过',
+    phoneTitle: 'ONLY SPEAKER 0',
+    phoneTitleZh: '只有 speaker 0',
+    phases: ['cookbook', 'request-a', 'accept-a', 'request-b', 'reject-b', 'question'],
   }];
 
   let step = $state(0);
@@ -99,8 +112,9 @@
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t('BLUE = new · public weight costs', '蓝色 = 本相新内容 · 公开权重数据')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{cur.scene === 'opening' ? t('BLUE = new · public weight costs', '蓝色 = 本相新内容 · 公开权重数据') : t('BLUE = new · same text, different tag', '蓝色 = 本相新内容 · 相同文本，不同 tag')}</text>
 
+      {#if cur.scene === 'opening'}
       <g data-weight="fp8" style={phase === 0 ? 'color: var(--accent)' : ''}>
         <text x={phone ? 18 : 42} y={phone ? 68 : 90} class="small strong" fill={phase === 0 ? 'var(--accent)' : 'var(--fg)'}>FP8 · {t('engine weights', '引擎权重')}</text>
         <rect x={phone ? 18 : 42} y={phone ? 80 : 104} width={weightWidth(DRAMA3_FP8_ENGINE_WEIGHT_GB)} height="28" rx="5" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} style="transition: width 500ms" />
@@ -147,6 +161,33 @@
       <text data-route-output x={phone ? 150 : 583} y={phone ? 438 : 420} text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0}>{t('PCM / WAV to the caller', 'PCM / WAV 交给调用方')}</text>
       <text data-opening-question x={W / 2} y={phone ? 456 : 452} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0} style={phase === 6 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: which speaker tag passes?', '下一问：哪个 speaker tag 能通过？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'int4 keeps some parts in bf16' : 'int4 quantizes listed modules; the rest stay in bf16 · no fit claim', phone ? 'int4 仍有部分权重使用 bf16' : 'int4 只量化列出的模块，其余仍为 bf16 · 不据此保证能装下')}</text>
+      {:else if cur.scene === 'speakers'}
+      <g data-speaker-bridge>
+        <rect x={phone ? 18 : 42} y={phone ? 58 : 76} width={phone ? 264 : 636} height={phone ? 70 : 64} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 80 : 100} class="code">cookbook: {DRAMA3_SPEAKER_COOKBOOK_COUNT} speaker tags · 0…15</text>
+        <text x={phone ? 28 : 54} y={phone ? 106 : 126} class="code">server@21b825: {DRAMA3_SPEAKER_SERVER_COUNT} accepted tag · only {DRAMA3_SPEAKER_ACCEPTED_ID}</text>
+      </g>
+
+      <g data-speaker-request="a" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 18 : 42} y={phone ? 146 : 160} width={phone ? 264 : 310} height={phone ? 106 : 190} rx="8" fill="var(--bg)" stroke={phase === 1 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 166 : 186} class="small strong">A · {t('public accept example', '公开通过例')}</text>
+        <text x={phone ? 28 : 54} y={phone ? 192 : 220} class="result">&lt;|speaker:{DRAMA3_SPEAKER_ACCEPTED_ID}|&gt; Hello</text>
+        <text data-speaker-accept x={phone ? 28 : 54} y={phone ? 220 : 258} class="result" opacity={phase >= 2 ? 1 : 0} fill="var(--accent)">{t('ACCEPT', '通过')} · speaker {DRAMA3_SPEAKER_ACCEPTED_ID}</text>
+        <text x={phone ? 28 : 54} y={phone ? 240 : 286} class="code" opacity={phase >= 2 ? 1 : 0}>{t('prompt rows → tts_engine', 'prompt 行 → tts_engine')}</text>
+        {#if !phone}<text x="54" y="316" class="code" opacity={phase >= 2 ? 1 : 0}>{t('reference encoding may follow', '随后可进行参考编码')}</text>{/if}
+      </g>
+
+      <g data-speaker-request="b" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 18 : 368} y={phone ? 272 : 160} width={phone ? 264 : 310} height={phone ? 106 : 190} rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 380} y={phone ? 292 : 186} class="small strong">B · {t('public rejection example', '公开拒绝例')}</text>
+        <text x={phone ? 28 : 380} y={phone ? 318 : 220} class="result">&lt;|speaker:{DRAMA3_SPEAKER_REJECTED_ID}|&gt; Hello</text>
+        <text data-speaker-reject x={phone ? 28 : 380} y={phone ? 346 : 258} class="result" opacity={phase >= 4 ? 1 : 0} fill="var(--accent)">HTTP 400 · speaker {DRAMA3_SPEAKER_REJECTED_ID}</text>
+        <text x={phone ? 28 : 380} y={phone ? 366 : 286} class="code" opacity={phase >= 4 ? 1 : 0}>{t('stop before reference encoding', '在参考编码前停止')}</text>
+        {#if !phone}<text x="380" y="316" class="code" opacity={phase >= 4 ? 1 : 0}>{t('no prompt rows produced', '不生成 prompt 行')}</text>{/if}
+      </g>
+      <text data-speaker-question x={W / 2} y={phone ? 420 : 420} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: how many rows does a clip cost?', '下一问：一段参考声音占多少行？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'HTTP 400 = request rejected' : 'HTTP 400 = reject the caller request · pinned implementation', phone ? 'HTTP 400 = 拒绝请求' : 'HTTP 400 = 拒绝调用方请求 · 固定实现')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

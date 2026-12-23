@@ -36,3 +36,40 @@ $$S=W_{\mathrm{FP8}}-W_{\mathrm{int4}},\qquad p=\frac{S}{W_{\mathrm{FP8}}}\times
 第 2 步在参考编码前检查 speaker tag，并区分 cookbook 的标签清单与固定服务器实际接受的集合。
 
 权重和阶段路线出处：`docs/cookbook/fishaudio_drama3.md:35-45,69-92`；`docs/cookbook/fishaudio_drama3/reference.md:54-56`；`sglang_omni/models/fishaudio_drama3/config.py:139-204`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 2 步 · 只有 speaker 0 通过
+
+> **一句话：** 固定服务器接受 speaker 0，并在编码参考声音前拒绝 speaker 1。
+
+### 图上是什么
+
+- 顶部卡片区分两个来源。cookbook 列出从 `<|speaker:0|>` 到 `<|speaker:15|>` 的 16 种标签写法。固定 speech preprocessor 只接受 speaker 0。这是版本边界，不代表这个服务器能使用 16 个说话人。
+- 请求 A 使用公开通过例 `<|speaker:0|> Hello`。它进入 prompt 构造器，可以继续走向 `tts_engine`。不带标签的 `Hello` 也会补上 speaker 0，但这个替代例没有画出。
+- 请求 B 只把标签改为 `<|speaker:1|> Hello`。preprocessor 收集到这个非零 ID，在构造 `ReferencePart` 或调用参考音频编码前抛出 bad-request 错误。服务层把请求错误映射为 **HTTP 400**，表示调用方请求被拒绝。
+- 两张卡依次出现，避免把通过和拒绝读成同一次成功运行。末相保留两个结果，再问一段参考声音占多少行。
+
+### 公式 + 符号表
+
+$$A(s)=\begin{cases}\text{继续构造 prompt}, & s=0,\\\text{参考编码前返回 HTTP 400}, & s\neq0.\end{cases}$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $s$ | 从输入或参考 transcript 解析的 speaker ID | A 为 0，B 为 1 | 公开请求例子 |
+| $A(s)$ | preprocessing 的结果 | A 通过，B 拒绝 | 固定 `Drama3SpeechPreprocessor` |
+
+### 代入图上的数
+
+| 请求 | 标签 | 参考编码 | 结果 |
+|---|---|---|---|
+| A | 0 | 校验后可继续 | 继续构造 prompt |
+| B | 1 | 不开始 | HTTP 400，不生成 prompt 行 |
+
+### 图外来源边界
+
+格式错误的标签，包括前导零或大于 15 的 ID，会触发 prompt 构造器里另一道格式校验。底层 prompt 构造器可以保留非零标签，但 speech preprocessor 会先拒绝它们。本章跟随公开 `/v1/audio/speech` 路线，不直接调用底层构造器。
+
+### 接下来
+
+第 3 步把参考声音秒数换算成大致的 prompt 行数，并比较每条参考和整个 prompt 的限制。
+
+cookbook 标签清单：`docs/cookbook/fishaudio_drama3.md:9`。校验与调用顺序：`sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`。公开通过与拒绝例：`tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`。底层标签格式校验：`sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
