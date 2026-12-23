@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 3：c_map 把原 route 放进打包行
+
+- **起点与范围**：起点 HEAD＝`9b1612472f`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 2（`95ff9d03c7`），只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造顺序依次分配 `r0→0`、`r3→1`、`r1→2`、`r2→3`，E0 的下一个空行为 `0→1→2`，E1 为 `2→3→4`。按原 route 顺序得到 `c_map=[0,2,3,1]`，打包行顺序为 `r0、r3、r1、r2`。末相推导 `gateup_input` 的 FP8 `[4,256]` 布局：`2×2=4` 行，构造行宽 256，没有计算 FP8 数值。固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `cutlass_prepare_moe_input.cuh:71-102`、`cutlass_w4a8_moe.py:149-184`、`ep_moe_kernels.py:294-362`。构造顺序可行，但原子 cursor 不保证运行时也按此顺序。
+- **独立复核**：general reviewer 首轮 Step 3 **NO-GO：11/12、23/24，内容洞 0、最终显示洞 1、中间显示洞 1**，指出当前 route 卡蓝字与蓝底相同，以及末相打包输入没有高亮；接缝首轮即 GO。保留卡片背景、增加末相蓝色方块并扩展两类探针后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step3-audit/report-s3.json` 为 **14 entries、74 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 6 相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml52-step3-negative/report-s3.json` 得到 **76** 条预期失败并以 1 退出：48 条蓝底蓝字、14 条错误打包记录、14 条缺失末相标记。
+- **修复过程**：首轮审计发现中文和英文 430 px 的 route 两行文字轻微交叠，并发现 deep 未点名 `complete_route_maps`；扩大行距并补函数名后归零。reviewer 又发现当前卡片蓝底蓝字和末相无高亮；新增 paint 与 summary-marker 探针，正向全过，负控可检出两类回归及错误打包记录。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript **3 steps、0 flags**，双跑同 SHA-256 `2cc484a8a8bc88b69a07f427cc987e908518c6afaa9b3b445eb74e5d5910c573`；Step 3 readability **0**；英文章节与中文 Step 3 三宽 mobile 均通过；`deep-check 52` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step3-audit/s3-direct-en-1440-p4.png`、`s3-direct-zh-390-p5.png` 和 `s3-deep-zh-390.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的两组 `problem_sizes`。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=3`；检查使用本树 5126 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5126`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3 | 每个 expert 把自己的 route 放进连续空行，c_map 记下原来每条 route 分到哪一行。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 第 2 步先给两个 expert 各留两行，第 3 步把每条 route 放进对应空行。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.52 Step 3，演清每条 route 怎样领取打包行并形成 `c_map=[0,2,3,1]`。
+reviewer 首轮两处显示问题已修，终审本步与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0。
+build 156 页，transcript 双跑同 SHA；74 舞台状态、8 抽屉状态与目标硬门全过，负控 76 条预期失败。
+截图 `.bot/out/ml52-step3-audit/s3-direct-zh-390-p5.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.37 Step 7：默认逐 patch、三个一批与整段输出
 
 - **起点与范围**：起点 HEAD＝`19c37cd1e4`，Step 6 已接受，工作树干净。只交付 Step 7 与 Step 6→7 接缝，并把 Step 6 的 V2 前缀改为「prefix 4、最多三个 context patch」；不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。

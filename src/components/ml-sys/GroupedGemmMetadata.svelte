@@ -74,10 +74,11 @@
       definitionZh: 'c_map[route] = 打包行 · 一个可行的构造顺序，不保证运行时也按此顺序',
       actions: [
         act('Step 2 reserves rows 0–1 for E0 and 2–3 for E1.', '第 2 步把 0–1 行留给 E0，2–3 行留给 E1。', 'E0: rows 0–1 · E1: rows 2–3', 'E0：0–1 行 · E1：2–3 行'),
-        act('Route r0 takes row 0 in this constructed trace.', '在这个构造顺序里，route r0 进入第 0 行。', 'r0 → row 0', 'r0 → 第 0 行'),
-        act('Route r3 takes row 1, completing E0.', 'route r3 进入第 1 行，E0 的区间填满。', 'r3 → row 1', 'r3 → 第 1 行'),
-        act('Route r1 takes row 2, starting E1.', 'route r1 进入第 2 行，E1 的区间开始。', 'r1 → row 2', 'r1 → 第 2 行'),
-        act('Route r2 takes row 3. The packed inputs are ready.', 'route r2 进入第 3 行，打包输入排好。', 'r2 → row 3 · packed inputs ready', 'r2 → 第 3 行 · 输入排好'),
+        act('Route r0 takes row 0. E0’s next free row becomes 1.', 'route r0 进入第 0 行，E0 的下一个空行变成第 1 行。', 'r0 → row 0 · E0 next 0→1', 'r0 → 第 0 行 · E0 下一行 0→1'),
+        act('Route r3 takes row 1. E0’s interval is full.', 'route r3 进入第 1 行，E0 的区间填满。', 'r3 → row 1 · E0 full', 'r3 → 第 1 行 · E0 已满'),
+        act('Route r1 takes row 2. E1’s next free row becomes 3.', 'route r1 进入第 2 行，E1 的下一个空行变成第 3 行。', 'r1 → row 2 · E1 next 2→3', 'r1 → 第 2 行 · E1 下一行 2→3'),
+        act('Route r2 takes row 3. E1’s interval is full.', 'route r2 进入第 3 行，E1 的区间填满。', 'r2 → row 3 · E1 full', 'r2 → 第 3 行 · E1 已满'),
+        act('The map is complete. Next: problem_sizes describes each expert’s GEMM.', '映射完成。下一步：problem_sizes 描述每个 expert 的 GEMM。', 'c_map ready · Next: problem_sizes', 'c_map 完成 · 下一步：problem_sizes'),
       ],
     },
     {
@@ -144,7 +145,7 @@
     { id: 'strides', en: '5 STRIDES · locate', zh: '5 STRIDE · 定位', phoneEn: '5 STR', phoneZh: '5 布局' },
     { id: 'combine', en: '6 OUTPUT · restore', zh: '6 OUTPUT · 还原', phoneEn: '6 OUT', phoneZh: '6 输出' },
   ];
-  const steps = SCENES.slice(0, 2);
+  const steps = SCENES.slice(0, 3);
 
   let step = $state(0);
   $effect(() => {
@@ -304,30 +305,35 @@
           {/if}
         </g>
       {:else if cur.id === 'map'}
-        <text x={W / 2} y="98" text-anchor="middle" class="mono">expert_offsets = {list(G.offsets)}</text>
+        <text x={W / 2} y={phone ? 90 : 98} text-anchor="middle" class="mono">expert_offsets = {list(G.offsets)}</text>
         {#each G.packedRouteIds as routeId, reveal}
           {@const at = reveal + 1}
           {@const route = G.routes[routeId]}
           {@const row = G.cMap[routeId]}
           {@const y = phone ? 96 + reveal * 34 : 118 + reveal * 56}
           <g data-mech="route-map-entry" data-record={`map-r${routeId}`} data-at={at} data-state={stateAt(at)}
-            data-values={valuesAt(at, `route=${routeId};packedRow=${row};token=${route.token};expert=${route.expert}`)} class:current-field={currentAt(at)}>
+            data-values={valuesAt(at, `route=${routeId};packedRow=${row};token=${route.token};expert=${route.expert};cursorBefore=${row};cursorAfter=${row + 1}`)} class:current-field={currentAt(at)}>
             <rect x={phone ? 8 : 20} y={y} width={phone ? 284 : 680} height={phone ? 28 : 44} rx="8" fill="var(--bg)" stroke={expertStroke(route.expert, at)} />
             {#if phase >= at}
               <g transition:fade={{ duration: motion(260) }}>
-                <text x={phone ? 18 : 32} y={y + (phone ? 19 : 28)} class="mono">r{routeId} → row {row} · token {route.token} → E{route.expert}</text>
+                <text x={phone ? 18 : 32} y={y + (phone ? 10 : 16)} class="mono">r{routeId} · token {route.token} → row {row} · E{route.expert}</text>
+                <text x={phone ? 18 : 32} y={y + (phone ? 25 : 33)} class="tag">{phone
+                  ? `E${route.expert} next ${row}→${row + 1}`
+                  : t(`E${route.expert} next free row: ${row} → ${row + 1}`, `E${route.expert} 下一个空行：${row} → ${row + 1}`)}</text>
               </g>
             {:else}
               <text x={phone ? 18 : 32} y={y + (phone ? 19 : 28)} class="tag">r{routeId}: {t('packed row pending', '等待打包行')}</text>
             {/if}
           </g>
         {/each}
-        <g data-mech="packed-input" data-record="packed-input" data-at="4" data-state={stateAt(4)}
-          data-values={valuesAt(4, `cMap=${list(G.cMap)};packedRoutes=${G.packedRouteIds.join(',')};shape=[4,256]`)} class:current-field={currentAt(4)}>
-          <rect x={phone ? 8 : 20} y={phone ? 230 : 354} width={phone ? 284 : 680} height={phone ? 26 : 54} rx="9" fill="var(--bg)" stroke={currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
-          {#if phase >= 4}
-            <text x={W / 2} y={phone ? 248 : 377} text-anchor="middle" class="mono">c_map = {list(G.cMap)} · gateup_input: FP8 [4,256]</text>
-            {#if !phone}<text x={W / 2} y="396" text-anchor="middle" class="tag">rows: r0, r3, r1, r2 · E0, E0, E1, E1</text>{/if}
+        <g data-mech="packed-input" data-record="packed-input" data-at="5" data-state={stateAt(5)}
+          data-values={valuesAt(5, `cMap=${list(G.cMap)};packedRoutes=${G.packedRouteIds.join(',')};shape=[4,256]`)} class:current-field={currentAt(5)}>
+          <rect x={phone ? 8 : 20} y={phone ? 230 : 354} width={phone ? 284 : 680} height={phone ? 26 : 54} rx="9" fill="var(--bg)" stroke={currentAt(5) ? 'var(--accent)' : 'var(--line)'} />
+          {#if phase >= 5}
+            <text x={W / 2} y={phone ? 240 : 377} text-anchor="middle" class={phone ? 'tag' : 'mono'}><tspan fill="var(--accent)" data-summary-marker="packed-input">■ </tspan>c_map = {list(G.cMap)} · gateup_input: FP8 [4,256]</text>
+            <text x={W / 2} y={phone ? 252 : 396} text-anchor="middle" class="tag">{phone
+              ? t('2×2=4 rows · chosen width 256', '2×2=4 行 · 构造行宽 256')
+              : t('2 tokens × 2 choices = 4 rows · chosen width 256 · rows r0,r3,r1,r2', '2 个 token × 2 个选择 = 4 行 · 构造行宽 256 · 行顺序 r0、r3、r1、r2')}</text>
           {:else}
             <text x={W / 2} y={phone ? 248 : 386} text-anchor="middle" class="tag">{t('packed input: pending', '打包输入：等待')}</text>
           {/if}
@@ -487,6 +493,7 @@
 
 <style>
   .current-field > rect, .current-field text { stroke: var(--accent); fill: var(--accent); }
+  .current-field[data-mech="route-map-entry"] > rect { fill: var(--bg); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }

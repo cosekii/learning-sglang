@@ -67,6 +67,8 @@ const stateExpression = `(() => {
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-record'), at: +el.getAttribute('data-at'),
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
     highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
+    rectFill: el.querySelector(':scope > rect') ? getComputedStyle(el.querySelector(':scope > rect')).fill : null,
+    hasSummaryMarker: !!el.querySelector('[data-summary-marker]'),
   }));
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   probe.style.fill = 'var(--accent)'; svg.appendChild(probe);
@@ -108,6 +110,9 @@ function checkState(scope, state, lang, width) {
     if (record.state !== expected) fail(scope, `${record.id} phase ${state.phase} state=${record.state}, expected ${expected}`);
     const highlighted = state.phase === record.at && state.phase < state.finalPhase;
     if (record.highlighted !== highlighted) fail(scope, `${record.id} phase ${state.phase} highlight=${record.highlighted}, expected ${highlighted}`);
+    if (STEP === 3 && record.kind === 'route-map-entry' && record.highlighted && record.rectFill === state.accentPaint) {
+      fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
+    }
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
   if (state.phase === state.finalPhase) {
@@ -117,6 +122,9 @@ function checkState(scope, state, lang, width) {
     }
     for (const required of EXPECTED[STEP][lang]) {
       if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
+    }
+    if (STEP === 3 && !state.mechanism.find((record) => record.id === 'packed-input')?.hasSummaryMarker) {
+      fail(scope, 'packed-input final summary has no accent marker');
     }
   }
 }
@@ -151,6 +159,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       if (NEGATIVE && state.phase === finalPhase) {
         const record = state.mechanism.find((item) => item.id === NEGATIVE_RECORD[STEP]);
         if (record) record.value = 'broken';
+      }
+      if (NEGATIVE && STEP === 3) {
+        const active = state.mechanism.find((item) => item.kind === 'route-map-entry' && item.highlighted);
+        if (active) active.rectFill = state.accentPaint;
+        const packed = state.mechanism.find((item) => item.id === 'packed-input');
+        if (packed) packed.hasSummaryMarker = false;
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);

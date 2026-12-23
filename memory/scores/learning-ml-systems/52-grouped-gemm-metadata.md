@@ -1,5 +1,21 @@
 # ML Systems 52 · Grouped GEMM metadata
 
+## 2026-12-23 Step 3：`c_map` 把原 route 放进打包行（待协调固定复审）
+
+- **范围**：起点 HEAD＝`9b1612472f`，工作树干净。接续已推 Step 2（`95ff9d03c7`），只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造顺序依次让 `r0→0`、`r3→1`、`r1→2`、`r2→3`，每个 expert 的下一个空行分别为 `0→1→2`、`2→3→4`。按原 route 顺序得到 `c_map=[0,2,3,1]`，打包行顺序为 `r0、r3、r1、r2`。`gateup_input` 只推 FP8 `[4,256]` 布局，其中 `2×2=4` 行、构造行宽 256，没有计算 FP8 数值。来源固定 `cutlass_prepare_moe_input.cuh:71-102`、`cutlass_w4a8_moe.py:149-184` 和 `ep_moe_kernels.py:294-362`；原子 cursor 的顺序不作保证。
+- **独立复核**：general reviewer 首轮 Step 3 **NO-GO：11/12、23/24，最终显示洞 1、中间显示洞 1**，指出当前 route 卡的蓝色文字与蓝色背景相同，以及末相打包输入没有高亮；接缝首轮即 GO。保留卡片背景、增加末相蓝色方块并扩展两类探针后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step3-audit/report-s3.json` 为 **14 entries、74 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml52-step3-negative/report-s3.json` 得到 **76** 条预期失败并以 1 退出：48 条蓝底蓝字、14 条错误打包记录、14 条缺失末相标记。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript 双跑同 SHA-256 `2cc484a8a8bc88b69a07f427cc987e908518c6afaa9b3b445eb74e5d5910c573`，**3 steps、0 flags**；Step 3 readability **0**；英文章节与中文 Step 3 三宽 mobile 均 **no layout breaks**；`deep-check 52` 通过；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step3-audit/s3-direct-en-1440-p4.png`、`s3-direct-zh-390-p5.png` 和 `s3-deep-zh-390.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的两组 `problem_sizes`。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=3`；检查使用本树 5126 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5126`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 3 | 12 | 每个 expert 把自己的 route 放进连续空行，c_map 记下原来每条 route 分到哪一行。 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 12 | 第 2 步先给两个 expert 各留两行，第 3 步把每条 route 放进对应空行。 | 24 | 0 | 0 | 0 |
+
+
 ## 2026-12-22 Step 2：`expert_offsets` 划出两段行区间（待协调固定复审）
 
 - **范围**：接续已推 Step 1（`ad125af44c`），只交付 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

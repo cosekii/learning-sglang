@@ -95,3 +95,57 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 ### Next
 
 Step 3 uses these intervals and one constructed valid cursor-acquisition trace to form `c_map=[0,2,3,1]`. It does not promise that the atomic cursor always produces that within-expert order.
+
+## Step 3 · Each route claims a packed row
+
+> **In one line:** Each expert assigns consecutive rows to its routes, and `c_map` remembers the row assigned to each original route.
+
+### On the stage
+
+- Step 2 reserves rows 0–1 for E0 and rows 2–3 for E1. The new record is `c_map`: `c_map[route]` gives that route's packed row. A route's expert comes from Step 1.
+- Each expert has a next free row. The source calls this counter a `cursor`. The constructed trace lets `r0` and `r3` claim E0's rows first, then lets `r1` and `r2` claim E1's rows. This order is valid, but the implementation does not guarantee it.
+- Each revealed card keeps the route, its original token, its packed row and the expert's next free row. For example, `r3` takes row 1, so E0's next free row changes from 1 to 2 and E0 is full. Blue marks one new route card at a time.
+- The final summary has a blue square and reads `c_map=[0,2,3,1]` in original route order `r0,r1,r2,r3`. The packed row order is `r0,r3,r1,r2`. The `gateup_input` layout is FP8 `[4,256]`: two tokens make `2×2=4` rows, and the constructed row width is 256. The stage derives the layout, not computed FP8 values. Reduced motion retains the same records.
+
+### Formula and symbols
+
+For one route in the constructed serial trace:
+
+$$d_i=\texttt{cursor}_{e_i},\qquad \texttt{c\_map}[i]=d_i,\qquad \texttt{cursor}_{e_i}\leftarrow d_i+1$$
+
+The implementation claims the old value and advances the counter with one `atomicAdd`. The formula separates those two effects so the row assignment is visible.
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $i$ | Original route index | Step 1's `r0` through `r3` |
+| $e_i$ | Expert selected by route $i$ | Step 1's saved `topk_ids` |
+| $d_i$ | Packed row assigned to route $i$ | The revealed route card |
+| $\texttt{cursor}_{e_i}$ | Next free row for expert $e_i$ | Starts at Step 2's `expert_offsets[e_i]` |
+| `c_map` | Original-route-to-packed-row map | The final summary |
+
+### The numbers on the stage
+
+| Reveal | Expert and old cursor | Map write | Next free row | Original token |
+|---|---|---|---|---|
+| `r0` | E0, 0 | `c_map[0]=0` | 1 | token 0 |
+| `r3` | E0, 1 | `c_map[3]=1` | 2, interval full | token 1 |
+| `r1` | E1, 2 | `c_map[1]=2` | 3 | token 0 |
+| `r2` | E1, 3 | `c_map[2]=3` | 4, interval full | token 1 |
+
+Reading the writes in original route order gives `c_map=[0,2,3,1]`. Every assigned row stays inside its expert's interval, and no two routes receive the same row. The packed buffer therefore has four rows in the order `r0,r3,r1,r2`.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `complete_route_maps` in `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:71-102` starts one block-local cursor per expert at `expert_offsets[expert]`. `atomicAdd` returns the destination and advances the cursor. `output_permutation[i]=destination` is the record drawn as `c_map`. `input_permutation[destination]=i/topk` preserves the token identity shown on each card.
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:149-184` allocates `c_map`, names it `src2dst`, allocates the FP8 `gateup_input` with shape `[m*topk,k]`, and calls the pre-reorder.
+- `python/sglang/kernels/ops/moe/ep_moe_kernels.py:294-362` reads `src2dst` and writes each valid token row at its destination.
+
+**Derived · not drawn:** the reverse destination-to-token record is called `a_map`. Invalid expert IDs and unused-capacity tail entries are outside this all-valid, full-capacity example. The two independent expert blocks can acquire their rows in another valid within-expert order.
+
+**Not expanded in this deep dive:** `a_map` as a separate stage record, problem sizes, GEMM execution, post-reorder, DeepEP, tile scheduling, quantization arithmetic and performance. No model, checkpoint, kernel or GPU ran.
+
+### Next
+
+Step 4 uses the same two routes per expert to build one three-number problem-size record for each of the two GEMMs.

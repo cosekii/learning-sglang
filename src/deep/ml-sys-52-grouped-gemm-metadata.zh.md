@@ -95,3 +95,57 @@ $$o_0=0,\qquad o_{e+1}=o_e+c_e,\qquad \texttt{rows}_e=[o_e,o_{e+1})$$
 ### 接下来
 
 第 3 步使用这些区间和一个可行的构造游标顺序，形成 `c_map=[0,2,3,1]`。它不保证原子游标在运行时总产生同样的 expert 内顺序。
+
+## 第 3 步 · 每条 route 领取一个打包行
+
+> **一句话：** 每个 expert 把自己的 route 放进连续的行，`c_map` 记下原来的每条 route 分到哪一行。
+
+### 图上是什么
+
+- 第 2 步把第 0–1 行留给 E0，把第 2–3 行留给 E1。新记录是 `c_map`：`c_map[route]` 给出这条 route 的打包行。route 属于哪个 expert 由第 1 步决定。
+- 每个 expert 都有一个下一个空行，源码把这个计数器叫作 `cursor`。构造顺序先让 `r0`、`r3` 领取 E0 的行，再让 `r1`、`r2` 领取 E1 的行。这个顺序可行，但实现不保证运行时一定照此领取。
+- 每张新卡片保留 route、原 token、打包行和该 expert 的下一个空行。例如，`r3` 领取第 1 行后，E0 的下一个空行从 1 变成 2，区间就满了。蓝色一次只标一张新 route 卡。
+- 末相用蓝色方块标出总结，按原 route 顺序 `r0、r1、r2、r3` 读出 `c_map=[0,2,3,1]`，打包行顺序则是 `r0、r3、r1、r2`。`gateup_input` 的布局是 FP8 `[4,256]`：两个 token 形成 `2×2=4` 行，构造行宽为 256。图上只推布局，没有算出 FP8 数值。reduced-motion 保留同一组记录。
+
+### 公式 + 符号表
+
+对构造串行顺序中的一条 route：
+
+$$d_i=\texttt{cursor}_{e_i},\qquad \texttt{c\_map}[i]=d_i,\qquad \texttt{cursor}_{e_i}\leftarrow d_i+1$$
+
+实现用一个 `atomicAdd` 领取旧值并推进计数器。公式把这两个效果分开写出，便于看清行号怎样产生。
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $i$ | 原 route 编号 | 第 1 步的 `r0` 到 `r3` |
+| $e_i$ | route $i$ 选择的 expert | 第 1 步保存的 `topk_ids` |
+| $d_i$ | 分给 route $i$ 的打包行 | 新出现的 route 卡 |
+| $\texttt{cursor}_{e_i}$ | expert $e_i$ 的下一个空行 | 初值是第 2 步的 `expert_offsets[e_i]` |
+| `c_map` | 原 route 到打包行的映射 | 末相总结 |
+
+### 代入图上的数
+
+| 揭示顺序 | expert 和旧 cursor | 写入映射 | 下一个空行 | 原 token |
+|---|---|---|---|---|
+| `r0` | E0，0 | `c_map[0]=0` | 1 | token 0 |
+| `r3` | E0，1 | `c_map[3]=1` | 2，区间已满 | token 1 |
+| `r1` | E1，2 | `c_map[1]=2` | 3 | token 0 |
+| `r2` | E1，3 | `c_map[2]=3` | 4，区间已满 | token 1 |
+
+按原 route 顺序读取这些写入，就得到 `c_map=[0,2,3,1]`。每个分到的行都在对应 expert 的区间内，两条 route 不会共用一行。因此，打包缓冲区的四行依次是 `r0、r3、r1、r2`。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `complete_route_maps` 在 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:71-102` 给每个 expert 一个块内 cursor，初值为 `expert_offsets[expert]`。`atomicAdd` 返回目标行并推进 cursor。`output_permutation[i]=destination` 就是图上的 `c_map`，`input_permutation[destination]=i/topk` 则保留卡片上的 token 身份。
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:149-184` 分配 `c_map` 并命名为 `src2dst`，再按 `[m*topk,k]` 分配 FP8 `gateup_input`，调用 pre-reorder。
+- `python/sglang/kernels/ops/moe/ep_moe_kernels.py:294-362` 读取 `src2dst`，把每个有效 token 行写到目标位置。
+
+**图外推导 · 未画出：**反向的「目标行到 token」记录叫作 `a_map`。非法 expert ID 和未用容量的尾部不在本例中，因为本例的 ID 全部有效且容量刚好用完。两个独立的 expert 块可以按另一个可行顺序领取各自区间内的行。
+
+**不在本步深入展开：**单独的 `a_map` 舞台记录、problem size、GEMM 执行、post-reorder、DeepEP、tile 调度、量化算术和性能。本例没有运行模型、checkpoint、kernel 或 GPU。
+
+### 接下来
+
+第 4 步沿用每个 expert 各有两条 route 的计数，为两次 GEMM 各写一组三个数的 problem size。
