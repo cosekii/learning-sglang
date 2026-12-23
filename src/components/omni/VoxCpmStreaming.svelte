@@ -56,8 +56,8 @@
     phases: ['requests', 'modes', 'audio', 'prompts', 'generated', 'question'],
   }, {
     scene: 'feedback',
-    caption: 'The next pass reuses one saved patch in two forms. Nothing is encoded again.',
-    captionZh: '下一次计算以两种形式复用同一个 patch。不会再次编码。',
+    caption: 'The next pass reuses one saved patch in two forms. The saved patch is not encoded again.',
+    captionZh: '下一次计算以两种形式复用同一个 patch。保存的 patch 不会再编码。',
     title: 'ONE PATCH · TWO REUSES',
     titleZh: '同一个 patch · 两种复用',
     phoneTitle: 'TWO REUSES',
@@ -315,7 +315,7 @@
         <text x="28" y="62" class="small strong">{t('pass 1 · one patch', '第 1 次计算 · 一个 patch')}</text>
         <text x="28" y="82" class="code">g1 = {VOXCPM_FEEDBACK_EXAMPLE.latentRows} × {VOXCPM_FEEDBACK_EXAMPLE.latentColumns} {t('numbers · all', '个数 · 全为')} {VOXCPM_FEEDBACK_EXAMPLE.latentValue}</text>
         <g data-feedback-encoding opacity={feedbackEncoded ? 1 : 0} style="transition: opacity 350ms">
-          <text x="28" y="98" class="code">{t('rule: F = encode(g)', '规则：F = encode(g)')}</text>
+          <text x="28" y="98" class="code">{t('F = encode(g) · feedback = saved numbers', 'F = encode(g) · feedback = 保存的数字行')}</text>
           <text x="28" y="113" class="result">{t('independent test F', '独立指定的测试 F')} = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
         </g>
 
@@ -344,7 +344,7 @@
         <text x="42" y="86" class="small strong">{t('pass 1 · generate one patch', '第 1 次计算 · 生成一个 patch')}</text>
         <text x="42" y="116" class="code">g1 = {VOXCPM_FEEDBACK_EXAMPLE.latentRows} × {VOXCPM_FEEDBACK_EXAMPLE.latentColumns} {t('numbers · every value', '个数 · 每个值都是')} {VOXCPM_FEEDBACK_EXAMPLE.latentValue}</text>
         <g data-feedback-encoding opacity={feedbackEncoded ? 1 : 0} style="transition: opacity 350ms">
-          <text x="360" y="104" class="code">{t('rule: F = encode(g)', '规则：F = encode(g)')}</text>
+          <text x="360" y="104" class="code">{t('F = encode(g) · feedback = saved numbers', 'F = encode(g) · feedback = 保存的数字行')}</text>
           <text x="360" y="132" class="result">{t('independent test F', '独立指定的测试 F')} = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
         </g>
 

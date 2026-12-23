@@ -337,7 +337,7 @@ function checkFeedback(scope, state, lang, width) {
   const phone = width < 600;
   const values = NEGATIVE_RENDER && phase === 3 ? '[0, 0, 0, 0]' : '[1, 2, 3, 4]';
   const expectedEncoding = phase >= 1
-    ? [lang === 'zh' ? '规则：F = encode(g)' : 'rule: F = encode(g)', `${lang === 'zh' ? '独立指定的测试 F' : 'independent test F'} = ${values}`]
+    ? [lang === 'zh' ? 'F = encode(g) · feedback = 保存的数字行' : 'F = encode(g) · feedback = saved numbers', `${lang === 'zh' ? '独立指定的测试 F' : 'independent test F'} = ${values}`]
     : [];
   const expectedRow = phase >= 2 ? ['patch = g1', `feedback F = ${values}`] : [];
   const baseReturn = lang === 'zh' ? '测试部分 1 原样返回 · 不重编码' : 'test part 1 returns it · no re-encode';

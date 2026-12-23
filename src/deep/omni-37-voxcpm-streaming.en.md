@@ -123,12 +123,12 @@ Mode selection: `sglang_omni/models/voxcpm_common/request_builders.py:21-86`; `t
 
 ## Step 4 · A generated latent feeds the next pass
 
-> **In one line:** The next pass reuses one saved patch in two forms, without encoding it again.
+> **In one line:** The next pass reuses one saved patch in two forms, without encoding that saved patch again.
 
 ### On the stage
 
 - This is a **new constructed request C**, separate from A and B in Step 3. Every value comes from a public test, and the stage says that no model ran. The first patch `g1` has two rows and two columns, with 9 in every cell.
-- The production rule and the test assignment appear as separate statements. The rule is `F = encode(g)`: a patch produces reusable **feedback** $F$, the saved number row used by a later pass. Beside it, the independently assigned test value is `F = [1, 2, 3, 4]`. The all-9 `g1` and this $F$ are not shown as a measured encoder input/output pair.
+- The production rule and the test assignment appear as separate statements. The visible rule reads `F = encode(g) · feedback = saved numbers`: a patch produces reusable **feedback** $F$, the saved number row used by a later pass. Beside it, the independently assigned test value is `F = [1, 2, 3, 4]`. The all-9 `g1` and this $F$ are not shown as a measured encoder input/output pair.
 - Request C's saved row then contains both records: `patch = g1` and `feedback F = [1, 2, 3, 4]`.
 - Pass 2 gives that saved feedback to **model part 1**. Its input is exactly `[1, 2, 3, 4]`; the visible test note says that this part returns the input and does not re-encode it.
 - The second panel is explicitly labelled **VoxCPM2 TEST**. Its part-2 input is `F + 3 × F = [4, 8, 12, 16]`. A persistent footnote says that production V2 fusion is learned rather than a fixed factor four.

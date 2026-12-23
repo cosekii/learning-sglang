@@ -1,3 +1,9 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 4 跟进：限定不重编码范围并补 feedback 白话
+
+- **发现与修正**：`Nothing is encoded again` 错把后续新 patch 也包括进去；生产 `run_diffusion` 每次都会为新生成的 patch 计算 feedback（`core.py:1504`）。双语 caption 改为 **The saved patch is not encoded again**／**保存的 patch 不会再编码**，双语 deep 一句话同步限定范围。首个舞台规则补 **feedback = saved numbers**／**feedback = 保存的数字行**，桌面和手机一致。
+- **复核**：transcript **4 steps、0 flags**，双跑同 SHA-256 `92e77b83e294bb0b0a1bb5bb843121f259d54690205427de667605de28a23de6`；readability、deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过。Step 4 审计仍为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，手机 controls 最大底边 **838.59375 < 844**。Ch.37 保持 `ready:false`，临时 ready 和 transcript 索引恢复零 diff。
+- **边界**：真实儿童冷读、公开 Python 测试、真实模型／GPU／音频、PNG 目检和全站回归未运行。本跟进只改 Step 4 文案与对应 transcript／记录，不改其他章或其他书；协调 finding 新增／关闭 **0／0**。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 4：一个 patch 的两种复用
 
 - **起点与范围**：起点 HEAD＝`3c32fcd7be`，工作树干净。direction 没有新的 k1 指派；开放 P0／P1 的已推修复批次保持原样，最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
