@@ -3,7 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/';
 const NEGATIVE = process.env.NEGATIVE === '1';
-const OUT = `${(process.env.OUT || new URL(`../.bot/out/${NEGATIVE ? 'omni36-step7-negative' : 'omni36-step7-audit'}/`, import.meta.url).pathname).replace(/\/$/, '')}/`;
+const TRACK_NEGATIVE = process.env.TRACK_NEGATIVE === '1';
+const OUT = `${(process.env.OUT || new URL(`../.bot/out/${NEGATIVE ? 'omni36-step7-negative' : TRACK_NEGATIVE ? 'omni36-step7-track-negative' : 'omni36-step7-audit'}/`, import.meta.url).pathname).replace(/\/$/, '')}/`;
 const FINAL_PHASE = 4;
 const COUNTER = '07 / 07';
 const C4 = { streamTime: 1.269, fullTime: 1.260, streamQps: 1.368, fullQps: 2.990, timeScale: 1.4, qpsScale: 3 };
@@ -49,9 +50,9 @@ const stateExpression = `(() => {
     if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
   }
   const barOverlaps = [];
-  const filledBars = [...svg.querySelectorAll('[data-stream-time-bar], [data-nonstream-time-bar], [data-stream-qps-bar], [data-nonstream-qps-bar], [data-closing-stream-time-bar], [data-closing-nonstream-time-bar], [data-closing-stream-qps-bar], [data-closing-nonstream-qps-bar]')]
+  const barRects = [...svg.querySelectorAll('[data-stream-time-bar], [data-nonstream-time-bar], [data-stream-qps-bar], [data-nonstream-qps-bar], [data-closing-stream-time-bar], [data-closing-nonstream-time-bar], [data-closing-stream-qps-bar], [data-closing-nonstream-qps-bar], [data-stream-time-track], [data-nonstream-time-track], [data-stream-qps-track], [data-nonstream-qps-track], [data-closing-stream-time-track], [data-closing-nonstream-time-track], [data-closing-stream-qps-track], [data-closing-nonstream-qps-track]')]
     .filter((el) => shown(el) && el.getBoundingClientRect().width > 0);
-  for (const bar of filledBars) {
+  for (const bar of barRects) {
     const b = bar.getBoundingClientRect();
     for (const text of texts) {
       const x = Math.min(b.right, text.right) - Math.max(b.left, text.left);
@@ -167,7 +168,7 @@ function checkState(scope, state, lang, width, height, targetPhase) {
   if (phase >= 3 && state.visibleText.includes('= −54.25%')) fail(scope, `phase ${phase} throughput reduction has a negative result from a positive formula`);
   for (const item of state.overflow) fail(scope, `phase ${phase} overflow ${JSON.stringify(item)}`);
   for (const item of state.overlaps) fail(scope, `phase ${phase} overlap ${JSON.stringify(item)}`);
-  for (const item of state.barOverlaps) fail(scope, `phase ${phase} filled-bar overlap ${JSON.stringify(item)}`);
+  for (const item of state.barOverlaps) fail(scope, `phase ${phase} bar/track overlap ${JSON.stringify(item)}`);
   for (const item of state.cardOverflow) fail(scope, `phase ${phase} card overflow ${JSON.stringify(item)}`);
   for (const item of state.footnoteCollisions) fail(scope, `phase ${phase} footnote collision ${JSON.stringify(item)}`);
   for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
@@ -215,6 +216,11 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
       while (!state || state.phase !== targetPhase) {
         await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '6' && f.dataset.animationPhase === '${targetPhase}'; })()`, 35000);
         await sleep(900);
+        if (TRACK_NEGATIVE && targetPhase === FINAL_PHASE) await page.evaluate(`(() => {
+          const label = [...document.querySelectorAll('svg text')].find((el) => el.textContent.trim() === '1.260 s');
+          if (!label) throw new Error('track-negative label missing');
+          label.setAttribute('x', '580');
+        })()`);
         state = await page.evaluate(stateExpression);
         if (!state) throw new Error('missing figure');
       }
@@ -300,8 +306,9 @@ const configs = [
   { lang: 'en', width: 1440, height: 900, entry: 'previous' }, { lang: 'zh', width: 1440, height: 900, entry: 'previous' }, { lang: 'zh', width: 390, height: 844, entry: 'previous' },
 ];
 try {
-  for (const config of NEGATIVE ? configs.slice(0, 1) : configs) await stageEntry(config.lang, config.width, config.height, config.entry || 'direct', !!config.reduced);
-  if (!NEGATIVE) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
+  const runConfigs = TRACK_NEGATIVE ? [{ ...configs[0], reduced: true }] : NEGATIVE ? configs.slice(0, 1) : configs;
+  for (const config of runConfigs) await stageEntry(config.lang, config.width, config.height, config.entry || 'direct', !!config.reduced);
+  if (!NEGATIVE && !TRACK_NEGATIVE) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
 }
@@ -318,7 +325,7 @@ const phoneVertical = [360, 390, 430].map((width) => {
     maxFirstRowWidth: Math.max(...values(entries, 'firstRowWidth')), maxDocumentHeight: Math.max(...values(entries, 'documentHeight')),
     viewportHeight: 844 };
 });
-const report = { step: 7, totalSteps: 7, negative: NEGATIVE, base: BASE, stageEntryCount: stageEntries.length, stageStateCount, reducedStates,
+const report = { step: 7, totalSteps: 7, negative: NEGATIVE, trackNegative: TRACK_NEGATIVE, base: BASE, stageEntryCount: stageEntries.length, stageStateCount, reducedStates,
   seamEntries: stageEntries.filter((entry) => entry.seamFromPrevious).length,
   deepEntryCount: deepEntries.length, minDesktopFont: Math.min(...values(desktop, 'minFont')), minPhoneFont: Math.min(...values(phone, 'minFont')),
   maxPhoneControlsBottom: Math.max(...values(phone, 'controlsBottom')), phoneVertical, stageEntries, deepEntries, failures };

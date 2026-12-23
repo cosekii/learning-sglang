@@ -1,15 +1,30 @@
+## lane k1 · 2026-12-22 · Omni Ch.36 Step 1：桌面轨道标签与负控跟进
+
+- **起点与范围**：起点 HEAD＝`23402c51cf`，工作树干净。只修 Step 1 桌面时间／吞吐数值与轨道轮廓的碰撞，并为 Steps 1／7 的既有探针补轨道覆盖和强制负控；不改 Step 7 布局、deep 或手机公式。Ch.36 保持 `ready:false`，临时 ready 与 transcript 索引均已恢复。协调 finding 新增／关闭 **0／0**。
+- **漏检复现**：旧 Step 1 探针只收集四个填充条，未收集其轨道。扩展选择器后，`.bot/out/omni36-step1-before-tracks/report-s1.json` 在英中桌面 direct 各相位和英文桌面 reduced 末相得到 **26 条轨道碰撞**：时间值横向交叠 9.26／9.93 CSS px，吞吐值交叠 9.71／10.40 CSS px。此前的 **61→0** 只适用于填充条，不能代表轨道。
+- **修复与负控**：Step 1 桌面时间值由 x=666 移到 x=690，吞吐值由 x=590 移到 x=690；手机布局不变。两步的轨道 `<rect>` 增加独立 data 标记，探针同时检查填充条与轨道。Step 1 负控把 `0.509 s` 强制移到 x=620，Step 7 负控把 `1.260 s` 移到 x=580；修复后两份负控各得到 **2 条预期失败（轨道＋填充条）**并以 1 退出。
+- **修复后实测**：`.bot/out/omni36-step1-bar-audit/report-s1.json` 为 **10 entries、42 states、`failures=[]`**，26 处桌面轨道碰撞降为 0；连同此前 61 处填充条碰撞，当前更广探针覆盖 **61 filled＋26 track→0**。`.bot/out/omni36-step7-audit/report-s7.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，填充条与轨道均无碰撞。
+- **独立复核与硬门**：general reviewer 只审轨道净空与探针有效性，结论 **scoped GO、must-fix 0**，不给出整体视觉或 12/12 评分。最终 `ready:false` 树上 build **154 页**；transcript 双跑同 SHA-256 `9460f1982385cf844be0c979bbb2052915b6f9bbdb693878baa37754a50c957a`，**7 steps、0 flags**；Steps 1／7 readability 均 **0**；英文章节与中文 Steps 1／7 三宽 mobile 均 **no layout breaks**；`deep-check 36` **ok（7 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界与提交**：代表图 `.bot/out/omni36-step1-bar-audit/s1-en-1440-direct-p4.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称整体视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。组件、两份审计和本报告由同一 `[k1]` 提交 `Clear Step 1 desktop track labels` 记录并推 origin。复看 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=1`，server 轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Ch.36 Step 1 桌面数值与轨道碰撞。
+新探针复现 **26** 处漏检轨道碰撞；当前 **61 filled＋26 track→0（42 states）**，Step 7 的 57＋8 states 也无碰撞。
+两份强制负控各得到两条预期失败；general reviewer scoped GO，build／transcript／mobile／deep／zh 门全过。
+截图 `.bot/out/omni36-step1-bar-audit/s1-en-1440-direct-p4.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+提交信息 `Clear Step 1 desktop track labels`，本地页 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.36 Steps 1／7：填充条碰撞与 deep 对齐跟进
 
 - **起点与范围**：起点 HEAD＝`2e78cde5d4`，工作树干净。按复审只修 Step 7 的数值与填充条碰撞、Step 1 的同类问题、Step 7 双语 deep 的图外数字、手机降幅方向和中文舍入措辞。Ch.36 保持 `ready:false`，临时 ready 与 transcript 索引均已恢复；不改其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**。上一段的视觉满分与零显示洞结论缺少填充条探针，已撤回，不作为本步完成证据。
 - **修复前实测**：扩展探针逐相检查所有可见 SVG text 与填充条的二维交叠。`.bot/out/omni36-step7-before-bars/report-s7.json` 得到 **75 条填充条碰撞**，包括手机时间值、手机与桌面吞吐值；另有两条 800 ms 等待不足造成的条长误差，等待改为 900 ms 后消失。`.bot/out/omni36-step1-before-bars/report-s1.json` 得到 **61 条填充条碰撞**；其余 54 条为手机标题／问题碰撞、问题出界和缺少 2.16×，本轮一并修复。
 - **布局修复**：Step 7 把时间／吞吐轨道改为桌面 430、手机 196 viewBox 单位，给右对齐数值留独立列。Step 1 时间轨道改为桌面 470、手机 196，吞吐轨道改为桌面 400、手机 140，并移动桌面时间标签。手机缩短标题与收尾问题，保留 PR/local-patch、未报告次数／离散程度和未重跑边界。Step 7 手机用等价的 `1−1.368÷2.990 = 54.25% lower／更低`，不再省略方向。
 - **deep 修复**：`0.509` 和 `0.236` 从 `The numbers on the stage`／`代入图上的数` 移到 `Worked numbers behind the stage · from Step 1`／`图外验算 · 来自第 1 步`。三处 `相除后取整` 均改为 `保留两位小数`。双语 deep 同步说明手机公式与桌面降幅公式等价。
-- **修复后实测**：`.bot/out/omni36-step7-audit/report-s7.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states，75→0 填充条碰撞，`failures=[]`**；覆盖英中桌面、英中 360／390／430 px、全部相位、direct／previous 和 reduced-motion，条长仍与刻度公式一致。`.bot/out/omni36-step1-bar-audit/report-s1.json` 为 **10 entries、42 stage states（含 2 reduced），61→0 填充条碰撞，`failures=[]`**；手机标题、问题、来源边界和 2.16× 检查也通过。两步最低可见字号均 ≥10 CSS px，Step 7 最大手机 controls 底边 **839.5625 < 844**。
+- **修复后实测**：`.bot/out/omni36-step7-audit/report-s7.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states，75→0 填充条碰撞，`failures=[]`**；覆盖英中桌面、英中 360／390／430 px、全部相位、direct／previous 和 reduced-motion，条长仍与刻度公式一致。`.bot/out/omni36-step1-bar-audit/report-s1.json` 当时只证明 **61→0 填充条碰撞**；后续扩展轨道探针另发现 26 处桌面轨道碰撞并已清零，当前结果为 **61 filled＋26 track→0（42 states）**。手机标题、问题、来源边界和 2.16× 检查也通过。两步最低可见字号均 ≥10 CSS px，Step 7 最大手机 controls 底边 **839.5625 < 844**。
 - **独立复核与硬门**：general reviewer 只审本次机械与内容范围，结论 **scoped GO、must-fix 0**，不给出全站或整体视觉分数。最终 `ready:false` 树上 build **154 页**；transcript 双跑同 SHA-256 `9460f1982385cf844be0c979bbb2052915b6f9bbdb693878baa37754a50c957a`，**7 steps、0 flags**；Steps 1／7 readability 均 **0**；英文章节与中文 Steps 1／7 三宽 mobile 均 **no layout breaks**；`deep-check 36` **ok（7 steps）**；`zh-check` **all clear**；`git diff --check` 通过。Step 7 负控仍得到 **1 条预期失败**并以 1 退出。
 - **证据边界与提交**：代表图 `.bot/out/omni36-step7-audit/s7-zh-390-direct-p4.png` 和 `.bot/out/omni36-step1-bar-audit/s1-zh-390-direct-p4.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称整体视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU／音频、辅助技术和全站回归未运行。组件、双语 deep、两份审计、生成 transcript 和本报告由同一 `[k1]` 提交 `Fix Ming bar label collisions` 记录并推 origin。复看 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`，server 轮末关闭。
 
 **本轮总结（≤5 行）**：lane k1 修复 Omni Ch.36 Steps 1／7 的数值与填充条碰撞，并补齐 deep 对齐。
-Step 7 填充条碰撞 **75→0（57 states）**，Step 1 **61→0（42 states）**，英中全相位、三宽手机与 reduced-motion 均通过。
+Step 7 填充条碰撞 **75→0（57 states）**；Step 1 后续广探针为 **61 filled＋26 track→0（42 states）**，英中全相位、三宽手机与 reduced-motion 均通过。
 general reviewer 机械／内容范围 scoped GO；build、transcript、readability、mobile、deep-check、zh-check 全过。
 上一段视觉 12/12／零显示洞结论已撤回；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
 提交信息 `Fix Ming bar label collisions`，本地页 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`（server 轮末关闭）。

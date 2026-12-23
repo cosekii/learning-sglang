@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/';
-const OUT = `${(process.env.OUT || new URL('../.bot/out/omni36-step1-bar-audit/', import.meta.url).pathname).replace(/\/$/, '')}/`;
+const NEGATIVE = process.env.NEGATIVE === '1';
+const OUT = `${(process.env.OUT || new URL(`../.bot/out/${NEGATIVE ? 'omni36-step1-track-negative' : 'omni36-step1-bar-audit'}/`, import.meta.url).pathname).replace(/\/$/, '')}/`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], entries = [];
@@ -35,9 +36,9 @@ const stateExpression = `(() => {
       size: parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1) };
   });
   const barOverlaps = [];
-  const filledBars = [...svg.querySelectorAll('[data-stream-time-bar], [data-nonstream-time-bar], [data-stream-qps-bar], [data-nonstream-qps-bar]')]
+  const barRects = [...svg.querySelectorAll('[data-stream-time-bar], [data-nonstream-time-bar], [data-stream-qps-bar], [data-nonstream-qps-bar], [data-stream-time-track], [data-nonstream-time-track], [data-stream-qps-track], [data-nonstream-qps-track]')]
     .filter((el) => shown(el) && el.getBoundingClientRect().width > 0);
-  for (const bar of filledBars) {
+  for (const bar of barRects) {
     const b = bar.getBoundingClientRect();
     for (const text of texts) {
       const x = Math.min(b.right, text.right) - Math.max(b.left, text.left);
@@ -71,7 +72,8 @@ const configs = [
   { lang: 'zh', width: 360, height: 844 }, { lang: 'zh', width: 390, height: 844 }, { lang: 'zh', width: 430, height: 844 },
   { lang: 'en', width: 1440, height: 900, reduced: true }, { lang: 'zh', width: 390, height: 844, reduced: true },
 ];
-for (const config of configs) {
+const runConfigs = NEGATIVE ? [{ ...configs[0], reduced: true }] : configs;
+for (const config of runConfigs) {
   const { lang, width, height, reduced = false } = config;
   const scope = `${lang}-${width}-direct${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
@@ -84,11 +86,16 @@ for (const config of configs) {
     for (const targetPhase of phases) {
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '0' && f.dataset.animationPhase === '${targetPhase}'; })()`, 35000);
       await sleep(900);
+      if (NEGATIVE) await page.evaluate(`(() => {
+        const label = [...document.querySelectorAll('svg text')].find((el) => el.textContent.trim() === '0.509 s');
+        if (!label) throw new Error('negative-control label missing');
+        label.setAttribute('x', '620');
+      })()`);
       const state = await page.evaluate(stateExpression);
       if (state.step !== 0 || state.phase !== targetPhase || state.finalPhase !== 4 || state.scene !== 'opening') fail(scope, `wrong state ${JSON.stringify({ step: state.step, phase: state.phase, finalPhase: state.finalPhase, scene: state.scene })}`);
       if (state.counter !== '01 / 07') fail(scope, `counter ${state.counter}`);
       if (state.aria !== state.captionText) fail(scope, 'ARIA/caption mismatch');
-      for (const item of state.barOverlaps) fail(scope, `phase ${targetPhase} filled-bar overlap ${JSON.stringify(item)}`);
+      for (const item of state.barOverlaps) fail(scope, `phase ${targetPhase} bar/track overlap ${JSON.stringify(item)}`);
       for (const item of state.overlaps) fail(scope, `phase ${targetPhase} text overlap ${JSON.stringify(item)}`);
       for (const item of state.overflow) fail(scope, `phase ${targetPhase} SVG overflow ${item}`);
       if (state.minFont < 10) fail(scope, `font ${state.minFont}`);
@@ -108,7 +115,7 @@ for (const config of configs) {
   }
 }
 await browser.close();
-const report = { step: 1, totalSteps: 7, entryCount: entries.length, stateCount: entries.reduce((sum, entry) => sum + entry.states.length, 0), entries, failures };
+const report = { step: 1, totalSteps: 7, negative: NEGATIVE, entryCount: entries.length, stateCount: entries.reduce((sum, entry) => sum + entry.states.length, 0), entries, failures };
 writeFileSync(`${OUT}report-s1.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ step: 1, entries: entries.length, states: report.stateCount, failures }, null, 2));
 if (failures.length) process.exitCode = 1;
