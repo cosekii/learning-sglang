@@ -111,7 +111,7 @@ Step 3 opens the empty 4-bit allocation branch and shows how `params_dtype` dete
 
 ### On the stage
 
-- The opening card continues Step 2's `load_in_8bit=false` route into `create_qweight_for_4bit()`. The layer is a constructed teaching example with `input_size_per_partition=8`, `sum(output_partition_sizes)=8`, and `params_dtype=torch.bfloat16`. Its 8 × 8 dimensions are not Phi-4-mini dimensions. BF16 matches the pinned checkpoint's `torch_dtype`, but the small shape is only for hand arithmetic.
+- The opening card continues Step 2's `load_in_8bit=false` route into `create_qweight_for_4bit()`. The layer is a constructed one-shard `down_proj` teaching example with `input_size_per_partition=8`, `sum(output_partition_sizes)=8`, and `params_dtype=torch.bfloat16`. Its 8 × 8 dimensions are not Phi-4-mini dimensions. BF16 matches the pinned checkpoint's `torch_dtype`, but the small shape is only for hand arithmetic.
 - `params_dtype` means the model's parameter type. BF16 has 16 bits. A uint8 cell is an unsigned 8-bit cell and occupies one byte. Neither term means that this empty slot already contains 16-bit values. The ratio card computes `quant_ratio = 16÷8 = 2` and calls it the divisor for this BF16 allocation. `pack_factor` saves that same divisor.
 - The position card computes `total_size = input_size_per_partition × sum(output_partition_sizes) = 8×8 = 64`. These are logical weight positions, not loaded values or bytes. The alignment check computes `64 % 2 = 0`, so division leaves nothing over and allocation can proceed without inventing padding.
 - The closing card creates `qweight = torch.empty(64÷2, 1, dtype=torch.uint8)`, giving shape `[32,1]` and 32 empty bytes. It shows `pack_factor=quant_ratio=2` and registers `qweight` under the name `layer.weight`, so the layer can find the parameter by that name. Here empty means allocated but uninitialized, not zero-filled. No checkpoint numbers have loaded. The next step needs quantization metadata to interpret stored bytes and restore values.
@@ -158,4 +158,66 @@ The byte count follows because each uint8 cell occupies one byte. The ratio come
 
 ### Next
 
-Step 4 reads the quantization metadata associated with the packed checkpoint weight. It shows how that metadata lets a later operation restore values; the empty slot from this step does not restore anything by itself.
+Step 4 reads the quantization metadata associated with the packed checkpoint weight. The loader reconstructs `QuantState`, loads the packed `.weight` into Step 3's empty slot, and attaches the state. A later computation restores a block multiplier and two selected weights.
+
+## Step 4 · Metadata restores multiplier 2 and two selected weights
+
+> **In one line:** Constructed metadata restores block multiplier 2, then turns NF4 codes 0 and 15 into selected weights −2 and +2.
+
+### On the stage
+
+- This constructed example continues Step 3's one-shard `down_proj`: `QuantState.shape=[8,8]`, so the logical tensor has 64 positions and the packed uint8 `qweight` has shape `[32,1]`. The stage selects only two of the 64 logical codes, 0 and 15. The other 62 codes and the full output tensor are not drawn.
+- Six checkpoint entries share the `down_proj` prefix: `.weight`, `.weight.absmax`, `.weight.quant_map`, `.weight.nested_absmax`, `.weight.nested_quant_map`, and `.weight.quant_state.bitsandbytes__nf4`. They are tensor entries inside checkpoint weight files, not necessarily six separate files. All stored values are synthetic deserialization inputs, not quantizer output or values from Phi-4-mini.
+- `.weight.absmax=[127]` stores a code for the shared block multiplier, not the floating multiplier 127. `.weight.quant_map` is the NF4 codebook, a 16-row 4-bit lookup table: code 0 maps to −1 and code 15 to +1. `.weight.nested_quant_map[127]=0` is the second lookup, `.weight.nested_absmax=[1]` is that table's multiplier, and `nested_offset=2` is added afterward. The serialized NF4 marker supplies `quant_type="nf4"`, `dtype="bfloat16"`, `nested_dtype="float32"`, `shape=[8,8]`, `blocksize=64`, and `nested_blocksize=256`, the outer-code group size.
+- Order matters. `QuantState.from_dict` reads only the five metadata entries, excluding `.weight`. Next, `model.load_weights` fills Step 3's empty `qweight` with the packed `.weight` record. Only then does the loader attach the unpacked `QuantState` to `qweight.bnb_quant_state`. A later dequantization computation reads that state: it restores block multiplier `0×1+2=2`, reads the two NF4 values, and computes `−1×2=−2` and `+1×2=+2`. Dequantization means using codes and metadata to reconstruct approximate floating-point weights. The loader does not perform this restoration while loading or attaching.
+- Blue marks only the record being added. Phones shorten the shared prefix and some field names, compress the three loading events into two lines, and combine the NF4 lookups with their products. They keep all six entries, the three loading events, required dtype fields, multiplier arithmetic, 16-row NF4 table, two products and next consumer. Reduced motion shows the complete chain directly with no loop badge. The final handoff says that `matmul_4bit` multiplies input by restored weights and leaves shard offsets for Step 5. No full-tensor dequantization or matmul runs here.
+
+### Formula and symbols
+
+$$S=\operatorname{QuantState.from\_dict}(M)$$
+
+$$s=M_{\mathrm{nested\_quant\_map}}[a]\times n+o$$
+
+$$\widehat{w}_c=M_{\mathrm{quant\_map}}[c]\times s$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $M$ | The five serialized metadata entries, including packed `quant_state.bitsandbytes__nf4`; excludes `.weight` | This step's synthetic stored fields and serialized marker |
+| $S$ | Unpacked `QuantState`, later attached to `qweight.bnb_quant_state` | `QuantState.from_dict` in the loader |
+| $a$ | Stored outer-scale code | `.weight.absmax=[127]` |
+| $n$ | Nested scale multiplier | `.weight.nested_absmax=[1]` |
+| $o$ | Offset added after reading the nested code | `nested_offset=2` in the serialized NF4 state |
+| $s$ | Restored floating scale for this 64-value block | $M_{\mathrm{nested\_quant\_map}}[a]\times n+o$ |
+| $c$ | One selected logical NF4 code | 0 or 15 in this example |
+| $\widehat{w}_c$ | Approximate floating weight restored from code $c$ | NF4 codebook value × $s$ |
+
+The `nested_blocksize=256` field describes how outer-scale codes are grouped. It does not add another factor to this one-code substitution. `blocksize=64` matches the 64 logical positions in this constructed tensor.
+
+### The numbers on the stage
+
+| Record | Substitution | Result |
+|---|---|---:|
+| Logical positions | $8\times8$ | 64 |
+| Packed uint8 cells | Step 3: $64\div2$ | 32, shape `[32,1]` |
+| Nested codebook lookup | $M_{\mathrm{nested\_quant\_map}}[127]$ | 0 |
+| Restored block multiplier | $0\times1+2$ | 2 |
+| NF4 lookup, code 0 | $M_{\mathrm{quant\_map}}[0]$ | −1 |
+| NF4 lookup, code 15 | $M_{\mathrm{quant\_map}}[15]$ | +1 |
+| Selected weight, code 0 | $-1\times2$ | −2 |
+| Selected weight, code 15 | $+1\times2$ | +2 |
+
+These two products restore only the selected values. They do not show the other 62 outputs, a complete dequantized tensor, or a matmul result.
+
+### Source and scope
+
+- `Awesome/sglang/quantization/unsloth.md:30-57` introduces the six suffixes and says that metadata supports reconstruction. The pinned implementation gives the more precise reading used here: these are checkpoint tensor entries; double quantization stores outer-scale codes; `nested_quant_map` is a second codebook, not a block-to-scale index; and the NF4 state also carries shape and block information.
+- `model_loader/loader.py:2749-3218` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` defines `BitsAndBytesModelLoader`. `loader.py:2972-3014` gathers the 4-bit metadata and reconstructs `QuantState`; `:3121-3125` loads the packed `.weight`; `:3178` attaches the state after that producer. This example uses one shard. Pre-quantized tensor parallelism is rejected at `:3109-3115` and is not expanded.
+- In `bitsandbytes-foundation/bitsandbytes@4bca84499ad194d6c37e77dfcf99201b81dc6981`, `functional.py:607-655` maps checkpoint fields into `QuantState`; `:634-654` maps `nested_offset` to the outer `offset`. `functional.py:1116-1137` dequantizes the outer absmax codes and adds that offset before restoring 4-bit weights.
+- `functional.py:349-401` constructs the sorted dynamic 8-bit map with zero at index 127. `functional.py:885-901,944-947` defines NF4 endpoints −1 at code 0 and +1 at code 15. `csrc/kernels.cu:116-167` independently shows those two consumer results.
+- The fields are a hand-constructed deserialization example chosen for exact arithmetic. They are not output from `quantize_4bit`, and this example does not demonstrate how a quantizer would produce them. The pinned checkpoint declares `bnb_4bit_quant_type="nf4"` and `bnb_4bit_use_double_quant=true`, meaning that the block multiplier itself also uses a codebook.
+
+**Not expanded in this deep dive:** shard-offset derivation, packed nibble layout, the other 62 codes, full-tensor dequantization, `matmul_4bit`, GEMV eligibility, fused or stacked shards, online quantization, MoE dequantization, throughput, latency and accuracy. No model, checkpoint, quantizer, kernel or GPU ran.
+
+### Next
+
+Step 5 derives `bnb_shard_offsets` from `QuantState.shape` and `pack_factor`, then follows the packed slice and its state into `matmul_4bit`, which multiplies input by restored weights. `layers/quantization/bitsandbytes.py:363-419` contains that consumer path.

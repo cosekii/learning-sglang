@@ -1,5 +1,20 @@
 # ML Systems 53 · Run a BitsAndBytes checkpoint
 
+## 2026-12-23 Step 4：元数据与两个选中权重的还原（待协调固定复审）
+
+- **范围**：起点 HEAD＝`c9adc83e6c`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：同一构造的单分片 8 × 8 BF16 `down_proj` 保留 `[32,1]` uint8 槽。`QuantState.from_dict` 只读五条序列化元数据，`model.load_weights` 再把 `.weight` 装入第 3 步的空 `qweight`，随后才挂 `qweight.bnb_quant_state`。反量化由 `nested_quant_map[127]=0`、`nested_absmax=1`、`nested_offset=2` 还原共用乘数 2，再把 NF4 码 0 和 15 分别还原成 `−1×2=−2`、`+1×2=+2`。只展示 64 个码中的两个；字段是反序列化构造输入，不是量化器输出或真实 checkpoint 数值。来源固定 SGLang `09cd93015a...` 的 `loader.py:2972-3014,3121-3125,3178` 和 BitsAndBytes `4bca84499a...` 的 `functional.py:349-401,607-655,885-901,1116-1137`。未运行模型、checkpoint、量化器、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 4 **11/12、19/24，scoped NO-GO**，指出 `from_dict` 输入、缺失的打包权重生产者、Step 3 层身份和首轮术语；接缝为 **11/12、20/24**。第二轮 Step 4 为 **12/12、23/24**，只剩序列化输入仍被误写成已解包；接缝已达到 **12/12、24/24，0 洞**。修正后，同一 reviewer 终审 **Step 4 与 Step 3→4 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step4-audit/report-s4.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 9 相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。Steps 1／2／3 回归分别 **42／68／68 stage states、`failures=[]`**。`.bot/out/ml53-step4-negative/report-s4.json` 得到 **575** 条预期失败，覆盖 pending 泄漏、蓝底蓝字、缺失 `model.load_weights`、错误元数据与还原结果、路线图、交棒和 reduced-motion loops。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript 双跑同 SHA-256 `da119e0662976c00f40958cfeed37ef8a8736935a436434ff27d8e3676d11c8b`，**4 steps、0 flags**；Step 4 readability **0**；英文章节与中文 Step 4 三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step4-audit/s4-direct-en-1440-p8.png`、`s4-direct-zh-390-p8.png`、`s4-previous-zh-390-p8.png` 和 `s4-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／checkpoint／量化器／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 5 的 shard offset 与 4-bit matmul。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=4`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 4 | 12 | 小注先让打包权重找到位置，再用查值表算出共用乘数 2，最后把两个 NF4 码变成 −2 和 +2。 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 12 | 第 3 步留下空槽，第 4 步先装进打包权重，再用附带的说明还原两个数。 | 24 | 0 | 0 | 0 |
+
 ## 2026-12-23 Step 3：BF16 的 uint8 空槽大小（待协调固定复审）
 
 - **范围**：起点 HEAD＝`aaa38b47ba`，工作树干净，接续已推 Step 2。本单元只交付 Ch.53 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

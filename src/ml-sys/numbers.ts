@@ -3724,3 +3724,34 @@ if (BNB_SLOT_QUANT_RATIO !== 2 || BNB_SLOT_TOTAL_SIZE !== 64
   || BNB_SLOT_ROWS !== 32 || BNB_SLOT_BYTES !== 32) {
   throw new Error('BitsAndBytes uint8 slot example drifted');
 }
+
+// Chapter 53 Step 4: synthetic stored fields for deserialization arithmetic, not quantizer output.
+export const BNB_METADATA_STORED = {
+  shape: [BNB_SLOT_INPUT_SIZE, BNB_SLOT_OUTPUT_SIZE],
+  quantType: 'nf4',
+  dtype: 'bfloat16',
+  nestedDtype: 'float32',
+  absmaxCode: 127,
+  nestedMapValue: 0,
+  nestedAbsmax: 1,
+  nestedOffset: 2,
+  blockSize: BNB_SLOT_TOTAL_SIZE,
+  nestedBlockSize: 256,
+  nf4Codes: [0, 15],
+  nf4Values: [-1, 1],
+};
+export const BNB_METADATA_RESTORED_SCALE = BNB_METADATA_STORED.nestedMapValue * BNB_METADATA_STORED.nestedAbsmax
+  + BNB_METADATA_STORED.nestedOffset;
+export const BNB_METADATA_EXAMPLE = {
+  ...BNB_METADATA_STORED,
+  restoredScale: BNB_METADATA_RESTORED_SCALE,
+  restoredValues: BNB_METADATA_STORED.nf4Values.map((value) => value * BNB_METADATA_RESTORED_SCALE),
+};
+
+if (BNB_METADATA_EXAMPLE.shape.join(',') !== '8,8' || BNB_METADATA_EXAMPLE.quantType !== 'nf4'
+  || BNB_METADATA_EXAMPLE.dtype !== 'bfloat16' || BNB_METADATA_EXAMPLE.nestedDtype !== 'float32'
+  || BNB_METADATA_EXAMPLE.blockSize !== 64
+  || BNB_METADATA_EXAMPLE.nestedBlockSize !== 256 || BNB_METADATA_EXAMPLE.restoredScale !== 2
+  || BNB_METADATA_EXAMPLE.restoredValues.join(',') !== '-2,2') {
+  throw new Error('BitsAndBytes metadata example drifted');
+}
