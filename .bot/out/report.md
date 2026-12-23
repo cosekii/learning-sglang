@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 1：默认请求的 1,024 个图像 token
+
+- **范围**：扩展 `visual` 部分，只交付 Step 1 与新部分入口，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：默认 1024×1024 请求在同一份记录中变成 32×32 网格和 1,024 token 预算。masked cell 是等待一个码的空白格。蓝色 token 预算沿图片分支移动，没有输入图片时跳过 `image_encoder`；文字 `decode` 分支明确省略。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+- **复核**：reviewer 首轮指出静态揭示、masked 未解释、除数无单位、路线范围、蓝色复用和手机断裂；后续又抓到移动 pill 的中间相碰撞。改为记录变值、原子换位和紧凑手机布局后，同一 reviewer 终审 **Step 1 与新部分入口均 scoped GO：12/12、24/24，三类洞均 0，M1／S0／F0／X0**。
+- **硬门**：build **159 页**；transcript **1 step、0 flags**；readability **0**；英中三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。英中 1440／360／390／430 的 reduced-motion DOM 矩阵无文字交叠，最低字 **10 CSS px**，手机 controls 最大底边 **792.40625 < 844**。
+- **证据边界**：代表图 `.bot/out/llada39-step1/s1-en-early.png`、`s1-en-final.png` 和 `s1-zh-390-final.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／服务器／GPU／图片、辅助技术和全站回归未运行。下一提交接 Step 2 的一次前向并行打分。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | 默认请求变成 32×32 的空格，共 1,024 个码；三项工作造格、填格并返回图片。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.38→39 | 上一章结束声音窗口，本章另起图片请求，先数清 1,024 个图像 token。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k2 · 2026-12-23 · ML Systems Ch.53 Step 1：同尺比较 BNB 显存
 
 - **起点与范围**：起点 HEAD＝`7d4572c317`，工作树干净，Ch.52 Step 6 已接受。按 SOUL 扩展下一部分 `prequantizedModels`，在 `docs/plan-ml-sys.md` 规划 Ch.53 的 BNB 加载和 Ch.54 的 Unsloth 动态加载。本单元只交付 Ch.53 Step 1 与 Ch.52→53 接缝，不改其他章、其他书或 `.bot/memory/`。两章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

@@ -1,0 +1,214 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    LLADA_DEFAULT_IMAGE_WIDTH,
+    LLADA_DEFAULT_IMAGE_HEIGHT,
+    LLADA_PIXELS_PER_GRID_CELL,
+    LLADA_GRID_WIDTH,
+    LLADA_GRID_HEIGHT,
+    LLADA_IMAGE_TOKEN_COUNT,
+  } from '../../omni/numbers';
+
+  type Scene = 'opening';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+    phases: readonly string[];
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'opening',
+    caption: 'The default request needs 1,024 image tokens. Three jobs turn them into an image.',
+    captionZh: '默认请求需要 1,024 个图像 token。三项工作把它们变成图片。',
+    title: '1,024 IMAGE TOKENS · ONE REQUEST',
+    titleZh: '1,024 个图像 token · 一个请求',
+    phoneTitle: '1,024 TOKENS · ONE IMAGE',
+    phoneTitleZh: '1,024 token · 一张图',
+    phases: ['request', 'divide', 'grid', 'tokens', 'preprocessing', 'encoder', 'thinker', 'decoder', 'question'],
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  let reducedMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reducedMotion = motionQuery.matches);
+    update();
+    updateMotion();
+    query.addEventListener('change', update);
+    motionQuery.addEventListener('change', updateMotion);
+    return () => {
+      query.removeEventListener('change', update);
+      motionQuery.removeEventListener('change', updateMotion);
+    };
+  });
+
+  const PHASE_MS = 1500, REST_MS = 2400;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = cur.phases.length;
+    phase = 0;
+    if (reducedMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(cur.phases.length - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? 280 : 500);
+  const gridLines = Array.from({ length: 33 }, (_, i) => i);
+  const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
+  const route = [
+    { name: 'preprocessing', reveal: 4 },
+    { name: 'image_encoder', reveal: 5 },
+    { name: 'thinker', reveal: 6 },
+    { name: 'image_decode', reveal: 7 },
+  ] as const;
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t('BLUE = current change · token budget moves', '蓝色 = 当前变化 · token 预算在移动')}</text>
+
+      <g data-request-record data-grid={phase >= 1 ? '32×32' : 'unknown'} data-budget={phase >= 3 ? LLADA_IMAGE_TOKEN_COUNT : 'unknown'}>
+        <rect x={phone ? 18 : 42} y={phone ? 48 : 70} width={phone ? 264 : 636} height={phone ? 60 : 84} rx="8" fill="var(--bg)" stroke={phase === 0 || phase === 1 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 26 : 54} y={phone ? 64 : 92} class="code">POST /v1/images/generations</text>
+        <text x={phone ? 26 : 54} y={phone ? 82 : 116} class="result">size = {LLADA_DEFAULT_IMAGE_WIDTH} × {LLADA_DEFAULT_IMAGE_HEIGHT} · {t('text-to-image', '文字生成图片')}</text>
+        <text data-request-values x={phone ? 26 : 54} y={phone ? 100 : 140} class="code" fill={phase === 1 || phase === 3 ? 'var(--accent)' : 'var(--fg)'}>grid = {phase >= 1 ? `${LLADA_GRID_WIDTH} × ${LLADA_GRID_HEIGHT}` : '? × ?'} · max_new_tokens = {phase >= 3 ? LLADA_IMAGE_TOKEN_COUNT.toLocaleString('en-US') : '?'}</text>
+      </g>
+
+      <g data-grid-arithmetic opacity={phase >= 1 ? 1 : 0} style="transition: opacity 400ms">
+        {#if phone}
+          <text x="150" y="126" text-anchor="middle" class="code" fill={phase === 1 ? 'var(--accent)' : 'var(--fg)'}>1 cell = 32 px · 1024 ÷ 32 = 32</text>
+        {:else}
+          <text x={W / 2} y="178" text-anchor="middle" class="result" fill={phase === 1 ? 'var(--accent)' : 'var(--fg)'}>1 cell = 32 × 32 px · 1024 ÷ 32 = 32 rows = 32 columns</text>
+        {/if}
+      </g>
+
+      <g data-token-grid opacity={phase >= 2 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 18 : 68} y={phone ? 130 : 198} width={phone ? 58 : 160} height={phone ? 58 : 160} fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        {#each gridLines as line}
+          <path d={phone ? `M${18 + line * 1.8125} 130V188 M18 ${130 + line * 1.8125}H76` : `M${68 + line * 5} 198V358 M68 ${198 + line * 5}H228`} stroke="var(--line)" stroke-width="0.45" />
+        {/each}
+      </g>
+
+      <g data-token-count opacity={phase >= 3 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 86 : 270} y={phone ? 130 : 198} width={phone ? 92 : 250} height={phone ? 58 : 160} rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        {#if phone}
+          <text x="92" y="147" class="result">32×32=1,024</text>
+          <text x="92" y="167" class="tiny">{t('image tokens', '图像 token')}</text>
+          <text x="92" y="184" class="tiny">{t('1 cell = 1 code', '1 格 = 1 个码')}</text>
+        {:else}
+          <text x="395" y="238" text-anchor="middle" class="result">32 × 32 = 1,024</text>
+          <text x="395" y="270" text-anchor="middle" class="small">{t('image tokens to generate', '要生成的图像 token')}</text>
+          <text x="395" y="304" text-anchor="middle" class="code">{t('1 image token = one cell’s code', '1 个图像 token = 一个格子的码')}</text>
+        {/if}
+      </g>
+
+      <g data-mask-definition opacity={phase >= 2 ? 1 : 0} style="transition: opacity 400ms">
+        {#if phone}
+          <rect x="186" y="130" width="96" height="58" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="192" y="149" class="tiny">masked = blank</text>
+          <text x="192" y="168" class="tiny">{t('cell waits', '空格等待')}</text>
+          <text x="192" y="184" class="tiny">{t('for a code', '一个码')}</text>
+        {:else}
+          <text x="68" y="378" class="code">32 × 32 masked cells</text>
+          <text x="68" y="398" class="tiny">{t('masked = a blank cell waiting for a code', 'masked = 等待一个码的空白格')}</text>
+        {/if}
+      </g>
+
+      <text x={phone ? 18 : 42} y={phone ? 200 : 416} class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(phone ? 'IMAGE BRANCH · text decode omitted' : 'IMAGE-PRODUCING BRANCH · text decode not drawn', phone ? '图片分支 · 省略文字 decode' : '生成图片的分支 · 不画文字 decode 分支')}</text>
+      {#if phone}
+        <g data-route opacity={phase >= 4 ? 1 : 0}>
+          <path d="M144 217H152 M219 228V231H81V234 M144 245H152" stroke="var(--fg)" fill="none" />
+          {#each route as item, i}
+            {@const x = 18 + (i % 2) * 138}
+            {@const y = 206 + Math.floor(i / 2) * 28}
+            <g data-stage={item.name}>
+              <rect x={x} y={y} width="126" height="22" rx="5" fill="var(--bg)" stroke={packet === i || (i === 1 && phase === 5) ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={i === 1 ? '4 3' : undefined} />
+              <text x={x + 6} y={y + 16} class="code">{item.name}</text>
+              {#if i === 1}<text data-encoder-skip x={x + 120} y={y + 16} text-anchor="end" class="code" opacity={phase >= 5 ? 1 : 0}>SKIP</text>{/if}
+            </g>
+          {/each}
+          <g data-token-packet opacity={packet >= 0 ? 1 : 0} transform={`translate(${packet % 2 === 0 ? 138 : 276} ${packet < 2 ? 223 : 251})`} style="transition: none">
+            <rect x="-32" y="-13" width="32" height="17" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="-4" y="0" text-anchor="end" class="code" fill="var(--accent)">1,024</text>
+          </g>
+        </g>
+        <text data-opening-question x="150" y="272" text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0} fill={phase === 8 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: 1,024 tokens = 1,024 passes?', '下一问：1,024 token = 1,024 次前向？')}</text>
+      {:else}
+        <g data-route opacity={phase >= 4 ? 1 : 0}>
+          {#each route as item, i}
+            <g data-stage={item.name}>
+              <rect x={42 + i * 160} y="428" width="150" height="52" rx="6" fill="var(--bg)" stroke={packet === i || (i === 1 && phase === 5) ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={i === 1 ? '5 3' : undefined} />
+              <text x={117 + i * 160} y="449" text-anchor="middle" class="code">{item.name}</text>
+              {#if i === 1}<text data-encoder-skip x={117 + i * 160} y="470" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0}>SKIP · no source image</text>{/if}
+              {#if i > 0}<path d={`M${202 + (i - 1) * 160} 454H${220 + (i - 1) * 160}`} stroke="var(--fg)" stroke-width="1.5" />{/if}
+            </g>
+          {/each}
+          <g data-token-packet opacity={packet >= 0 ? 1 : 0} transform={`translate(${packet >= 0 ? 117 + packet * 160 : 0} 0)`} style="transition: none">
+            <rect x="-30" y="458" width="60" height="17" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="0" y="471" text-anchor="middle" class="code" fill="var(--accent)">1,024 tokens</text>
+          </g>
+        </g>
+        <text data-opening-question x="395" y="330" text-anchor="middle" class="code" opacity={phase >= 8 ? 1 : 0} fill={phase === 8 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: 1,024 tokens', '下一问：1,024 个 token')}</text>
+        <text x="395" y="348" text-anchor="middle" class="code" opacity={phase >= 8 ? 1 : 0} fill={phase === 8 ? 'var(--accent)' : 'var(--fg)'}>{t('= 1,024 forward passes?', '要前向 1,024 次吗？')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => { phase = 0; step = s; }} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 11px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .footnote { font-size: 12px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .tiny { font-size: 10px; }
+    .result { font-size: 11px; }
+    .code { font-size: 10px; }
+    .footnote { font-size: 11px; }
+    :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+    :global(.viz > .controls .buttons) { max-width: calc(100% - 1px); }
+  }
+</style>

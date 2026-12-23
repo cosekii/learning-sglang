@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 39-llada2-uni-masked-image
+---
+import Llada2Uni from '../../../components/omni/Llada2Uni.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-39-llada2-uni-masked-image');
+
+<Llada2Uni client:load {...omniNeighbors('39-llada2-uni-masked-image')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter uses public implementation rules and constructed toy values. It does not load a model, run a server or GPU, execute public Python tests or generate an image.
+
+Step 1 selects the image-producing branch of the normal text-to-image route. The default 1024×1024 request becomes a 32×32 semantic grid and a budget of 1,024 generated image tokens. That branch contains `preprocessing → image_encoder → thinker → image_decode`; text-only input marks image encoding as skipped. The sibling `decode` branch produces text and is not drawn. The preprocessor sets `max_new_tokens` to the grid area rather than using the general 2,048-token default (`docs/cookbook/llada2_uni.md`; `sglang_omni/models/llada2_uni/config.py:244-287`; `sglang_omni/models/llada2_uni/request_builders.py:418-425`; `sglang_omni/models/llada2_uni/components/preprocessor.py:445-446,488-535,669-677`).
+
+Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章使用公开实现规则和构造的玩具数值，不加载模型、不运行服务器或 GPU、不执行公开 Python 测试，也不生成图片。
+
+第 1 步选择普通 text-to-image 路线中生成图片的分支。默认 1024×1024 请求变成 32×32 的语义网格，生成预算为 1,024 个图像 token。这个分支包含 `preprocessing → image_encoder → thinker → image_decode`；纯文本输入会跳过 image encoding。旁边的 `decode` 分支生成文字，本步不画。preprocessor 把 `max_new_tokens` 设为网格面积，不采用通用的 2,048 token 默认值（`docs/cookbook/llada2_uni.md`；`sglang_omni/models/llada2_uni/config.py:244-287`；`sglang_omni/models/llada2_uni/request_builders.py:418-425`；`sglang_omni/models/llada2_uni/components/preprocessor.py:445-446,488-535,669-677`）。
+
+代码出处固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+
+</details>

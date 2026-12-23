@@ -2879,3 +2879,15 @@ if (drama3StreamSignature !== '1:1:1:0|2:1:2:0|3:1:3:0|4:1:4:0|10:0:4:6|14:10:14
   || drama3CompleteWindowEnd(186) !== 186) {
   throw new Error('Drama 3 must stream frames 1–4 separately, wait for partial later windows, and repeat 64-frame windows');
 }
+
+// LLaDA2.0-Uni normal text-to-image, pinned to sglang-omni@20474df472baf517a77ded5119b028265617a262.
+export const LLADA_SOURCE_SHA = '20474df472baf517a77ded5119b028265617a262';
+export const LLADA_DEFAULT_IMAGE_WIDTH = 1024;
+export const LLADA_DEFAULT_IMAGE_HEIGHT = 1024;
+export const LLADA_PIXELS_PER_GRID_CELL = 32;
+export const LLADA_GRID_WIDTH = LLADA_DEFAULT_IMAGE_WIDTH / LLADA_PIXELS_PER_GRID_CELL;
+export const LLADA_GRID_HEIGHT = LLADA_DEFAULT_IMAGE_HEIGHT / LLADA_PIXELS_PER_GRID_CELL;
+export const LLADA_IMAGE_TOKEN_COUNT = LLADA_GRID_WIDTH * LLADA_GRID_HEIGHT;
+if (LLADA_GRID_WIDTH !== 32 || LLADA_GRID_HEIGHT !== 32 || LLADA_IMAGE_TOKEN_COUNT !== 1024) {
+  throw new Error('LLaDA default 1024×1024 output must need a 32×32 grid and 1,024 image tokens');
+}
