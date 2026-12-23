@@ -320,3 +320,64 @@ Decoder-turbo uses a different sampler and fresh noise at each iteration. Its fo
 Step 8 scales and shifts the final sampler output, then follows the VAE as it produces pixels and the requested image size.
 
 Normal time mapping and Euler sampling: `sglang_omni/models/llada2_uni/components/transport.py:25-54`. Feature-guided velocity model and sampler handoff: `sglang_omni/models/llada2_uni/components/image_decoder.py:35-111,323-367`. Default 50 points: `sglang_omni/models/llada2_uni/components/image_decoder.py:113-158`; `docs/cookbook/llada2_uni.md`. Public call-count and validation tests: `tests/unit_test/llada2_uni/test_image_decoder.py:399-428`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+## Step 8 · The VAE returns an image
+
+> **In one line:** The VAE decodes the scaled and shifted sampler output, then the pipeline turns its channels into image bytes.
+
+### On the stage
+
+- Step 7's constructed $z_2=7$ stays on screen. A **VAE** is the picture decoder that turns these working numbers into image channels. A **pixel** is one coloured dot. The stage uses the public stub VAE, not a real model run.
+- The public stub sets scaling factor $s=2$ and shift factor $b=3$. The first card calculates the VAE input $\ell=7/2+3=6.5$. This substitution continues Step 7's constructed scalar example; the public test does not assert this particular scalar.
+- The decode card adds constructed probe B with latent value 99 beside probe A's 6.5. Both probes produce the same three colour values $a=[-2,0,2]$. This pair demonstrates the public stub's constant-output rule. A real VAE's output depends on its input and weights.
+- The next card applies $q=\operatorname{clamp}((a+1)/2,0,1)$ and displays the boundary mappings $-0.5\to0$ and $1.5\to1$. The final triple is $[0,0.5,1]$. The middle value stays 0.5.
+- The pixel card names pixel $(0,0)$ of the toy image. A pixel is one coloured dot, and each colour byte is a whole number from 0 to 255. The displayed middle channel gives $0.5\times255=127.5$, which becomes byte 127. The final triple is $(0,127,255)$, with an actual-colour swatch on desktop. This value and the 32×16 toy image size match the public test assertion.
+- The size card uses $W=w\times16\times m$ and $H=h\times16\times m$. The literal 16 is the base number of pixels per semantic-grid cell along each axis. With the default $m=2$, $16\times2=32$ matches Step 1's 32-pixel cell edge. The toy dimensions appear first: $h=1,w=2,m=1$ gives 32×16 pixels. The default dimensions appear next: $h=w=32,m=2$ gives 1024×1024 pixels. The closing line gives the caller the image.
+
+### Formula
+
+$$\ell=\frac{z_2}{s}+b,\qquad q_i=\operatorname{clamp}\left(\frac{a_i+1}{2},0,1\right),\qquad c_i=\left\lfloor255q_i\right\rfloor$$
+$$W=w\times16\times m,\qquad H=h\times16\times m$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $z_2$ | Final constructed sampler value | 7 | Step 7 |
+| $s,b$ | VAE scaling and shift factors | 2 and 3 | Public stub configuration |
+| $\ell$ | Scaled and shifted VAE input | 6.5 | $7/2+3$ |
+| $a_i$ | Raw channel $i$ from the stub VAE | $-2,0,2$ | Public stub `vae_decode` |
+| $q_i$ | Normalized channel after clamping | $0,0.5,1$ | $(a_i+1)/2$ |
+| $c_i$ | 8-bit colour byte | $0,127,255$ | $\lfloor255q_i\rfloor$, matching the public assertion |
+| $h,w$ | Semantic grid height and width | Toy 1 and 2; default 32 and 32 | Step 5 and the decoder |
+| 16 | Base pixels per semantic-grid cell along each axis | $16\times2=32$ matches Step 1's default cell edge | Decoder dimension rule |
+| $m$ | Output resolution multiplier | Toy 1; default 2 | Public stub and decoder default |
+| $W,H$ | Image width and height in pixels | Toy 32 and 16; default 1,024 and 1,024 | Dimension rule |
+
+### The numbers on the stage
+
+| Operation | Substitution | Result |
+|---|---|---:|
+| Scale and shift | $\ell=7/2+3$ | 6.5 |
+| Stub independence | Probe A has 6.5; constructed probe B has 99 | Both give $[-2,0,2]$ |
+| Normalize and clamp red | $\operatorname{clamp}((-2+1)/2,0,1)=\operatorname{clamp}(-0.5,0,1)$ | 0 |
+| Normalize and clamp green | $\operatorname{clamp}((0+1)/2,0,1)$ | 0.5 |
+| Normalize and clamp blue | $\operatorname{clamp}((2+1)/2,0,1)=\operatorname{clamp}(1.5,0,1)$ | 1 |
+| Convert to bytes | $\lfloor255\times(0,0.5,1)\rfloor$ | $(0,127,255)$ |
+| Toy width | $W=2\times16\times1$ | 32 px |
+| Toy height | $H=1\times16\times1$ | 16 px |
+| Default width and height | $W=H=32\times16\times2$ | 1,024 px each |
+
+**Derived · not drawn:** the complete triple before clamping is $[-0.5,0.5,1.5]$. The stage displays only the two outer mappings and the final triple.
+
+The clamp has a boundary rule too: a normalized value below 0 becomes 0, and one above 1 becomes 1. The displayed $-0.5$ and $1.5$ exercise both boundaries. The public test supplies the middle value $127.5$ becoming byte 127; it does not claim rounding to 128.
+
+### Implementation boundary · not drawn
+
+The public test uses seeded noise and a model that returns ones, so its full-tensor VAE input differs from this scalar $z_2$ chain. The stage reuses the stub's scale, shift and constant raw channels to show the later operations. The public assertions cover the toy image size and pixel triple, not this constructed 6.5 substitution.
+
+The real VAE loads weights and decodes the full latent tensor. This step does not cover those weights, the VAE architecture, PNG encoding or serial offload. It does not run the public Python test, a model or a GPU.
+
+### Next
+
+This is the last planned step of the LLaDA2.0-Uni chapter and part. `src/omni/chapters.ts` has no following chapter. Mask filling and decoder sampling are separate loops; the VAE then returns the requested image size. The closing line adds no new question.
+
+VAE scaling, shifting, channel conversion and return: `sglang_omni/models/llada2_uni/components/image_decoder.py:321-322,360-377`. Public stub values and image assertions, read not run: `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`. Both pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.

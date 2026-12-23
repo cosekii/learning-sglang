@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 8：stub VAE 输出与默认图片尺寸
+
+- **范围**：接续已推 Step 7，只交付 Step 8 与 Step 7→8 接缝，收束本章和 `visual` 部分，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：第 7 步的构造值 `z2=7` 经公开 stub 的缩放 2 和平移 3 得到 `7÷2+3=6.5`。第二个构造输入 99 与 6.5 得到同样的 `[-2,0,2]`，演示 stub 的固定输出。`(values+1)÷2` 先得到 `[-0.5,0.5,1.5]`，截断到 `[0,1]` 后得到 `[0,0.5,1]`，再转成像素 `(0,127,255)`。小例 `1×2` 网格和倍数 1 返回 `32×16`，默认 `32×32` 网格和倍数 2 把 `1024×1024` 图片交给调用方。公开测试只断言小例尺寸和像素，构造输入不是测试断言或真实模型输出。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262` 的 `image_decoder.py:321-322,360-377` 和 `test_image_decoder.py:428-478`。
+- **独立复核**：pstack-reviewer 因模型配置错误未运行。general reviewer 首轮判 Step 8 **7/12、19/24，scoped NO-GO**，指出输入无关性缺少第二例、像素与整图消费者不分、术语未解释、deep 图外内容误标、结果提前出现和两项尺寸同相。修复后第二轮为 **10/12、21/24**，只剩手机缺少 `A6.5,B99→` 的对应关系。补齐后，同一 reviewer 终审 **Step 8 与 Step 7→8 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `c25345b7b420ba4515d308d42b91045ef92145d43bc83f253c7b73bd055ee710`；Step 8 readability **0**；英文章节与中文 Step 8 三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。
+- **定向审计**：`.bot/out/llada39-step8/audit/report.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **11.000006／10.760254 CSS px**，手机 controls 最大底边 **839.5625 < 844**。九相依次展示初始输入、缩放结果、第二探测、固定输出、截断结果、像素、小例尺寸、默认尺寸和收尾；覆盖 Step 7→8 实际导航、双语四宽抽屉、手机完整输入对和 reduced-motion 终态。负控得到 **5** 条预期失败。
+- **证据边界与剩余**：代表图 `.bot/out/llada39-step8/audit/s8-direct-zh-390-p8.png`、双语各相图和抽屉图已生成；当前模型与 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／GPU／图片生成、辅助技术和全站回归未运行。本章和本部分规划已收尾，roster 无下一章。
+- **复看**：`http://localhost:5139/learning-sglang/omni/ch/39-llada2-uni-masked-image/?step=8`；检查使用本树 5139 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 8 | 测试解码器不管输入是 6.5 还是 99，都给出同样三个颜色数；它们变成小例图的一个像素，默认图片按尺寸公式交给调用方。 | 12 | 24 | 0 | 0 | 0 |
+| Step 7→8 | 第 7 步留下 `z2=7`，第 8 步先算出 6.5，再沿 stub VAE 把数值变成图片。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 7：特征引导的 49 次 sampler 更新
 
 - **范围**：接续已推 Step 6，只交付 Step 7 与 Step 6→7 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

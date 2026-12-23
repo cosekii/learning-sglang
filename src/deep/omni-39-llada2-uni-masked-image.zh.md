@@ -320,3 +320,64 @@ decoder-turbo 使用另一种 sampler，并在每次迭代加入新噪声。它�
 第 8 步先对 sampler 的最终输出做缩放和平移，再跟随 VAE 产生像素和请求的图片尺寸。
 
 normal 时间映射与 Euler sampling：`sglang_omni/models/llada2_uni/components/transport.py:25-54`。特征引导的 velocity model 与 sampler 交接：`sglang_omni/models/llada2_uni/components/image_decoder.py:35-111,323-367`。默认 50 个时间点：`sglang_omni/models/llada2_uni/components/image_decoder.py:113-158`；`docs/cookbook/llada2_uni.md`。公开调用次数与校验测试：`tests/unit_test/llada2_uni/test_image_decoder.py:399-428`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+
+## 第 8 步 · VAE 返回图片
+
+> **一句话：** VAE 解码经过缩放和平移的 sampler 输出，随后管线把通道值变成图片字节。
+
+### 图上是什么
+
+- 第 7 步的构造值 $z_2=7$ 留在图上。**VAE** 是把这些工作数值变成图像通道的图片解码器。**像素**是一个彩色点。本步使用公开 stub VAE，没有运行真实模型。
+- 公开 stub 把缩放系数设为 $s=2$，平移量设为 $b=3$。第一张卡计算 VAE 输入 $\ell=7/2+3=6.5$。这个代入延续第 7 步的构造标量例，公开测试没有断言这个标量。
+- decode 卡在探测 A 的 6.5 旁加入 latent 值为 99 的构造探测 B。两个探测都产生同样三个颜色值 $a=[-2,0,2]$，演示公开 stub 的固定输出规则。真实 VAE 的输出取决于输入和权重。
+- 下一张卡计算 $q=\operatorname{clamp}((a+1)/2,0,1)$，并显示边界映射 $-0.5\to0$ 和 $1.5\to1$。最终三元组是 $[0,0.5,1]$，中间值保持 0.5。
+- 像素卡点出小例图的像素 $(0,0)$。像素是一个彩色点，每个颜色字节都是 0 到 255 的整数。图中的中间通道给出 $0.5\times255=127.5$，转换成字节 127。最终三元组是 $(0,127,255)$，桌面还画出实际颜色块。这个值和 32×16 的小例图片尺寸都与公开测试断言一致。
+- 尺寸卡使用 $W=w\times16\times m$ 和 $H=h\times16\times m$。字面量 16 是每个语义网格格点沿一根轴的基础像素数。默认 $m=2$ 时，$16\times2=32$ 与第 1 步的 32 像素格子边长一致。先出现小例尺寸：$h=1,w=2,m=1$ 得到 32×16 像素；再出现默认尺寸：$h=w=32,m=2$ 得到 1024×1024 像素。收尾行把图片交给调用方。
+
+### 公式
+
+$$\ell=\frac{z_2}{s}+b,\qquad q_i=\operatorname{clamp}\left(\frac{a_i+1}{2},0,1\right),\qquad c_i=\left\lfloor255q_i\right\rfloor$$
+$$W=w\times16\times m,\qquad H=h\times16\times m$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $z_2$ | 最后的构造 sampler 值 | 7 | 第 7 步 |
+| $s,b$ | VAE 缩放系数和平移量 | 2 和 3 | 公开 stub 配置 |
+| $\ell$ | 缩放和平移后的 VAE 输入 | 6.5 | $7/2+3$ |
+| $a_i$ | stub VAE 的原始通道 $i$ | $-2,0,2$ | 公开 stub `vae_decode` |
+| $q_i$ | 归一化并截断后的通道 | $0,0.5,1$ | $(a_i+1)/2$ |
+| $c_i$ | 8-bit 颜色字节 | $0,127,255$ | $\lfloor255q_i\rfloor$，与公开断言一致 |
+| $h,w$ | 语义网格的高和宽 | 小例为 1 和 2；默认为 32 和 32 | 第 5 步与 decoder |
+| 16 | 每个语义网格格点沿一根轴的基础像素数 | $16\times2=32$ 与第 1 步默认格子边长一致 | decoder 尺寸规则 |
+| $m$ | 输出分辨率倍数 | 小例为 1；默认为 2 | 公开 stub 与 decoder 默认值 |
+| $W,H$ | 图片的宽和高，单位是像素 | 小例为 32 和 16；默认为 1,024 和 1,024 | 尺寸规则 |
+
+### 代入图上的数
+
+| 操作 | 代入 | 结果 |
+|---|---|---:|
+| 缩放和平移 | $\ell=7/2+3$ | 6.5 |
+| stub 输入无关 | 探测 A 为 6.5；构造探测 B 为 99 | 都得到 $[-2,0,2]$ |
+| 归一化并截断红色 | $\operatorname{clamp}((-2+1)/2,0,1)=\operatorname{clamp}(-0.5,0,1)$ | 0 |
+| 归一化并截断绿色 | $\operatorname{clamp}((0+1)/2,0,1)$ | 0.5 |
+| 归一化并截断蓝色 | $\operatorname{clamp}((2+1)/2,0,1)=\operatorname{clamp}(1.5,0,1)$ | 1 |
+| 转成字节 | $\lfloor255\times(0,0.5,1)\rfloor$ | $(0,127,255)$ |
+| 小例宽度 | $W=2\times16\times1$ | 32 px |
+| 小例高度 | $H=1\times16\times1$ | 16 px |
+| 默认宽和高 | $W=H=32\times16\times2$ | 各 1,024 px |
+
+**图外推导：**截断前的完整三元组是 $[-0.5,0.5,1.5]$。图上只显示两侧映射和最终三元组。
+
+clamp 也规定了边界：归一化后小于 0 的值变成 0，大于 1 的值变成 1。图中的 $-0.5$ 和 $1.5$ 分别经过两个边界。公开测试给出中间值 $127.5$ 变成字节 127，不能把它说成四舍五入到 128。
+
+### 实现边界 · 图外
+
+公开测试使用固定 seed 的噪声和返回全 1 的 model，所以它的完整张量 VAE 输入与这条标量 $z_2$ 链不同。本步复用 stub 的缩放、平移和固定原始通道，展示后续操作。公开断言覆盖小例图片尺寸和像素三元组，不断言构造的 6.5 代入。
+
+真实 VAE 加载权重并解码完整 latent 张量。本步不展开这些权重、VAE 架构、PNG 编码或 serial offload，也没有运行公开 Python 测试、模型或 GPU。
+
+### 接下来
+
+这是 LLaDA2.0-Uni 本章和本部分的最后一个规划步。`src/omni/chapters.ts` 没有下一章。掩码填充和 decoder sampling 是两个独立循环，VAE 随后返回请求尺寸的图片。收尾不再提出新问题。
+
+VAE 缩放、平移、通道转换与返回：`sglang_omni/models/llada2_uni/components/image_decoder.py:321-322,360-377`。公开 stub 数值与图片断言，只读未跑：`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。

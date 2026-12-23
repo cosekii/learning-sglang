@@ -33,9 +33,26 @@
     LLADA_DECODER_DEFAULT_TIME_POINTS,
     LLADA_DECODER_DEFAULT_UPDATES,
     LLADA_SAMPLER_TOY_UPDATES,
+    LLADA_VAE_CONSTRUCTED_SAMPLE,
+    LLADA_VAE_STUB_SCALING_FACTOR,
+    LLADA_VAE_STUB_SHIFT_FACTOR,
+    LLADA_VAE_CONSTRUCTED_INPUT,
+    LLADA_VAE_STUB_SECOND_INPUT,
+    LLADA_VAE_STUB_RAW_CHANNELS,
+    LLADA_VAE_NORMALIZED_CHANNELS,
+    LLADA_VAE_PIXEL_BYTES,
+    LLADA_VAE_GRID_TO_PIXELS,
+    LLADA_VAE_TOY_RESOLUTION_MULTIPLIER,
+    LLADA_VAE_DEFAULT_RESOLUTION_MULTIPLIER,
+    LLADA_VAE_TOY_GRID_HEIGHT,
+    LLADA_VAE_TOY_GRID_WIDTH,
+    LLADA_VAE_TOY_IMAGE_HEIGHT,
+    LLADA_VAE_TOY_IMAGE_WIDTH,
+    LLADA_VAE_DEFAULT_IMAGE_HEIGHT,
+    LLADA_VAE_DEFAULT_IMAGE_WIDTH,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid' | 'features' | 'sampler';
+  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid' | 'features' | 'sampler' | 'vae';
   type Step = {
     scene: Scene;
     caption: string;
@@ -112,6 +129,15 @@
     phoneTitle: '49 UPDATES',
     phoneTitleZh: '49 次更新',
     phases: ['start', 'call-1', 'update-1', 'call-2', 'update-2', 'default', 'question'],
+  }, {
+    scene: 'vae',
+    caption: 'The stub returns fixed colour values. The caller receives a 1024×1024 default image.',
+    captionZh: 'stub 返回固定颜色值。调用方收到 1024×1024 的默认图片。',
+    title: 'VAE · WORKING NUMBERS → IMAGE',
+    titleZh: 'VAE · 工作数值 → 图片',
+    phoneTitle: 'VAE → IMAGE',
+    phoneTitleZh: 'VAE → 图片',
+    phases: ['input', 'scale-shift', 'second-probe', 'decode', 'normalise', 'pixel', 'toy-size', 'default-size', 'close'],
   }];
 
   let step = $state(0);
@@ -159,7 +185,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' || cur.scene === 'features' || cur.scene === 'sampler' ? 320 : 280) : 500);
+  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' || cur.scene === 'features' || cur.scene === 'sampler' || cur.scene === 'vae' ? 320 : 280) : 500);
   const gridLines = Array.from({ length: 33 }, (_, i) => i);
   const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
   const committed = (code: number) => phase >= 2 && LLADA_SELECTION_ROUNDS.slice(0, phase - 1).some((round) => round.includes(code));
@@ -177,9 +203,9 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      {#if cur.scene === 'features' || cur.scene === 'sampler' ? phase >= 1 : (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
-      <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : cur.scene === 'features' ? 'BLUE = produced feature values' : cur.scene === 'sampler' ? 'BLUE = calculated values' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : cur.scene === 'features' ? '蓝色 = 产生的特征值' : cur.scene === 'sampler' ? '蓝色 = 已算出的值' : '蓝色 = 当前变化 · token 预算在移动')}</text>
+      {#if cur.scene === 'features' || cur.scene === 'sampler' || cur.scene === 'vae' ? phase >= 1 : (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
+      <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill={cur.scene === 'vae' ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={cur.scene === 'vae' ? 'var(--gen)' : 'var(--accent)'} />
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : cur.scene === 'features' ? 'BLUE = produced feature values' : cur.scene === 'sampler' ? 'BLUE = calculated values' : cur.scene === 'vae' ? 'AMBER = new values' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : cur.scene === 'features' ? '蓝色 = 产生的特征值' : cur.scene === 'sampler' ? '蓝色 = 已算出的值' : cur.scene === 'vae' ? '橙色 = 新产生的值' : '蓝色 = 当前变化 · token 预算在移动')}</text>
       {/if}
 
       {#if cur.scene === 'opening'}
@@ -471,6 +497,62 @@
       </g>
       <text data-sampler-question x={W / 2} y={phone ? 316 : 444} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Next: what turns z2 into pixels?', '下一问：什么把 z2 变成像素？')}</text>
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('pinned time map · both 6 coefficients are fixed · no model run', '固定实现的时间映射 · 两个系数 6 都固定 · 未运行模型')}</text>{/if}
+      {:else if cur.scene === 'vae'}
+      <g data-vae-scope>
+        <text x={W / 2} y={phone ? 60 : 80} text-anchor="middle" class="code">{t(`CONSTRUCTED z2=${LLADA_VAE_CONSTRUCTED_SAMPLE} · PUBLIC STUB VAE`, `构造 z2=${LLADA_VAE_CONSTRUCTED_SAMPLE} · 公开 stub VAE`)}</text>
+        <text x={W / 2} y={phone ? 76 : 100} text-anchor="middle" class="tiny">{t('VAE = picture decoder · no model run', 'VAE = 把数值解码成图片 · 未运行模型')}</text>
+      </g>
+      {#each [
+        { key: 'scale', title: '1 · SCALE + SHIFT', titleZh: '1 · 缩放＋平移', reveal: 1 },
+        { key: 'decode', title: '2 · VAE DECODE', titleZh: '2 · VAE 解码', reveal: 2 },
+        { key: 'normalise', title: '3 · FIT INTO 0…1', titleZh: '3 · 限制到 0…1', reveal: 4 },
+      ] as card, i}
+        {@const x = phone ? 18 + i * 92 : 42 + i * 218}
+        <g data-vae-stage={card.key}>
+          <rect x={x} y={phone ? 88 : 118} width={phone ? 80 : 200} height={phone ? 92 : 124} rx="8" fill={phase >= card.reveal ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === card.reveal ? 'var(--gen)' : 'var(--line)'} />
+          <text x={x + 8} y={phone ? 102 : 138} class="tiny strong">{t(phone ? card.title.replace('SCALE + SHIFT', 'SCALE').replace('VAE DECODE', 'VAE').replace('FIT INTO 0…1', 'FIT 0…1') : card.title, phone ? card.titleZh.replace('缩放＋平移', '缩放').replace('VAE 解码', 'VAE').replace('限制到 0…1', '0…1') : card.titleZh)}</text>
+          {#if card.key === 'scale'}
+            <text x={x + 8} y={phone ? 120 : 162} class="code">z2={LLADA_VAE_CONSTRUCTED_SAMPLE}</text>
+            <text x={x + 8} y={phone ? 136 : 184} class="tiny">{phone ? `scale=${LLADA_VAE_STUB_SCALING_FACTOR}` : `scaling=${LLADA_VAE_STUB_SCALING_FACTOR} · shift=${LLADA_VAE_STUB_SHIFT_FACTOR}`}</text>
+            {#if phone}<text x={x + 8} y="151" class="tiny">shift={LLADA_VAE_STUB_SHIFT_FACTOR}</text>{/if}
+            <text data-vae-latent data-state={phase >= 1 ? 'calculated' : 'pending'} x={x + 8} y={phone ? 174 : 216} class="code" fill={phase >= 1 ? 'var(--gen)' : 'var(--fg)'}>{LLADA_VAE_CONSTRUCTED_SAMPLE}÷{LLADA_VAE_STUB_SCALING_FACTOR}+{LLADA_VAE_STUB_SHIFT_FACTOR}={phase >= 1 ? LLADA_VAE_CONSTRUCTED_INPUT : '?'}</text>
+          {:else if card.key === 'decode'}
+            <text x={x + 8} y={phone ? 120 : 160} class="tiny">{t(phone ? 'red/green/blue' : 'stub red/green/blue values', phone ? '红／绿／蓝值' : 'stub 的红／绿／蓝值')}</text>
+            <text data-vae-probe x={x + 8} y={phone ? 136 : 182} class="tiny" opacity={phase >= 2 ? 1 : 0}>{t(phone ? `B = ${LLADA_VAE_STUB_SECOND_INPUT}` : `constructed probe B = ${LLADA_VAE_STUB_SECOND_INPUT}`, phone ? `B = ${LLADA_VAE_STUB_SECOND_INPUT}` : `构造探测 B = ${LLADA_VAE_STUB_SECOND_INPUT}`)}</text>
+            {#if phone}<text data-vae-probe-pair x={x + 8} y="152" class="code" opacity={phase >= 3 ? 1 : 0}>A{LLADA_VAE_CONSTRUCTED_INPUT},B{LLADA_VAE_STUB_SECOND_INPUT}→</text>{/if}
+            <text data-vae-raw data-state={phase >= 3 ? 'calculated' : 'pending'} x={x + 8} y={phone ? 170 : 216} class="code" fill={phase >= 3 ? 'var(--gen)' : 'var(--fg)'}>{phase >= 3 ? (phone ? `[${LLADA_VAE_STUB_RAW_CHANNELS.join(',')}]` : `A ${LLADA_VAE_CONSTRUCTED_INPUT}, B ${LLADA_VAE_STUB_SECOND_INPUT} → [${LLADA_VAE_STUB_RAW_CHANNELS.join(',')}]`) : '?'}</text>
+          {:else}
+            <text x={x + 8} y={phone ? 120 : 164} class="code">(values+1)÷2</text>
+            <text data-vae-normalized data-state={phase >= 4 ? 'calculated' : 'pending'} x={x + 8} y={phone ? 140 : 202} class="code" fill={phase >= 4 ? 'var(--gen)' : 'var(--fg)'}>{phase >= 4 ? `[${LLADA_VAE_NORMALIZED_CHANNELS.join(',')}]` : '?'}</text>
+            <g data-vae-clamp opacity={phase >= 4 ? 1 : 0}>
+              <text x={x + 8} y={phone ? 158 : 224} class="tiny">−0.5→0</text>
+              <text x={x + (phone ? 8 : 82)} y={phone ? 174 : 224} class="tiny">1.5→1</text>
+            </g>
+          {/if}
+        </g>
+      {/each}
+      <g data-vae-pixel-card>
+        <rect x={phone ? 18 : 42} y={phone ? 190 : 264} width={phone ? 264 : 300} height={phone ? 50 : 132} rx="8" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 5 ? 'var(--gen)' : 'var(--line)'} />
+        <text x={phone ? 26 : 56} y={phone ? 203 : 286} class="tiny strong">{t(phone ? 'TOY IMAGE PIXEL (0,0) = coloured dot' : '4 · TOY IMAGE · PIXEL (0,0)', phone ? '小例图像素 (0,0) = 彩色点' : '4 · 小例图 · 像素 (0,0)')}</text>
+        {#if !phone}<text x="56" y="308" class="tiny">{t('pixel = one coloured dot · 0…255 integers', '像素 = 一个彩色点 · 0…255 的整数')}</text>{/if}
+        <g data-vae-pixel-produced opacity={phase >= 5 ? 1 : 0}>
+          <text data-vae-pixel data-state={phase >= 5 ? 'calculated' : 'pending'} x={phone ? 26 : 56} y={phone ? 219 : 332} class="code" fill="var(--gen)">0.5×255=127.5 → {LLADA_VAE_PIXEL_BYTES[1]}</text>
+          <text data-vae-pixel-bytes x={phone ? 26 : 56} y={phone ? 235 : 356} class="code" fill="var(--gen)">{t(phone ? `(${LLADA_VAE_PIXEL_BYTES.join(',')}) · 0…255 integers` : `pixel bytes = (${LLADA_VAE_PIXEL_BYTES.join(',')})`, phone ? `(${LLADA_VAE_PIXEL_BYTES.join(',')}) · 0…255 整数` : `像素字节 = (${LLADA_VAE_PIXEL_BYTES.join(',')})`)}</text>
+          <rect data-vae-swatch x={phone ? 256 : 294} y={phone ? 216 : 324} width={phone ? 14 : 32} height={phone ? 14 : 32} fill={`rgb(${LLADA_VAE_PIXEL_BYTES.join(',')})`} stroke="var(--fg)" />
+          {#if !phone}<text x="310" y="372" text-anchor="middle" class="tiny">{t('actual', '实际颜色')}</text>{/if}
+        </g>
+      </g>
+      <g data-vae-size-card>
+        <rect x={phone ? 18 : 364} y={phone ? 248 : 264} width={phone ? 264 : 314} height={phone ? 60 : 132} rx="8" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 6 || phase === 7 ? 'var(--gen)' : 'var(--line)'} />
+        {#if !phone}<text x="378" y="286" class="tiny strong">{t('5 · WIDTH W × HEIGHT H', '5 · 宽 W × 高 H')}</text>{/if}
+        <text x={phone ? 26 : 378} y={phone ? 260 : 308} class="tiny">{t(phone ? 'W=width · H=height · m=size multiplier' : '16×2=32 = Step 1 cell edge in pixels', phone ? 'W=宽 · H=高 · m=尺寸倍数' : '16×2=32 = 第 1 步格子的边长像素')}</text>
+        <text x={phone ? 26 : 378} y={phone ? 274 : 330} class="tiny">{t(phone ? '16×2=32 = Step 1 cell px' : 'm = output-size multiplier', phone ? '16×2=32 = 第 1 步格子像素' : 'm = 输出尺寸倍数')}</text>
+        <text data-vae-toy-size data-state={phase >= 6 ? 'calculated' : 'pending'} x={phone ? 26 : 378} y={phone ? 288 : 354} class="code" fill={phase >= 6 ? 'var(--gen)' : 'var(--fg)'}>{t('toy', '小例')} W={LLADA_VAE_TOY_GRID_WIDTH}×{LLADA_VAE_GRID_TO_PIXELS}×{LLADA_VAE_TOY_RESOLUTION_MULTIPLIER}={phase >= 6 ? LLADA_VAE_TOY_IMAGE_WIDTH : '?'} · H={LLADA_VAE_TOY_GRID_HEIGHT}×{LLADA_VAE_GRID_TO_PIXELS}×{LLADA_VAE_TOY_RESOLUTION_MULTIPLIER}={phase >= 6 ? LLADA_VAE_TOY_IMAGE_HEIGHT : '?'}</text>
+        <text data-vae-default-size data-state={phase >= 7 ? 'calculated' : 'pending'} x={phone ? 26 : 378} y={phone ? 302 : 378} class="code" fill={phase >= 7 ? 'var(--gen)' : 'var(--fg)'}>{t('default', '默认')} W=H={LLADA_GRID_WIDTH}×{LLADA_VAE_GRID_TO_PIXELS}×{LLADA_VAE_DEFAULT_RESOLUTION_MULTIPLIER}={phase >= 7 ? LLADA_VAE_DEFAULT_IMAGE_WIDTH.toLocaleString('en-US') : '?'}</text>
+      </g>
+      <text data-vae-close x={W / 2} y={phone ? 316 : 426} text-anchor="middle" class={phone ? 'code' : 'result'} opacity={phase >= 8 ? 1 : 0}>{t(phone ? 'IDs → z2 → VAE → caller · 1024×1024' : 'mask filling → IDs · decoder sampler → z2 · VAE → caller’s image', phone ? 'ID → z2 → VAE → 调用方 · 1024×1024' : '掩码填充 → ID · decoder sampler → z2 · VAE → 调用方图片')}</text>
+      {#if !phone}<text data-vae-caller x={W / 2} y="452" text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0}>{t(`caller receives default ${LLADA_VAE_DEFAULT_IMAGE_WIDTH.toLocaleString('en-US')}×${LLADA_VAE_DEFAULT_IMAGE_HEIGHT.toLocaleString('en-US')} image`, `调用方收到默认 ${LLADA_VAE_DEFAULT_IMAGE_WIDTH.toLocaleString('en-US')}×${LLADA_VAE_DEFAULT_IMAGE_HEIGHT.toLocaleString('en-US')} 图片`)}</text>{/if}
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed probes · public stub output · no model run', '构造探测 · 公开 stub 输出 · 未运行模型')}</text>{/if}
       {/if}
     </svg>
   </div>
