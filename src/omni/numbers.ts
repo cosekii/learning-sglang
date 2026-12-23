@@ -2903,3 +2903,30 @@ if (LLADA_TOY_CELL_COUNT !== 6 || LLADA_TOY_CODES.join(',') !== '0,1,2,3,4,5'
   || LLADA_TOY_OUTPUT_IDS[0] !== 157184 || LLADA_TOY_OUTPUT_IDS[5] !== 157189) {
   throw new Error('LLaDA must keep six constructed codes aligned with their output IDs');
 }
+
+// Step 3 constructs six confidence values to show the union of a top-q quota and a strict threshold.
+export const LLADA_CONFIDENCE_THRESHOLD = 0.95;
+export const LLADA_DLLM_STEPS = 4;
+export const LLADA_CONFIDENCES = [0.99, 0.97, 0.96, 0.40, 0.30, 0.20] as const;
+const lladaQuotaBase = Math.floor(LLADA_TOY_CELL_COUNT / LLADA_DLLM_STEPS);
+const lladaQuotaRemainder = LLADA_TOY_CELL_COUNT % LLADA_DLLM_STEPS;
+export const LLADA_UNMASK_QUOTAS = Array.from({ length: LLADA_DLLM_STEPS }, (_, round) =>
+  lladaQuotaBase + (round < lladaQuotaRemainder ? 1 : 0));
+const lladaRemaining = new Set(LLADA_TOY_CODES);
+export const LLADA_SELECTION_ROUNDS: number[][] = [];
+for (const quota of LLADA_UNMASK_QUOTAS) {
+  if (!lladaRemaining.size) break;
+  const ranked = [...lladaRemaining].sort((a, b) => LLADA_CONFIDENCES[b] - LLADA_CONFIDENCES[a]);
+  const selected = [...new Set([
+    ...ranked.slice(0, quota),
+    ...ranked.filter((code) => LLADA_CONFIDENCES[code] > LLADA_CONFIDENCE_THRESHOLD),
+  ])];
+  selected.forEach((code) => lladaRemaining.delete(code));
+  LLADA_SELECTION_ROUNDS.push(selected);
+}
+if (LLADA_UNMASK_QUOTAS.join(',') !== '2,2,1,1' || LLADA_UNMASK_QUOTAS.reduce((a, b) => a + b, 0) !== LLADA_TOY_CELL_COUNT
+  || LLADA_SELECTION_ROUNDS.map((round) => round.join(',')).join('|') !== '0,1,2|3,4|5'
+  || lladaRemaining.size !== 0 || LLADA_SELECTION_ROUNDS.length >= LLADA_DLLM_STEPS
+  || LLADA_CONFIDENCES.filter((confidence) => confidence > LLADA_CONFIDENCE_THRESHOLD).length !== 3) {
+  throw new Error('LLaDA Step 3 must commit 3, 2, then 1 cell and stop before the fourth round');
+}

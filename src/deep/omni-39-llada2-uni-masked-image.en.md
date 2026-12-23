@@ -76,3 +76,50 @@ The implementation predicts output vocabulary IDs. This step uses simple code la
 The chapter's next step attaches confidence values to these predictions and applies a quota and threshold.
 
 Parallel position logits and `argmax` predictions: `sglang_omni/models/llada2_uni/low_confidence_cfg.py:51-59,78-87,112-125`. `argmax` means choosing the highest-scoring vocabulary ID at each position. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+## Step 3 · Confidence and quotas fill the grid
+
+> **In one line:** The threshold and quotas commit all six cells in three rounds, with three in the first round.
+
+### On the stage
+
+- The same six cells now carry both their predicted label and a constructed confidence. `?·c0` means the code is predicted but the cell is still masked; `c0` means the code has been committed. **Confidence** is the winning code's probability after the candidate scores become probabilities.
+- A round commits every remaining cell with confidence strictly greater than 0.95, plus enough top-ranked remaining cells to meet that round's quota. Exactly 0.95 would not pass the threshold.
+- The schedule allows four rounds. Since $\operatorname{divmod}(6,4)=(1,2)$, the quotas are 2, 2, 1 and 1. These are minimum selections, not exact counts when the threshold selects more cells.
+- In round 1, confidences 0.99, 0.97 and 0.96 all pass the threshold, so three cells commit instead of only the quota's two. In round 2, the top two remaining cells have 0.40 and 0.30, so the quota commits both below the threshold. Round 3 commits the last cell at 0.20.
+- With no masked cells left, the loop stops after three rounds rather than using the fourth. The final frame retains every committed cell and all three log rows: R1 `p0,p1,p2=3`, R2 `p3,p4=2` and R3 `p5=1`, followed by `3<4 rounds`.
+
+### Formula
+
+$$b=\left\lfloor\frac{B}{S}\right\rfloor,\quad r=B\bmod S,\quad q_k=b+\mathbf{1}[k<r],\quad k=0,\ldots,S-1$$
+$$K_k=\operatorname{TopQ}(R_k,q_k)\cup\{i\in R_k:c_i>\tau\}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $B$ | Cells in the constructed block | 6 | Step 2 grid |
+| $S$ | Maximum scheduled rounds | 4 | Constructed `dllm_steps` |
+| $b$ | Base quota shared by every round | 1 | $\lfloor6\div4\rfloor$ |
+| $r$ | Rounds that receive one extra selection | 2 | $6\bmod4$ |
+| $k$ | Zero-based round index | 0, 1, 2, 3 | Implementation `range(steps)` |
+| $q_k$ | Minimum cells selected in round $k$ | 2, 2, 1, 1 | $\operatorname{divmod}(6,4)$ |
+| $R_k$ | Cells still masked at the start of round $k$ | Shrinks from six to zero | Current grid |
+| $c_i$ | Confidence of cell $i$ | 0.99, 0.97, 0.96, 0.40, 0.30, 0.20 | Constructed values |
+| $\tau$ | Strict confidence threshold | 0.95 | Implementation default |
+| $\operatorname{TopQ}$ | The $q_k$ highest-confidence cells still in $R_k$ | Top 2, 2, 1, 1 before the threshold union | `confidence.topk(q_k)` |
+| $K_k$ | Cells committed in round $k$ | 3, then 2, then 1 | Top-q union threshold |
+
+### The numbers on the stage
+
+| Round | Rule applied | Committed cells | Remaining |
+|---|---|---|---:|
+| 1 | Top 2, union all confidences $>0.95$ | p0, p1, p2 | 3 |
+| 2 | Top 2 remaining: 0.40 and 0.30 | p3, p4 | 1 |
+| 3 | Last one: 0.20 | p5 | 0; stop before round 4 |
+
+If $R_k=\varnothing$, there is no top-q selection and the loop has already stopped. If two remaining cells tie at 0.99 with $q_k=1$, the pinned code adds no secondary index sort; this tutorial does not claim which tied index `torch.topk` will return. The six displayed confidences are distinct, so their membership order is unambiguous. The implementation can also finish before `dllm_steps`; that parameter is not a total model-forward count.
+
+### Next
+
+Step 4 compares a conditional and a no-text score row, then applies one shared commit decision to both CFG branches.
+
+Quota, threshold and early stop: `sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.

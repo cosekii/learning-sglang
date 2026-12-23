@@ -19,6 +19,8 @@ Step 1 selects the image-producing branch of the normal text-to-image route. The
 
 Step 2 constructs a 2×3 masked grid. One forward produces candidate scores and a predicted code for every position in parallel, so the six persistent cells change from `?` to constructed labels `c0`–`c5` together. These labels do not attempt output-ID arithmetic; Step 5 explains the image-token offset separately (`sglang_omni/models/llada2_uni/low_confidence_cfg.py:51-59,78-87,112-125`).
 
+Step 3 uses six constructed confidences: 0.99, 0.97, 0.96, 0.40, 0.30 and 0.20. With `dllm_steps=4`, `divmod(6,4)=(1,2)` gives minimum quotas 2, 2, 1 and 1. Round 1 commits three cells because all three exceed the strict 0.95 threshold; round 2 commits the top two remaining cells below the threshold; round 3 commits the last one. The loop stops before round 4 because no masks remain. These are constructed values, not measured model confidences (`sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`).
+
 Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 第 1 步选择普通 text-to-image 路线中生成图片的分支。默认 1024×1024 请求变成 32×32 的语义网格，生成预算为 1,024 个图像 token。这个分支包含 `preprocessing → image_encoder → thinker → image_decode`；纯文本输入会跳过 image encoding。旁边的 `decode` 分支生成文字，本步不画。preprocessor 把 `max_new_tokens` 设为网格面积，不采用通用的 2,048 token 默认值（`docs/cookbook/llada2_uni.md`；`sglang_omni/models/llada2_uni/config.py:244-287`；`sglang_omni/models/llada2_uni/request_builders.py:418-425`；`sglang_omni/models/llada2_uni/components/preprocessor.py:445-446,488-535,669-677`）。
 
 第 2 步构造 2×3 masked 网格。一次前向并行给每个位置产生候选分数和预测码，所以六个持续的格子同时从 `?` 变成构造标签 `c0`–`c5`。这些标签不做输出 ID 算术，第 5 步单独解释图像 token offset（`sglang_omni/models/llada2_uni/low_confidence_cfg.py:51-59,78-87,112-125`）。
+
+第 3 步使用六个构造 confidence：0.99、0.97、0.96、0.40、0.30 和 0.20。`dllm_steps=4` 时，`divmod(6,4)=(1,2)` 给出最少配额 2、2、1、1。第 1 轮有三格严格大于 0.95，所以提交三格；第 2 轮提交剩余前两名，即使它们低于阈值；第 3 轮提交最后一格。没有 masked cell 后，循环在第 4 轮前结束。这些数值是构造例，不是实测模型 confidence（`sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`）。
 
 代码出处固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
 

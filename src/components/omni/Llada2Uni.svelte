@@ -14,9 +14,13 @@
     LLADA_IMAGE_TOKEN_COUNT,
     LLADA_TOY_CELL_COUNT,
     LLADA_TOY_CODES,
+    LLADA_CONFIDENCE_THRESHOLD,
+    LLADA_CONFIDENCES,
+    LLADA_UNMASK_QUOTAS,
+    LLADA_SELECTION_ROUNDS,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'parallel';
+  type Scene = 'opening' | 'parallel' | 'confidence';
   type Step = {
     scene: Scene;
     caption: string;
@@ -48,6 +52,15 @@
     phoneTitle: '1 FORWARD · 6 CELLS',
     phoneTitleZh: '1 次前向 · 6 格',
     phases: ['input', 'forward', 'scores', 'question'],
+  }, {
+    scene: 'confidence',
+    caption: 'Three cells commit first. Three rounds fill all six.',
+    captionZh: 'confidence 先提交三格。三轮把六格全部填完。',
+    title: 'CONFIDENCE + QUOTAS · 3 ROUNDS USED',
+    titleZh: 'confidence＋配额 · 实际三轮',
+    phoneTitle: '3 ROUNDS · 3+2+1',
+    phoneTitleZh: '三轮 · 3＋2＋1',
+    phases: ['input', 'quotas', 'round-1', 'round-2', 'round-3', 'close'],
   }];
 
   let step = $state(0);
@@ -95,9 +108,11 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 280 : 500);
+  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : 280) : 500);
   const gridLines = Array.from({ length: 33 }, (_, i) => i);
   const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
+  const committed = (code: number) => phase >= 2 && LLADA_SELECTION_ROUNDS.slice(0, phase - 1).some((round) => round.includes(code));
+  const committing = (code: number) => phase >= 2 && phase <= 4 && LLADA_SELECTION_ROUNDS[phase - 2].includes(code);
   const route = [
     { name: 'preprocessing', reveal: 4 },
     { name: 'image_encoder', reveal: 5 },
@@ -111,8 +126,10 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      {#if cur.scene !== 'confidence' || phase >= 2}
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : 'BLUE = current highlight · scored cells', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : '蓝色 = 当前高亮 · 已打分批格')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : 'BLUE = committed cells', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : '蓝色 = 已提交码的格子')}</text>
+      {/if}
 
       {#if cur.scene === 'opening'}
       <g data-request-record data-grid={phase >= 1 ? '32×32' : 'unknown'} data-budget={phase >= 3 ? LLADA_IMAGE_TOKEN_COUNT : 'unknown'}>
@@ -221,6 +238,36 @@
       {#if phone}<text x="150" y="220" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0}>{t('Step 1: 1,024 cells · same operation', '第 1 步：1,024 格 · 同一操作')}</text>{/if}
       <text data-parallel-question x={W / 2} y={phone ? 268 : 438} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: which cells may take their codes?', '下一问：哪些格子可以填上自己的码？')}</text>
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed code labels · output-ID conversion comes later', '构造 code 标签 · 输出 ID 换算后续再讲')}</text>{/if}
+      {:else if cur.scene === 'confidence'}
+      <g data-confidence-rule>
+        <rect x={phone ? 18 : 42} y={phone ? 48 : 66} width={phone ? 264 : 636} height={phone ? 54 : 78} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 64 : 86} text-anchor="middle" class="code">{t(phone ? 'CONSTRUCTED confidence = win probability' : 'CONSTRUCTED · confidence = winning code’s probability', '构造 confidence = 胜出码的概率')}</text>
+        <text x={W / 2} y={phone ? 81 : 110} text-anchor="middle" class="code">{t('?·c = predicted, still masked · c = committed', '?·c = 已预测但仍 masked · c = 已提交')}</text>
+        <text x={W / 2} y={phone ? 98 : 134} text-anchor="middle" class="code">{t(phone ? `>${LLADA_CONFIDENCE_THRESHOLD.toFixed(2)} commits · quota = minimum top q` : `>${LLADA_CONFIDENCE_THRESHOLD.toFixed(2)} commits · quota = at least q highest-confidence cells`, `>${LLADA_CONFIDENCE_THRESHOLD.toFixed(2)} 提交 · 配额 = 至少 q 个高 confidence 格`)}</text>
+      </g>
+      <g data-confidence-grid>
+        {#each LLADA_TOY_CODES as code, i}
+          {@const filled = committed(code)}
+          {@const current = committing(code)}
+          {@const x = phone ? 18 + (i % 3) * 88 : 42 + (i % 3) * 108}
+          {@const y = phone ? 108 + Math.floor(i / 3) * 50 : 152 + Math.floor(i / 3) * 82}
+          <g data-confidence-cell={code} data-state={filled ? 'committed' : 'masked-prediction'}>
+            <rect x={x} y={y} width={phone ? 80 : 100} height={phone ? 44 : 72} rx="6" fill={filled ? 'var(--accent-soft)' : 'var(--bg)'} stroke={current ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + 7} y={y + (phone ? 11 : 18)} class="tiny">p{i}</text>
+            <text x={x + (phone ? 40 : 50)} y={y + (phone ? 26 : 42)} text-anchor="middle" class="result" fill={current ? 'var(--accent)' : 'var(--fg)'}>{filled ? `c${code}` : `?·c${code}`}</text>
+            <text x={x + (phone ? 40 : 50)} y={y + (phone ? 40 : 62)} text-anchor="middle" class="tiny">{LLADA_CONFIDENCES[code].toFixed(2)}</text>
+          </g>
+        {/each}
+      </g>
+      <g data-quota-card opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 408} y={phone ? 208 : 152} width={phone ? 264 : 270} height={phone ? 74 : 112} rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 424} y={phone ? 224 : 176} class="tiny">{t(`6÷4: 1 each + first 2 extras → ${LLADA_UNMASK_QUOTAS.join(',')}`, `6÷4：每轮1格，前2轮各加1格→${LLADA_UNMASK_QUOTAS.join(',')}`)}</text>
+        <text data-round-1 x={phone ? 28 : 424} y={phone ? 240 : 202} class="code" opacity={phase >= 2 ? 1 : 0}>R1: p0,p1,p2 = 3</text>
+        <text data-round-2 x={phone ? 28 : 424} y={phone ? 256 : 228} class="code" opacity={phase >= 3 ? 1 : 0}>R2: p3,p4 = 2</text>
+        <text data-round-3 x={phone ? 28 : 424} y={phone ? 272 : 254} class="code" opacity={phase >= 4 ? 1 : 0}>R3: p5 = 1 · {t('3<4 rounds', '实际3<4轮')}</text>
+      </g>
+      <text data-confidence-close x={W / 2} y={phone ? 296 : 414} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} fill={phase === 5 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: what changes with two score rows?', '下一问：两行分数会怎样改变选择？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed confidences · threshold is strict: 0.95 does not pass', '构造 confidence · 严格大于阈值：0.95 不通过')}</text>{/if}
       {/if}
     </svg>
   </div>
