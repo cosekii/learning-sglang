@@ -184,10 +184,10 @@ CFG 构造与默认值：`sglang_omni/models/llada2_uni/components/preprocessor.
 
 ### 图上是什么
 
-- 这是由公开 stub decoder 测试构造的新例。测试码为 `[1,2]`；图中的输出 ID 157,185 和 157,186 是加上图像 offset 得到的构造值，不是实测模型输出。
+- 这是由公开 stub decoder 测试构造的新例。**公开 stub** 是小型测试替身，不是真实模型。测试码为 `[1,2]`；图中的输出 ID 157,185 和 157,186 是加上图像 offset 得到的构造值，不是实测模型输出。
 - 每份持续记录减去 `image_token_offset = 157184`：$157185-157184=1$，$157186-157184=2$。同两份记录再移进 1×2 码格。实现要求恰好有 $h\times w$ 个码，本例正好是 $1\times2=2$ 个。
 - 最近邻放大把两个空间方向都翻倍。每个码变成一个值相同的 2×2 小块。因此，1×2 码格变成 2×4 **放大后的 ID 格**，按行展开为 `[1,1,2,2,1,1,2,2]`。公开 stub 测试直接断言了这个展开列表，并将八个整数记录为 `observed.ids`，它们仍是 ID。桌面另印展开列表；手机按网格顺序展示同样八个 ID，不再单独显示展开行。
-- 默认请求使用同样的空间布局：32×32 码格变成 64×64 的放大 ID 格，共有 $64\times64=4096$ 个 ID 位置。本步只讲这一种空间网格变换。第 6 步再单独介绍 SigVQ 的 ID 到特征映射，以及读取这些特征的 sampler。固定的 2× 最近邻放大与第 7 步的输出尺寸 multiplier 不是同一个参数。
+- 默认请求使用同样的空间布局：32×32 码格变成 64×64 的放大 ID 格，共有 $64\times64=4096$ 个 ID 位置。本步只讲这一种空间网格变换。第 6 步单独介绍 SigVQ 的 ID 到特征映射，第 7 步跟随 sampler，第 8 步再讲输出尺寸 multiplier。固定的 2× 最近邻放大与那个 multiplier 不是同一个参数。
 - 末相保留原始 ID、两条减法、还原后的码格、全部八个放大值和默认 ID 位置数。
 
 ### 公式
@@ -217,6 +217,53 @@ decoder 接受 0 到 16,383 的整数 VQ 码，并要求数量恰好为 $h\times
 
 ### 接下来
 
-第 6 步介绍 SigVQ 的 ID 到特征映射，再跟随另一个 sampler 更新连续 latent。
+第 6 步介绍 SigVQ 的 ID 到特征映射，第 7 步再跟随另一个 sampler 更新连续 latent。
 
 offset 移除与精确数量：`sglang_omni/models/llada2_uni/merge.py:23-58`。VQ 范围、reshape 和最近邻放大：`sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,250-255,306-336`。公开 stub 管线：`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+
+## 第 6 步 · SigVQ 把 ID 变成特征行
+
+> **一句话：** 公开 stub 为测试重复每个 ID，真实 SigVQ 则通过 embedding 和 projector 为每个 ID 产生一行特征。
+
+### 图上是什么
+
+- 第 5 步的八个 ID 保持 2×4 顺序：`[1,1,2,2,1,1,2,2]`。**特征行**是描述一个位置的一串数。**公开 stub** 是小型测试替身，不是真实模型。图上也写明没有运行模型。
+- 在 stub 相位，每份持续的 ID 记录变成重复的测试行。ID 1 变成 `[1…1]`，ID 2 变成 `[2…2]`。stub 把 ID 自身重复 16 次。这些重复值是 fixture 数据，不是真实模型特征。
+- 在真实 SigVQ 相位，同一个映射写成 `ID → E(ID) → P(E(ID)) → f`。**E** 是找到 ID 向量的 embedding，**P** 是变换这个向量的 projector。输出 $f$ 为每个 ID 包含 4,096 个数，不是重复 ID。图上说明真实数值需要模型权重，因此不画具体值。
+- 在消费者相位，八行特征进入 `positive_caption_features`，也就是 decoder model 的特征输入。图上由此接上了 ID 映射到 decoder 的交接。
+- 末相保留 stub 行、真实映射、4,096 个数的行长和 decoder 消费者。末问问这些特征怎样引导 decoder 采样，把另一个机制留给下一步。
+
+### 公式
+
+$$f_i=P(E(u_i)),\qquad f_i\in\mathbb{R}^{4096}$$
+
+公开测试替身使用另一套明确的 fixture：
+
+$$f_i^{\mathrm{stub}}=[\underbrace{u_i,\ldots,u_i}_{16\text{ 个数}}]$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $u_i$ | 一个放大后的 ID | 1 或 2 | 第 5 步的公开 stub ID |
+| $E$ | 找到 ID 向量的 embedding | 真实映射中的名字 | `prior_token_embedding` |
+| $P$ | 变换这个向量的 projector | 真实映射中的名字 | `prior_projector` |
+| $f_i$ | 这个 ID 的真实特征行 | 4,096 个数；不画具体数值 | `SigVQ(inner_dim=4096)` |
+| $f_i^{\mathrm{stub}}$ | 测试替身行 | ID 重复 16 次 | 公开 stub 函数 |
+
+### 代入图上的数
+
+| 输入或输出 | 数量与含义 |
+|---|---|
+| `[1,1,2,2,1,1,2,2]` | 与第 5 步相同的 2×4 顺序，共八个输入 ID |
+| `1→[1…1]`、`2→[2…2]` | stub 为每个 ID 重复 16 个值 |
+| $f_i\in\mathbb{R}^{4096}$ | 真实 SigVQ 为每个 ID 产生 4,096 个数，不是重复 ID |
+| 八行特征 | 交给 `positive_caption_features` 的特征行 |
+
+### 不在本步深入展开
+
+图上不编造真实特征值，也不运行模型。decoder sampler 属于第 7 步，VAE 解码属于第 8 步。decoder-turbo 和 decoder 自己的 CFG 计算不在本步展开。
+
+### 接下来
+
+第 7 步跟随另一个 sampler，看它怎样读取这些特征行并更新连续 latent。
+
+SigVQ embedding 与 projection：`sglang_omni/models/llada2_uni/components/sigvq.py:33-44`。特征构造与 decoder 输入：`sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,323-367`。公开 stub fixture：`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。

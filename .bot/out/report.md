@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 6：ID 变成 SigVQ 特征行
+
+- **范围**：只交付 Step 6 与 Step 5→6 接缝，并为接缝补上 Step 5 首次出现的 `public stub` 白话定义。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未改其他章或其他书，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：八个放大 ID 保持 `[1,1,2,2,1,1,2,2]` 的 2×4 顺序。公开 stub 是小型测试替身，只把每个 ID 重复 16 次；真实 SigVQ 执行 `ID → E(ID) → P(E(ID)) → f`，embedding 找到向量，projector 变换向量，每个 ID 产生 4,096 个数且不重复 ID。八行特征随后进入 decoder model 的 `positive_caption_features`。真实特征值需要模型权重，本步不画也不运行模型。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262` 的 `sigvq.py:33-44`、`image_decoder.py:206-220,323-367` 和 `test_image_decoder.py:428-478`。
+- **独立复核**：general reviewer 首轮指出概念过载、真实／stub 混用、消费者断裂、时间推导越界、手机语义缺失、提前图例和陈旧证据，判 NO-GO。Step 6 收窄为 SigVQ 后，第二轮给本步 GO、接缝 NO-GO，只剩 Step 5 首次使用 `public stub` 未定义。补齐首次定义后，终审 **Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。sampler 留给 Step 7，VAE 留给 Step 8。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `6b684cc0c45c33331df0031fa38c6185a5def9bad2f0496a9875fbd894278c1a`；Step 5／6 readability 均 **0**；英文 Step 5、中文 Step 5／6 三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。英文章节与中文 Step 6 的三宽 mobile 也在本轮通过。
+- **定向审计**：`.bot/out/llada39-step6/audit/report.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **11.000006／10.760254 CSS px**，手机 controls 最大底边 **839.5625 < 844**。审计逐项核对八份 ID、stub 警示、真实映射、4,096 维、消费者、双语语义和 previous 入口的首次定义；负控得到 **5** 条预期失败。
+- **证据边界与剩余**：代表图 `.bot/out/llada39-step6/audit/s6-direct-zh-390-p4.png` 与双语各相图已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 7 的 decoder sampler，之后 Step 8 讲 VAE 图像输出。
+- **复看**：`http://localhost:5139/learning-sglang/omni/ch/39-llada2-uni-masked-image/?step=6`；检查使用本树 5139 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | 测试 stub 把每个 ID 重复 16 次；真实 SigVQ 为每个 ID 算出 4,096 个数，再把八行特征交给 decoder。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 第 5 步把 ID 放大成 2×4，第 6 步保持顺序，把每个 ID 变成特征行。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 5：输出 ID 变成放大 ID 格
 
 

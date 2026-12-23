@@ -2958,3 +2958,15 @@ if (LLADA_PUBLIC_OUTPUT_IDS.join(',') !== '157185,157186'
   || LLADA_SIGVQ_GRID_WIDTH !== 64 || LLADA_SIGVQ_GRID_HEIGHT !== 64 || LLADA_UPSAMPLED_ID_COUNT !== 4096) {
   throw new Error('LLaDA Step 5 must restore codes [1,2], upsample to eight values and derive 4,096 default ID positions');
 }
+
+// Step 6 contrasts the public stub's repeated values with SigVQ's real feature mapping.
+export const LLADA_SIGVQ_INNER_DIM = 4096;
+export const LLADA_PUBLIC_STUB_FEATURE_DIM = 16;
+export const LLADA_STUB_FEATURE_ROWS = LLADA_UPSAMPLED_FLAT.map((id) => ({
+  id,
+  values: Array.from({ length: LLADA_PUBLIC_STUB_FEATURE_DIM }, () => id),
+}));
+if (LLADA_STUB_FEATURE_ROWS.length !== LLADA_UPSAMPLED_FLAT.length
+  || LLADA_STUB_FEATURE_ROWS.some((row) => row.values.length !== LLADA_PUBLIC_STUB_FEATURE_DIM || row.values.some((value) => value !== row.id))) {
+  throw new Error('LLaDA Step 6 must preserve all eight IDs and derive only the stub feature rows');
+}

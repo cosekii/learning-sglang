@@ -27,9 +27,12 @@
     LLADA_PUBLIC_OUTPUT_IDS,
     LLADA_UPSAMPLED_FLAT,
     LLADA_UPSAMPLED_ID_COUNT,
+    LLADA_SIGVQ_INNER_DIM,
+    LLADA_PUBLIC_STUB_FEATURE_DIM,
+    LLADA_STUB_FEATURE_ROWS,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid';
+  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid' | 'features';
   type Step = {
     scene: Scene;
     caption: string;
@@ -88,6 +91,15 @@
     phoneTitle: 'IDs → 1×2 → 2×4',
     phoneTitleZh: 'ID → 1×2 → 2×4',
     phases: ['output-ids', 'subtract', 'reshape', 'upsample', 'question'],
+  }, {
+    scene: 'features',
+    caption: 'SigVQ turns each ID into a feature row. Eight rows feed the decoder.',
+    captionZh: 'SigVQ 把每个 ID 变成特征行。八行特征交给 decoder。',
+    title: 'SIGVQ · IDs → FEATURE ROWS',
+    titleZh: 'SIGVQ · ID → 特征行',
+    phoneTitle: 'SIGVQ · FEATURES',
+    phoneTitleZh: 'SIGVQ · 特征行',
+    phases: ['ids', 'stub-features', 'real-features', 'consumer', 'question'],
   }];
 
   let step = $state(0);
@@ -135,7 +147,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' ? 320 : 280) : 500);
+  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' || cur.scene === 'features' ? 320 : 280) : 500);
   const gridLines = Array.from({ length: 33 }, (_, i) => i);
   const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
   const committed = (code: number) => phase >= 2 && LLADA_SELECTION_ROUNDS.slice(0, phase - 1).some((round) => round.includes(code));
@@ -153,9 +165,9 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      {#if (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
+      {#if cur.scene === 'features' ? phase >= 1 : (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : '蓝色 = 当前变化 · token 预算在移动')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : cur.scene === 'features' ? 'BLUE = produced feature values' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : cur.scene === 'features' ? '蓝色 = 产生的特征值' : '蓝色 = 当前变化 · token 预算在移动')}</text>
       {/if}
 
       {#if cur.scene === 'opening'}
@@ -330,7 +342,7 @@
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('new constructed example · R1 commits come from Step 3', '新的构造例 · 第 1 轮提交来自第 3 步')}</text>{/if}
       {:else if cur.scene === 'grid'}
       <g data-grid-scope>
-        <text x={W / 2} y={phone ? 64 : 78} text-anchor="middle" class="code">{t(phone ? 'NEW EXAMPLE · public stub codes' : 'NEW CONSTRUCTED EXAMPLE · public stub codes [1,2]', phone ? '新构造例 · 公开 stub 码' : '新构造例 · 公开 stub 码 [1,2]')}</text>
+        <text x={W / 2} y={phone ? 64 : 78} text-anchor="middle" class="code">{t(phone ? 'stub = test replacement · codes [1,2]' : 'NEW CONSTRUCTED EXAMPLE · stub = small test replacement · codes [1,2]', phone ? '新构造例 · stub = 测试替身 · 码 [1,2]' : '新构造例 · stub = 小型测试替身 · 码 [1,2]')}</text>
         <text x={W / 2} y={phone ? 82 : 100} text-anchor="middle" class="tiny">image_token_offset = 157184</text>
       </g>
       <g data-output-panel>
@@ -376,6 +388,47 @@
       </g>
       <text data-grid-question x={W / 2} y={phone ? 314 : 442} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0} fill="var(--fg)">{t('Next: what reads these upsampled IDs?', '下一问：谁来读取这些放大后的 ID？')}</text>
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('public stub codes [1,2] · output IDs are constructed', '公开 stub 码 [1,2] · 输出 ID 为构造值')}</text>{/if}
+      {:else if cur.scene === 'features'}
+      <g data-feature-scope>
+        <text x={W / 2} y={phone ? 60 : 80} text-anchor="middle" class="code">{t('SAME 8 IDs · PUBLIC STUB vs REAL SIGVQ', '同样 8 个 ID · 公开 stub vs 真实 SIGVQ')}</text>
+        <text x={W / 2} y={phone ? 76 : 100} text-anchor="middle" class="tiny">{t('feature row = numbers for one position · no model run', '特征行 = 一个位置的数 · 未运行模型')}</text>
+      </g>
+      <g data-stub-panel>
+        <rect x={phone ? 18 : 42} y={phone ? 88 : 118} width={phone ? 264 : 310} height={phone ? 90 : 220} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 26 : 56} y={phone ? 102 : 142} class={phone ? 'tiny strong' : 'small strong'}>{t('PUBLIC STUB = small test replacement', '公开 stub = 小型测试替身')}</text>
+        <text x={phone ? 26 : 56} y={phone ? 115 : 164} class="tiny">{t(`${LLADA_PUBLIC_STUB_FEATURE_DIM} repeats per ID · not real model features`, `每个 ID 重复 ${LLADA_PUBLIC_STUB_FEATURE_DIM} 次 · 不是真实模型特征`)}</text>
+        {#each LLADA_STUB_FEATURE_ROWS as row, i}
+          {@const x = phone ? 26 + (i % 4) * 62 : 56 + (i % 4) * 70}
+          {@const y = phone ? 122 + Math.floor(i / 4) * 26 : 200 + Math.floor(i / 4) * 50}
+          <g data-sigvq-cell={i} data-state={phase >= 1 ? 'features' : 'ids'} data-feature-dim={phase >= 1 ? LLADA_PUBLIC_STUB_FEATURE_DIM : 'pending'}>
+            <rect x={x} y={y} width={phone ? 56 : 64} height={phone ? 22 : 40} rx="4" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 28 : 32)} y={y + (phone ? 16 : 27)} text-anchor="middle" class="code" fill={phase >= 1 ? 'var(--accent)' : 'var(--fg)'}>{phase >= 1 ? `${row.id}→[${row.id}…${row.id}]` : row.id}</text>
+          </g>
+        {/each}
+        {#if !phone}<text x="56" y="318" class="tiny">{t('the stub repeats each ID itself', 'stub 把每个 ID 自身重复排列')}</text>{/if}
+      </g>
+      <g data-real-sigvq data-feature-dim={LLADA_SIGVQ_INNER_DIM} opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 372} y={phone ? 186 : 118} width={phone ? 264 : 306} height={phone ? 88 : 220} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 26 : 386} y={phone ? 200 : 142} class={phone ? 'tiny strong' : 'small strong'}>{t('REAL SIGVQ · not repeated IDs', '真实 SIGVQ · 不是重复 ID')}</text>
+        <text x={phone ? 26 : 386} y={phone ? 216 : 190} class="code">ID → E(ID) → P(E(ID)) → f</text>
+        {#if phone}
+          <text x="26" y="232" class="tiny">{t('E finds a vector · P transforms it', 'E 找到向量 · P 变换向量')}</text>
+          <text x="26" y="248" class="tiny">f = {LLADA_SIGVQ_INNER_DIM.toLocaleString('en-US')} {t('numbers per ID', '个数 / ID')}</text>
+          <text x="26" y="264" class="tiny">{t('weights needed · values not drawn', '需要权重 · 数值不画')}</text>
+        {:else}
+          <text x="386" y="222" class="tiny">{t('E = embedding: finds the ID’s vector', 'E = embedding：找到这个 ID 的向量')}</text>
+          <text x="386" y="248" class="tiny">{t('P = projector: transforms that vector', 'P = projector：变换这个向量')}</text>
+          <text x="386" y="282" class="result" fill="var(--accent)">f = {LLADA_SIGVQ_INNER_DIM.toLocaleString('en-US')} {t('numbers per ID', '个数 / ID')}</text>
+          <text x="386" y="314" class="tiny">{t('weights needed · real values not drawn', '需要权重 · 真实数值不画')}</text>
+        {/if}
+      </g>
+      <g data-feature-consumer opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        {#if !phone}<rect x="42" y="356" width="636" height="62" rx="7" fill="var(--bg)" stroke="var(--line)" />{/if}
+        <text x={W / 2} y={phone ? 286 : 380} text-anchor="middle" class="result">8 {t('feature rows', '特征行')} → positive_caption_features</text>
+        <text x={W / 2} y={phone ? 300 : 402} text-anchor="middle" class="tiny">{t('the decoder model’s feature input', 'decoder model 的特征输入')}</text>
+      </g>
+      <text data-feature-question x={W / 2} y={phone ? 316 : 450} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('Next: how do features guide sampling?', '下一问：这些特征怎样引导 decoder 采样？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('public stub test fixture · real feature values need model weights', '公开 stub 测试 fixture · 真实特征值需要模型权重')}</text>{/if}
       {/if}
     </svg>
   </div>

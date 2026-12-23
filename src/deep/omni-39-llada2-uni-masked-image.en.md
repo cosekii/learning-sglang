@@ -184,10 +184,10 @@ CFG construction and defaults: `sglang_omni/models/llada2_uni/components/preproc
 
 ### On the stage
 
-- This is a new example built from the public stub decoder test. Its codes are `[1,2]`; the displayed output IDs 157,185 and 157,186 are constructed by adding the image offset. They are not measured model outputs.
+- This is a new example built from the public stub decoder test. A **public stub** is a small test replacement, not the real model. Its codes are `[1,2]`; the displayed output IDs 157,185 and 157,186 are constructed by adding the image offset. They are not measured model outputs.
 - Each persistent record subtracts `image_token_offset = 157184`: $157185-157184=1$ and $157186-157184=2$. The same two records then move into a 1×2 code grid. The implementation requires exactly $h\times w$ codes; this example has $1\times2=2$.
 - Nearest-neighbour upsampling doubles both spatial dimensions. Each code becomes a 2×2 block with the same value. The 1×2 grid therefore becomes a 2×4 **upsampled ID grid**, flattened in row-major order as `[1,1,2,2,1,1,2,2]`. These eight integers are still IDs; the public test records them as `observed.ids`. Desktop also prints the flattened list; phones show the same eight IDs in grid order without a separate flattened-list line.
-- The default request follows the same spatial layout: its 32×32 code grid becomes a 64×64 upsampled ID grid with $64\times64=4096$ ID positions. This step stays with that one spatial-grid transformation. Step 6 separately introduces SigVQ's ID-to-feature mapping and the sampler that consumes the features. The fixed 2× nearest upsample is separate from the output-size multiplier in Step 7.
+- The default request follows the same spatial layout: its 32×32 code grid becomes a 64×64 upsampled ID grid with $64\times64=4096$ ID positions. This step stays with that one spatial-grid transformation. Step 6 separately introduces SigVQ's ID-to-feature mapping. Step 7 follows the sampler, and Step 8 covers the output-size multiplier. The fixed 2× nearest upsample is separate from that multiplier.
 - The final frame retains the original IDs, both subtractions, the restored code grid, all eight upsampled values and the default ID-position count.
 
 ### Formula
@@ -217,6 +217,53 @@ The decoder accepts integer VQ codes from 0 through 16,383 and requires exactly 
 
 ### Next
 
-Step 6 introduces SigVQ's ID-to-feature mapping, then follows the separate sampler that updates continuous latents.
+Step 6 introduces SigVQ's ID-to-feature mapping. Step 7 follows the separate sampler that updates continuous latents.
 
 Offset removal and exact count: `sglang_omni/models/llada2_uni/merge.py:23-58`. VQ range, reshape and nearest upsampling: `sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,250-255,306-336`. Public stub pipeline: `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+## Step 6 · SigVQ turns IDs into feature rows
+
+> **In one line:** The public stub repeats each ID for a test, while real SigVQ uses an embedding and a projector to make one feature row per ID.
+
+### On the stage
+
+- Step 5's eight IDs keep their 2×4 order: `[1,1,2,2,1,1,2,2]`. A **feature row** is a list of numbers for one position. **Public stub** means a small test replacement, not the real model. The stage also states that no model ran.
+- In the stub phase, each persistent ID record changes into a repeated test row. ID 1 becomes `[1…1]`, and ID 2 becomes `[2…2]`. The stub repeats the ID itself 16 times. These repeated values are fixture data, not real model features.
+- In the real-SigVQ phase, the same mapping appears as `ID → E(ID) → P(E(ID)) → f`. **E** is the embedding that finds the ID's vector. **P** is the projector that transforms that vector. The output $f$ has 4,096 numbers per ID and does not repeat the ID. The stage says that real values need model weights and are not drawn.
+- The consumer phase sends all eight feature rows to `positive_caption_features`, the decoder model's feature input. This is the visible handoff from the ID mapping to the decoder.
+- The final frame retains the stub rows, the real mapping, the 4,096-value row length and the decoder consumer. It asks how those features guide the decoder sampler rather than explaining that separate mechanism here.
+
+### Formula
+
+$$f_i=P(E(u_i)),\qquad f_i\in\mathbb{R}^{4096}$$
+
+The public test replacement uses a different, explicit fixture:
+
+$$f_i^{\mathrm{stub}}=[\underbrace{u_i,\ldots,u_i}_{16\text{ values}}]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $u_i$ | One upsampled ID | 1 or 2 | Step 5's public stub IDs |
+| $E$ | Embedding that finds an ID's vector | Named in the real mapping | `prior_token_embedding` |
+| $P$ | Projector that transforms the vector | Named in the real mapping | `prior_projector` |
+| $f_i$ | Real feature row for that ID | 4,096 values; numeric contents not drawn | `SigVQ(inner_dim=4096)` |
+| $f_i^{\mathrm{stub}}$ | Test replacement row | The ID repeated 16 times | Public stub function |
+
+### The numbers on the stage
+
+| Input or output | Count and meaning |
+|---|---|
+| `[1,1,2,2,1,1,2,2]` | Eight input IDs in the same 2×4 order as Step 5 |
+| `1→[1…1]`, `2→[2…2]` | Stub rows with 16 repeated values per ID |
+| $f_i\in\mathbb{R}^{4096}$ | Real SigVQ produces 4,096 numbers per ID, not repeated IDs |
+| Eight feature rows | The rows handed to `positive_caption_features` |
+
+### Not expanded in this deep dive
+
+The stage does not invent real feature values or run the model. The decoder sampler belongs to Step 7, and VAE decoding belongs to Step 8. Decoder-turbo and the decoder's own CFG calculation stay outside this step.
+
+### Next
+
+Step 7 follows the separate sampler that consumes these feature rows and updates continuous latents.
+
+SigVQ embedding and projection: `sglang_omni/models/llada2_uni/components/sigvq.py:33-44`. Feature construction and decoder input: `sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,323-367`. Public stub fixture: `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
