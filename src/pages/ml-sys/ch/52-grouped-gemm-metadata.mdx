@@ -21,7 +21,9 @@ Step 2 uses `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:48
 
 Step 3 uses `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:71-102`, `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:149-184` and `python/sglang/kernels/ops/moe/ep_moe_kernels.py:294-362`. One constructed valid trace assigns `r0→0`, `r3→1`, `r1→2` and `r2→3`. In original route order this gives `c_map=[0,2,3,1]`; the packed rows are `r0,r3,r1,r2`. The atomic cursor can produce another valid within-expert order. The FP8 `gateup_input` layout has `2×2=4` rows and the constructed width 256. No FP8 values were computed.
 
-The six-step map next covers both `problem_sizes` tensors, strides and post-reorder. Later steps are not claimed as implemented until their scenes and deep-dive sections are present. DeepEP, CUTLASS tile scheduling, numerical accuracy and performance stay outside this chapter.
+Step 4 uses `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47` and `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132,149-166,201-248`. The pinned call sets `transpose_problem_sizes=True`, so each row stores `[output width, route count, reduction width]`. With `H=256`, `I=128` and two routes per expert, gate/up writes `problem_sizes1=[[256,2,256],[256,2,256]]` from `[2I,routes,H]`; down writes `problem_sizes2=[[256,2,128],[256,2,128]]` from `[H,routes,I]`. These are dimensions only. No matrix multiplication ran.
+
+The six-step map next covers strides and post-reorder. Later steps are not claimed as implemented until their scenes and deep-dive sections are present. DeepEP, CUTLASS tile scheduling, numerical accuracy and performance stay outside this chapter.
 
 Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). Its quantization formats and model-selection material stays with Learning SGLang Chapter 22 and ML Systems Chapter 51; this chapter covers only grouped-GEMM metadata.
 
@@ -38,7 +40,9 @@ Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precisi
 
 第 3 步使用 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:71-102`、`python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:149-184` 和 `python/sglang/kernels/ops/moe/ep_moe_kernels.py:294-362`。一个可行的构造顺序依次分配 `r0→0`、`r3→1`、`r1→2`、`r2→3`。按原 route 顺序读取就是 `c_map=[0,2,3,1]`，打包行依次是 `r0、r3、r1、r2`。原子 cursor 可以产生另一个可行的 expert 内顺序。FP8 `gateup_input` 的布局有 `2×2=4` 行，构造行宽为 256。这里没有计算 FP8 数值。
 
-六步地图接下来展开两个 `problem_sizes` 张量、stride 和 post-reorder。只有场景和深入讲解都实现后，才把后续步骤算作已制作。DeepEP、CUTLASS tile 调度、数值精度和性能不在本章范围内。
+第 4 步使用 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47` 和 `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132,149-166,201-248`。固定调用设置 `transpose_problem_sizes=True`，所以每行保存 `[输出宽度, route 数, 归约宽度]`。代入 `H=256`、`I=128` 和每个 expert 两条 route，gate/up 按 `[2I,routes,H]` 写出 `problem_sizes1=[[256,2,256],[256,2,256]]`；down 按 `[H,routes,I]` 写出 `problem_sizes2=[[256,2,128],[256,2,128]]`。这些只是尺寸，没有执行矩阵乘法。
+
+六步地图接下来展开 stride 和 post-reorder。只有场景和深入讲解都实现后，才把后续步骤算作已制作。DeepEP、CUTLASS tile 调度、数值精度和性能不在本章范围内。
 
 相关课程：[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。量化格式和模型选择仍归第 1 本 Ch. 22 与本书第 51 章；本章只讲 grouped-GEMM 元数据。
 

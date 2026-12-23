@@ -83,20 +83,20 @@
     },
     {
       id: 'problems',
-      caption: 'Each expert gets one problem triple for each of the two GEMMs.',
-      captionZh: '每个 expert 为两次 GEMM 各得到一个三元问题尺寸。',
-      title: 'PROBLEM SIZES · OUTPUT WIDTH, ROUTES, REDUCTION WIDTH',
-      titleZh: 'PROBLEM SIZES · 输出宽度、route 数、归约宽度',
+      caption: 'Two GEMMs each get a three-number record for every expert.',
+      captionZh: '两次 GEMM 都为每个 expert 记录三个尺寸。',
+      title: 'PROBLEM SIZES · OUTPUTS, ROUTES, PRODUCTS ADDED',
+      titleZh: 'PROBLEM SIZES · 输出数、route 数、累加乘积数',
       phoneTitle: 'TWO GEMMS → TWO TRIPLES',
       phoneTitleZh: '两次 GEMM → 两组三数',
-      definition: 'problem_sizes = [output width, routes for this expert, reduction width] · int32 [E,3]',
-      definitionZh: 'problem_sizes = [输出宽度, 此 expert 的 route 数, 归约宽度] · int32 [E,3]',
+      definition: 'GEMM multiplies inputs by weights, then adds the products (Ch. 51 Step 6) · problem_sizes = [outputs, routes, products added]',
+      definitionZh: 'GEMM 把输入乘权重，再累加乘积（第 51 章第 6 步）· problem_sizes = [输出数, route 数, 累加乘积数]',
       actions: [
         act('The same counts and dimensions feed both GEMMs.', '同一组计数和维度交给两次 GEMM。', 'E0=E1=2 · H=256 · I=128', 'E0=E1=2 · H=256 · I=128'),
-        act('Gate/up uses [2I, routes, H].', 'gate/up 使用 [2I, route 数, H]。', 'gate/up: [2I, routes, H]', 'gate/up：[2I, route 数, H]'),
+        act('Gate/up makes two I-wide halves: [2I, routes, H].', 'gate/up 生成两个 I 宽的部分：[2I, route 数, H]。', 'gate/up: gate + up · [2I,routes,H]', 'gate/up：gate + up · [2I,routes,H]'),
         act('Both gate/up rows are [256,2,256].', 'gate/up 的两行都是 [256,2,256]。', 'problem_sizes1: two [256,2,256]', 'problem_sizes1：两行 [256,2,256]'),
-        act('Down uses [H, routes, I].', 'down 使用 [H, route 数, I]。', 'down: [H, routes, I]', 'down：[H, route 数, I]'),
-        act('Both down rows are [256,2,128]. Next: locate their data.', 'down 的两行都是 [256,2,128]。下一步：定位数据。', 'problem_sizes2: two [256,2,128]', 'problem_sizes2：两行 [256,2,128]'),
+        act('Down returns H-wide outputs: [H, routes, I].', 'down 输出 H 个值：[H, route 数, I]。', 'down: H outputs · [H,routes,I]', 'down：H 个输出 · [H,routes,I]'),
+        act('Both down rows are [256,2,128]. Next: locate their data.', 'down 的两行都是 [256,2,128]。下一步：定位数据。', 'two [256,2,128] · Next: locate data', '两行 [256,2,128] · 下一步：定位数据'),
       ],
     },
     {
@@ -145,7 +145,7 @@
     { id: 'strides', en: '5 STRIDES · locate', zh: '5 STRIDE · 定位', phoneEn: '5 STR', phoneZh: '5 布局' },
     { id: 'combine', en: '6 OUTPUT · restore', zh: '6 OUTPUT · 还原', phoneEn: '6 OUT', phoneZh: '6 输出' },
   ];
-  const steps = SCENES.slice(0, 3);
+  const steps = SCENES.slice(0, 4);
 
   let step = $state(0);
   $effect(() => {
@@ -209,7 +209,7 @@
     routes: ['route = one expert choice · choice 0 = first, 1 = second', 'route = 一次 expert 选择 · choice 0 = 第一个，1 = 第二个'],
     offsets: ['expert_offsets = cumulative counts · start in, end out', 'expert_offsets = 累计计数 · 含起点，不含终点'],
     map: ['c_map[route] = row · constructed, not guaranteed', 'c_map[route] = 行 · 构造顺序，不保证'],
-    problems: ['[output, routes, reduction] · int32 [E,3]', '[输出, route 数, 归约] · int32 [E,3]'],
+    problems: ['GEMM: multiply, then add products · Ch. 51 Step 6', 'GEMM：输入乘权重，再累加乘积 · 第 51 章第 6 步'],
     strides: ['stride = CUTLASS layout record · not bytes or .stride()', 'stride = CUTLASS 布局记录 · 不是字节或 .stride()'],
     combine: ['post-reorder = weighted FP32 sum per token', 'post-reorder = 每个 token 的加权 FP32 求和'],
   };
@@ -339,20 +339,28 @@
           {/if}
         </g>
       {:else if cur.id === 'problems'}
-        <text x={W / 2} y="98" text-anchor="middle" class="mono">E = 2 · H = 256 · I = 128 · counts = [2,2]</text>
-        <text x={W / 2} y={phone ? 116 : 124} text-anchor="middle" class="tag">[{t('output width', '输出宽度')}, {t('routes', 'route 数')}, {t('reduction width', '归约宽度')}]</text>
+        <text x={W / 2} y={phone ? 90 : 98} text-anchor="middle" class="mono">{phone
+          ? 'H=256 into gate/up · I=128 into down'
+          : 'H = 256 values into gate/up · I = 128 values into down · counts = [2,2]'}</text>
+        {#if phone}
+          <text x={W / 2} y="104" text-anchor="middle" class="mono">counts=[2,2] · one row per expert</text>
+        {:else}
+          <text x={W / 2} y="124" text-anchor="middle" class="tag">[{t('outputs per route', '每条 route 的输出数')}, {t('routes', 'route 数')}, {t('products added per output', '每个输出累加的乘积数')}]</text>
+        {/if}
         {#each [1, 2] as gemm}
           {@const ruleAt = gemm === 1 ? 1 : 3}
           {@const valuesAtPhase = gemm === 1 ? 2 : 4}
           {@const rows = gemm === 1 ? G.problemSizes1 : G.problemSizes2}
-          {@const y = phone ? 100 + (gemm - 1) * 66 : 148 + (gemm - 1) * 118}
+          {@const y = phone ? 116 + (gemm - 1) * 68 : 148 + (gemm - 1) * 118}
           <g data-mech="problem-rule" data-record={`problem-rule-${gemm}`} data-at={ruleAt} data-state={stateAt(ruleAt)}
             data-values={valuesAt(ruleAt, `gemm=${gemm};columns=${gemm === 1 ? '2I,routes,H' : 'H,routes,I'}`)} class:current-field={currentAt(ruleAt)}>
-            <rect x={phone ? 8 : 20} y={y} width={phone ? 284 : 680} height={phone ? 56 : 98} rx="10" fill="var(--bg)" stroke={currentAt(ruleAt) || currentAt(valuesAtPhase) ? 'var(--accent)' : 'var(--line)'} />
+            <rect x={phone ? 8 : 20} y={y} width={phone ? 284 : 680} height={phone ? 60 : 98} rx="10" fill="var(--bg)" stroke={currentAt(ruleAt) || currentAt(valuesAtPhase) ? 'var(--accent)' : 'var(--line)'} />
             {#if phase >= ruleAt}
               <g transition:fade={{ duration: motion(260) }}>
-                <text x={phone ? 18 : 32} y={y + (phone ? 15 : 23)} class="slab strong small">{gemm === 1 ? 'problem_sizes1 · gate/up' : 'problem_sizes2 · down'}</text>
-                <text x={phone ? 18 : 32} y={y + (phone ? 32 : 46)} class="mono">{gemm === 1 ? '[2I, routes, H]' : '[H, routes, I]'}</text>
+                <text x={phone ? 18 : 32} y={y + (phone ? 15 : 23)} class="slab strong small">{gemm === 1 ? 'problem_sizes1 · gate/up → gate + up' : 'problem_sizes2 · down → H outputs'}</text>
+                <text x={phone ? 18 : 32} y={y + (phone ? 32 : 46)} class="mono">{gemm === 1
+                  ? phone ? '[2I,routes,H] · 128+128=256' : '[2I, routes, H] · I gate + I up = 2 × 128 = 256'
+                  : '[H, routes, I]'}</text>
               </g>
             {:else}
               <text x={phone ? 18 : 32} y={y + (phone ? 33 : 55)} class="tag">problem_sizes{gemm}: {t('pending', '等待')}</text>
@@ -362,8 +370,8 @@
             data-values={valuesAt(valuesAtPhase, `gemm=${gemm};shape=[2,3];dtype=int32;rows=${table(rows)}`)} class:current-field={currentAt(valuesAtPhase)}>
             {#if phase >= valuesAtPhase}
               <g transition:fade={{ duration: motion(260) }}>
-                <text x={phone ? 18 : 32} y={y + (phone ? 49 : 69)} class="mono">{table(rows)}</text>
-                {#if !phone}<text x="32" y={y + 87} class="tag">int32 [2,3] · {t('one row per expert', '每个 expert 一行')}</text>{/if}
+                <text x={phone ? 18 : 32} y={y + (phone ? 49 : 69)} class="mono">{#if gemm === 2}<tspan fill="var(--accent)" data-summary-marker="problem-sizes-2">■ </tspan>{/if}{table(rows)}</text>
+                {#if !phone}<text x="32" y={y + 87} class="tag">{t('one row per expert · 3 whole numbers', '每个 expert 一行 · 三个整数')}</text>{/if}
               </g>
             {/if}
           </g>
@@ -473,13 +481,17 @@
         ? t('new constructed example · no kernel or GPU ran', '新的构造例 · 未运行 kernel 或 GPU')
         : cur.id === 'offsets'
           ? t('constructed example · no kernel or GPU ran', '构造例 · 未运行 kernel 或 GPU')
-          : t('constructed standard-CUDA example · c_map order is valid, not guaranteed · no kernel or GPU ran', '构造的标准 CUDA 例 · c_map 顺序可行但不保证 · 未运行 kernel 或 GPU')}</text>{/if}
+          : cur.id === 'map'
+            ? t('constructed standard-CUDA example · c_map order is valid, not guaranteed · no kernel or GPU ran', '构造的标准 CUDA 例 · c_map 顺序可行但不保证 · 未运行 kernel 或 GPU')
+            : t('constructed standard-CUDA example · no kernel or GPU ran', '构造的标准 CUDA 例 · 未运行 kernel 或 GPU')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? cur.id === 'routes'
           ? t('new constructed example · no GPU ran', '新的构造例 · 未运行 GPU')
           : cur.id === 'offsets'
             ? t('constructed example · no GPU ran', '构造例 · 未运行 GPU')
-            : t('constructed std-CUDA · order not guaranteed · no GPU ran', '构造标准 CUDA · 顺序不保证 · 未运行 GPU')
+            : cur.id === 'map'
+              ? t('constructed std-CUDA · order not guaranteed · no GPU ran', '构造标准 CUDA · 顺序不保证 · 未运行 GPU')
+              : t('constructed standard-CUDA example · no GPU ran', '构造标准 CUDA 例 · 未运行 GPU')
         : cur.id === 'routes'
           ? t('SGLang 09cd930 · standard CUDA scope comes later', 'SGLang 09cd930 · 后续才展开标准 CUDA 路径')
           : cur.id === 'offsets'
@@ -493,7 +505,8 @@
 
 <style>
   .current-field > rect, .current-field text { stroke: var(--accent); fill: var(--accent); }
-  .current-field[data-mech="route-map-entry"] > rect { fill: var(--bg); }
+  .current-field[data-mech="route-map-entry"] > rect,
+  .current-field[data-mech="problem-rule"] > rect { fill: var(--bg); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }

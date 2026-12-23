@@ -149,3 +149,55 @@ $$d_i=\texttt{cursor}_{e_i},\qquad \texttt{c\_map}[i]=d_i,\qquad \texttt{cursor}
 ### 接下来
 
 第 4 步沿用每个 expert 各有两条 route 的计数，为两次 GEMM 各写一组三个数的 problem size。
+
+## 第 4 步 · 两组尺寸描述两次 GEMM
+
+> **一句话：** 每个 expert 的 route 数和两层宽度组成两组三数记录，分别描述两次矩阵乘法。
+
+### 图上是什么
+
+- 第 1 步给出 `counts=[2,2]`。图上写明每行 gate/up 输入有 `H=256` 个值，每行 down 输入有 `I=128` 个值。每个 expert 占一行，每行装三个整数。
+- 第 51 章第 6 步已经用过这两次 GEMM。图上的回顾行说明：GEMM 把输入乘权重，再累加乘积。新的 `problem_sizes` 记录依次保存 `[每条 route 的输出数, route 数, 每个输出累加的乘积数]`。
+- gate/up GEMM 生成两个 I 宽的部分，分别叫 gate 和 up。它的规则是 `[2I,routes,H]`，图上算出 `I gate + I up = 2×128 = 256`。两个 expert 的行都是 `[256,2,256]`：两条 route、每条 route 的 256 个输出值，以及每个输出累加的 256 个乘积。
+- down GEMM 返回 H 个输出值。规则 `[H,routes,I]` 产生两行 `[256,2,128]`，所以每个输出改为累加 128 个乘积。末相的蓝色方块标出第二组记录完成。桌面和手机的收尾行动行都说下一步要定位数据。
+- 各相一次只改一份记录：共同输入、第一组规则、第一组数值、第二组规则、第二组数值。reduced-motion 直接保留两组完整记录。
+
+### 公式 + 符号表
+
+$$P^{(1)}_e=[2n,c_e,k]=[2I,c_e,H],\qquad P^{(2)}_e=[k,c_e,n]=[H,c_e,I]$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $P^{(1)}_e$ | expert $e$ 的 gate/up 问题尺寸行 | 图上的 `problem_sizes1[e]` |
+| $P^{(2)}_e$ | expert $e$ 的 down 问题尺寸行 | 图上的 `problem_sizes2[e]` |
+| $e$ | 本地 expert 编号 | 第 1 步的 E0 和 E1 |
+| $c_e$ | 分给 expert $e$ 的 route 数 | 第 1 步的计数，两个 expert 都是 2 |
+| $n$ | intermediate 宽度，图上记作 $I$ | 构造值 128 |
+| $k$ | hidden 宽度，图上记作 $H$ | 构造值 256 |
+| $I$ | intermediate 宽度 | 图上的输入行 |
+| $H$ | hidden 宽度 | 图上的输入行 |
+
+### 代入图上的数
+
+| 记录 | 代入 | E0 行 | E1 行 |
+|---|---|---|---|
+| gate/up | $[2I,c_e,H]=[2\times128,2,256]$ | `[256,2,256]` | `[256,2,256]` |
+| down | $[H,c_e,I]=[256,2,128]$ | `[256,2,128]` | `[256,2,128]` |
+
+因此 `problem_sizes1=[[256,2,256],[256,2,256]]`，`problem_sizes2=[[256,2,128],[256,2,128]]`。两者都是两行三列。这些数是矩阵尺寸，不是矩阵算出的值。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132` 从第一份打包权重得到 `k`，从第二份打包权重得到 `n`。本构造例中 `k=H=256`，`n=I=128`。
+- `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47` 的 `count_expert_routes` 为两组记录写入 route 数、输出宽度和归约宽度。转置问题尺寸时，route 数列是 1，输出宽度列是 0。
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:149-166` 用 `transpose_problem_sizes=True` 调用准备函数。`cutlass_w4a8_moe.py:201-248` 随后把 `problem_sizes1` 交给 gate/up GEMM，把 `problem_sizes2` 交给 down GEMM。
+
+**图外推导 · 未画出：** 两组记录的类型都是 `int32`，形状都是 `[E,3]=[2,3]`。固定调用使用 `transpose_problem_sizes=True`，把 route 数放在第 1 列，输出宽度放在第 0 列。图上展示算出的数，不展示类型或 flag。
+
+**不在本步深入展开：** stride、矩阵起始地址、GEMM 算术、post-reorder、DeepEP、CUTLASS tile 调度、数值精度和性能。图上只推导元数据。本例没有运行模型、checkpoint、kernel 或 GPU。
+
+### 接下来
+
+第 5 步保留这些矩阵尺寸，加入 stride 记录和 expert offset，定位每个 expert 的输入、权重和输出数据。

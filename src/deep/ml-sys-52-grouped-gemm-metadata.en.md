@@ -149,3 +149,55 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 ### Next
 
 Step 4 uses the same two routes per expert to build one three-number problem-size record for each of the two GEMMs.
+
+## Step 4 · Two records describe two GEMMs
+
+> **In one line:** Each expert's route count and the two layer widths form one three-number record for each matrix multiplication.
+
+### On the stage
+
+- Step 1 supplies `counts=[2,2]`. The stage assigns `H=256` values to each gate/up input row and `I=128` values to each down input row. Each expert gets one row containing three whole numbers.
+- Ch. 51 Step 6 already used both GEMMs. The recall line says that a GEMM multiplies inputs by weights, then adds the products. The new `problem_sizes` record stores `[outputs per route, routes, products added per output]`.
+- The gate/up GEMM makes two I-wide halves called gate and up. Its rule is `[2I,routes,H]`, and the stage computes `I gate + I up = 2×128 = 256`. Both expert rows become `[256,2,256]`: two routes, 256 output values per route, and 256 products added per output.
+- The down GEMM returns H-wide outputs. Its rule `[H,routes,I]` produces two `[256,2,128]` rows, so each output now adds 128 products. The final blue square marks this completed second record. On desktop and phones, the closing action asks to locate the data next.
+- The phases change one record at a time: shared inputs, the first rule, the first values, the second rule, then the second values. Reduced motion retains both completed records without the reveals.
+
+### Formula and symbols
+
+$$P^{(1)}_e=[2n,c_e,k]=[2I,c_e,H],\qquad P^{(2)}_e=[k,c_e,n]=[H,c_e,I]$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $P^{(1)}_e$ | Gate/up problem-size row for expert $e$ | `problem_sizes1[e]` on the stage |
+| $P^{(2)}_e$ | Down problem-size row for expert $e$ | `problem_sizes2[e]` on the stage |
+| $e$ | Local expert index | E0 and E1 from Step 1 |
+| $c_e$ | Routes assigned to expert $e$ | Step 1's count, 2 for both experts |
+| $n$ | Intermediate width, called $I$ on the stage | Constructed value 128 |
+| $k$ | Hidden width, called $H$ on the stage | Constructed value 256 |
+| $I$ | Intermediate width | The input line on the stage |
+| $H$ | Hidden width | The input line on the stage |
+
+### The numbers on the stage
+
+| Record | Substitution | E0 row | E1 row |
+|---|---|---|---|
+| Gate/up | $[2I,c_e,H]=[2\times128,2,256]$ | `[256,2,256]` | `[256,2,256]` |
+| Down | $[H,c_e,I]=[256,2,128]$ | `[256,2,128]` | `[256,2,128]` |
+
+Thus `problem_sizes1=[[256,2,256],[256,2,256]]` and `problem_sizes2=[[256,2,128],[256,2,128]]`. Both have two rows and three columns. These are matrix dimensions, not computed matrix values.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132` derives `k` from the packed first weight and `n` from the packed second weight. In this constructed example, `k=H=256` and `n=I=128`.
+- `count_expert_routes` in `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47` writes the count, output width and reduction width for both records. With transposed problem sizes, the count column is 1 and the output column is 0.
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:149-166` calls the preparation routine with `transpose_problem_sizes=True`. `cutlass_w4a8_moe.py:201-248` later passes `problem_sizes1` to the gate/up GEMM and `problem_sizes2` to the down GEMM.
+
+**Derived · not drawn:** both records have dtype `int32` and shape `[E,3]=[2,3]`. The pinned call uses `transpose_problem_sizes=True`, placing the route count in column 1 and the output width in column 0. The stage shows the resulting numbers, not the dtype or flag.
+
+**Not expanded in this deep dive:** strides, matrix start addresses, GEMM arithmetic, post-reorder, DeepEP, CUTLASS tile scheduling, numerical accuracy and performance. The stage derives metadata only. No model, checkpoint, kernel or GPU ran.
+
+### Next
+
+Step 5 keeps these matrix dimensions and adds the stride records and expert offsets that locate each expert's input, weight and output data.

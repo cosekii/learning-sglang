@@ -113,6 +113,9 @@ function checkState(scope, state, lang, width) {
     if (STEP === 3 && record.kind === 'route-map-entry' && record.highlighted && record.rectFill === state.accentPaint) {
       fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
     }
+    if (STEP === 4 && record.kind === 'problem-rule' && record.highlighted && record.rectFill === state.accentPaint) {
+      fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
+    }
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
   if (state.phase === state.finalPhase) {
@@ -125,6 +128,9 @@ function checkState(scope, state, lang, width) {
     }
     if (STEP === 3 && !state.mechanism.find((record) => record.id === 'packed-input')?.hasSummaryMarker) {
       fail(scope, 'packed-input final summary has no accent marker');
+    }
+    if (STEP === 4 && !state.mechanism.find((record) => record.id === 'problem-sizes-2')?.hasSummaryMarker) {
+      fail(scope, 'problem-sizes-2 final summary has no accent marker');
     }
   }
 }
@@ -155,7 +161,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       if (!current) throw new Error('stage missing');
       finalPhase = current.finalPhase;
       if (!seen.has(current.phase)) await sleep(350);
-      const state = await page.evaluate(stateExpression);
+      let state = await page.evaluate(stateExpression);
+      if (state.phase === finalPhase && !seen.has(finalPhase)) {
+        await waitFor(page, `(() => { const record = document.querySelector('[data-record="${NEGATIVE_RECORD[STEP]}"]'); const animated = record?.querySelector(':scope > g'); return !!record && !!record.textContent.trim() && (!animated || +getComputedStyle(animated).opacity >= 0.95); })()`);
+        state = await page.evaluate(stateExpression);
+      }
       if (NEGATIVE && state.phase === finalPhase) {
         const record = state.mechanism.find((item) => item.id === NEGATIVE_RECORD[STEP]);
         if (record) record.value = 'broken';
@@ -165,6 +175,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (active) active.rectFill = state.accentPaint;
         const packed = state.mechanism.find((item) => item.id === 'packed-input');
         if (packed) packed.hasSummaryMarker = false;
+      }
+      if (NEGATIVE && STEP === 4) {
+        const active = state.mechanism.find((item) => item.kind === 'problem-rule' && item.highlighted);
+        if (active) active.rectFill = state.accentPaint;
+        const sizes = state.mechanism.find((item) => item.id === 'problem-sizes-2');
+        if (sizes) sizes.hasSummaryMarker = false;
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);
