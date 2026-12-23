@@ -80,3 +80,43 @@ Each config class calls `default_stages(variant)`. Each call returns a new stage
 Step 3 follows reference audio and `ref_text` into VoxCPM2's reference-only and continuation modes.
 
 Model-path identities: `examples/configs/voxcpm1.yaml:1-2`; `examples/configs/voxcpm.yaml:1-2`; `examples/configs/voxcpm2.yaml:1-2`. Config choices: `sglang_omni/models/voxcpm/config.py:14-25`; `sglang_omni/models/voxcpm2/config.py:14-24`. Shared layout: `sglang_omni/models/voxcpm_common/pipeline.py:16-33`; `tests/unit_test/voxcpm/test_pipeline.py:84-109`. State and engine request path: `sglang_omni/models/voxcpm_common/stages.py:16-51`; `sglang_omni/models/voxcpm_common/engine_io.py:403-412,431-554`. Decoder selection: `sglang_omni/models/voxcpm_common/engine_builder.py:232-257`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 3 · `ref_text` chooses the reference mode
+
+> **In one line:** For VoxCPM2, `None` selects an isolated reference, while any string selects continuation.
+
+### On the stage
+
+- This is a constructed example with two separate requests. Both use recording R saying `A red door.` and target `It opens now.`. Request A sets `ref_text=None`; request B sets `ref_text="A red door.␣"`. The visible `␣` is the trailing space typed inside B's transcript.
+- Preprocessing stores `reference-only (isolated)` for A and `continuation` for B. The rule beneath the cards is explicit: `None → isolated`; any string, including `""` or whitespace, selects continuation.
+- Inside `tts_engine`, VAE encoding turns the same recording into **separate patches** for A and **context patches** for B. These names distinguish the two roles and alignments; they do not claim that both encodings contain identical latent values. Audio decoding and VAE encoding do not happen in preprocessing.
+- A's prompt keeps the separate patches beside the target text `It opens now.`. B's prompt has `[ref_text + target] + [context patches]`, with the combined string `A red door.␣It opens now.`. The builder adds no separator. The visible space comes from B's `ref_text`, which is prepended verbatim.
+- Each branch then gains its own first generated patch: `generated = [g1_A]` and `generated = [g1_B]`. These are constructed identities, not measured model outputs.
+- The final frame retains both requests, modes, encoding roles, prompts and generated patches, then asks how `g1` feeds the next model pass. Desktop and phone both mark the example as constructed and not run, and state that dual mode and decoder history are not drawn.
+
+### Formula
+
+$$M(r)=\begin{cases}\text{isolated}, & r=\mathrm{None},\\\text{continuation}, & r\in\mathcal{S}.\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $r$ | The request's `ref_text` | `None` or `A red door.␣` | Constructed requests A and B |
+| $\mathcal{S}$ | All string values, including empty and whitespace-only strings | `""`, spaces and non-empty text | Pinned `reference_text is not None` check |
+| $M(r)$ | Stored VoxCPM2 reference mode | `isolated` or `continuation` | Preprocessing's mode-selection rule |
+
+### The example on the stage
+
+| Request | $r$ | $M(r)$ | Prompt shown |
+|---|---|---|---|
+| A | `None` | `isolated` | Separate patches + `It opens now.` |
+| B | `A red door.␣` | `continuation` | `A red door.␣It opens now.` + context patches |
+
+### Implementation boundary · not drawn
+
+`build_voxcpm_state` selects the mode during preprocessing. Inside the engine, `encode_reference` decodes audio to mono samples, resamples them to the VAE input rate and calls `vae.encode`. Isolated mode right-pads its encoding; continuation left-pads it. The exact prompt uses reference markers, an audio-start marker and aligned feature rows, simplified here as separate and context patches. This step does not expand dual `ref_continuation`, initial decoder context or V2's `zero_context` streaming policy. VoxCPM 1.0 and 1.5 always select continuation when reference audio is present, so the isolated-mode rule belongs to VoxCPM2.
+
+### Next
+
+Step 4 follows a newly generated latent patch into the next model pass.
+
+Mode selection: `sglang_omni/models/voxcpm_common/request_builders.py:21-86`; `tests/unit_test/voxcpm/test_pipeline.py:231-254,320-371`. Engine encoding and prompt construction: `sglang_omni/models/voxcpm_common/engine_io.py:192-295,298-384,443-554`; `tests/unit_test/voxcpm/test_runtime.py:597-702`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

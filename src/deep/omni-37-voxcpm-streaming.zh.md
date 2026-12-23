@@ -80,3 +80,43 @@ $$C=\min(R,6T+10)$$
 第 3 步跟随参考音频和 `ref_text`，看 VoxCPM2 的 reference-only 与 continuation 两种模式。
 
 model path 身份：`examples/configs/voxcpm1.yaml:1-2`；`examples/configs/voxcpm.yaml:1-2`；`examples/configs/voxcpm2.yaml:1-2`。config 选择：`sglang_omni/models/voxcpm/config.py:14-25`；`sglang_omni/models/voxcpm2/config.py:14-24`。相同布局：`sglang_omni/models/voxcpm_common/pipeline.py:16-33`；`tests/unit_test/voxcpm/test_pipeline.py:84-109`。状态和引擎请求路径：`sglang_omni/models/voxcpm_common/stages.py:16-51`；`sglang_omni/models/voxcpm_common/engine_io.py:403-412,431-554`。解码器选择：`sglang_omni/models/voxcpm_common/engine_builder.py:232-257`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 3 步 · `ref_text` 选择参考模式
+
+> **一句话：** 对 VoxCPM2，`None` 选择独立参考，任何字符串都选择 continuation。
+
+### 图上是什么
+
+- 这是两个独立请求组成的构造例。它们都用录音 R，内容是 `A red door.`，目标文本都是 `It opens now.`。请求 A 设置 `ref_text=None`，请求 B 设置 `ref_text="A red door.␣"`。可见的 `␣` 是 B 的 transcript 里实际输入的尾随空格。
+- preprocessing 给 A 保存 `独立参考（isolated）`，给 B 保存 `continuation`。卡片下方的规则写得很清楚：`None → isolated`；任何字符串，包括 `""` 或空格，都选择 continuation。
+- `tts_engine` 内的 VAE encode 把同一段录音变成 A 的**独立 patch** 和 B 的**上下文 patch**。两个名字区分它们的用途和对齐方式，不表示两份编码里的 latent 数值相同。音频解码和 VAE encode 都不在 preprocessing 里做。
+- A 的 prompt 把独立 patch 放在目标文本 `It opens now.` 旁边。B 的 prompt 是 `[ref_text + 目标] + [上下文 patch]`，合并后的字符串是 `A red door.␣It opens now.`。构造器不会自行补分隔符，图里的空格来自 B 的 `ref_text`，它按原样接到目标文本前。
+- 两个分支随后各自得到第一个生成的 patch：`generated = [g1_A]` 和 `generated = [g1_B]`。这些是构造的身份标记，不是真实模型输出。
+- 末相保留两个请求、模式、编码用途、prompt 和生成的 patch，再问 `g1` 怎样进入下一次模型计算。桌面和手机都标明这是未实际运行的构造例，也说明双参考模式和解码历史没有画出来。
+
+### 公式 + 符号表
+
+$$M(r)=\begin{cases}\text{isolated}, & r=\mathrm{None},\\\text{continuation}, & r\in\mathcal{S}.\end{cases}$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $r$ | 请求的 `ref_text` | `None` 或 `A red door.␣` | 构造请求 A 和 B |
+| $\mathcal{S}$ | 所有字符串，包括空字符串和只含空格的字符串 | `""`、空格和非空文本 | 固定的 `reference_text is not None` 判断 |
+| $M(r)$ | 保存的 VoxCPM2 参考模式 | `isolated` 或 `continuation` | preprocessing 的模式选择规则 |
+
+### 代入图上的例子
+
+| 请求 | $r$ | $M(r)$ | 图上的 prompt |
+|---|---|---|---|
+| A | `None` | `isolated` | 独立 patch + `It opens now.` |
+| B | `A red door.␣` | `continuation` | `A red door.␣It opens now.` + 上下文 patch |
+
+### 实现边界 · 图外说明
+
+`build_voxcpm_state` 在 preprocessing 选择模式。引擎里的 `encode_reference` 把音频解码成单声道采样，重采样到 VAE 输入采样率，再调用 `vae.encode`。isolated 模式在右侧补齐，continuation 在左侧补齐。真实 prompt 使用参考标记、音频开始标记和对齐的特征行，本步简化为独立 patch 和上下文 patch。本步不展开双重 `ref_continuation`、初始 decoder context 或 V2 的 `zero_context` 流式策略。VoxCPM 1.0 和 1.5 只要有参考音频就选择 continuation，所以 isolated 规则只属于 VoxCPM2。
+
+### 接下来
+
+第 4 步跟随一个新生成的 latent patch，看它怎样进入下一次模型计算。
+
+模式选择：`sglang_omni/models/voxcpm_common/request_builders.py:21-86`；`tests/unit_test/voxcpm/test_pipeline.py:231-254,320-371`。引擎编码和 prompt 构造：`sglang_omni/models/voxcpm_common/engine_io.py:192-295,298-384,443-554`；`tests/unit_test/voxcpm/test_runtime.py:597-702`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

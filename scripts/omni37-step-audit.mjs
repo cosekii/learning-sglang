@@ -4,14 +4,14 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/';
 const PREV_BASE = process.env.PREV_BASE || 'http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 2);
+const TOTAL = Number(process.env.TOTAL || 3);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_RENDER = process.env.NEGATIVE_RENDER === '1';
-const FINAL_PHASE = [13, 6][STEP - 1];
+const FINAL_PHASE = [13, 6, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 const OUT = `${(process.env.OUT || new URL(`../.bot/out/${NEGATIVE ? 'omni37-negative' : NEGATIVE_RENDER ? 'omni37-negative-render' : 'omni37-audit'}/`, import.meta.url).pathname).replace(/\/$/, '')}/`;
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
-const SCENES = ['budget', 'route'];
+const SCENES = ['budget', 'route', 'reference'];
 const MECHANISMS = {
   1: {
     capReveal: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
@@ -27,6 +27,13 @@ const MECHANISMS = {
     routePatches: [0, 0, 0, 0, 2, 2, 2],
     routeSound: [0, 0, 0, 0, 0, 2, 2],
     routeQuestion: [0, 0, 0, 0, 0, 0, 1],
+  },
+  3: {
+    referenceModes: [0, 2, 2, 2, 2, 2],
+    referenceAudio: [0, 0, 2, 2, 2, 2],
+    referencePrompts: [0, 0, 0, 2, 2, 2],
+    referenceGenerated: [0, 0, 0, 0, 2, 2],
+    referenceQuestion: [0, 0, 0, 0, 0, 1],
   },
 };
 mkdirSync(OUT, { recursive: true });
@@ -154,6 +161,12 @@ const stateExpression = `(() => {
     engine: groupText('[data-engine]'),
     question: groupText('[data-route-question-label]'),
   };
+  const reference = {
+    a: groupText('[data-reference-card="A"]'),
+    b: groupText('[data-reference-card="B"]'),
+    rule: groupText('[data-reference-rule]'),
+    question: groupText('[data-reference-question-label]'),
+  };
   return {
     step: +fig.dataset.animationStep, phase: +fig.dataset.animationPhase, finalPhase: +fig.dataset.animationFinalPhase,
     scene: svg.dataset.scene, mechanism: { ...svg.dataset },
@@ -161,7 +174,7 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'), captionText: caption?.textContent.replace(/\\s+/g, ' ').trim(),
     captionOverflow: caption ? caption.scrollHeight - caption.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, cardOverflow, footnoteCollisions, connectorCollisions, undefinedVars, blackFallbacks, unresolvedColors, budgetRows, budgetLegend, route,
+    overflow, overlaps, cardOverflow, footnoteCollisions, connectorCollisions, undefinedVars, blackFallbacks, unresolvedColors, budgetRows, budgetLegend, route, reference,
     firstFill: fig.querySelector('rect') ? getComputedStyle(fig.querySelector('rect')).fill : null,
     controlItems, firstRowWidth, documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, controlsRight: controls?.right, counterBottom: counter?.bottom, counterRight: counter?.right,
@@ -261,6 +274,43 @@ function checkRoute(scope, state, lang, width) {
   if (JSON.stringify(state.route.question) !== JSON.stringify(expectedQuestion)) fail(scope, `question ${JSON.stringify(state.route.question)}`);
 }
 
+function checkReference(scope, state, lang, width) {
+  if (STEP !== 3) return;
+  const phase = state.phase;
+  const expectedA = ['A · ref_text=None'];
+  const expectedB = ['B · ref_text="A red door.␣"'];
+  if (phase >= 1) {
+    expectedA.push(lang === 'zh' ? 'preprocessing: 独立参考（isolated）' : 'preprocessing: reference-only (isolated)');
+    expectedB.push('preprocessing: continuation');
+  }
+  if (phase >= 2) {
+    expectedA.push(lang === 'zh' ? 'tts_engine: VAE encode → 独立 patch' : 'tts_engine: VAE encode → separate patches');
+    expectedB.push(lang === 'zh' ? 'tts_engine: VAE encode → 上下文 patch' : 'tts_engine: VAE encode → context patches');
+  }
+  if (phase >= 3) {
+    expectedA.push(`${width < 600 ? '' : 'prompt: '}${lang === 'zh' ? '[独立 patch] + 目标文本' : '[separate patches] + target text'}`, '“It opens now.”');
+    expectedB.push(`${width < 600 ? '' : 'prompt: '}${lang === 'zh' ? '[ref_text + 目标] + [上下文 patch]' : '[ref_text + target] + [context patches]'}`, '“A red door.␣It opens now.”');
+  }
+  if (phase >= 4) {
+    expectedA.push(`generated = [${NEGATIVE_RENDER && phase === 4 ? 'wrong' : 'g1_A'}]`);
+    expectedB.push('generated = [g1_B]');
+  }
+  if (JSON.stringify(state.reference.a) !== JSON.stringify(expectedA)) fail(scope, `reference A ${JSON.stringify({ actual: state.reference.a, expected: expectedA })}`);
+  if (JSON.stringify(state.reference.b) !== JSON.stringify(expectedB)) fail(scope, `reference B ${JSON.stringify({ actual: state.reference.b, expected: expectedB })}`);
+  const expectedRule = phase >= 1
+    ? width < 600
+      ? [lang === 'zh' ? 'None → isolated · 任何字符串 → continuation' : 'None → isolated · any string → continuation', lang === 'zh' ? '"" 或空格也算 continuation' : '"" or spaces also continuation']
+      : [lang === 'zh' ? 'None → isolated · 任何字符串（包括 "" 或空格）→ continuation' : 'None → isolated · any string, even "" or spaces → continuation']
+    : [];
+  if (JSON.stringify(state.reference.rule) !== JSON.stringify(expectedRule)) fail(scope, `reference rule ${JSON.stringify(state.reference.rule)}`);
+  const expectedQuestion = phase >= 5
+    ? width < 600
+      ? lang === 'zh' ? ['g1 怎样进入', '下一次模型计算？'] : ['How does g1 feed', 'the next model pass?']
+      : [lang === 'zh' ? 'g1 怎样进入下一次模型计算？' : 'How does g1 feed the next model pass?']
+    : [];
+  if (JSON.stringify(state.reference.question) !== JSON.stringify(expectedQuestion)) fail(scope, `reference question ${JSON.stringify(state.reference.question)}`);
+}
+
 function checkState(scope, state, lang, width, height, targetPhase) {
   const phase = state.phase;
   if (state.step !== STEP - 1 || phase !== targetPhase || state.finalPhase !== FINAL_PHASE || state.scene !== SCENES[STEP - 1]) {
@@ -271,6 +321,7 @@ function checkState(scope, state, lang, width, height, targetPhase) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${phase} mechanism ${JSON.stringify({ actual, expected })}`);
   checkBudget(scope, state);
   checkRoute(scope, state, lang, width);
+  checkReference(scope, state, lang, width);
   if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}, expected ${COUNTER}`);
   if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${phase}`);
   for (const item of state.overflow) fail(scope, `phase ${phase} overflow ${JSON.stringify(item)}`);
@@ -293,7 +344,10 @@ function checkState(scope, state, lang, width, height, targetPhase) {
   if (phase === FINAL_PHASE) {
     const required = STEP === 1
       ? ['4,102', '512', lang === 'zh' ? '哪些模型版本' : 'Which model versions']
-      : ['VoxCPM 2.0', 'preprocessing', 'tts_engine', 'AudioVAEV2', lang === 'zh' ? '示例录音' : 'voice recording'];
+      : STEP === 2
+        ? ['VoxCPM 2.0', 'preprocessing', 'tts_engine', 'AudioVAEV2', lang === 'zh' ? '示例录音' : 'voice recording']
+        : ['ref_text', 'isolated', 'continuation', 'g1_A', 'g1_B',
+          lang === 'zh' ? '下一次模型计算' : 'next model pass', lang === 'zh' ? '未运行模型' : 'no model run', lang === 'zh' ? '解码历史未展开' : 'decoder history not drawn'];
     for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
   }
   return JSON.stringify(actual);
@@ -324,7 +378,9 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
         previousFinal = await page.evaluate(stateExpression);
         const expectedPreviousCounter = `${String(STEP - 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
         if (previousFinal.counter !== expectedPreviousCounter) fail(scope, `previous final counter ${previousFinal.counter}, expected ${expectedPreviousCounter}`);
-        const previousQuestion = lang === 'zh' ? '哪些模型版本' : 'Which model versions';
+        const previousQuestion = STEP === 2
+          ? lang === 'zh' ? '哪些模型版本' : 'Which model versions'
+          : lang === 'zh' ? '示例录音' : 'voice recording';
         if (!previousFinal.visibleText.includes(previousQuestion)) fail(scope, `previous final missing ${previousQuestion}`);
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}-previous-final.png`, await page.screenshot());
         await page.press('ArrowRight');
@@ -349,7 +405,7 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
       writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.json`, JSON.stringify(state, null, 2));
       signatures.add(checkState(scope, state, lang, width, height, targetPhase));
       const representative = !reduced && entry === 'direct' && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390));
-      if (representative && (states.length === 1 || state.phase === FINAL_PHASE || (STEP === 2 && state.phase === 4))) {
+      if (representative && (states.length === 1 || state.phase === FINAL_PHASE || (STEP === 2 && state.phase === 4) || (STEP === 3 && state.phase === 3))) {
         const label = states.length === 1 ? 'early' : state.phase === FINAL_PHASE ? 'final' : `p${state.phase}`;
         writeFileSync(`${OUT}s${STEP}-${scope}-${label}.png`, await page.screenshot());
       }

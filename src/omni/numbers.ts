@@ -2628,3 +2628,20 @@ if (VOXCPM_MODEL_VERSIONS.length !== 3 || VOXCPM_CONFIG_COUNT !== 2
   || VOXCPM_ROUTE_EXAMPLE.cap !== 4102) {
   throw new Error('Three VoxCPM model paths use two configs, one two-stage layout and versioned sound decoders');
 }
+
+// Step 3: one constructed VoxCPM2 recording, with the transcript's trailing space preserved.
+export const VOXCPM_REFERENCE_EXAMPLE = {
+  recordingText: 'A red door.',
+  referenceText: 'A red door. ',
+  targetText: 'It opens now.',
+} as const;
+export const VOXCPM_REFERENCE_COMBINED_TEXT = `${VOXCPM_REFERENCE_EXAMPLE.referenceText}${VOXCPM_REFERENCE_EXAMPLE.targetText}`;
+export const VOXCPM_REFERENCE_DISPLAY_TEXT = `${VOXCPM_REFERENCE_EXAMPLE.referenceText.slice(0, -1)}␣`;
+export const VOXCPM_REFERENCE_DISPLAY_COMBINED = `${VOXCPM_REFERENCE_DISPLAY_TEXT}${VOXCPM_REFERENCE_EXAMPLE.targetText}`;
+export const VOXCPM_REFERENCE_BRANCH_COUNT = 2;
+if (VOXCPM_REFERENCE_COMBINED_TEXT !== 'A red door. It opens now.'
+  || VOXCPM_REFERENCE_DISPLAY_TEXT !== 'A red door.␣'
+  || VOXCPM_REFERENCE_DISPLAY_COMBINED !== 'A red door.␣It opens now.'
+  || VOXCPM_REFERENCE_BRANCH_COUNT !== 2) {
+  throw new Error('VoxCPM2 continuation must preserve the reference trailing space without adding a separator');
+}

@@ -7,10 +7,12 @@
   import type { Deep } from '../../deep';
   import {
     VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
-    VOXCPM_MODEL_VERSIONS, VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES,
+    VOXCPM_MODEL_VERSIONS, VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
+    VOXCPM_REFERENCE_DISPLAY_COMBINED, VOXCPM_REFERENCE_DISPLAY_TEXT, VOXCPM_REFERENCE_EXAMPLE,
+    VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'route';
+  type Scene = 'budget' | 'route' | 'reference';
   type Step = {
     scene: Scene;
     caption: string;
@@ -42,6 +44,15 @@
     phoneTitle: 'SHARED LAYOUT',
     phoneTitleZh: '相同布局',
     phases: ['models', 'configs', 'stages', 'state', 'patches', 'sound', 'question'],
+  }, {
+    scene: 'reference',
+    caption: 'For VoxCPM2, ref_text chooses the mode. None keeps the reference separate; any string continues it.',
+    captionZh: 'VoxCPM2 用 ref_text 选模式。None 是独立参考，字符串表示续写。',
+    title: 'VOXCPM2 · REF_TEXT CHOOSES THE MODE',
+    titleZh: 'VoxCPM2 · ref_text 选择模式',
+    phoneTitle: 'REF_TEXT MODE',
+    phoneTitleZh: 'ref_text 模式',
+    phases: ['requests', 'modes', 'audio', 'prompts', 'generated', 'question'],
   }];
 
   let step = $state(0);
@@ -102,6 +113,11 @@
   const routePatches = $derived(cur.scene === 'route' && phase >= 4 ? 2 : 0);
   const routeSound = $derived(cur.scene === 'route' && phase >= 5 ? 2 : 0);
   const routeQuestion = $derived(cur.scene === 'route' && phase >= 6);
+  const referenceModes = $derived(cur.scene === 'reference' && phase >= 1 ? VOXCPM_REFERENCE_BRANCH_COUNT : 0);
+  const referenceAudio = $derived(cur.scene === 'reference' && phase >= 2 ? VOXCPM_REFERENCE_BRANCH_COUNT : 0);
+  const referencePrompts = $derived(cur.scene === 'reference' && phase >= 3 ? VOXCPM_REFERENCE_BRANCH_COUNT : 0);
+  const referenceGenerated = $derived(cur.scene === 'reference' && phase >= 4 ? VOXCPM_REFERENCE_BRANCH_COUNT : 0);
+  const referenceQuestion = $derived(cur.scene === 'reference' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -110,7 +126,9 @@
       data-scene={cur.scene} data-cap-reveal={capReveal} data-visible-caps={visibleCaps.join(',')} data-last-cap={lastCap}
       data-budget-states={budgetRowStates.join(',')} data-active-budget-row={activeBudgetRow}
       data-route-configs={routeConfigs} data-route-stages={routeStages} data-route-state={routeState}
-      data-route-patches={routePatches} data-route-sound={routeSound} data-route-question={routeQuestion ? 1 : 0}>
+      data-route-patches={routePatches} data-route-sound={routeSound} data-route-question={routeQuestion ? 1 : 0}
+      data-reference-modes={referenceModes} data-reference-audio={referenceAudio} data-reference-prompts={referencePrompts}
+      data-reference-generated={referenceGenerated} data-reference-question={referenceQuestion ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -224,6 +242,53 @@
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('route shape · each model builds its own stage list', '路线形状 · 每个模型各自生成阶段列表')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public route · no model run' : 'public model names + implementation route · no model execution', phone ? '公开路线 · 未运行模型' : '公开模型名与实现路线 · 未运行模型')}</text>
       {/if}
+
+      {#if cur.scene === 'reference'}
+      <text x={phone ? 18 : 30} y={phone ? 36 : 50} class="small strong">{t(phone ? 'constructed · no model run' : 'CONSTRUCTED EXAMPLE · requests A and B share R and target', phone ? '构造例 · 未运行模型' : '构造例 · 请求 A 和 B 使用同一录音和目标')}</text>
+      {#if !phone}<rect x="30" y="62" width="660" height="48" rx="8" fill="var(--bg)" stroke="var(--line)" />{/if}
+      <text x={phone ? 18 : W / 2} y={phone ? 52 : 91} text-anchor={phone ? 'start' : 'middle'} class="code">R {t('says', '说')} “{VOXCPM_REFERENCE_EXAMPLE.recordingText}” · {t('target', '目标')}: “{VOXCPM_REFERENCE_EXAMPLE.targetText}”</text>
+
+      {#each [
+        { id: 'A', ref: 'None', mode: 'reference-only (isolated)', modeZh: '独立参考（isolated）', audio: 'separate patches', audioZh: '独立 patch', prompt: '[separate patches] + target text', promptZh: '[独立 patch] + 目标文本', text: VOXCPM_REFERENCE_EXAMPLE.targetText, generated: 'g1_A' },
+        { id: 'B', ref: `"${VOXCPM_REFERENCE_DISPLAY_TEXT}"`, mode: 'continuation', modeZh: 'continuation', audio: 'context patches', audioZh: '上下文 patch', prompt: '[ref_text + target] + [context patches]', promptZh: '[ref_text + 目标] + [上下文 patch]', text: VOXCPM_REFERENCE_DISPLAY_COMBINED, generated: 'g1_B' },
+      ] as branch, i}
+        <g data-reference-card={branch.id}>
+          <rect x={phone ? 18 : 30 + i * 345} y={phone ? 64 + i * 100 : 122} width={phone ? 264 : 315} height={phone ? 100 : 236} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 42 + i * 345} y={phone ? 78 + i * 100 : 146} class="result">{branch.id} · ref_text={branch.ref}</text>
+          <g opacity={referenceModes > 0 ? 1 : 0} style="transition: opacity 350ms">
+            <text x={phone ? 30 : 42 + i * 345} y={phone ? 94 + i * 100 : 174} class="code engine-detail">preprocessing: {t(branch.mode, branch.modeZh)}</text>
+          </g>
+          <g opacity={referenceAudio > 0 ? 1 : 0} style="transition: opacity 350ms">
+            <text x={phone ? 30 : 42 + i * 345} y={phone ? 112 + i * 100 : 212} class="code engine-detail">tts_engine: VAE encode → {t(branch.audio, branch.audioZh)}</text>
+          </g>
+          <g opacity={referencePrompts > 0 ? 1 : 0} style="transition: opacity 350ms">
+            <text x={phone ? 30 : 42 + i * 345} y={phone ? 130 + i * 100 : 250} class="code engine-detail prompt-long">{phone ? '' : 'prompt: '}{t(branch.prompt, branch.promptZh)}</text>
+            <text x={phone ? 30 : 42 + i * 345} y={phone ? 144 + i * 100 : 274} class="code">“{branch.text}”</text>
+          </g>
+          <g opacity={referenceGenerated > 0 ? 1 : 0} style="transition: opacity 350ms">
+            <text x={phone ? 30 : 42 + i * 345} y={phone ? 158 + i * 100 : 332} class="result">generated = [{branch.generated}]</text>
+          </g>
+        </g>
+      {/each}
+
+      <g data-reference-rule opacity={referenceModes > 0 ? 1 : 0} style="transition: opacity 350ms">
+        <text x={W / 2} y={phone ? 278 : 394} text-anchor="middle" class="small strong">{t(phone ? 'None → isolated · any string → continuation' : 'None → isolated · any string, even "" or spaces → continuation', phone ? 'None → isolated · 任何字符串 → continuation' : 'None → isolated · 任何字符串（包括 "" 或空格）→ continuation')}</text>
+        {#if phone}<text x={W / 2} y="292" text-anchor="middle" class="small strong">{t('"" or spaces also continuation', '"" 或空格也算 continuation')}</text>{/if}
+      </g>
+      <g data-reference-question-label opacity={referenceQuestion ? 1 : 0} style="transition: opacity 350ms">
+        {#if phone}
+          <text x={W / 2} y="306" text-anchor="middle" class="result">{t('How does g1 feed', 'g1 怎样进入')}</text>
+          <text x={W / 2} y="320" text-anchor="middle" class="result">{t('the next model pass?', '下一次模型计算？')}</text>
+        {:else}
+          <text x={W / 2} y="442" text-anchor="middle" class="result">{t('How does g1 feed the next model pass?', 'g1 怎样进入下一次模型计算？')}</text>
+        {/if}
+      </g>
+      {#if !phone}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed example · no model run · dual mode and decoder history not drawn', '构造例 · 未运行模型 · 双参考模式和解码历史未展开')}</text>
+      {:else}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('dual mode + decoder history not drawn', '双参考模式与解码历史未展开')}</text>
+      {/if}
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -236,6 +301,7 @@
   .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
   .strong { font-weight: 650; }
+  .prompt-long { font-size: 10px; }
   .footnote { font-size: 12px; }
   @media (max-width: 900px) {
     .title { font-size: 16px; }

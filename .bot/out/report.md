@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 3：ref_text 选择参考模式
+
+- **起点与范围**：起点 HEAD＝`5f1515d1`，工作树干净。先完成 Step 2 的手机／deep P2 文案修正，再只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造请求 A／B 共用录音 R 和目标文本，A 的 `ref_text=None`，B 的 `ref_text="A red door.␣"`。VoxCPM2 在 preprocessing 遇到 `None` 选择 `isolated`，遇到任何字符串（包括 `""` 或空格）选择 `continuation`。引擎把录音编码成独立 patch 或上下文 patch；continuation 把 transcript 按原样接到目标文本前，不自行补分隔符。`g1_A`／`g1_B` 是构造身份，不是模型输出。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`，公开测试只读未跑。
+- **动画与布局**：六相依次显示两个请求、两种模式、引擎编码、两种 prompt、两个生成身份和下一问。末相保留完整 A／B 因果链。手机保留空字符串规则、尾随空格和全部 prompt 身份；全部 **43** 个手机状态同时显示「构造例 · 未运行模型」与「双参考模式和解码历史未展开」，消除初审发现的跨视口披露缺口。
+- **独立复核**：内容 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**。呈现 reviewer 对 **55** 个非末相和 **13** 个末相均给 GO，产品显示洞 0；八态抽屉通过边界、溢出和焦点检查。真实儿童冷读、对比度与完整 accessibility tree 检查未运行。
+- **定向审计**：`.bot/out/omni37-audit/report-s3.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`**；Step 1／2 回归分别为 **156／79 stage states**，各 **8 deep states**，均 `failures=[]`。previous entry 先保存 Step 2 的录音问题再进入 Step 3。最低桌面／手机字 **10.806250／10.222396 CSS px**，手机 controls 最大底边 **838.59375 < 844**。元数据负控得到 **1** 条预期失败，渲染 `g1_A` 负控得到 **11** 条预期失败，均以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript **3 steps、0 flags**，双跑同 SHA-256 `0485207619c913cb7c1bbcf8708ee1b6db9d6b0e40b9870b3f054e8abdb39b68`；readability **0**；英文章节与中文 Step 3 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-audit/s3-zh-390-direct-p3.png`、`s3-zh-390-direct-final.png` 和 `s3-deep-zh-390.png` 已生成；当前模型与 reviewer 不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。下一步新增 Step 4 的 generated latent 反馈，不改本步已审范围。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=3`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3 | 没有 transcript 时录音单独放；有任何 transcript 时，模型从这段录音续写。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 第 2 步问录音怎样改变布局，第 3 步用 `None` 和 transcript 回答。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.37 Step 3，演清 VoxCPM2 的 `ref_text` 模式选择。
+两名 reviewer 终审本步与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；68＋79＋156 舞台状态、24 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni37-audit/s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 2 P2：手机 patch 文案对齐
 
 - **范围与修复**：只改 Step 2 双语 deep 的 `On the stage`／`图上是什么`，明确桌面显示 `model steps → patches` 和两个 patch 图标，手机显示一行 `steps → p1 · p2 · …`／`模型步 → p1 · p2 · …`。组件、机制、MDX 和其他章不变，Ch.37 保持 `ready:false`，临时 ready 与 transcript 索引恢复零 diff。
