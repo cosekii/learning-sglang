@@ -168,6 +168,59 @@ The public test assigns its all-9 latent and feedback independently. Its base do
 
 ### Next
 
-Step 5 follows the stop flag and separates the `i > min_len` condition from the hard generation limit.
+Step 5 leaves request C and opens public-test rows D, E0 and F, then constructed rows E2/E3 and counterfactual D′ to separate the model gate from the hard generation limit.
 
 Feedback production and next-pass reuse: `sglang_omni/models/voxcpm_common/core.py:1368-1430,1471-1505,1545,1581-1612`. Saved-row reads and writes: `sglang_omni/models/voxcpm_common/state_pool.py:140-171`. Exact latent, feedback, identity base and V2 fusion test doubles: `tests/unit_test/voxcpm/test_model_core.py:163-215`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 5 · The model gate and the hard limit
+
+> **In one line:** A model-requested stop needs enough patches, while the hard limit stops at its count regardless of the model's flag.
+
+### On the stage
+
+- This step leaves request C. **D, E0 and F** come from the public advance-step test. **E2 and E3** are marked constructed continuations of E, and **D′** is a labelled counterfactual. The stage says that no model ran. The index $i$ identifies the new patch, and `step_count = i + 1` includes that patch in the count.
+- The **model gate** is `stop_flag = 1 and i > min_len`. A **stop flag** is the model's request to finish; `min_len` is the number that the patch index must pass before that request can stop generation. Equality does not pass. The **hard limit** is `step_count ≥ max_new_tokens`; it does not consult the stop flag.
+- D has `stop_flag = 1`, `min_len = 0` and `max_new_tokens = 10`. At $i=1$, the model gate gives $1>0$ true, while the limit gives $2≥10$ false. The result is `STOP · id 2`.
+- E0 keeps the stop flag on but has `min_len = 2`. At $i=0$, $0>2$ is false and $1≥10$ is false, so the result is `CONTINUE · id 101`.
+- E2 is the equality boundary in the constructed continuation: $2>2$ is false and $3≥10$ is false, so E still continues. E3 then gives $3>2$ true and $4≥10$ false, so the model gate alone produces `STOP · id 2`.
+- F turns the stop flag off and uses `max_new_tokens = 1`. Its model-gate cell says `flag=0 ✗`; the arithmetic $0>0$ is false too. The limit gives $1≥1$ true, so F stops with ID 2.
+- Counterfactual D′ changes only D's `max_new_tokens` from 10 to 2. Now $1>0$ is true and $2≥2$ is also true. The result is `ONE STOP · id 2`, not two stop events.
+- Both layouts show the consumer. Desktop reads `runner → schedule_batch.output_ids`; phones abbreviate this to `runner → output_ids`. ID 101 leaves generation running, while ID 2 is the configured stop token that finishes the request. Phones write the both-true result as `one 2` under the same mapping.
+- The completed desktop table asks what the decoder remembers between patches; phones shorten the question to `What does the decoder keep?`. The padding-row branch is marked as not drawn.
+
+### Formula
+
+$$G=(f=1)\land(i>m),\qquad H=(i+1)\geq N,\qquad T=\begin{cases}2,&G\lor H,\\101,&\text{otherwise}.\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $i$ | Zero-based index of the new patch | 0, 1, 2 or 3 | Public rows and marked constructed rows |
+| $f$ | Model's stop flag | 0 or 1 | Public test input; D′ changes only D's cap |
+| $m$ | `min_len` | 0 or 2 | Public test configuration |
+| $N$ | `max_new_tokens` | 1, 2 or 10 | Public test configuration and D′ counterfactual |
+| $G$ | Model-gate result | True for D, E3 and D′ | $(f=1)\land(i>m)$ |
+| $H$ | Hard-limit result | True for F and D′ | $(i+1)\geq N$ |
+| $T$ | Next token ID | Stop 2 or continue 101 | Public test output; the same rule for constructed rows |
+
+### The numbers on the stage
+
+| Row | Model gate $G$ | Hard limit $H$ | Next token |
+|---|---|---|---|
+| D | $1>0$ true and flag 1 | $2≥10$ false | Stop 2 |
+| E0 | $0>2$ false | $1≥10$ false | Continue 101 |
+| E2 · constructed | $2>2$ false | $3≥10$ false | Continue 101 |
+| E3 · constructed | $3>2$ true and flag 1 | $4≥10$ false | Stop 2 |
+| F | Flag 0 blocks the gate | $1≥1$ true | Stop 2 |
+| D′ · counterfactual | $1>0$ true and flag 1 | $2≥2$ true | One stop 2 |
+
+### Implementation boundary · not drawn
+
+The public test maps D to pool row 2 after one previous step, E0 to pool row 0 after zero previous steps, and F to pool row 1 after zero previous steps. It expects token IDs `[2,101,2,0]`, model-stop flags `[true,false,false,false]` and limit flags `[false,false,true,false]`. The fourth entry is the padding row, whose forced-stop branch this step omits.
+
+The eager runner computes `can_stop` and `reached_limit` independently, then forms `(raw_stop & can_stop) | reached_limit`. The graphed state pool uses the same two expressions in `stop_decisions`. Both paths select the stop token when either condition holds. The runner assigns the selected IDs to `schedule_batch.output_ids`; `engine_io` configures the tokenizer's EOS ID, falling back to 2, in `SamplingParams.stop_token_ids`. ID 101 is not fed back as an ordinary embedding input. A raw stop flag alone is insufficient when `i ≤ min_len`. E2, E3 and D′ evaluate the pinned rule on constructed inputs; they are not additional public-test outputs. Public Python tests were read but not run.
+
+### Next
+
+Step 6 follows decoder history between patches and separates V1's bounded window from V2's zero-context policy.
+
+Stop conditions and token selection: `sglang_omni/models/voxcpm_common/model_runner.py:642-669,717-766,980-1010`; `sglang_omni/models/voxcpm_common/state_pool.py:173-209`; `sglang_omni/models/voxcpm_common/engine_io.py:505-518`. Public advance-step inputs and outputs: `tests/unit_test/voxcpm/test_model_core.py:835-864`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

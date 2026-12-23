@@ -6,14 +6,14 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import {
-    VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
+    VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_CONTINUE_TOKEN_ID, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
     VOXCPM_FEEDBACK_EXAMPLE, VOXCPM_FEEDBACK_V2_TEST_RESIDUAL, VOXCPM_MODEL_VERSIONS,
     VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
     VOXCPM_REFERENCE_DISPLAY_COMBINED, VOXCPM_REFERENCE_DISPLAY_TEXT, VOXCPM_REFERENCE_EXAMPLE,
-    VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES,
+    VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES, VOXCPM_STOP_ROWS, VOXCPM_STOP_TOKEN_ID,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'route' | 'reference' | 'feedback';
+  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping';
   type Step = {
     scene: Scene;
     caption: string;
@@ -63,6 +63,15 @@
     phoneTitle: 'TWO REUSES',
     phoneTitleZh: '一个 patch · 两种用法',
     phases: ['latent', 'feedback', 'saved', 'base', 'residual', 'condition', 'question'],
+  }, {
+    scene: 'stopping',
+    caption: 'Two rules can stop generation. Each one is checked separately.',
+    captionZh: '两条规则都能停止生成。它们分别判断。',
+    title: 'TWO WAYS TO STOP GENERATION',
+    titleZh: '停止生成的两条规则',
+    phoneTitle: 'STOP RULES',
+    phoneTitleZh: '停止规则',
+    phases: ['rules', 'gate-stop', 'wait', 'equal', 'gate-later', 'limit', 'both'],
   }];
 
   let step = $state(0);
@@ -134,6 +143,16 @@
   const feedbackResidual = $derived(cur.scene === 'feedback' && phase >= 4 ? 1 : 0);
   const feedbackCondition = $derived(cur.scene === 'feedback' && phase >= 5 ? 1 : 0);
   const feedbackQuestion = $derived(cur.scene === 'feedback' && phase >= 6);
+  const stopVisibleRows = $derived(cur.scene === 'stopping' ? Math.min(phase, VOXCPM_STOP_ROWS.length) : 0);
+  const stopQuestion = $derived(cur.scene === 'stopping' && phase >= 6);
+  type StopRow = (typeof VOXCPM_STOP_ROWS)[number];
+  const stopGateLabel = (row: StopRow) => row.stopFlag === 0 ? 'flag=0 ✗' : `${row.i}>${row.minLen} ${row.modelStop ? '✓' : '✗'}`;
+  const stopLimitLabel = (row: StopRow) => `${row.stepCount}≥${row.maxNewTokens} ${row.reachedLimit ? '✓' : '✗'}`;
+  const stopResultLabel = (row: StopRow, compact = false) => row.nextTokenId === VOXCPM_CONTINUE_TOKEN_ID
+    ? compact ? `${VOXCPM_CONTINUE_TOKEN_ID}` : `CONTINUE · id ${VOXCPM_CONTINUE_TOKEN_ID}`
+    : row.modelStop && row.reachedLimit
+      ? compact ? `one ${VOXCPM_STOP_TOKEN_ID}` : `ONE STOP · id ${VOXCPM_STOP_TOKEN_ID}`
+      : compact ? `${VOXCPM_STOP_TOKEN_ID}` : `STOP · id ${VOXCPM_STOP_TOKEN_ID}`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -146,7 +165,8 @@
       data-reference-modes={referenceModes} data-reference-audio={referenceAudio} data-reference-prompts={referencePrompts}
       data-reference-generated={referenceGenerated} data-reference-question={referenceQuestion ? 1 : 0}
       data-feedback-encoded={feedbackEncoded} data-feedback-saved={feedbackSaved} data-feedback-base={feedbackBase}
-      data-feedback-residual={feedbackResidual} data-feedback-condition={feedbackCondition} data-feedback-question={feedbackQuestion ? 1 : 0}>
+      data-feedback-residual={feedbackResidual} data-feedback-condition={feedbackCondition} data-feedback-question={feedbackQuestion ? 1 : 0}
+      data-stop-visible-rows={stopVisibleRows} data-stop-question={stopQuestion ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -373,10 +393,61 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed C · public test values · no model run', '构造例 C · 公开测试数值 · 未运行模型')}</text>
       {/if}
       {/if}
+
+      {#if cur.scene === 'stopping'}
+      <text x={phone ? 18 : 30} y={phone ? 34 : 50} class="small strong">{t(phone ? 'D,E0,F public · E2,E3 constructed' : 'PUBLIC D,E0,F · CONSTRUCTED E2,E3 · COUNTERFACTUAL D′ · NO MODEL RUN', phone ? 'D,E0,F 公开 · E2,E3 构造' : 'D、E0、F 来自公开测试 · E2、E3 为构造续例 · D′ 为反事实 · 未运行模型')}</text>
+      {#if phone}<text x="18" y="48" class="small strong">{t('D′ counterfactual · no model run', 'D′ 反事实 · 未运行模型')}</text>{/if}
+      <text x={phone ? 18 : 30} y={phone ? 64 : 68} class="code">{t('i = new patch index · step_count = i + 1', 'i = 新 patch 的编号 · step_count = i + 1')}</text>
+      {#if phone}
+        <text x="18" y="80" class="code">GATE: stop_flag=1 and i &gt; min_len</text>
+        <text x="18" y="96" class="code">LIMIT: step_count ≥ max_new_tokens</text>
+        <text x="18" y="112" class="code">D: flag=1 min=0 max=10</text>
+        <text x="18" y="126" class="code">E: flag=1 min=2 max=10 · F: flag=0 min=0 max=1</text>
+        <text x="18" y="142" class="code">runner → output_ids · 101 = continue · 2 = stop</text>
+        <rect x="18" y="150" width="264" height="156" rx="7" fill="var(--bg)" stroke="var(--line)" />
+        <text x="26" y="162" class="small strong">{t('row · gate · limit → next token', '行 · 模型门 · 硬上限 → 下一 token')}</text>
+        {#each VOXCPM_STOP_ROWS as row, i}
+          <line x1="18" x2="282" y1={168 + i * 24} y2={168 + i * 24} stroke="var(--line)" />
+          <g data-stop-row={row.id} opacity={stopVisibleRows > i ? 1 : 0} style="transition: opacity 350ms">
+            <text x="26" y={180 + i * 24} class="code">{row.id} i{row.i} · {stopGateLabel(row)} · {stopLimitLabel(row)} → {stopResultLabel(row, true)}</text>
+          </g>
+        {/each}
+        <text data-stop-question-label x={W / 2} y="318" text-anchor="middle" class="result" opacity={stopQuestion ? 1 : 0}>{t('What does the decoder keep?', '解码器在 patch 之间记住什么？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('padding-row branch not drawn', 'padding-row 分支未展开')}</text>
+      {:else}
+        <rect x="30" y="78" width="320" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="100" class="code">MODEL GATE: stop_flag=1 and i &gt; min_len</text>
+        <text x="42" y="122" class="small">{t('the model asks to finish', '模型请求结束')}</text>
+        <rect x="370" y="78" width="320" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="382" y="100" class="code">HARD LIMIT: step_count ≥ max_new_tokens</text>
+        <text x="382" y="122" class="small">{t('no more patches past this count', '达到这个数量就停止')}</text>
+        <text x="30" y="152" class="code">D: stop_flag=1 min_len=0 max=10 · E: stop_flag=1 min_len=2 max=10</text>
+        <text x="30" y="170" class="code">F: stop_flag=0 min_len=0 max=1 · D′: counterfactual max=2</text>
+        <text x="30" y="188" class="code">runner → schedule_batch.output_ids · 101 = continue · 2 = configured stop and finish</text>
+        <rect x="30" y="198" width="660" height="246" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="214" class="small strong">ROW</text>
+        <text x="100" y="214" class="small strong">i</text>
+        <text x="165" y="214" class="small strong">MODEL GATE</text>
+        <text x="390" y="214" class="small strong">HARD LIMIT</text>
+        <text x="555" y="214" class="small strong">NEXT TOKEN</text>
+        {#each VOXCPM_STOP_ROWS as row, i}
+          <line x1="30" x2="690" y1={220 + i * 36} y2={220 + i * 36} stroke="var(--line)" />
+          <g data-stop-row={row.id} opacity={stopVisibleRows > i ? 1 : 0} style="transition: opacity 350ms">
+            <text x="42" y={242 + i * 36} class="code">{row.id}</text>
+            <text x="100" y={242 + i * 36} class="code">{row.i}</text>
+            <text x="165" y={242 + i * 36} class="code">{stopGateLabel(row)}</text>
+            <text x="390" y={242 + i * 36} class="code">{stopLimitLabel(row)}</text>
+            <text x="555" y={242 + i * 36} class="result">{stopResultLabel(row)}</text>
+          </g>
+        {/each}
+        <text data-stop-question-label x={W / 2} y="462" text-anchor="middle" class="result" opacity={stopQuestion ? 1 : 0}>{t('What does the decoder remember between patches?', '解码器在 patch 之间记住什么？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('padding-row branch not drawn · public test read, not run', 'padding-row 分支未展开 · 公开测试只读未跑')}</text>
+      {/if}
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
-    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => { phase = 0; step = s; }} {prev} {next} />
 </figure>
 
 <style>

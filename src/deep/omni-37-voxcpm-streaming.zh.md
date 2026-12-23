@@ -168,6 +168,59 @@ $$F=E(g),\qquad B=F,\qquad R_{\mathrm{test}}=F+3F=4F,\qquad C_2=g_1$$
 
 ### 接下来
 
-第 5 步跟随 stop flag，分开 `i > min_len` 条件和硬生成上限。
+第 5 步离开请求 C，使用公开测试行 D、E0、F，再用构造行 E2／E3 和反事实 D′，分开模型停止门和硬生成上限。
 
 feedback 的产生和下一次复用：`sglang_omni/models/voxcpm_common/core.py:1368-1430,1471-1505,1545,1581-1612`。保存行的读写：`sglang_omni/models/voxcpm_common/state_pool.py:140-171`。精确的 latent、feedback、恒等 base 和 V2 融合测试替身：`tests/unit_test/voxcpm/test_model_core.py:163-215`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 5 步 · 模型停止门和硬上限
+
+> **一句话：** 模型请求停止时要先超过最少 patch 数，硬上限则不看模型的 stop flag。
+
+### 图上是什么
+
+- 本步离开请求 C。**D、E0、F** 来自公开 advance-step 测试。**E2、E3** 明标为 E 的构造续例，**D′** 明标为反事实。图上注明没有运行模型。$i$ 是新 patch 的编号，`step_count = i + 1` 把新 patch 也算进数量。
+- **模型停止门**是 `stop_flag = 1 and i > min_len`。**stop flag** 是模型发出的结束请求；`min_len` 是 patch 编号必须超过的数，等于它还不算通过。**硬上限**是 `step_count ≥ max_new_tokens`，不看 stop flag。
+- D 的 `stop_flag = 1`、`min_len = 0`、`max_new_tokens = 10`。在 $i=1$ 时，模型门算出 $1>0$ 为真，硬上限算出 $2≥10$ 为假，所以结果是 `STOP · id 2`。
+- E0 的 stop flag 也是 1，但 `min_len = 2`。在 $i=0$ 时，$0>2$ 为假，$1≥10$ 也为假，所以结果是 `CONTINUE · id 101`。
+- E2 是构造续例里的相等边界：$2>2$ 为假，$3≥10$ 为假，所以 E 继续。E3 则算出 $3>2$ 为真、$4≥10$ 为假，模型门单独产生 `STOP · id 2`。
+- F 的 stop flag 是 0，`max_new_tokens = 1`。模型门一栏写 `flag=0 ✗`，而 $0>0$ 本身也为假。硬上限 $1≥1$ 为真，所以 F 用 ID 2 停止。
+- 反事实 D′ 只把 D 的 `max_new_tokens` 从 10 改成 2。此时 $1>0$ 为真，$2≥2$ 也为真，但结果仍是 `ONE STOP · id 2`，不是两次停止事件。
+- 两种布局都展示消费者。桌面写 `runner → schedule_batch.output_ids`，手机缩写为 `runner → output_ids`。ID 101 让生成继续，ID 2 是配置好的 stop token，会结束请求。手机把双真结果写成 `one 2`，使用同一映射。
+- 完整桌面表格最后问解码器在 patch 之间记住什么；手机缩短问题。padding-row 分支标明未展开。
+
+### 公式 + 符号表
+
+$$G=(f=1)\land(i>m),\qquad H=(i+1)\geq N,\qquad T=\begin{cases}2,&G\lor H,\\101,&\text{otherwise}.\end{cases}$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $i$ | 新 patch 的零基编号 | 0、1、2 或 3 | 公开行和明标的构造行 |
+| $f$ | 模型的 stop flag | 0 或 1 | 公开测试输入；D′ 只改变 D 的上限 |
+| $m$ | `min_len` | 0 或 2 | 公开测试配置 |
+| $N$ | `max_new_tokens` | 1、2 或 10 | 公开测试配置和 D′ 反事实 |
+| $G$ | 模型停止门的结果 | D、E3、D′ 为真 | $(f=1)\land(i>m)$ |
+| $H$ | 硬上限的结果 | F、D′ 为真 | $(i+1)\geq N$ |
+| $T$ | 下一 token ID | 停止 2 或继续 101 | 公开测试输出；构造行使用同一规则 |
+
+### 代入图上的数
+
+| 行 | 模型停止门 $G$ | 硬上限 $H$ | 下一 token |
+|---|---|---|---|
+| D | $1>0$ 为真且 flag 为 1 | $2≥10$ 为假 | 停止 2 |
+| E0 | $0>2$ 为假 | $1≥10$ 为假 | 继续 101 |
+| E2 · 构造 | $2>2$ 为假 | $3≥10$ 为假 | 继续 101 |
+| E3 · 构造 | $3>2$ 为真且 flag 为 1 | $4≥10$ 为假 | 停止 2 |
+| F | flag 0 阻止模型门 | $1≥1$ 为真 | 停止 2 |
+| D′ · 反事实 | $1>0$ 为真且 flag 为 1 | $2≥2$ 为真 | 一次停止 2 |
+
+### 实现边界 · 图外说明
+
+公开测试把 D 映射到已经走过 1 步的 pool row 2，把 E0 映射到尚未走步的 pool row 0，把 F 映射到尚未走步的 pool row 1。它期望 token ID 为 `[2,101,2,0]`，模型停止标记为 `[true,false,false,false]`，硬上限标记为 `[false,false,true,false]`。第四项是 padding row，本步不展开它的强制停止分支。
+
+eager runner 分别计算 `can_stop` 和 `reached_limit`，再组成 `(raw_stop & can_stop) | reached_limit`。graph 路径的 state pool 在 `stop_decisions` 中使用相同两个表达式。两条路径都在任一条件成立时选择 stop token。runner 把选出的 ID 写入 `schedule_batch.output_ids`；`engine_io` 把 tokenizer 的 EOS ID（缺省回退为 2）放进 `SamplingParams.stop_token_ids`。ID 101 不会作为普通 embedding 输入反馈给模型。只有原始 stop flag 还不够，$i≤min_len$ 时仍不能靠模型门停止。E2、E3 和 D′ 是在构造输入上代入固定规则，不是额外的公开测试输出。公开 Python 测试只读未跑。
+
+### 接下来
+
+第 6 步跟随 patch 之间的解码器历史，分开 V1 的有界窗口和 V2 的 zero-context 策略。
+
+停止条件和 token 选择：`sglang_omni/models/voxcpm_common/model_runner.py:642-669,717-766,980-1010`；`sglang_omni/models/voxcpm_common/state_pool.py:173-209`；`sglang_omni/models/voxcpm_common/engine_io.py:505-518`。公开 advance-step 输入和输出：`tests/unit_test/voxcpm/test_model_core.py:835-864`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

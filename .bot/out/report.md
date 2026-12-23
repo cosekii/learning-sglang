@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 5：模型停止门和硬上限
+
+- **起点与范围**：起点 HEAD＝`a15b896e`，Step 4 的绝对词修正已推。接续 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：公开 advance-step 行 D、E0、F 分别演示模型门停止、继续和硬上限停止；构造 E2 证明 `2 > 2` 仍继续，E3 证明 `3 > 2` 通过模型门停止。反事实 D′ 只把 D 的上限从 10 改为 2，所以 `1 > 0` 和 `2 ≥ 2` 同时为真，仍只发一次 stop token。runner 把 ID 写入 `schedule_batch.output_ids`，101 继续，配置好的停止 ID 2 结束请求。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`，公开 Python 测试只读未跑。
+- **独立复核**：首轮 reviewer 为 **NO-GO：11/12、22/24，1 个内容洞＋1 个最终显示洞**，指出下一 token 没有消费者和手机缺少 D′ 反事实身份。补齐消费者映射和手机身份后，同一 reviewer 终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **自检与接缝**：numbers 自检先拦下错误的 `0 > 0` 双真例，改用 D′ 的 `1 > 0` 与 `2 ≥ 2`。previous-entry 探针又抓到六行在 phase 0 闪现，`StepControls.onchange` 现在先重置 phase 再换步，direct／previous 均不再闪现。
+- **定向审计**：`.bot/out/omni37-audit/report-s5.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、`failures=[]`**；Step 4 回归同为 **79 stage states＋8 deep states、`failures=[]`**。最低桌面／手机字 **11.000006／10.760417 CSS px**，手机 controls 最大底边 **838.59375 < 844**；430 px document height 为 **890 px**，caption 和 controls 仍在通过预算内。元数据负控得到 **1** 条预期失败，渲染 equality 负控得到 **46** 条预期失败，均以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript **5 steps、0 flags**，双跑同 SHA-256 `376bcfc1752933be9a65d2da85db250fab22849039f2d672742cd9e67673bf1c`；readability **0**；英文章节与中文 Step 5 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-audit/s5-zh-390-direct-p4.png`、`s5-zh-390-direct-final.png` 和 `s5-deep-zh-390.png` 已生成；当前模型与 reviewer 不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。下一步新增 Step 6 的解码器历史，不改本步已审范围。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=5`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5 | 模型可以在 patch 够多后请求停止，数量上限也能在模型没请求时停止它。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步问循环何时停止，第 5 步用新的 D、E、F 例子给出模型门和硬上限。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.37 Step 5，分开模型停止门和硬上限。
+reviewer 首轮两组问题已修，终审本步与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；79＋79 舞台状态、16 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni37-audit/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 4 跟进：限定不重编码范围并补 feedback 白话
 
 - **发现与修正**：`Nothing is encoded again` 错把后续新 patch 也包括进去；生产 `run_diffusion` 每次都会为新生成的 patch 计算 feedback（`core.py:1504`）。双语 caption 改为 **The saved patch is not encoded again**／**保存的 patch 不会再编码**，双语 deep 一句话同步限定范围。首个舞台规则补 **feedback = saved numbers**／**feedback = 保存的数字行**，桌面和手机一致。

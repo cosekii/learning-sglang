@@ -4,14 +4,14 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/';
 const PREV_BASE = process.env.PREV_BASE || 'http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 4);
+const TOTAL = Number(process.env.TOTAL || 5);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_RENDER = process.env.NEGATIVE_RENDER === '1';
-const FINAL_PHASE = [13, 6, 5, 6][STEP - 1];
+const FINAL_PHASE = [13, 6, 5, 6, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 const OUT = `${(process.env.OUT || new URL(`../.bot/out/${NEGATIVE ? 'omni37-negative' : NEGATIVE_RENDER ? 'omni37-negative-render' : 'omni37-audit'}/`, import.meta.url).pathname).replace(/\/$/, '')}/`;
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
-const SCENES = ['budget', 'route', 'reference', 'feedback'];
+const SCENES = ['budget', 'route', 'reference', 'feedback', 'stopping'];
 const MECHANISMS = {
   1: {
     capReveal: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
@@ -42,6 +42,10 @@ const MECHANISMS = {
     feedbackResidual: [0, 0, 0, 0, 1, 1, 1],
     feedbackCondition: [0, 0, 0, 0, 0, 1, 1],
     feedbackQuestion: [0, 0, 0, 0, 0, 0, 1],
+  },
+  5: {
+    stopVisibleRows: [0, 1, 2, 3, 4, 5, 6],
+    stopQuestion: [0, 0, 0, 0, 0, 0, 1],
   },
 };
 mkdirSync(OUT, { recursive: true });
@@ -187,6 +191,13 @@ const stateExpression = `(() => {
     condition: elementText('[data-feedback-condition-path]'),
     question: elementText('[data-feedback-question-label]'),
   };
+  const stopping = {
+    rows: [...svg.querySelectorAll('[data-stop-row]')].filter(shown).map((group) => ({
+      id: group.getAttribute('data-stop-row'),
+      texts: [...group.querySelectorAll('text')].filter((el) => shown(el) && el.textContent.trim()).map((el) => el.textContent.trim()),
+    })),
+    question: elementText('[data-stop-question-label]'),
+  };
   return {
     step: +fig.dataset.animationStep, phase: +fig.dataset.animationPhase, finalPhase: +fig.dataset.animationFinalPhase,
     scene: svg.dataset.scene, mechanism: { ...svg.dataset },
@@ -194,7 +205,7 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'), captionText: caption?.textContent.replace(/\\s+/g, ' ').trim(),
     captionOverflow: caption ? caption.scrollHeight - caption.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, cardOverflow, footnoteCollisions, connectorCollisions, undefinedVars, blackFallbacks, unresolvedColors, budgetRows, budgetLegend, route, reference, feedback,
+    overflow, overlaps, cardOverflow, footnoteCollisions, connectorCollisions, undefinedVars, blackFallbacks, unresolvedColors, budgetRows, budgetLegend, route, reference, feedback, stopping,
     firstFill: fig.querySelector('rect') ? getComputedStyle(fig.querySelector('rect')).fill : null,
     controlItems, firstRowWidth, documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, controlsRight: controls?.right, counterBottom: counter?.bottom, counterRight: counter?.right,
@@ -365,6 +376,32 @@ function checkFeedback(scope, state, lang, width) {
   }
 }
 
+function checkStopping(scope, state, lang, width) {
+  if (STEP !== 5) return;
+  const phone = width < 600;
+  const rows = [
+    { id: 'D', i: 1, gate: '1>0 ✓', limit: '2≥10 ✗', result: 'STOP · id 2', compact: '2' },
+    { id: 'E0', i: 0, gate: '0>2 ✗', limit: '1≥10 ✗', result: 'CONTINUE · id 101', compact: '101' },
+    { id: 'E2', i: 2, gate: NEGATIVE_RENDER ? '2>2 ✓' : '2>2 ✗', limit: '3≥10 ✗', result: 'CONTINUE · id 101', compact: '101' },
+    { id: 'E3', i: 3, gate: '3>2 ✓', limit: '4≥10 ✗', result: 'STOP · id 2', compact: '2' },
+    { id: 'F', i: 0, gate: 'flag=0 ✗', limit: '1≥1 ✓', result: 'STOP · id 2', compact: '2' },
+    { id: 'D′', i: 1, gate: '1>0 ✓', limit: '2≥2 ✓', result: 'ONE STOP · id 2', compact: 'one 2' },
+  ];
+  const expectedRows = rows.slice(0, state.phase).map((row) => ({
+    id: row.id,
+    texts: phone
+      ? [`${row.id} i${row.i} · ${row.gate} · ${row.limit} → ${row.compact}`]
+      : [row.id, String(row.i), row.gate, row.limit, row.result],
+  }));
+  if (JSON.stringify(state.stopping.rows) !== JSON.stringify(expectedRows)) {
+    fail(scope, `stop rows ${JSON.stringify({ actual: state.stopping.rows, expected: expectedRows })}`);
+  }
+  const expectedQuestion = state.phase >= 6
+    ? (lang === 'zh' ? '解码器在 patch 之间记住什么？' : phone ? 'What does the decoder keep?' : 'What does the decoder remember between patches?')
+    : '';
+  if (state.stopping.question !== expectedQuestion) fail(scope, `stop question ${JSON.stringify({ actual: state.stopping.question, expected: expectedQuestion })}`);
+}
+
 function checkState(scope, state, lang, width, height, targetPhase) {
   const phase = state.phase;
   if (state.step !== STEP - 1 || phase !== targetPhase || state.finalPhase !== FINAL_PHASE || state.scene !== SCENES[STEP - 1]) {
@@ -377,6 +414,7 @@ function checkState(scope, state, lang, width, height, targetPhase) {
   checkRoute(scope, state, lang, width);
   checkReference(scope, state, lang, width);
   checkFeedback(scope, state, lang, width);
+  checkStopping(scope, state, lang, width);
   if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}, expected ${COUNTER}`);
   if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${phase}`);
   for (const item of state.overflow) fail(scope, `phase ${phase} overflow ${JSON.stringify(item)}`);
@@ -404,9 +442,13 @@ function checkState(scope, state, lang, width, height, targetPhase) {
         : STEP === 3
           ? ['ref_text', 'isolated', 'continuation', 'g1_A', 'g1_B',
             lang === 'zh' ? '下一次模型计算' : 'next model pass', lang === 'zh' ? '未运行模型' : 'no model run', lang === 'zh' ? '解码历史未展开' : 'decoder history not drawn']
-          : ['patch = g1', 'feedback F', '[4, 8, 12, 16]', lang === 'zh' ? '下一个 patch 的输入' : 'next-patch input',
-            lang === 'zh' ? '何时可以停止' : 'When may this loop stop', lang === 'zh' ? '未运行模型' : 'no model run',
-            lang === 'zh' ? '学习得到' : 'learned', 'V1'];
+          : STEP === 4
+            ? ['patch = g1', 'feedback F', '[4, 8, 12, 16]', lang === 'zh' ? '下一个 patch 的输入' : 'next-patch input',
+              lang === 'zh' ? '何时可以停止' : 'When may this loop stop', lang === 'zh' ? '未运行模型' : 'no model run',
+              lang === 'zh' ? '学习得到' : 'learned', 'V1']
+            : ['2>2 ✗', '3>2 ✓', 'flag=0 ✗', '1≥1 ✓', 'D′', width < 600 ? 'one 2' : 'ONE STOP', 'output_ids',
+              lang === 'zh' ? '反事实' : 'counterfactual', width < 600 ? '2 = stop' : 'configured stop', 'padding-row',
+              lang === 'zh' ? '解码器' : width < 600 ? 'decoder keep' : 'decoder remember'];
     for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
   }
   return JSON.stringify(actual);
@@ -441,7 +483,9 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
           ? lang === 'zh' ? '哪些模型版本' : 'Which model versions'
           : STEP === 3
             ? lang === 'zh' ? '示例录音' : 'voice recording'
-            : lang === 'zh' ? '下一次模型计算' : 'next model pass';
+            : STEP === 4
+              ? lang === 'zh' ? '下一次模型计算' : 'next model pass'
+              : lang === 'zh' ? '何时可以停止' : 'When may this loop stop';
         if (!previousFinal.visibleText.includes(previousQuestion)) fail(scope, `previous final missing ${previousQuestion}`);
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}-previous-final.png`, await page.screenshot());
         await page.press('ArrowRight');
@@ -466,7 +510,7 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
       writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.json`, JSON.stringify(state, null, 2));
       signatures.add(checkState(scope, state, lang, width, height, targetPhase));
       const representative = !reduced && entry === 'direct' && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390));
-      if (representative && (states.length === 1 || state.phase === FINAL_PHASE || (STEP === 2 && state.phase === 4) || (STEP === 3 && state.phase === 3) || (STEP === 4 && state.phase === 4))) {
+      if (representative && (states.length === 1 || state.phase === FINAL_PHASE || (STEP === 2 && state.phase === 4) || (STEP === 3 && state.phase === 3) || (STEP === 4 && state.phase === 4) || (STEP === 5 && state.phase === 4))) {
         const label = states.length === 1 ? 'early' : state.phase === FINAL_PHASE ? 'final' : `p${state.phase}`;
         writeFileSync(`${OUT}s${STEP}-${scope}-${label}.png`, await page.screenshot());
       }

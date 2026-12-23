@@ -2665,3 +2665,29 @@ if (VOXCPM_FEEDBACK_EXAMPLE.latentRows * VOXCPM_FEEDBACK_EXAMPLE.latentColumns !
   || VOXCPM_FEEDBACK_V2_TEST_RESIDUAL.join(',') !== '4,8,12,16') {
   throw new Error('The V2 test double must derive residual input [4,8,12,16] from fusion weights 1 and 3');
 }
+
+// Step 5: public advance-step rows D, E0 and F, a constructed E continuation, and a both-true counterfactual D′.
+export const VOXCPM_STOP_TOKEN_ID = 2;
+export const VOXCPM_CONTINUE_TOKEN_ID = 101;
+export const VOXCPM_STOP_ROWS = [
+  { id: 'D', i: 1, stopFlag: 1, minLen: 0, maxNewTokens: 10, source: 'public' },
+  { id: 'E0', i: 0, stopFlag: 1, minLen: 2, maxNewTokens: 10, source: 'public' },
+  { id: 'E2', i: 2, stopFlag: 1, minLen: 2, maxNewTokens: 10, source: 'constructed' },
+  { id: 'E3', i: 3, stopFlag: 1, minLen: 2, maxNewTokens: 10, source: 'constructed' },
+  { id: 'F', i: 0, stopFlag: 0, minLen: 0, maxNewTokens: 1, source: 'public' },
+  { id: 'D′', i: 1, stopFlag: 1, minLen: 0, maxNewTokens: 2, source: 'counterfactual' },
+].map((row) => {
+  const stepCount = row.i + 1;
+  const modelStop = row.stopFlag === 1 && row.i > row.minLen;
+  const reachedLimit = stepCount >= row.maxNewTokens;
+  const finished = modelStop || reachedLimit;
+  return { ...row, stepCount, modelStop, reachedLimit, finished,
+    nextTokenId: finished ? VOXCPM_STOP_TOKEN_ID : VOXCPM_CONTINUE_TOKEN_ID };
+});
+if (VOXCPM_STOP_ROWS.map((row) => row.modelStop).join(',') !== 'true,false,false,true,false,true'
+  || VOXCPM_STOP_ROWS.map((row) => row.reachedLimit).join(',') !== 'false,false,false,false,true,true'
+  || VOXCPM_STOP_ROWS.map((row) => row.nextTokenId).join(',') !== '2,101,101,2,2,2'
+  || VOXCPM_STOP_ROWS[2].i !== VOXCPM_STOP_ROWS[2].minLen
+  || VOXCPM_STOP_ROWS[2].modelStop) {
+  throw new Error('Stop rows must separate model gate, equality, hard limit and one both-true stop');
+}
