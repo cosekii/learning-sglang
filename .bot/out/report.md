@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 4：一个 patch 的两种复用
+
+- **起点与范围**：起点 HEAD＝`3c32fcd7be`，工作树干净。direction 没有新的 k1 指派；开放 P0／P1 的已推修复批次保持原样，最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新构造请求 C 与 A／B 分开。生产规则是 `F = encode(g)`；全 9 的 `g1` 与 `F = [1,2,3,4]` 是公开测试分别独立指定的值，不伪称编码输入输出。请求行保存 patch 和 feedback，下一次计算复用它们且不再编码，保存的 patch 还成为下一个 patch 的输入。VoxCPM2 测试融合权重 `[1,3]` 推出 `[4,8,12,16]`；生产 V2 使用学习得到的融合，4 倍不是通用规则。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`，公开 Python 测试只读未跑。
+- **独立复核**：首轮 reviewer 为 **NO-GO：9/12、18/24、6 个内容洞**，指出术语过载、独立 fixture 被画成编码对、测试倍率越界、deep 图外内容、手机路径不一致和旧 transcript。逐项修正后，同一 reviewer 终审 **Step 4 与 Step 3→4 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni37-audit/report-s4.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、`failures=[]`**；Step 3 回归为 **68 stage states＋8 deep states、`failures=[]`**。previous entry 先保存 Step 3 的 `g1` 问题再进入 Step 4。最低桌面／手机字 **11.000006／10.760417 CSS px**，手机 controls 最大底边 **838.59375 < 844**。元数据负控得到 **1** 条预期失败，渲染 feedback 负控得到 **33** 条预期失败，均以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript **4 steps、0 flags**，双跑同 SHA-256 `03b35cfb647c06342a1fd7896b014f55719d16d9483e31af9914a4fa9eb1e4df`；readability **0**；英文章节与中文 Step 4 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-audit/s4-zh-390-direct-p4.png`、`s4-zh-390-direct-final.png` 和 `s4-deep-zh-390.png` 已生成；当前模型与 reviewer 不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。下一步新增 Step 5 的停止条件，不改本步已审范围。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=4`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 4 | 下一次计算用同一个保存的 patch 做两件事，不再编码它。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 第 3 步问 `g1` 怎样进入下一次计算，第 4 步用新请求 C 展示 patch 和 feedback 的复用。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.37 Step 4，演清一个保存 patch 的两种复用。
+reviewer 首轮六组问题已修，终审本步与 Step 3→4 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；79＋68 舞台状态、16 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni37-audit/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 3：ref_text 选择参考模式
 
 - **起点与范围**：起点 HEAD＝`5f1515d1`，工作树干净。先完成 Step 2 的手机／deep P2 文案修正，再只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。

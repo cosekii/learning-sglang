@@ -2645,3 +2645,23 @@ if (VOXCPM_REFERENCE_COMBINED_TEXT !== 'A red door. It opens now.'
   || VOXCPM_REFERENCE_BRANCH_COUNT !== 2) {
   throw new Error('VoxCPM2 continuation must preserve the reference trailing space without adding a separator');
 }
+
+// Step 4: the public decode test's tiny latent and retained feedback, assigned to a new constructed request C.
+export const VOXCPM_FEEDBACK_EXAMPLE = {
+  latentRows: 2,
+  latentColumns: 2,
+  latentValue: 9,
+  feedback: [1, 2, 3, 4],
+  v2TestFusionWeights: [1, 3],
+} as const;
+export const VOXCPM_FEEDBACK_V2_TEST_FACTOR = VOXCPM_FEEDBACK_EXAMPLE.v2TestFusionWeights.reduce(
+  (sum, weight) => sum + weight, 0,
+);
+export const VOXCPM_FEEDBACK_V2_TEST_RESIDUAL = VOXCPM_FEEDBACK_EXAMPLE.feedback.map(
+  (value) => value * VOXCPM_FEEDBACK_V2_TEST_FACTOR,
+);
+if (VOXCPM_FEEDBACK_EXAMPLE.latentRows * VOXCPM_FEEDBACK_EXAMPLE.latentColumns !== 4
+  || VOXCPM_FEEDBACK_V2_TEST_FACTOR !== 4
+  || VOXCPM_FEEDBACK_V2_TEST_RESIDUAL.join(',') !== '4,8,12,16') {
+  throw new Error('The V2 test double must derive residual input [4,8,12,16] from fusion weights 1 and 3');
+}

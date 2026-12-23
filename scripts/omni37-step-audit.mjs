@@ -4,14 +4,14 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/';
 const PREV_BASE = process.env.PREV_BASE || 'http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 3);
+const TOTAL = Number(process.env.TOTAL || 4);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_RENDER = process.env.NEGATIVE_RENDER === '1';
-const FINAL_PHASE = [13, 6, 5][STEP - 1];
+const FINAL_PHASE = [13, 6, 5, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 const OUT = `${(process.env.OUT || new URL(`../.bot/out/${NEGATIVE ? 'omni37-negative' : NEGATIVE_RENDER ? 'omni37-negative-render' : 'omni37-audit'}/`, import.meta.url).pathname).replace(/\/$/, '')}/`;
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
-const SCENES = ['budget', 'route', 'reference'];
+const SCENES = ['budget', 'route', 'reference', 'feedback'];
 const MECHANISMS = {
   1: {
     capReveal: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
@@ -34,6 +34,14 @@ const MECHANISMS = {
     referencePrompts: [0, 0, 0, 2, 2, 2],
     referenceGenerated: [0, 0, 0, 0, 2, 2],
     referenceQuestion: [0, 0, 0, 0, 0, 1],
+  },
+  4: {
+    feedbackEncoded: [0, 1, 1, 1, 1, 1, 1],
+    feedbackSaved: [0, 0, 1, 1, 1, 1, 1],
+    feedbackBase: [0, 0, 0, 1, 1, 1, 1],
+    feedbackResidual: [0, 0, 0, 0, 1, 1, 1],
+    feedbackCondition: [0, 0, 0, 0, 0, 1, 1],
+    feedbackQuestion: [0, 0, 0, 0, 0, 0, 1],
   },
 };
 mkdirSync(OUT, { recursive: true });
@@ -149,6 +157,10 @@ const stateExpression = `(() => {
     const group = svg.querySelector(selector);
     return group && shown(group) ? [...group.querySelectorAll('text')].filter((el) => shown(el) && el.textContent.trim()).map((el) => el.textContent.trim()) : [];
   };
+  const elementText = (selector) => {
+    const element = svg.querySelector(selector);
+    return element && shown(element) ? element.textContent.trim() : '';
+  };
   const route = {
     cards: [...svg.querySelectorAll('[data-model-card]')].filter(shown).map((group) => ({
       index: +group.getAttribute('data-model-card'),
@@ -167,6 +179,14 @@ const stateExpression = `(() => {
     rule: groupText('[data-reference-rule]'),
     question: groupText('[data-reference-question-label]'),
   };
+  const feedback = {
+    encoding: groupText('[data-feedback-encoding]'),
+    row: groupText('[data-feedback-row]'),
+    base: groupText('[data-feedback-base-input]'),
+    residual: groupText('[data-feedback-residual-input]'),
+    condition: elementText('[data-feedback-condition-path]'),
+    question: elementText('[data-feedback-question-label]'),
+  };
   return {
     step: +fig.dataset.animationStep, phase: +fig.dataset.animationPhase, finalPhase: +fig.dataset.animationFinalPhase,
     scene: svg.dataset.scene, mechanism: { ...svg.dataset },
@@ -174,7 +194,7 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'), captionText: caption?.textContent.replace(/\\s+/g, ' ').trim(),
     captionOverflow: caption ? caption.scrollHeight - caption.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, cardOverflow, footnoteCollisions, connectorCollisions, undefinedVars, blackFallbacks, unresolvedColors, budgetRows, budgetLegend, route, reference,
+    overflow, overlaps, cardOverflow, footnoteCollisions, connectorCollisions, undefinedVars, blackFallbacks, unresolvedColors, budgetRows, budgetLegend, route, reference, feedback,
     firstFill: fig.querySelector('rect') ? getComputedStyle(fig.querySelector('rect')).fill : null,
     controlItems, firstRowWidth, documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, controlsRight: controls?.right, counterBottom: counter?.bottom, counterRight: counter?.right,
@@ -311,6 +331,40 @@ function checkReference(scope, state, lang, width) {
   if (JSON.stringify(state.reference.question) !== JSON.stringify(expectedQuestion)) fail(scope, `reference question ${JSON.stringify(state.reference.question)}`);
 }
 
+function checkFeedback(scope, state, lang, width) {
+  if (STEP !== 4) return;
+  const phase = state.phase;
+  const phone = width < 600;
+  const values = NEGATIVE_RENDER && phase === 3 ? '[0, 0, 0, 0]' : '[1, 2, 3, 4]';
+  const expectedEncoding = phase >= 1
+    ? [lang === 'zh' ? '规则：F = encode(g)' : 'rule: F = encode(g)', `${lang === 'zh' ? '独立指定的测试 F' : 'independent test F'} = ${values}`]
+    : [];
+  const expectedRow = phase >= 2 ? ['patch = g1', `feedback F = ${values}`] : [];
+  const baseReturn = lang === 'zh' ? '测试部分 1 原样返回 · 不重编码' : 'test part 1 returns it · no re-encode';
+  const expectedBase = phase >= 3
+    ? phone ? [`model part 1 input = ${values}`, baseReturn] : ['model part 1 input', values, baseReturn]
+    : [];
+  const expectedResidual = phase >= 4
+    ? phone ? ['VoxCPM2 TEST: F + 3 × F', 'part 2 input = [4, 8, 12, 16]'] : ['VoxCPM2 TEST · part 2 input', 'F + 3 × F', '= [4, 8, 12, 16]']
+    : [];
+  const expectedCondition = phase >= 5
+    ? phone
+      ? `g1 → ${lang === 'zh' ? '下一个 patch 的输入' : 'next-patch input'} → g2`
+      : lang === 'zh' ? '保存的 patch g1 → 下一个 patch 的输入 → g2' : 'saved patch g1 → next-patch input → g2'
+    : '';
+  const expectedQuestion = phase >= 6 ? (lang === 'zh' ? '这个循环何时可以停止？' : 'When may this loop stop?') : '';
+  for (const [name, actual, expected] of [
+    ['encoding', state.feedback.encoding, expectedEncoding],
+    ['row', state.feedback.row, expectedRow],
+    ['base', state.feedback.base, expectedBase],
+    ['residual', state.feedback.residual, expectedResidual],
+    ['condition', state.feedback.condition, expectedCondition],
+    ['question', state.feedback.question, expectedQuestion],
+  ]) {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `feedback ${name} ${JSON.stringify({ actual, expected })}`);
+  }
+}
+
 function checkState(scope, state, lang, width, height, targetPhase) {
   const phase = state.phase;
   if (state.step !== STEP - 1 || phase !== targetPhase || state.finalPhase !== FINAL_PHASE || state.scene !== SCENES[STEP - 1]) {
@@ -322,6 +376,7 @@ function checkState(scope, state, lang, width, height, targetPhase) {
   checkBudget(scope, state);
   checkRoute(scope, state, lang, width);
   checkReference(scope, state, lang, width);
+  checkFeedback(scope, state, lang, width);
   if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}, expected ${COUNTER}`);
   if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${phase}`);
   for (const item of state.overflow) fail(scope, `phase ${phase} overflow ${JSON.stringify(item)}`);
@@ -346,8 +401,12 @@ function checkState(scope, state, lang, width, height, targetPhase) {
       ? ['4,102', '512', lang === 'zh' ? '哪些模型版本' : 'Which model versions']
       : STEP === 2
         ? ['VoxCPM 2.0', 'preprocessing', 'tts_engine', 'AudioVAEV2', lang === 'zh' ? '示例录音' : 'voice recording']
-        : ['ref_text', 'isolated', 'continuation', 'g1_A', 'g1_B',
-          lang === 'zh' ? '下一次模型计算' : 'next model pass', lang === 'zh' ? '未运行模型' : 'no model run', lang === 'zh' ? '解码历史未展开' : 'decoder history not drawn'];
+        : STEP === 3
+          ? ['ref_text', 'isolated', 'continuation', 'g1_A', 'g1_B',
+            lang === 'zh' ? '下一次模型计算' : 'next model pass', lang === 'zh' ? '未运行模型' : 'no model run', lang === 'zh' ? '解码历史未展开' : 'decoder history not drawn']
+          : ['patch = g1', 'feedback F', '[4, 8, 12, 16]', lang === 'zh' ? '下一个 patch 的输入' : 'next-patch input',
+            lang === 'zh' ? '何时可以停止' : 'When may this loop stop', lang === 'zh' ? '未运行模型' : 'no model run',
+            lang === 'zh' ? '学习得到' : 'learned', 'V1'];
     for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
   }
   return JSON.stringify(actual);
@@ -380,7 +439,9 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
         if (previousFinal.counter !== expectedPreviousCounter) fail(scope, `previous final counter ${previousFinal.counter}, expected ${expectedPreviousCounter}`);
         const previousQuestion = STEP === 2
           ? lang === 'zh' ? '哪些模型版本' : 'Which model versions'
-          : lang === 'zh' ? '示例录音' : 'voice recording';
+          : STEP === 3
+            ? lang === 'zh' ? '示例录音' : 'voice recording'
+            : lang === 'zh' ? '下一次模型计算' : 'next model pass';
         if (!previousFinal.visibleText.includes(previousQuestion)) fail(scope, `previous final missing ${previousQuestion}`);
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}-previous-final.png`, await page.screenshot());
         await page.press('ArrowRight');
@@ -405,7 +466,7 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
       writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.json`, JSON.stringify(state, null, 2));
       signatures.add(checkState(scope, state, lang, width, height, targetPhase));
       const representative = !reduced && entry === 'direct' && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390));
-      if (representative && (states.length === 1 || state.phase === FINAL_PHASE || (STEP === 2 && state.phase === 4) || (STEP === 3 && state.phase === 3))) {
+      if (representative && (states.length === 1 || state.phase === FINAL_PHASE || (STEP === 2 && state.phase === 4) || (STEP === 3 && state.phase === 3) || (STEP === 4 && state.phase === 4))) {
         const label = states.length === 1 ? 'early' : state.phase === FINAL_PHASE ? 'final' : `p${state.phase}`;
         writeFileSync(`${OUT}s${STEP}-${scope}-${label}.png`, await page.screenshot());
       }

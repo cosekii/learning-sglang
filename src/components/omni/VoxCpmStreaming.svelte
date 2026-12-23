@@ -7,12 +7,13 @@
   import type { Deep } from '../../deep';
   import {
     VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
-    VOXCPM_MODEL_VERSIONS, VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
+    VOXCPM_FEEDBACK_EXAMPLE, VOXCPM_FEEDBACK_V2_TEST_RESIDUAL, VOXCPM_MODEL_VERSIONS,
+    VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
     VOXCPM_REFERENCE_DISPLAY_COMBINED, VOXCPM_REFERENCE_DISPLAY_TEXT, VOXCPM_REFERENCE_EXAMPLE,
     VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'route' | 'reference';
+  type Scene = 'budget' | 'route' | 'reference' | 'feedback';
   type Step = {
     scene: Scene;
     caption: string;
@@ -53,6 +54,15 @@
     phoneTitle: 'REF_TEXT MODE',
     phoneTitleZh: 'ref_text 模式',
     phases: ['requests', 'modes', 'audio', 'prompts', 'generated', 'question'],
+  }, {
+    scene: 'feedback',
+    caption: 'The next pass reuses one saved patch in two forms. Nothing is encoded again.',
+    captionZh: '下一次计算以两种形式复用同一个 patch。不会再次编码。',
+    title: 'ONE PATCH · TWO REUSES',
+    titleZh: '同一个 patch · 两种复用',
+    phoneTitle: 'TWO REUSES',
+    phoneTitleZh: '一个 patch · 两种用法',
+    phases: ['latent', 'feedback', 'saved', 'base', 'residual', 'condition', 'question'],
   }];
 
   let step = $state(0);
@@ -118,6 +128,12 @@
   const referencePrompts = $derived(cur.scene === 'reference' && phase >= 3 ? VOXCPM_REFERENCE_BRANCH_COUNT : 0);
   const referenceGenerated = $derived(cur.scene === 'reference' && phase >= 4 ? VOXCPM_REFERENCE_BRANCH_COUNT : 0);
   const referenceQuestion = $derived(cur.scene === 'reference' && phase >= 5);
+  const feedbackEncoded = $derived(cur.scene === 'feedback' && phase >= 1 ? 1 : 0);
+  const feedbackSaved = $derived(cur.scene === 'feedback' && phase >= 2 ? 1 : 0);
+  const feedbackBase = $derived(cur.scene === 'feedback' && phase >= 3 ? 1 : 0);
+  const feedbackResidual = $derived(cur.scene === 'feedback' && phase >= 4 ? 1 : 0);
+  const feedbackCondition = $derived(cur.scene === 'feedback' && phase >= 5 ? 1 : 0);
+  const feedbackQuestion = $derived(cur.scene === 'feedback' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -128,7 +144,9 @@
       data-route-configs={routeConfigs} data-route-stages={routeStages} data-route-state={routeState}
       data-route-patches={routePatches} data-route-sound={routeSound} data-route-question={routeQuestion ? 1 : 0}
       data-reference-modes={referenceModes} data-reference-audio={referenceAudio} data-reference-prompts={referencePrompts}
-      data-reference-generated={referenceGenerated} data-reference-question={referenceQuestion ? 1 : 0}>
+      data-reference-generated={referenceGenerated} data-reference-question={referenceQuestion ? 1 : 0}
+      data-feedback-encoded={feedbackEncoded} data-feedback-saved={feedbackSaved} data-feedback-base={feedbackBase}
+      data-feedback-residual={feedbackResidual} data-feedback-condition={feedbackCondition} data-feedback-question={feedbackQuestion ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -287,6 +305,72 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed example · no model run · dual mode and decoder history not drawn', '构造例 · 未运行模型 · 双参考模式和解码历史未展开')}</text>
       {:else}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('dual mode + decoder history not drawn', '双参考模式与解码历史未展开')}</text>
+      {/if}
+      {/if}
+
+      {#if cur.scene === 'feedback'}
+      <text x={phone ? 18 : 30} y={phone ? 36 : 50} class="small strong">{t(phone ? 'constructed C · public test values · no model run' : 'NEW CONSTRUCTED EXAMPLE C · PUBLIC TEST VALUES · NO MODEL RUN', phone ? '新构造例 C · 公开测试数值 · 未运行模型' : '新构造例 C · 公开测试数值 · 未运行模型')}</text>
+      {#if phone}
+        <rect x="18" y="46" width="264" height="74" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="62" class="small strong">{t('pass 1 · one patch', '第 1 次计算 · 一个 patch')}</text>
+        <text x="28" y="82" class="code">g1 = {VOXCPM_FEEDBACK_EXAMPLE.latentRows} × {VOXCPM_FEEDBACK_EXAMPLE.latentColumns} {t('numbers · all', '个数 · 全为')} {VOXCPM_FEEDBACK_EXAMPLE.latentValue}</text>
+        <g data-feedback-encoding opacity={feedbackEncoded ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="98" class="code">{t('rule: F = encode(g)', '规则：F = encode(g)')}</text>
+          <text x="28" y="113" class="result">{t('independent test F', '独立指定的测试 F')} = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
+        </g>
+
+        <rect x="18" y="128" width="264" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="144" class="small strong">{t('request C · saved row', '请求 C · 保存行')}</text>
+        <g data-feedback-row opacity={feedbackSaved ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="160" class="code">patch = g1</text>
+          <text x="28" y="176" class="code">feedback F = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
+        </g>
+
+        <rect x="18" y="194" width="264" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="210" class="small strong">{t('pass 2 · two model parts', '第 2 次计算 · 两个模型部分')}</text>
+        <g data-feedback-base-input opacity={feedbackBase ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="226" class="code">model part 1 input = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
+          <text x="28" y="240" class="code">{t('test part 1 returns it · no re-encode', '测试部分 1 原样返回 · 不重编码')}</text>
+        </g>
+        <g data-feedback-residual-input opacity={feedbackResidual ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="256" class="code">VoxCPM2 TEST: F + 3 × F</text>
+          <text x="28" y="272" class="result">part 2 input = [{VOXCPM_FEEDBACK_V2_TEST_RESIDUAL.join(', ')}]</text>
+        </g>
+        <text data-feedback-condition-path x={W / 2} y="296" text-anchor="middle" class="code" opacity={feedbackCondition ? 1 : 0}>g1 → {t('next-patch input', '下一个 patch 的输入')} → g2</text>
+        <text data-feedback-question-label x={W / 2} y="316" text-anchor="middle" class="result" opacity={feedbackQuestion ? 1 : 0}>{t('When may this loop stop?', '这个循环何时可以停止？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('production fusion learned · V1 + stopping not drawn', '生产融合由学习得到 · V1 与停止规则未展开')}</text>
+      {:else}
+        <rect x="30" y="64" width="660" height="90" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="86" class="small strong">{t('pass 1 · generate one patch', '第 1 次计算 · 生成一个 patch')}</text>
+        <text x="42" y="116" class="code">g1 = {VOXCPM_FEEDBACK_EXAMPLE.latentRows} × {VOXCPM_FEEDBACK_EXAMPLE.latentColumns} {t('numbers · every value', '个数 · 每个值都是')} {VOXCPM_FEEDBACK_EXAMPLE.latentValue}</text>
+        <g data-feedback-encoding opacity={feedbackEncoded ? 1 : 0} style="transition: opacity 350ms">
+          <text x="360" y="104" class="code">{t('rule: F = encode(g)', '规则：F = encode(g)')}</text>
+          <text x="360" y="132" class="result">{t('independent test F', '独立指定的测试 F')} = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
+        </g>
+
+        <rect x="30" y="170" width="660" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="192" class="small strong">{t('request C · saved row', '请求 C · 保存行')}</text>
+        <g data-feedback-row opacity={feedbackSaved ? 1 : 0} style="transition: opacity 350ms">
+          <text x="42" y="216" class="code">patch = g1</text>
+          <text x="300" y="216" class="code">feedback F = [{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
+        </g>
+
+        <rect x="30" y="250" width="660" height="128" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="272" class="small strong">{t('pass 2 · two model parts read the saved row', '第 2 次计算 · 两个模型部分读取保存行')}</text>
+        <g data-feedback-base-input opacity={feedbackBase ? 1 : 0} style="transition: opacity 350ms">
+          <text x="42" y="304" class="code">model part 1 input</text>
+          <text x="42" y="330" class="result">[{VOXCPM_FEEDBACK_EXAMPLE.feedback.join(', ')}]</text>
+          <text x="42" y="354" class="code">{t('test part 1 returns it · no re-encode', '测试部分 1 原样返回 · 不重编码')}</text>
+        </g>
+        <g data-feedback-residual-input opacity={feedbackResidual ? 1 : 0} style="transition: opacity 350ms">
+          <text x="380" y="304" class="code">VoxCPM2 TEST · part 2 input</text>
+          <text x="380" y="330" class="code">F + 3 × F</text>
+          <text x="380" y="354" class="result">= [{VOXCPM_FEEDBACK_V2_TEST_RESIDUAL.join(', ')}]</text>
+        </g>
+        <text data-feedback-condition-path x={W / 2} y="410" text-anchor="middle" class="code" opacity={feedbackCondition ? 1 : 0}>{t('saved patch g1 → next-patch input → g2', '保存的 patch g1 → 下一个 patch 的输入 → g2')}</text>
+        <text data-feedback-question-label x={W / 2} y="448" text-anchor="middle" class="result" opacity={feedbackQuestion ? 1 : 0}>{t('When may this loop stop?', '这个循环何时可以停止？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('production V2 fusion is learned, not fixed ×4 · V1 and stopping not drawn', '生产 V2 融合由学习得到，不是固定 4 倍 · V1 与停止规则未展开')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed C · public test values · no model run', '构造例 C · 公开测试数值 · 未运行模型')}</text>
       {/if}
       {/if}
     </svg>

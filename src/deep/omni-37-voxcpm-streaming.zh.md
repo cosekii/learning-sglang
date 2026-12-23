@@ -117,6 +117,57 @@ $$M(r)=\begin{cases}\text{isolated}, & r=\mathrm{None},\\\text{continuation}, & 
 
 ### 接下来
 
-第 4 步跟随一个新生成的 latent patch，看它怎样进入下一次模型计算。
+第 4 步另起一个构造请求 C，跟随它生成的 latent patch，看它怎样进入下一次模型计算。
 
 模式选择：`sglang_omni/models/voxcpm_common/request_builders.py:21-86`；`tests/unit_test/voxcpm/test_pipeline.py:231-254,320-371`。引擎编码和 prompt 构造：`sglang_omni/models/voxcpm_common/engine_io.py:192-295,298-384,443-554`；`tests/unit_test/voxcpm/test_runtime.py:597-702`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 4 步 · 生成的 latent 进入下一次计算
+
+> **一句话：** 下一次计算以两种形式复用同一个保存的 patch，不再次编码。
+
+### 图上是什么
+
+- 这是**新的构造请求 C**，与第 3 步的 A、B 分开。数值都来自公开测试，图上也注明没有运行模型。第一个 patch `g1` 有 2 行 2 列，四格都是 9。
+- 生产规则和测试赋值分成两句话。规则是 `F = encode(g)`：patch 生成可复用的 **feedback** $F$，也就是留给后续计算的数字行。旁边的测试值独立指定为 `F = [1, 2, 3, 4]`。图上没有把全 9 的 `g1` 和这份 $F$ 当成实测的编码输入和输出。
+- 请求 C 的保存行随后同时有两份记录：`patch = g1` 和 `feedback F = [1, 2, 3, 4]`。
+- 第 2 次计算把保存的 feedback 交给**模型部分 1**。输入正好是 `[1, 2, 3, 4]`。图上的测试说明写着，这一部分原样返回输入，不重新编码。
+- 第二张面板明确标为 **VoxCPM2 TEST**。部分 2 的输入是 `F + 3 × F = [4, 8, 12, 16]`。一直显示的脚注说明，生产 V2 的融合由学习得到，不是固定 4 倍。
+- 保存的 patch 还有第二种用途。桌面显示 `保存的 patch g1 → 下一个 patch 的输入 → g2`，手机缩短为 `g1 → 下一个 patch 的输入 → g2`。两种布局里的 `g2` 都只是新的构造身份，不是模型算出的数值。
+- 末相保留 patch、独立的 feedback 赋值、保存行、两个模型部分的输入和下一个 patch 的路径，再问这个循环何时可以停止。
+
+### 公式 + 符号表
+
+$$F=E(g),\qquad B=F,\qquad R_{\mathrm{test}}=F+3F=4F,\qquad C_2=g_1$$
+
+第一个等式是生产规则，不表示图上全 9 的 patch 会算出图上的 $F$。测试分别独立赋值：$g_1$ 全为 9，$F:=[1,2,3,4]$。
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $g_1$ | 第一个生成的 patch | $2\times2$，四格都是 9 | 为构造请求 C 独立指定的公开测试值 |
+| $E$ | 生产 feedback 编码器 | 只写规则，不声称数值结果 | 生产 feedback 规则 |
+| $F$ | 保存的 feedback 行 | 独立指定的 $[1,2,3,4]$ | 公开 decode 测试 |
+| $B$ | 测试替身中的模型部分 1 输入 | $[1,2,3,4]$ | 保存的 $F$，不重新编码 |
+| $R_{\mathrm{test}}$ | VoxCPM2 测试部分 2 输入 | $[4,8,12,16]$ | 测试融合权重 $I$ 和 $3I$ |
+| $C_2$ | 用于生成下一个 patch 的输入 | $g_1$ | 保存的 patch |
+
+### 代入图上的数
+
+| 记录 | 计算 | 结果 |
+|---|---|---|
+| 独立的 patch 赋值 | $2\times2$ 格，全部设为 9 | $\begin{bmatrix}9&9\\9&9\end{bmatrix}$ |
+| 独立的 feedback 赋值 | $F:=[1,2,3,4]$ | 不是用 9 算出的 |
+| 模型部分 1 输入 | $B=F$ | $[1,2,3,4]$ |
+| VoxCPM2 测试部分 2 输入 | $F+3F=[1,2,3,4]+[3,6,9,12]$ | $[4,8,12,16]$ |
+| 下一个 patch 的输入 | $C_2=g_1$ | 同一个全 9 patch |
+
+### 实现边界 · 图外说明
+
+图上的模型部分 1 是 `base_lm`，部分 2 是 `residual_lm`。`run_diffusion` 先运行 `feat_encoder`，再运行 `enc_to_lm_proj`，得到 feedback；`VoxCPMRequestStatePool.update` 把 latent 和 feedback 写入该请求的行。decode 时，`forward_backbone` 读取 `state_pool.feedback` 和 `state_pool.latents`，不再调用特征编码器。`generate_batch` 还把保存的 latent 用作下一次扩散条件。
+
+公开测试分别指定全 9 latent 和 feedback。base 测试替身原样返回 feedback，encoder 测试替身拒绝再次编码，V2 融合权重是单位矩阵和三倍单位矩阵。V1 用加法得到 residual 输入；同一个测试替身在 V1 下会得到 $2F=[2,4,6,8]$。生产 V2 改用学习得到的 `fusion_concat_proj`，所以测试里的 4 倍不是整个模型都固定的规则。本步不展开 V1 的融合方式、解码器 VAE 历史、停止判断或 PCM 交付。
+
+### 接下来
+
+第 5 步跟随 stop flag，分开 `i > min_len` 条件和硬生成上限。
+
+feedback 的产生和下一次复用：`sglang_omni/models/voxcpm_common/core.py:1368-1430,1471-1505,1545,1581-1612`。保存行的读写：`sglang_omni/models/voxcpm_common/state_pool.py:140-171`。精确的 latent、feedback、恒等 base 和 V2 融合测试替身：`tests/unit_test/voxcpm/test_model_core.py:163-215`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

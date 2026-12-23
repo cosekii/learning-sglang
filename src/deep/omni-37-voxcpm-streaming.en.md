@@ -117,6 +117,57 @@ $$M(r)=\begin{cases}\text{isolated}, & r=\mathrm{None},\\\text{continuation}, & 
 
 ### Next
 
-Step 4 follows a newly generated latent patch into the next model pass.
+Step 4 opens a new constructed request C and follows its generated latent patch into the next model pass.
 
 Mode selection: `sglang_omni/models/voxcpm_common/request_builders.py:21-86`; `tests/unit_test/voxcpm/test_pipeline.py:231-254,320-371`. Engine encoding and prompt construction: `sglang_omni/models/voxcpm_common/engine_io.py:192-295,298-384,443-554`; `tests/unit_test/voxcpm/test_runtime.py:597-702`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 4 · A generated latent feeds the next pass
+
+> **In one line:** The next pass reuses one saved patch in two forms, without encoding it again.
+
+### On the stage
+
+- This is a **new constructed request C**, separate from A and B in Step 3. Every value comes from a public test, and the stage says that no model ran. The first patch `g1` has two rows and two columns, with 9 in every cell.
+- The production rule and the test assignment appear as separate statements. The rule is `F = encode(g)`: a patch produces reusable **feedback** $F$, the saved number row used by a later pass. Beside it, the independently assigned test value is `F = [1, 2, 3, 4]`. The all-9 `g1` and this $F$ are not shown as a measured encoder input/output pair.
+- Request C's saved row then contains both records: `patch = g1` and `feedback F = [1, 2, 3, 4]`.
+- Pass 2 gives that saved feedback to **model part 1**. Its input is exactly `[1, 2, 3, 4]`; the visible test note says that this part returns the input and does not re-encode it.
+- The second panel is explicitly labelled **VoxCPM2 TEST**. Its part-2 input is `F + 3 × F = [4, 8, 12, 16]`. A persistent footnote says that production V2 fusion is learned rather than a fixed factor four.
+- The saved patch has a second use. Desktop shows `saved patch g1 → next-patch input → g2`; phones shorten this to `g1 → next-patch input → g2`. In both layouts, `g2` is a new constructed identity, not a generated numeric result.
+- The final frame retains the patch, independent feedback assignment, saved row, both model-part inputs and the next-patch path, then asks when the loop may stop.
+
+### Formula
+
+$$F=E(g),\qquad B=F,\qquad R_{\mathrm{test}}=F+3F=4F,\qquad C_2=g_1$$
+
+The first equation is the production rule, not a claim that the displayed all-9 patch produces the displayed $F$. The test assignments are independent: $g_1$ is all 9 and $F:=[1,2,3,4]$.
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $g_1$ | First generated patch | $2\times2$, every cell 9 | Independent public-test assignment for constructed C |
+| $E$ | Production feedback encoder | Rule only; no numeric result claimed | Production feedback rule |
+| $F$ | Saved feedback row | Independently assigned $[1,2,3,4]$ | Public decode test |
+| $B$ | Model-part-1 input in the test double | $[1,2,3,4]$ | Saved $F$, with no re-encoding |
+| $R_{\mathrm{test}}$ | VoxCPM2 test part-2 input | $[4,8,12,16]$ | Test fusion weights $I$ and $3I$ |
+| $C_2$ | Input that conditions the next patch | $g_1$ | Saved patch |
+
+### The numbers on the stage
+
+| Record | Evaluation | Result |
+|---|---|---|
+| Independent patch assignment | $2\times2$ cells, all set to 9 | $\begin{bmatrix}9&9\\9&9\end{bmatrix}$ |
+| Independent feedback assignment | $F:=[1,2,3,4]$ | Not computed from the 9s |
+| Model-part-1 input | $B=F$ | $[1,2,3,4]$ |
+| VoxCPM2 test part-2 input | $F+3F=[1,2,3,4]+[3,6,9,12]$ | $[4,8,12,16]$ |
+| Next-patch input | $C_2=g_1$ | The same all-9 patch |
+
+### Implementation boundary · not drawn
+
+The visible model part 1 is `base_lm`; part 2 is `residual_lm`. `run_diffusion` computes feedback with `feat_encoder` followed by `enc_to_lm_proj`, and `VoxCPMRequestStatePool.update` stores the latent and feedback at the request's row. During decode, `forward_backbone` reads `state_pool.feedback` and `state_pool.latents`; it does not call the feature encoder again. The saved latents also become the next diffusion condition in `generate_batch`.
+
+The public test assigns its all-9 latent and feedback independently. Its base double returns the feedback, its encoder double rejects another encoding, and its V2 fusion weights are identity and three-times-identity. V1 uses addition for its residual input; the same test double would produce $2F=[2,4,6,8]$. Production V2 instead uses a learned `fusion_concat_proj`, so the test's factor four is not a model-wide constant. This step does not expand V1's fusion, decoder VAE history, stopping decisions or PCM delivery.
+
+### Next
+
+Step 5 follows the stop flag and separates the `i > min_len` condition from the hard generation limit.
+
+Feedback production and next-pass reuse: `sglang_omni/models/voxcpm_common/core.py:1368-1430,1471-1505,1545,1581-1612`. Saved-row reads and writes: `sglang_omni/models/voxcpm_common/state_pool.py:140-171`. Exact latent, feedback, identity base and V2 fusion test doubles: `tests/unit_test/voxcpm/test_model_core.py:163-215`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
