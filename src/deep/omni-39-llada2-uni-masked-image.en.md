@@ -327,10 +327,10 @@ Normal time mapping and Euler sampling: `sglang_omni/models/llada2_uni/component
 
 ### On the stage
 
-- Step 7's constructed $z_2=7$ stays on screen. A **VAE** is the picture decoder that turns these working numbers into image channels. A **pixel** is one coloured dot. The stage uses the public stub VAE, not a real model run.
+- Step 7's constructed $z_2=7$ stays on screen. A **VAE** is the picture decoder that turns these working numbers into image channels. A **pixel** is one coloured dot. The stage uses the public stub VAE, not a real model run. The caption defines the **caller** as the code that asks for the image.
 - The public stub sets scaling factor $s=2$ and shift factor $b=3$. The first card calculates the VAE input $\ell=7/2+3=6.5$. This substitution continues Step 7's constructed scalar example; the public test does not assert this particular scalar.
-- The decode card adds constructed probe B with latent value 99 beside probe A's 6.5. Both probes produce the same three colour values $a=[-2,0,2]$. This pair demonstrates the public stub's constant-output rule. A real VAE's output depends on its input and weights.
-- The next card applies $q=\operatorname{clamp}((a+1)/2,0,1)$ and displays the boundary mappings $-0.5\to0$ and $1.5\to1$. The final triple is $[0,0.5,1]$. The middle value stays 0.5.
+- The decode card adds a second constructed VAE input, 99, as probe B beside probe A's 6.5. Both probes produce the same three colour values $a=[-2,0,2]$. This pair demonstrates the public stub's constant-output rule. A real VAE's output depends on its input and weights.
+- **Clamping** replaces values outside an interval with the nearest boundary. The next card applies $q=\operatorname{clamp}((a+1)/2,0,1)$ and displays the boundary mappings $-0.5\to0$ and $1.5\to1$. The final triple is $[0,0.5,1]$. The middle value stays 0.5.
 - The pixel card names pixel $(0,0)$ of the toy image. A pixel is one coloured dot, and each colour byte is a whole number from 0 to 255. The displayed middle channel gives $0.5\times255=127.5$, which becomes byte 127. The final triple is $(0,127,255)$, with an actual-colour swatch on desktop. This value and the 32×16 toy image size match the public test assertion.
 - The size card uses $W=w\times16\times m$ and $H=h\times16\times m$. The literal 16 is the base number of pixels per semantic-grid cell along each axis. With the default $m=2$, $16\times2=32$ matches Step 1's 32-pixel cell edge. The toy dimensions appear first: $h=1,w=2,m=1$ gives 32×16 pixels. The default dimensions appear next: $h=w=32,m=2$ gives 1024×1024 pixels. The closing line gives the caller the image.
 
@@ -368,13 +368,13 @@ $$W=w\times16\times m,\qquad H=h\times16\times m$$
 
 **Derived · not drawn:** the complete triple before clamping is $[-0.5,0.5,1.5]$. The stage displays only the two outer mappings and the final triple.
 
-The clamp has a boundary rule too: a normalized value below 0 becomes 0, and one above 1 becomes 1. The displayed $-0.5$ and $1.5$ exercise both boundaries. The public test supplies the middle value $127.5$ becoming byte 127; it does not claim rounding to 128.
+The clamp has a boundary rule too: a normalized value below 0 becomes 0, and one above 1 becomes 1. The displayed $-0.5$ and $1.5$ exercise both boundaries. The public test asserts $(0,127,255)$. For its middle channel, $0.5\times255=127.5$ is truncated to 127, not rounded to 128.
 
 ### Implementation boundary · not drawn
 
 The public test uses seeded noise and a model that returns ones, so its full-tensor VAE input differs from this scalar $z_2$ chain. The stage reuses the stub's scale, shift and constant raw channels to show the later operations. The public assertions cover the toy image size and pixel triple, not this constructed 6.5 substitution.
 
-The real VAE loads weights and decodes the full latent tensor. This step does not cover those weights, the VAE architecture, PNG encoding or serial offload. It does not run the public Python test, a model or a GPU.
+The real VAE loads weights and decodes the full VAE input tensor. This step does not cover those weights, the VAE architecture, PNG encoding or serial offload. It does not run the public Python test, a model or a GPU.
 
 ### Next
 

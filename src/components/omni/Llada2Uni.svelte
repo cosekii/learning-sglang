@@ -131,8 +131,8 @@
     phases: ['start', 'call-1', 'update-1', 'call-2', 'update-2', 'default', 'question'],
   }, {
     scene: 'vae',
-    caption: 'The stub returns fixed colour values. The caller receives a 1024×1024 default image.',
-    captionZh: 'stub 返回固定颜色值。调用方收到 1024×1024 的默认图片。',
+    caption: 'The stub returns fixed colour values. The caller, the code requesting this image, receives a 1024×1024 default image.',
+    captionZh: 'stub 返回固定颜色值。调用方（请求图片的代码）收到 1024×1024 的默认图片。',
     title: 'VAE · WORKING NUMBERS → IMAGE',
     titleZh: 'VAE · 工作数值 → 图片',
     phoneTitle: 'VAE → IMAGE',

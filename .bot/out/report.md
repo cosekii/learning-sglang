@@ -1,3 +1,10 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 8：复审术语与 caller 定义修正
+
+- **范围**：只处理主人复查指出的三处文字问题和指定浏览器清理，不改数值、动画、其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。
+- **修复**：双语 deep 把 99 改为第二个构造 VAE 输入，并把 Step 8 的 `full latent tensor` 改为 `full VAE input tensor`／「完整的 VAE 输入张量」。caption 直接解释 caller 为请求图片的代码，ARIA 继续逐字使用当前 caption。双语 deep 首次用白话解释 clamp，并明确公开测试断言 `(0,127,255)`，中间通道 `0.5×255=127.5` 截断为 127，不是四舍五入到 128。
+- **复核与硬门**：同一 reviewer 对三项内容修复均给 scoped GO，must-fix 只剩恢复临时 ready，现已恢复。最终 `ready:false` 树上 build **159 页**；transcript **8 steps、0 flags**，双跑同 SHA-256 `717bca81e29e4466c877d323a04842ff1272210f57ba0a7a08ac451d25308eb6`；readability、英文章节与中文 Step 8 三宽 mobile、`deep-check 39`、`zh-check` 和 `git diff --check` 全过。定向审计仍为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，负控 **5** 条预期失败。PNG 目检、真实儿童冷读、公开 Python 测试和真实模型／GPU 未运行。
+- **清理**：指定 PID 52138 已 kill，`cdp-c4fVGj`、`cdp-LE07mn` 已删除。随后 pgrep 出现另一个工作目录属于 k2 lane 的 Chrome（PID 69309，`cdp-l3Lgae`）；它不是本轮 k1 启动的进程，本轮未替 k2 清理，因此全局 pgrep 不能记为空。k1 的 5139 dev server 已关闭。
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 8：stub VAE 输出与默认图片尺寸
 
 - **范围**：接续已推 Step 7，只交付 Step 8 与 Step 7→8 接缝，收束本章和 `visual` 部分，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

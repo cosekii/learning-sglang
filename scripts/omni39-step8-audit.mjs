@@ -241,8 +241,8 @@ async function deepEntry(lang, width, height) {
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font=${record.minStageFont}`);
     const required = lang === 'zh'
-      ? ['image_decoder.py:321-322,360-377', 'test_image_decoder.py:428-478', '构造探测 B', '图外推导', '基础像素数', '127.5', '不能把它说成四舍五入到 128', '最后一个规划步']
-      : ['image_decoder.py:321-322,360-377', 'test_image_decoder.py:428-478', 'constructed probe B', 'Derived · not drawn', 'Base pixels', '127.5', 'does not claim rounding to 128', 'last planned step'];
+      ? ['image_decoder.py:321-322,360-377', 'test_image_decoder.py:428-478', '第二个构造 VAE 输入 99', '调用方', 'clamp 把超出区间的值替换成最近的边界值', '图外推导', '基础像素数', '公开测试断言 (0,127,255)', '不是四舍五入到 128', '最后一个规划步']
+      : ['image_decoder.py:321-322,360-377', 'test_image_decoder.py:428-478', 'second constructed VAE input, 99', 'caller', 'Clamping replaces values outside an interval with the nearest boundary', 'Derived · not drawn', 'Base pixels', 'public test asserts (0,127,255)', 'not rounded to 128', 'last planned step'];
     for (const text of required) if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
