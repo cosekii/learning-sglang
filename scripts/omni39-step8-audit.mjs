@@ -140,9 +140,9 @@ function checkState(scope, state, lang, width) {
     if (width < 600) required.push('A6.5,B99→');
     required.push('−0.5→0', '1.5→1');
     required.push(width < 600
-      ? (lang === 'zh' ? 'ID → z2 → VAE → 调用方 · 1024×1024' : 'IDs → z2 → VAE → caller · 1024×1024')
+      ? (lang === 'zh' ? '下一问：准入估算 = 3F+2？' : 'Next: admission estimate = 3F+2?')
       : (lang === 'zh' ? '掩码填充 → ID · decoder sampler → z2 · VAE → 调用方图片' : 'mask filling → IDs · decoder sampler → z2 · VAE → caller’s image'));
-    if (width >= 600) required.push(lang === 'zh' ? '调用方收到默认 1,024×1,024 图片' : 'caller receives default 1,024×1,024 image');
+    if (width >= 600) required.push(lang === 'zh' ? '下一问：interleaved 工作开始前，准入怎样估算 3F+2 次 dispatch？' : 'Next: before interleaved work starts, how does admission estimate 3F+2 dispatches?');
     for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing final text ${text}`);
   }
 }
@@ -177,7 +177,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       if (NEGATIVE && state.phase === state.finalPhase) {
         state.latent.state = 'pending';
         state.raw.text = '[raw removed]';
-        state.visibleText = state.visibleText.replace('7÷2+3=6.5', 'input removed').replace('caller receives default 1,024×1,024 image', 'size removed').replace('AMBER = new values', 'legend removed');
+        state.visibleText = state.visibleText.replace('7÷2+3=6.5', 'input removed').replace('Next: before interleaved work starts, how does admission estimate 3F+2 dispatches?', 'next removed').replace('AMBER = new values', 'legend removed');
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);

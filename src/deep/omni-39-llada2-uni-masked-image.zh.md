@@ -378,6 +378,6 @@ clamp 也规定了边界：归一化后小于 0 的值变成 0，大于 1 的值
 
 ### 接下来
 
-这是 LLaDA2.0-Uni 本章和本部分的最后一个规划步。`src/omni/chapters.ts` 没有下一章。掩码填充和 decoder sampling 是两个独立循环，VAE 随后返回请求尺寸的图片。收尾不再提出新问题。
+第 40 章把本章的单图 decoder 用作 interleaved variant 的一个 stage。它的第 1 步回答图上的新问题：这些工作开始前，adapter 把 $3F+2$ 的准入估算与 dispatch 容量比较。后续步骤再跟随两个完成的帧，不重讲本章的掩码填充或 decoder sampling。
 
 VAE 缩放、平移、通道转换与返回：`sglang_omni/models/llada2_uni/components/image_decoder.py:321-322,360-377`。公开 stub 数值与图片断言，只读未跑：`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。

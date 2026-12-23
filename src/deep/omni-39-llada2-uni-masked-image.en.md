@@ -378,6 +378,6 @@ The real VAE loads weights and decodes the full VAE input tensor. This step does
 
 ### Next
 
-This is the last planned step of the LLaDA2.0-Uni chapter and part. `src/omni/chapters.ts` has no following chapter. Mask filling and decoder sampling are separate loops; the VAE then returns the requested image size. The closing line adds no new question.
+Ch. 40 uses this single-image decoder as one stage in the interleaved variant. Its first step answers the stage's new question: before that work starts, the adapter compares a $3F+2$ admission estimate with dispatch capacity. Later steps follow two completed frames without repeating this chapter's mask filling or decoder sampling.
 
 VAE scaling, shifting, channel conversion and return: `sglang_omni/models/llada2_uni/components/image_decoder.py:321-322,360-377`. Public stub values and image assertions, read not run: `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`. Both pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.

@@ -23,7 +23,7 @@ export const omniParts: Part[] = [
   { id: 'ming', title: 'Ming-Omni, segment by segment', blurb: 'Follow text deltas into numbered speech segments, independent WAV chunks and a measured concurrency trade-off.', titleZh: 'Ming-Omni：逐段发声', blurbZh: '跟随文本增量经过编号分段、独立 WAV chunk，并比较不同并发的历史测量。' },
   { id: 'voxcpm', title: 'VoxCPM, patch by patch', blurb: 'Follow acoustic patches through conditioning, stopping and streaming VAE windows into PCM16.', titleZh: 'VoxCPM：逐个 acoustic patch', blurbZh: '跟随 acoustic patch 经过条件输入、停止规则和流式 VAE 窗口，变成 PCM16。' },
   { id: 'drama3', title: 'Fish Audio Drama 3, frame by frame', blurb: 'Follow text and references through prompt rows, generation limits and streamed frame windows.', titleZh: 'Fish Audio Drama 3：逐帧发声', blurbZh: '跟随文本和参考声音经过 prompt 行、生成上限和流式帧窗口。' },
-  { id: 'visual', title: 'LLaDA2.0-Uni, cell by cell', blurb: 'Fill an image-token grid, then turn its codes into one picture.', titleZh: 'LLaDA2.0-Uni：逐格生成图片', blurbZh: '填满图像 token 格，再把这些码变成一张图片。' },
+  { id: 'visual', title: 'LLaDA2.0-Uni, images and text', blurb: 'Fill one image-token grid, then interleave two decoded images with text.', titleZh: 'LLaDA2.0-Uni：图片与文字', blurbZh: '先填满一个图像 token 格，再把两张解码图片与文字交错返回。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -66,6 +66,7 @@ export const omniChapters: Chapter[] = [
   { part: 'voxcpm', slug: '37-voxcpm-streaming', title: 'VoxCPM: text to streamed PCM', hook: 'The smaller of two limits caps acoustic patches before shared streaming routes emit PCM16.', titleZh: 'VoxCPM：文字变成流式 PCM', hookZh: '两个上限中较小的那个限制 acoustic patch，再由共享流式路线输出 PCM16。', ready: false },
   { part: 'drama3', slug: '38-fishaudio-drama3', title: 'Fish Audio Drama 3: text to streamed audio', hook: 'Prompt rows lead to new frames; the first four stream separately, then complete windows follow.', titleZh: 'Fish Audio Drama 3：文字变成流式声音', hookZh: '文本先变成 prompt 行；前 4 帧逐个交付，后续帧按完整窗口交给 vocoder。', ready: false },
   { part: 'visual', slug: '39-llada2-uni-masked-image', title: 'LLaDA2.0-Uni: fill the masked image grid', hook: 'A 32×32 token grid becomes one picture through mask filling and a separate image decoder.', titleZh: 'LLaDA2.0-Uni：填满掩码图像格', hookZh: '32×32 的 token 格先被逐格填好，再经独立的图像解码器变成图片。', ready: false },
+  { part: 'visual', slug: '40-llada2-uni-interleaved', title: 'LLaDA2.0-Uni: interleave text and images', hook: 'Two frames decode while THINK continues, and ordered slots preserve the response.', titleZh: 'LLaDA2.0-Uni：文字与图片交错返回', hookZh: '两帧解码时 THINK 继续写文字，有序 slot 保持响应顺序。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-23 · Omni Ch.40 Step 1：准入估算与 Ch.39 交棒
+
+- **范围**：扩展 `visual` 部分和 Ch.40 规划，只交付 Step 1 与 Ch.39→40 接缝，后续场景尚未启用。两章最终均保持 `ready:false`，临时 ready 与 transcript 索引已恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`3F+2` 是启动前的准入估算，不是最坏情况上限。公开 fixture、默认配置和公开拒绝例在同一 32 次上限下分别得到 11／32／35，只有当前从 `pending` 变为 `estimated` 的记录使用蓝色。图像分批返回会增加 THINK dispatch。出处固定 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00` 的 `umm.py:72-75,98-120`、`interleaved.py:24-32,339-376`、`pipeline/umm.py:565-579,650-659` 和公开 fixture。
+- **复审**：首轮指出 reserve 语义、术语、假下一步、案例身份、蓝色图例、机制动画和 Ch.39 接缝问题。逐项修正并补上末相高亮后，同一 reviewer 终审 **Step 1 与 Ch.39→40 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**。
+- **硬门与审计**：最终 `ready:false` 树上 build **160 页**；transcript **1 step、0 flags**；readability、英中三宽 mobile、`deep-check 40`、`zh-check` 与 `git diff --check` 全过。`.bot/out/omni40-step1/audit/report.json` 为 **15 entries、37 stage states＋8 deep states、`failures=[]`**，负控 **7** 条预期失败。临时 ready 的真实导航在英文桌面和中文 390 px 均验证 Ch.39 `08/08` 的新问题与 next link 到 Ch.40 `01/01`，caption 与 ARIA 一致。
+- **证据边界**：代表图 `.bot/out/omni40-step1/audit/s1-direct-zh-390-p5.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／服务器／GPU／图片生成、辅助技术和全站回归未运行。检查使用本树 5139 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | 服务器按每张图片三项工作再加两项工作先估算；十张通过，十一张超过 32 次上限。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.39→40 | 第 39 章问交错生成前怎样估算，第 40 章用三个同上限的例子回答。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 8：复审术语与 caller 定义修正
 
 - **范围**：只处理主人复查指出的三处文字问题和指定浏览器清理，不改数值、动画、其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。

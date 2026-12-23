@@ -1,0 +1,336 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    LLADA_INTERLEAVED_DEFAULT_MAX_FRAMES,
+    LLADA_INTERLEAVED_REJECT_MAX_FRAMES,
+    LLADA_INTERLEAVED_FIXTURE_MAX_FRAMES,
+    LLADA_INTERLEAVED_DISPATCH_CAP,
+    LLADA_INTERLEAVED_FIXTURE_ESTIMATE,
+    LLADA_INTERLEAVED_DEFAULT_ESTIMATE,
+    LLADA_INTERLEAVED_REJECT_ESTIMATE,
+    LLADA_INTERLEAVED_GRID_H,
+    LLADA_INTERLEAVED_GRID_W,
+    LLADA_INTERLEAVED_GRID_TOKENS,
+    LLADA_INTERLEAVED_MAX_IMAGE_TOKENS,
+    LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS,
+    LLADA_INTERLEAVED_SOI_ID,
+    LLADA_INTERLEAVED_EOI_ID,
+    LLADA_INTERLEAVED_BOI_ID,
+    LLADA_INTERLEAVED_H_ID,
+    LLADA_INTERLEAVED_W_ID,
+    LLADA_INTERLEAVED_FIRST_THINK,
+    LLADA_INTERLEAVED_SECOND_THINK,
+    LLADA_INTERLEAVED_CLOSING_THINK,
+    LLADA_INTERLEAVED_FRAME_IDS,
+    LLADA_INTERLEAVED_COMPLETED_FRAMES,
+    LLADA_INTERLEAVED_FINAL_SEGMENTS,
+    LLADA_INTERLEAVED_MESSAGE_CONTENT,
+  } from '../../omni/numbers';
+
+  type Scene = 'admission' | 'header' | 'frame' | 'fork' | 'queue' | 'slots' | 'response';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+    phases: readonly string[];
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'admission',
+    caption: 'The server estimates 3F+2 dispatches before starting. Ten pass; eleven fail.',
+    captionZh: '开始前，服务器按 3F+2 估算 dispatch。10 帧通过；11 帧被拒绝。',
+    title: 'ADMISSION ESTIMATE · 3F+2 ≤ CAP 32',
+    titleZh: '准入估算 · 3F+2 ≤ 上限 32',
+    phoneTitle: '3F+2 · CAP 32',
+    phoneTitleZh: '3F+2 · 上限 32',
+    phases: ['request', 'formula', 'fixture', 'default', 'reject', 'question'],
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  let reducedMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reducedMotion = motionQuery.matches);
+    update();
+    updateMotion();
+    query.addEventListener('change', update);
+    motionQuery.addEventListener('change', updateMotion);
+    return () => {
+      query.removeEventListener('change', update);
+      motionQuery.removeEventListener('change', updateMotion);
+    };
+  });
+
+  const PHASE_MS = 1100, REST_MS = 2200;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = cur.phases.length;
+    phase = 0;
+    if (reducedMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(cur.phases.length - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? (cur.scene === 'admission' ? 360 : 340) : 500);
+  const show = (at: number) => phase >= at ? 1 : 0;
+  const ink = (at: number) => phase === at ? 'var(--accent)' : 'var(--fg)';
+  const slots = $derived(LLADA_INTERLEAVED_FINAL_SEGMENTS.map((segment, index) => ({
+    ...segment,
+    state: index === 0 || (index <= 2 && phase >= 2) || phase >= 4
+      ? 'emitted'
+      : segment.kind === 'image' && ((index === 1 && phase >= 1) || (index === 3 && phase >= 3))
+        ? 'PNG ready'
+        : segment.kind === 'image' ? 'pending' : 'held',
+  })));
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
+      <defs>
+        <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      <text x={phone ? 16 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      {#if phase >= 1}
+      <rect x={phone ? 16 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 32 : 46} y={phone ? 40 : 58} class="tiny strong">{t('BLUE = current state change', '蓝色 = 当前状态变化')}</text>
+      {/if}
+
+      {#if cur.scene === 'admission'}
+      <g data-admission-request>
+        <rect x={phone ? 16 : 40} y={phone ? 52 : 82} width={phone ? 268 : 640} height={phone ? 48 : 64} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 56} y={phone ? 72 : 106} class="result">INPUT · max_frames = F = {t('picture cap', '图片上限')}</text>
+        <text x={phone ? 28 : 56} y={phone ? 90 : 130} class="code">dispatch = {t('one stage job', '一项 stage 工作')} · cap = {LLADA_INTERLEAVED_DISPATCH_CAP}</text>
+      </g>
+      <text x={phone ? 18 : 42} y={phone ? 114 : 164} class="tiny">{t('PREPARE = set up · THINK = write IDs', 'PREPARE = 准备 · THINK = 写 ID')}</text>
+      <text x={phone ? 18 : 42} y={phone ? 130 : 184} class="tiny">{t('DECODE = Ch.39 picture decoder', 'DECODE = 第 39 章图片解码器')}</text>
+      <g opacity={show(1)} data-admission-formula>
+        <text x={W / 2} y={phone ? 150 : 214} text-anchor="middle" class="result" fill={ink(1)}>{phone ? 'F × (text + image + PNG DECODE) = 3F' : '1 PREPARE + F × (text THINK + image THINK + PNG DECODE) + 1 closing text THINK'}</text>
+        <text x={W / 2} y={phone ? 168 : 238} text-anchor="middle" class="result" fill={ink(1)}>{phone ? '1 PREPARE + 1 close + 3F = 3F+2' : 'phases_needed(F) = 3F + 2'}</text>
+      </g>
+      <g data-admission-row="fixture" data-state={phase >= 2 ? 'estimated' : 'pending'}>
+        <rect x={phone ? 28 : 70} y={phone ? 186 : 264} width={phone ? 244 : 580} height={phone ? 38 : 52} rx="7" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 40 : 86} y={phone ? 201 : 284} class="tiny strong">PUBLIC FIXTURE · F={LLADA_INTERLEAVED_FIXTURE_MAX_FRAMES}</text>
+        <text x={phone ? 40 : 220} y={phone ? 217 : 304} class="result">{phase >= 2 ? `3×3+2=${LLADA_INTERLEAVED_FIXTURE_ESTIMATE} ≤ 32 · ${t('START PREPARE', '启动 PREPARE')}` : 'estimate = ? · decision = pending'}</text>
+      </g>
+      <g data-admission-row="default" data-state={phase >= 3 ? 'estimated' : 'pending'}>
+        <rect x={phone ? 28 : 70} y={phone ? 230 : 328} width={phone ? 244 : 580} height={phone ? 38 : 52} rx="7" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 40 : 86} y={phone ? 245 : 348} class="tiny strong">DEFAULT CONFIG · F={LLADA_INTERLEAVED_DEFAULT_MAX_FRAMES}</text>
+        <text x={phone ? 40 : 220} y={phone ? 261 : 368} class="result">{phase >= 3 ? `3×10+2=${LLADA_INTERLEAVED_DEFAULT_ESTIMATE} ≤ 32 · ${t('PASS', '通过')}` : 'estimate = ? · decision = pending'}</text>
+      </g>
+      <g data-admission-row="reject" data-state={phase >= 4 ? 'estimated' : 'pending'}>
+        <rect x={phone ? 28 : 70} y={phone ? 274 : 392} width={phone ? 244 : 580} height={phone ? 38 : 52} rx="7" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 40 : 86} y={phone ? 289 : 412} class="tiny strong">PUBLIC REJECTION · F={LLADA_INTERLEAVED_REJECT_MAX_FRAMES}</text>
+        <text x={phone ? 40 : 220} y={phone ? 305 : 432} class="result">{phase >= 4 ? `3×11+2=${LLADA_INTERLEAVED_REJECT_ESTIMATE} > 32 · ${t('REJECT', '拒绝')}` : 'estimate = ? · decision = pending'}</text>
+      </g>
+      <text x={W / 2} y={phone ? 332 : 468} text-anchor="middle" class="result" fill={ink(5)} opacity={show(5)}>{phone ? t('Partial image results add THINK jobs', '图像分批返回会增加 THINK') : t('The estimate gates PREPARE; later image passes can add THINK jobs.', '估算决定能否启动 PREPARE；图像分批返回会增加 THINK。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(2)}>{phone ? t('Estimate ≠ actual dispatch count', '估算 ≠ 实际 dispatch 次数') : t('Admission estimate, not a worst-case bound: partial image results can require more THINK dispatches.', '这是准入估算，不是最坏情况上限：图像分批返回会增加 THINK dispatch。')}</text>
+      {/if}
+
+      {#if cur.scene === 'header'}
+      <g data-header-input>
+        <text x={phone ? 18 : 42} y={phone ? 70 : 92} class="small strong">THINK 1 · {t('public token IDs', '公开 token ID')}</text>
+        <rect x={phone ? 16 : 40} y={phone ? 82 : 108} width={phone ? 268 : 640} height={phone ? 42 : 56} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 109 : 143} text-anchor="middle" class="result">[{LLADA_INTERLEAVED_FIRST_THINK.join(' | ')}]</text>
+      </g>
+      <g opacity={show(1)}>
+        <text x={W / 2} y={phone ? 146 : 190} text-anchor="middle" class="result" fill={ink(1)}>71 | SOI / H / W / BOI</text>
+        <text x={W / 2} y={phone ? 164 : 212} text-anchor="middle" class="code">SOI = &lt;|image|&gt; · BOI = &lt;boi&gt; · {t('exact four-token header', '严格的四 token 头部')}</text>
+      </g>
+      <g data-header-map opacity={show(2)}>
+        <text x={phone ? 24 : 70} y={phone ? 190 : 246} class="code">{LLADA_INTERLEAVED_SOI_ID} → SOI</text>
+        <text x={phone ? 94 : 230} y={phone ? 190 : 246} class="code">{LLADA_INTERLEAVED_H_ID} → H = {LLADA_INTERLEAVED_GRID_H}</text>
+        <text x={phone ? 174 : 390} y={phone ? 190 : 246} class="code">{LLADA_INTERLEAVED_W_ID} → W = {LLADA_INTERLEAVED_GRID_W}</text>
+        <text x={phone ? 24 : 550} y={phone ? 208 : 270} class="code">{LLADA_INTERLEAVED_BOI_ID} → BOI</text>
+      </g>
+      <g data-header-text opacity={show(3)}>
+        <rect x={phone ? 18 : 54} y={phone ? 222 : 300} width={phone ? 100 : 190} height={phone ? 54 : 82} rx="8" fill="var(--accent-soft)" stroke={ink(3)} />
+        <text x={phone ? 68 : 149} y={phone ? 246 : 332} text-anchor="middle" class="result">text 71</text>
+        <text x={phone ? 68 : 149} y={phone ? 264 : 356} text-anchor="middle" class="tiny">{t('emitted first', '先发出')}</text>
+      </g>
+      <g data-header-grid opacity={show(3)}>
+        <text x={phone ? 142 : 330} y={phone ? 232 : 306} class="small strong">{LLADA_INTERLEAVED_GRID_H} × {LLADA_INTERLEAVED_GRID_W} = {LLADA_INTERLEAVED_GRID_TOKENS} {t('empty cells', '个空格')}</text>
+        {#each LLADA_INTERLEAVED_FRAME_IDS as _, i}
+        <rect x={(phone ? 142 : 330) + (i % 3) * (phone ? 42 : 82)} y={(phone ? 242 : 320) + Math.floor(i / 3) * (phone ? 30 : 48)} width={phone ? 36 : 72} height={phone ? 24 : 40} rx="4" fill="var(--bg)" stroke={ink(3)} />
+        <text x={(phone ? 160 : 366) + (i % 3) * (phone ? 42 : 82)} y={(phone ? 259 : 346) + Math.floor(i / 3) * (phone ? 30 : 48)} text-anchor="middle" class="code">?</text>
+        {/each}
+      </g>
+      <g opacity={show(4)}>
+        <text x={W / 2} y={phone ? 310 : 424} text-anchor="middle" class="code">grid: {LLADA_INTERLEAVED_GRID_TOKENS} ≤ {LLADA_INTERLEAVED_MAX_IMAGE_TOKENS.toLocaleString('en-US')} · budget: {LLADA_INTERLEAVED_GRID_TOKENS}+1 ≤ {LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS.toLocaleString('en-US')}</text>
+      </g>
+      <text x={W / 2} y={phone ? 330 : 456} text-anchor="middle" class="result" opacity={show(5)}>phase = image · remaining = {LLADA_INTERLEAVED_GRID_TOKENS} · {t('what ends the grid?', '网格怎样结束？')}</text>
+      {/if}
+
+      {#if cur.scene === 'frame'}
+      <text x={phone ? 18 : 42} y={phone ? 70 : 88} class="small strong">IMAGE 1 · {t('one public result fills all six cells', '一个公开结果同时填满六格')}</text>
+      <g data-frame-result opacity={show(1)}>
+        <rect x={phone ? 16 : 46} y={phone ? 82 : 104} width={phone ? 268 : 628} height={phone ? 56 : 68} rx="8" fill="var(--accent-soft)" stroke={ink(1)} />
+        <text x={W / 2} y={phone ? 105 : 130} text-anchor="middle" class="code">{LLADA_INTERLEAVED_FRAME_IDS.slice(0, 3).join(', ')}</text>
+        <text x={W / 2} y={phone ? 125 : 154} text-anchor="middle" class="code">{LLADA_INTERLEAVED_FRAME_IDS.slice(3).join(', ')}</text>
+      </g>
+      <g data-frame-grid>
+        {#each LLADA_INTERLEAVED_FRAME_IDS as id, i}
+        <rect x={(phone ? 34 : 96) + (i % 3) * (phone ? 78 : 180)} y={(phone ? 154 : 202) + Math.floor(i / 3) * (phone ? 42 : 66)} width={phone ? 70 : 164} height={phone ? 34 : 54} rx="5" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={(phone ? 69 : 178) + (i % 3) * (phone ? 78 : 180)} y={(phone ? 176 : 235) + Math.floor(i / 3) * (phone ? 42 : 66)} text-anchor="middle" class="code">{phase >= 2 ? id : '?'}</text>
+        {/each}
+      </g>
+      <text data-frame-remaining x={W / 2} y={phone ? 250 : 360} text-anchor="middle" class="result" fill={ink(3)}>remaining = {phase >= 3 ? 0 : LLADA_INTERLEAVED_GRID_TOKENS}</text>
+      <g data-frame-eoi opacity={show(4)}>
+        <rect x={phone ? 24 : 108} y={phone ? 264 : 382} width={phone ? 252 : 504} height={phone ? 38 : 48} rx="7" fill="var(--accent-soft)" stroke={ink(4)} />
+        <text x={W / 2} y={phone ? 288 : 412} text-anchor="middle" class="result">state appends EOI = &lt;|/image|&gt; = {LLADA_INTERLEAVED_EOI_ID}</text>
+      </g>
+      <text x={W / 2} y={phone ? 322 : 456} text-anchor="middle" class="result" opacity={show(5)}>emit_frame = true · {t('EOI is not model output', 'EOI 不是模型输出')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{t('The grid count ends the image; EOI joins the prompt afterward.', '网格数量结束图片；随后 EOI 才加入 prompt。')}</text>
+      {/if}
+
+      {#if cur.scene === 'fork'}
+      <g data-fork-source>
+        <rect x={phone ? 54 : 46} y={phone ? 58 : 164} width={phone ? 192 : 190} height={phone ? 66 : 112} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 150 : 141} y={phone ? 86 : 198} text-anchor="middle" class="result">FRAME 1 ✓</text>
+        <text x={phone ? 150 : 141} y={phone ? 106 : 224} text-anchor="middle" class="code">6 image IDs + EOI</text>
+        <text x={phone ? 150 : 141} y={phone ? 124 : 250} text-anchor="middle" class="tiny">emit_frame = true</text>
+      </g>
+      {#if !phone}
+      <path d="M 236 220 C 300 220 300 130 360 130" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" opacity={show(2)} />
+      <path d="M 236 220 C 300 220 300 330 360 330" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" opacity={show(3)} />
+      {/if}
+      <g data-fork-snapshot opacity={show(1)}>
+        <text x={W / 2} y={phone ? 146 : 98} text-anchor="middle" class="code">{t('same request · completed-frame snapshot', '同一请求 · 完成帧的快照')}</text>
+      </g>
+      <g data-fork-think opacity={show(2)}>
+        <rect x={phone ? 30 : 370} y={phone ? 158 : 84} width={phone ? 240 : 300} height={phone ? 60 : 94} rx="8" fill="var(--accent-soft)" stroke={ink(2)} />
+        <text x={phone ? 150 : 520} y={phone ? 184 : 116} text-anchor="middle" class="result">THINK → next text</text>
+        <text x={phone ? 150 : 520} y={phone ? 204 : 144} text-anchor="middle" class="code">{t('full growing token state', '持续增长的完整 token 状态')}</text>
+      </g>
+      <g data-fork-decode opacity={show(3)}>
+        <rect x={phone ? 30 : 370} y={phone ? 230 : 284} width={phone ? 240 : 300} height={phone ? 60 : 94} rx="8" fill="var(--accent-soft)" stroke={ink(3)} />
+        <text x={phone ? 150 : 520} y={phone ? 256 : 316} text-anchor="middle" class="result">DECODE → frame 1 PNG</text>
+        <text x={phone ? 150 : 520} y={phone ? 276 : 344} text-anchor="middle" class="code">active decode = 1 · {t('frame snapshot only', '只带这一帧的快照')}</text>
+      </g>
+      <text x={W / 2} y={phone ? 312 : 420} text-anchor="middle" class="result" opacity={show(4)}>{t('Both stage dispatches are in flight', '两个 stage dispatch 都在途中')}</text>
+      <text x={W / 2} y={phone ? 332 : 452} text-anchor="middle" class="code" opacity={show(5)}>{t('Next: frame 2 finishes before PNG 1. Where does it go?', '下一问：第 2 帧先于 PNG 1 完成，它去哪里？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{t('Dispatch overlap proves no simultaneous GPU kernels or speedup.', '同时派发不证明 GPU kernel 同时执行，也不证明提速。')}</text>
+      {/if}
+
+      {#if cur.scene === 'queue'}
+      <g data-queue-active>
+        <rect x={phone ? 22 : 80} y={phone ? 50 : 78} width={phone ? 256 : 560} height={phone ? 48 : 62} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 72 : 102} text-anchor="middle" class="result">DECODE 1 = active · waiting = [{phase >= 2 ? '2' : ''}]</text>
+        <text x={W / 2} y={phone ? 88 : 126} text-anchor="middle" class="tiny">{t('one active decode per request', '每个请求只有一个活跃 decode')}</text>
+      </g>
+      <g data-queue-text72 opacity={show(1)}>
+        <text x={phone ? 28 : 76} y={phone ? 122 : 174} class="result">THINK 2 → text 72 + header → FRAME 2 ✓</text>
+        <text x={phone ? 28 : 76} y={phone ? 140 : 198} class="code">text 72 = {t('ready, not published', '已生成，未发布')}</text>
+      </g>
+      <g data-queue-waiting opacity={show(2)}>
+        <rect x={phone ? 34 : 118} y={phone ? 152 : 220} width={phone ? 232 : 484} height={phone ? 36 : 48} rx="7" fill="var(--accent-soft)" stroke={ink(2)} />
+        <text x={W / 2} y={phone ? 176 : 250} text-anchor="middle" class="result">FRAME 2 → decode queue · DECODE 2 not started</text>
+      </g>
+      <g data-queue-closing opacity={show(3)}>
+        <text x={phone ? 28 : 76} y={phone ? 214 : 306} class="result">closing THINK → [{LLADA_INTERLEAVED_CLOSING_THINK.join(', ')}]</text>
+        <text x={phone ? 28 : 76} y={phone ? 232 : 330} class="code">75 = text · 2 = EOS · text 75 = {t('ready, not published', '已生成，未发布')}</text>
+      </g>
+      <g data-queue-done opacity={show(4)}>
+        <text x={W / 2} y={phone ? 260 : 376} text-anchor="middle" class="result">THINK done · RESPONSE NOT COMPLETE</text>
+        <text x={W / 2} y={phone ? 280 : 400} text-anchor="middle" class="code">2 frames &lt; max_frames 3 · decode 1 active · frame 2 waiting</text>
+      </g>
+      <text x={W / 2} y={phone ? 320 : 452} text-anchor="middle" class="result" opacity={show(5)}>{t('Next: when can the caller read 72 and 75?', '下一问：调用方何时能读到 72 和 75？')}</text>
+      {/if}
+
+      {#if cur.scene === 'slots'}
+      <text x={phone ? 18 : 42} y={phone ? 68 : 84} class="small">{t('ordered slot = one output position in model order', 'ordered slot = 模型顺序里的一个输出位置')}</text>
+      {#each slots as slot, i}
+      <g data-slot={i} data-state={slot.state}>
+        <rect x={phone ? 54 : 36 + i * 130} y={phone ? 82 + i * 43 : 132} width={phone ? 192 : 118} height={phone ? 36 : 154} rx="7" fill={slot.state === 'emitted' && ((i <= 2 && phase === 2) || (i >= 3 && phase === 4)) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={slot.state === 'pending' ? 'var(--faint)' : slot.state === 'emitted' && ((i <= 2 && phase === 2) || (i >= 3 && phase === 4)) ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={slot.state === 'pending' ? '5 3' : '0'} />
+        <text x={phone ? 66 : 48 + i * 130} y={phone ? 99 + i * 43 : 158} class="tiny">{i} · {slot.kind}</text>
+        <text x={phone ? 150 : 95 + i * 130} y={phone ? 119 + i * 43 : 210} text-anchor={phone ? 'middle' : 'middle'} class="result">{slot.label}</text>
+        {#if !phone}<text x={95 + i * 130} y="248" text-anchor="middle" class="code">{slot.state}</text>{/if}
+        {#if phone}<text x="258" y={105 + i * 43} text-anchor="end" class="tiny">{slot.state}</text>{/if}
+      </g>
+      {/each}
+      <g data-slots-event opacity={show(1)}>
+        <text x={W / 2} y={phone ? 310 : 342} text-anchor="middle" class="result">{phase >= 3 ? 'PNG 2 returned' : 'PNG 1 returned'} · {phase >= 3 ? t('release image 2 + 75', '放行图片 2＋75') : t('release image 1 + 72 · start decode 2', '放行图片 1＋72 · 启动 decode 2')}</text>
+      </g>
+      <text x={W / 2} y={phone ? 330 : 398} text-anchor="middle" class="result" opacity={show(4)}>emitted = {phase >= 4 ? '5 / 5' : phase >= 2 ? '3 / 5' : '1 / 5'} · {t('model order preserved', '保持模型顺序')}</text>
+      <text x={W / 2} y={phone ? 332 : 448} text-anchor="middle" class="code" opacity={show(5)}>{t('Next: which response fields carry these five outputs?', '下一问：哪些响应字段装这五个输出？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(2)}>{t('Generation can finish early; publication stops at the first pending image.', '生成可以提前完成；发布会停在第一张未完成图片前。')}</text>
+      {/if}
+
+      {#if cur.scene === 'response'}
+      <text x={phone ? 18 : 42} y={phone ? 68 : 82} class="small">{t('segment = one text or image output', 'segment = 一段文字或一张图片的输出')}</text>
+      <g data-response-segments>
+        {#each LLADA_INTERLEAVED_FINAL_SEGMENTS as segment, i}
+        <rect x={phone ? 50 : 36 + i * 130} y={phone ? 80 + i * 39 : 112} width={phone ? 200 : 118} height={phone ? 32 : 92} rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 62 : 48 + i * 130} y={phone ? 94 + i * 39 : 134} class="tiny">{i} · {segment.kind}</text>
+        <text x={phone ? 150 : 95 + i * 130} y={phone ? 111 + i * 39 : 174} text-anchor="middle" class="result">{segment.label}</text>
+        {/each}
+      </g>
+      <text x={W / 2} y={phone ? 286 : 240} text-anchor="middle" class="result" opacity={show(1)}>message.segments = [{LLADA_INTERLEAVED_FINAL_SEGMENTS.length}] · {t('model order', '模型顺序')}</text>
+      <g data-response-content opacity={show(2)}>
+        <rect x={phone ? 22 : 96} y={phone ? 298 : 278} width={phone ? 256 : 528} height={phone ? 30 : 88} rx="8" fill="var(--bg)" stroke={phase === 2 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        {#if !phone}<text x={W / 2} y="306" text-anchor="middle" class="small strong">message.content = text only</text>{/if}
+        <text x={W / 2} y={phone ? 318 : 340} text-anchor="middle" class="result">{phase >= 3 ? `71 + 72 + 75 = ${LLADA_INTERLEAVED_MESSAGE_CONTENT}` : '71 + 72 + 75 = ?'}</text>
+      </g>
+      <text x={W / 2} y={phone ? 336 : 402} text-anchor="middle" class="result" opacity={show(4)}>2 frames &lt; max_frames = 3 · 5 segments · content = {phase >= 3 ? LLADA_INTERLEAVED_MESSAGE_CONTENT : '?'}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="result" opacity={show(5)}>{t('estimate → header → grid + EOI → THINK + DECODE → queue → ordered response', '估算 → 头部 → 网格＋EOI → THINK＋DECODE → 排队 → 有序响应')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(5)}>{t('Public fixture replay · no model, server, GPU or image generation run', '公开 fixture 回放 · 未运行模型、服务器、GPU 或图片生成')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => { phase = 0; step = s; }} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 11px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .footnote { font-size: 11px; }
+  @media (max-width: 900px) {
+    .title { font-size: 14px; }
+    .small { font-size: 11px; }
+    .tiny { font-size: 10px; }
+    .result { font-size: 10px; }
+    .code { font-size: 10px; }
+    .footnote { font-size: 10px; }
+    :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+    :global(.viz > .controls .buttons) { max-width: calc(100% - 1px); }
+  }
+</style>
