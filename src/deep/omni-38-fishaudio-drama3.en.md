@@ -158,3 +158,47 @@ The implementation tokenizes each literal separately, creates zero-filled text r
 Step 5 applies both the remaining-context rule and the 2,048-frame generation cap before new frames join these prompt rows.
 
 Layout transformation: `sglang_omni/models/fishaudio_drama3/prompt.py:151-177`. Public layout test: `tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 5 · Two limits for new audio frames
+
+> **In one line:** The engine fits new frames inside the remaining context and its 2,048-frame cap, while an explicit request may ask for less.
+
+### On the stage
+
+- A **new audio frame** is one new row after the prompt. The context length is 16,384 rows, and the default generation cap is 2,048 new frames. These limits differ from Step 3's 8,192-row prompt cap.
+- Row A leaves the request unset with 100 prompt rows. The remaining context is $16,384-100=16,284$, so the engine chooses $\min(2,048,16,284)=2,048$.
+- Row B uses the same prompt but explicitly requests 50 frames. Fifty fits both limits, so the smaller explicit request wins.
+- Row C requests 3,000 frames. The remaining 16,284 rows are enough, but 3,000 exceeds the 2,048 generation cap, so the engine rejects the request with HTTP 400.
+- Row D uses 16,000 prompt rows and leaves the request unset. Only 384 context rows remain, so the engine chooses $\min(2,048,384)=384$.
+- Each card changes from its inputs to its remaining context and result. The final frame retains all four evaluations and asks when completed early frames may reach the vocoder.
+
+### Formula
+
+$$L=C-P,\qquad N=\begin{cases}\min(2048,L), & R=\mathrm{None},\\R, & R\leq\min(2048,L),\\\text{HTTP 400}, & \text{otherwise}.\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $C$ | Total context length | 16,384 rows | `DEFAULT_CONTEXT_LENGTH` |
+| $P$ | Prompt rows already used | 100 or 16,000 | Constructed inputs |
+| $L$ | Remaining context rows | 16,284 or 384 | $C-P$ |
+| $R$ | Requested `max_new_tokens` | Unset, 50 or 3,000 | Constructed inputs |
+| $N$ | Allowed new frames or rejection | 2,048, 50, 384, HTTP 400 | Both limits |
+
+### The numbers on the stage
+
+| Row | Remaining context | Request check | Result |
+|---|---:|---|---|
+| A | $16,384-100=16,284$ | Unset: $\min(2,048,16,284)$ | 2,048 |
+| B | $16,384-100=16,284$ | $50\leq2,048$ and $50\leq16,284$ | 50 |
+| C | $16,384-100=16,284$ | $3,000>2,048$ | HTTP 400 |
+| D | $16,384-16,000=384$ | Unset: $\min(2,048,384)$ | 384 |
+
+### Source background · not drawn
+
+The implementation also rejects a request with fewer than two prompt rows, a prompt above `max_prompt_rows`, no remaining context, a nonpositive request or invalid sampling fields. Those branches are not part of this comparison. Public tests use a smaller context and cap to check admission; this slide constructs its own values and runs no generation.
+
+### Next
+
+Step 6 follows those allowed frames into the default 4, 10, 12, 32, then 64-frame streaming windows.
+
+Defaults: `sglang_omni/models/fishaudio_drama3/config.py:20-25,72-75`. Remaining-context and explicit-request validation: `sglang_omni/models/fishaudio_drama3/request_builders.py:118-221`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

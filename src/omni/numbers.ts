@@ -2824,3 +2824,21 @@ export const DRAMA3_TOY_AUDIO_ROWS = [0, 1].map((frame) => [
 if (DRAMA3_TOY_ROW_WIDTH !== 3 || DRAMA3_TOY_AUDIO_ROWS.map((row) => row.join(',')).join('|') !== '111,11,21|112,12,22') {
   throw new Error('Drama 3 toy audio rows must be [111,11,21] and [112,12,22]');
 }
+
+// Step 5: public context and generation-cap rules, evaluated with constructed prompt and request sizes.
+export const DRAMA3_CONTEXT_LENGTH = 16384;
+export const DRAMA3_MAX_NEW_FRAMES = 2048;
+export const DRAMA3_GENERATION_ROWS = [
+  { id: 'A', prompt: 100, request: null },
+  { id: 'B', prompt: 100, request: 50 },
+  { id: 'C', prompt: 100, request: 3000 },
+  { id: 'D', prompt: 16000, request: null },
+].map((row) => {
+  const remaining = DRAMA3_CONTEXT_LENGTH - row.prompt;
+  const rejected = row.request !== null && (row.request > remaining || row.request > DRAMA3_MAX_NEW_FRAMES);
+  const selected = row.request === null ? Math.min(DRAMA3_MAX_NEW_FRAMES, remaining) : row.request;
+  return { ...row, remaining, rejected, selected };
+});
+if (DRAMA3_GENERATION_ROWS.map((row) => row.rejected ? 'HTTP 400' : String(row.selected)).join(',') !== '2048,50,HTTP 400,384') {
+  throw new Error('Drama 3 generation rows must select 2048, 50, HTTP 400 and 384');
+}

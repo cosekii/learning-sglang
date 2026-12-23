@@ -1,3 +1,15 @@
+## lane k1 · 2026-12-23 · Omni Ch.38 Step 5：context 与生成帧数上限
+
+- **范围**：接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：context 为 16,384 行，默认生成上限为 2,048 帧。100 行 prompt 且未设置请求时选 2,048，显式 50 选 50，显式 3,000 超过 cap 返回 HTTP 400；16,000 行 prompt 时只剩 384。每张卡逐相显示输入、剩余量和结果，并与第 3 步的 prompt 上限分开。
+- **检查**：build **157 页**；transcript **5 steps、0 flags**；Step 5 readability **0**；英文章节与中文 Step 5 三宽 mobile 均通过；`deep-check 38` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/drama3-step5/s5-en-desktop-early.png`、`s5-en-desktop-final.png`、`s5-zh-phone-final.png` 和 `s5-zh-phone-deep.png` 已生成；当前模型不支持图像输入，未目检。真实儿童冷读、公开 Python 测试、真实服务器／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 6 的默认流式窗口与全章收束。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5 | 新帧既要装进剩下的位置，也不能超过 2,048；请求 50 就只生成 50。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步问还能增加多少行，第 5 步用四组输入算出允许的新帧数。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.38 Step 4：文字行与声音行的等宽布局
 
 - **范围**：接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。

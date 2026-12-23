@@ -31,9 +31,12 @@
     DRAMA3_TOY_TEXT_ROWS,
     DRAMA3_TOY_AUDIO_CODES,
     DRAMA3_TOY_AUDIO_ROWS,
+    DRAMA3_CONTEXT_LENGTH,
+    DRAMA3_MAX_NEW_FRAMES,
+    DRAMA3_GENERATION_ROWS,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'speakers' | 'reference' | 'layout';
+  type Scene = 'opening' | 'speakers' | 'reference' | 'layout' | 'budget';
   type Step = {
     scene: Scene;
     caption: string;
@@ -83,6 +86,15 @@
     phoneTitle: 'ROWS HAVE 3 COLUMNS',
     phoneTitleZh: '每行有 3 列',
     phases: ['inputs', 'text', 'audio-1', 'audio-2', 'engine', 'question'],
+  }, {
+    scene: 'budget',
+    caption: 'New frames fit the remaining context and the 2,048-frame cap. A request can be smaller.',
+    captionZh: '新帧同时受剩余 context 和 2,048 帧上限约束。请求可以更小。',
+    title: 'TWO LIMITS FOR NEW AUDIO FRAMES',
+    titleZh: '新声音帧的两个上限',
+    phoneTitle: 'CONTEXT + 2,048 CAP',
+    phoneTitleZh: 'context＋2,048 上限',
+    phases: ['rule', 'a-input', 'a-result', 'b-input', 'b-result', 'c-input', 'c-result', 'd-input', 'd-result', 'question'],
   }];
 
   let step = $state(0);
@@ -142,6 +154,7 @@
     speakers: { en: 'BLUE = new · same text, different tag', zh: '蓝色 = 本相新内容 · 相同文本，不同 tag' },
     reference: { en: 'BLUE = new · constructed clip, public limits', zh: '蓝色 = 本相新内容 · 构造声音例，公开限制' },
     layout: { en: 'BLUE = new · constructed two-codebook rows', zh: '蓝色 = 本相新内容 · 构造两码本行' },
+    budget: { en: 'BLUE = new · constructed sizes, public rules', zh: '蓝色 = 本相新内容 · 构造数值，公开规则' },
   } as const;
 </script>
 
@@ -288,6 +301,32 @@
       <text data-layout-engine x={W / 2} y={phone ? 388 : 424} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0} style={phase === 4 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>4 rows × {DRAMA3_TOY_ROW_WIDTH} columns → tts_engine</text>
       <text data-layout-question x={W / 2} y={phone ? 434 : 458} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: how many new frames fit?', '下一问：还能生成多少帧？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'text pads c0,c1 with 0 · audio keeps all codes' : 'text pads codebook columns with 0 · audio rows use semantic_begin + c0 in main', phone ? '文字的 c0、c1 补零 · 声音保留全部码' : '文字的码本列补零 · 声音行的 main 是 semantic_begin+c0')}</text>
+      {:else if cur.scene === 'budget'}
+      <g data-budget-rule>
+        <rect x={phone ? 18 : 42} y={phone ? 58 : 66} width={phone ? 264 : 636} height={phone ? 68 : 54} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 82 : 98} text-anchor="middle" class="result">unset → min({DRAMA3_MAX_NEW_FRAMES.toLocaleString('en-US')}, {DRAMA3_CONTEXT_LENGTH.toLocaleString('en-US')}−prompt)</text>
+        <text x={W / 2} y={phone ? 108 : 118} text-anchor="middle" class="code">{t('1 new frame = 1 new row after the prompt', '1 个新帧 = prompt 后的 1 个新行')}</text>
+      </g>
+      {#each DRAMA3_GENERATION_ROWS as row, i}
+        {@const inputPhase = 1 + i * 2}
+        {@const resultPhase = inputPhase + 1}
+        {@const x = phone ? 18 + (i % 2) * 136 : 42}
+        {@const y = phone ? 140 + Math.floor(i / 2) * 112 : 136 + i * 68}
+        <g data-budget-row={row.id} opacity={phase >= inputPhase ? 1 : 0} style="transition: opacity 350ms">
+          <rect x={x} y={y} width={phone ? 128 : 636} height={phone ? 100 : 58} rx="7" fill="var(--bg)" stroke={phase === inputPhase || phase === resultPhase ? 'var(--accent)' : 'var(--line)'} />
+          {#if phone}
+            <text x={x + 10} y={y + 20} class="small strong">{row.id} · prompt {row.prompt.toLocaleString('en-US')}</text>
+            <text x={x + 10} y={y + 42} class="code">request = {row.request === null ? 'unset' : row.request.toLocaleString('en-US')}</text>
+            <text x={x + 10} y={y + 64} class="code">{row.remaining.toLocaleString('en-US')} {t('left', '剩余')}</text>
+            <text data-budget-result={row.id} x={x + 10} y={y + 86} class="result" opacity={phase >= resultPhase ? 1 : 0} fill="var(--accent)">{row.rejected ? 'HTTP 400' : `cap ${row.selected.toLocaleString('en-US')}`}</text>
+          {:else}
+            <text x={x + 12} y={y + 22} class="small strong">{row.id} · prompt {row.prompt.toLocaleString('en-US')} · request {row.request === null ? 'unset' : row.request.toLocaleString('en-US')}</text>
+            <text data-budget-result={row.id} x={x + 12} y={y + 45} class="result" opacity={phase >= resultPhase ? 1 : 0} fill="var(--accent)">{row.remaining.toLocaleString('en-US')} {t('left', '剩余')} → {row.rejected ? 'HTTP 400' : `cap ${row.selected.toLocaleString('en-US')}`}</text>
+          {/if}
+        </g>
+      {/each}
+      <text data-budget-question x={W / 2} y={phone ? 408 : 442} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0} style={phase === 9 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: when can early frames reach the vocoder?', '下一问：早期帧何时能交给 vocoder？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed inputs · no generation run' : 'constructed inputs · explicit requests must also fit both limits', phone ? '构造输入 · 未运行生成' : '构造输入 · 显式请求也必须同时满足两个上限')}</text>
       {/if}
     </svg>
   </div>

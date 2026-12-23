@@ -25,6 +25,8 @@ Step 3 uses constructed durations with public limits. A codec frame holds 2,048 
 
 Step 4 constructs two codebooks to make the row layout visible. Text IDs 7 and 8 become `[7,0,0]` and `[8,0,0]`. Reference c0 is `[11,12]`, c1 is `[21,22]`, and the constructed `semantic_begin` is 100. Audio rows therefore become `[111,11,21]` and `[112,12,22]`. The public builder uses this same transformation with separate tokenization, zero-padded text rows and transposed audio codes; these IDs are toy values, not model output (`sglang_omni/models/fishaudio_drama3/prompt.py:151-177`; `tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`).
 
+Step 5 evaluates constructed sizes with the public generation rules. The context holds 16,384 rows and the default generation cap is 2,048 frames. An unset request with 100 prompt rows selects 2,048; an explicit 50 selects 50; an explicit 3,000 is rejected above the cap; an unset request with 16,000 prompt rows selects the remaining 384. These checks differ from the 8,192-row prompt cap and do not run generation (`sglang_omni/models/fishaudio_drama3/config.py:20-25,72-75`; `sglang_omni/models/fishaudio_drama3/request_builders.py:118-221`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -43,6 +45,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 3 步用构造时长配合公开限制。一个 codec frame 保存 2,048 个采样，在 44.1 kHz 下每秒约产生 21.5 行参考数据。两秒约贡献 43 行，加入模板、输入文本和 transcript 的行。整个 prompt 最多 8,192 行。每条参考声音默认另受 60 秒限制；构造的 61 秒声音在编码前返回 HTTP 400。这里只做近似换算，不保证编码后的精确帧数（`docs/cookbook/fishaudio_drama3/reference.md:15-46`；`sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`；`sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`；`tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`）。
 
 第 4 步构造两个码本来展示行布局。文字 ID 7 和 8 分别变成 `[7,0,0]` 和 `[8,0,0]`。参考 c0 为 `[11,12]`，c1 为 `[21,22]`，构造的 `semantic_begin` 为 100。声音行因此变成 `[111,11,21]` 和 `[112,12,22]`。公开构造器使用相同的变换：分别 tokenize、给文字行补零、转置声音码。这里的 ID 是玩具值，不是模型输出（`sglang_omni/models/fishaudio_drama3/prompt.py:151-177`；`tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`）。
+
+第 5 步用公开生成规则计算构造数值。context 共 16,384 行，默认生成上限为 2,048 帧。100 行 prompt 且请求未设置时选择 2,048；显式请求 50 时选择 50；显式请求 3,000 超过上限而被拒绝；16,000 行 prompt 且请求未设置时选择剩余的 384。这些检查与 8,192 行 prompt 上限不同，也不实际运行生成（`sglang_omni/models/fishaudio_drama3/config.py:20-25,72-75`；`sglang_omni/models/fishaudio_drama3/request_builders.py:118-221`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 
