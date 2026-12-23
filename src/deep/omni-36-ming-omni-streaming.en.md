@@ -255,7 +255,7 @@ Sources: `sglang_omni/client/client.py:391-470,739-770,975-1078`; `sglang_omni/c
 - **c=4** means four requests at a time. This is a new historical measurement row, not a timing measurement of fixture request R.
 - The Step 1 recall retains the c=1 result: streaming's first chunk arrived 0.273 s earlier. The new c=4 time bars share a `0–1.4 s` scale. Streaming's first SSE audio chunk is 1.269 s; the non-streaming complete response is 1.260 s.
 - The subtraction changes direction: `1.269−1.260=0.009 s later` for streaming. First chunk and complete response remain different milestones, and neither measures speaker onset.
-- The throughput bars share a `0–3 completed requests/s` scale. Streaming completes 1.368 requests/s and non-streaming completes 2.990 requests/s. The final frame keeps the 54.25% throughput reduction and the caller's decoded-PCM join from Step 6.
+- The throughput bars share a `0–3 completed requests/s` scale. Streaming completes 1.368 requests/s and non-streaming completes 2.990 requests/s. The final frame keeps the 54.25% throughput reduction and the caller's decoded-PCM join from Step 6. Phones use the equivalent `1−1.368÷2.990` form to keep "lower" beside the result.
 
 ### Formula
 
@@ -274,9 +274,12 @@ $$\Delta t=t_{\text{stream}}-t_{\text{full}},\qquad c_q=\frac{q_{\text{full}}-q_
 
 | Comparison | Substitution | Result |
 |---|---|---:|
-| Step 1 recall at c=1 | $0.509-0.236$ | 0.273 s earlier |
 | Streaming delay at c=4 | $1.269-1.260$ | 0.009 s later |
 | Lower throughput at c=4 | $(2.990-1.368)\div2.990\times100\%$ | 54.25% |
+
+### Worked numbers behind the stage · from Step 1
+
+The c=1 recall comes from Step 1: $0.509-0.236=0.273$ s earlier. Those two inputs appear on Step 1, not on this slide.
 
 ### Measurement boundary · not a rerun
 

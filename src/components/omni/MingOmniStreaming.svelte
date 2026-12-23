@@ -70,8 +70,8 @@
     captionZh: `c=1 时，流式首块早到 ${MING_C1_FIRST_DELTA_S.toFixed(3)} 秒。吞吐量下降 ${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}%。`,
     title: 'FIRST AUDIO EARLIER · THROUGHPUT LOWER',
     titleZh: '首块更早 · 吞吐更低',
-    phoneTitle: '0.273 s EARLIER · −38.34%',
-    phoneTitleZh: '早 0.273 秒 · 吞吐 −38.34%',
+    phoneTitle: `c=1 · −${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}%`,
+    phoneTitleZh: `c=1 · −${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}%`,
     phases: ['routes', 'stream', 'nonstream', 'throughput', 'question'],
   }, {
     scene: 'controls',
@@ -175,8 +175,8 @@
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? (cur.scene === 'closing' ? 320 : cur.scene === 'talker' ? 510 : cur.scene === 'controls' ? 500 : 490) : 500);
-  const timeWidth = (seconds: number) => (phone ? 264 : 500) * seconds / MING_BENCHMARK_TIME_SCALE_S;
-  const qpsWidth = (qps: number) => (phone ? 194 : 400) * qps / MING_BENCHMARK_QPS_SCALE;
+  const timeWidth = (seconds: number) => (phone ? 196 : 470) * seconds / MING_BENCHMARK_TIME_SCALE_S;
+  const qpsWidth = (qps: number) => (phone ? 140 : 400) * qps / MING_BENCHMARK_QPS_SCALE;
   const streamTimeWidth = $derived(cur.scene === 'opening' && phase >= 1 ? timeWidth(MING_C1_STREAM_FIRST_S) : 0);
   const nonstreamTimeWidth = $derived(cur.scene === 'opening' && phase >= 2 ? timeWidth(MING_C1_NONSTREAM_FULL_S) : 0);
   const streamQpsWidth = $derived(cur.scene === 'opening' && phase >= 3 ? qpsWidth(MING_C1_STREAM_QPS) : 0);
@@ -205,8 +205,8 @@
   const responseDecoded = $derived(cur.scene === 'response' && phase >= 4);
   const responsePcmJoined = $derived(cur.scene === 'response' && phase >= 5);
   const responseQuestion = $derived(cur.scene === 'response' && phase >= 6);
-  const closingTimeWidth = (seconds: number) => (phone ? 264 : 500) * seconds / MING_C4_BENCHMARK_TIME_SCALE_S;
-  const closingQpsWidth = (qps: number) => (phone ? 264 : 500) * qps / MING_C4_BENCHMARK_QPS_SCALE;
+  const closingTimeWidth = (seconds: number) => (phone ? 196 : 430) * seconds / MING_C4_BENCHMARK_TIME_SCALE_S;
+  const closingQpsWidth = (qps: number) => (phone ? 196 : 430) * qps / MING_C4_BENCHMARK_QPS_SCALE;
   const closingStreamTimeWidth = $derived(cur.scene === 'closing' && phase >= 1 ? closingTimeWidth(MING_C4_STREAM_FIRST_S) : 0);
   const closingNonstreamTimeWidth = $derived(cur.scene === 'closing' && phase >= 2 ? closingTimeWidth(MING_C4_NONSTREAM_FULL_S) : 0);
   const closingStreamQpsWidth = $derived(cur.scene === 'closing' && phase >= 3 ? closingQpsWidth(MING_C4_STREAM_QPS) : 0);
@@ -246,13 +246,13 @@
       <text x={phone ? 18 : 30} y={phone ? 174 : 160} class="code">{t(phone ? 'H100 · thinker 4 GPUs + talker 1 GPU' : 'H100-class · TP4 = thinker on 4 GPUs + talker on another', phone ? 'H100 级 · thinker 4 卡 + talker 1 卡' : 'H100 级 · TP4 = thinker 用 4 卡，talker 另用 1 卡')}</text>
       <text x={phone ? 18 : 30} y={phone ? 190 : 177} class="code">{t(phone ? 'DB30 · same prompt + settings' : 'DB30 voice · same prompt and settings · matched pair', phone ? 'DB30 · 相同 prompt 和设置' : 'DB30 voice · 相同 prompt 和设置 · 配对比较')}</text>
 
-      <text x={phone ? 18 : 30} y={phone ? 214 : 202} class="small strong">{t(`TIME · same 0–${MING_BENCHMARK_TIME_SCALE_S} s scale`, `时间 · 同一 0–${MING_BENCHMARK_TIME_SCALE_S} 秒刻度`)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 232 : 228} class="code">{t('streaming first chunk', '流式首块')}</text>
-      <rect x={phone ? 18 : 150} y={phone ? 240 : 215} width={phone ? 264 : 500} height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 18 : 30} y={phone ? 214 : 196} class="small strong">{t(`TIME · same 0–${MING_BENCHMARK_TIME_SCALE_S} s scale`, `时间 · 同一 0–${MING_BENCHMARK_TIME_SCALE_S} 秒刻度`)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 232 : 212} class="code">{t('streaming first chunk', '流式首块')}</text>
+      <rect x={phone ? 18 : 150} y={phone ? 240 : 215} width={phone ? 196 : 470} height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
       <rect data-stream-time-bar x={phone ? 18 : 150} y={phone ? 240 : 215} width={streamTimeWidth} height="18" rx="4" fill="var(--accent)" style="transition: width 700ms" />
       <text x={phone ? 282 : 666} y={phone ? 254 : 229} text-anchor="end" class="result">{phase >= 1 ? `${MING_C1_STREAM_FIRST_S} s` : '…'}</text>
-      <text x={phone ? 18 : 30} y={phone ? 278 : 268} class="code">{t('non-streaming full response', '非流式完整响应')}</text>
-      <rect x={phone ? 18 : 150} y={phone ? 286 : 255} width={phone ? 264 : 500} height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 18 : 30} y={phone ? 278 : 249} class="code">{t('non-streaming full response', '非流式完整响应')}</text>
+      <rect x={phone ? 18 : 150} y={phone ? 286 : 255} width={phone ? 196 : 470} height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
       <rect data-nonstream-time-bar x={phone ? 18 : 150} y={phone ? 286 : 255} width={nonstreamTimeWidth} height="18" rx="4" fill="var(--gen)" style="transition: width 700ms" />
       <text x={phone ? 282 : 666} y={phone ? 300 : 269} text-anchor="end" class="result">{phase >= 2 ? `${MING_C1_NONSTREAM_FULL_S} s` : '…'}</text>
 
@@ -263,17 +263,17 @@
 
       <text x={phone ? 18 : 30} y={phone ? 374 : 354} class="small strong">{t(phone ? `THROUGHPUT · req/s · 0–${MING_BENCHMARK_QPS_SCALE} scale` : `THROUGHPUT · completed requests/s · same 0–${MING_BENCHMARK_QPS_SCALE} scale`, phone ? `吞吐 · 请求/秒 · 0–${MING_BENCHMARK_QPS_SCALE} 刻度` : `吞吐 · 每秒完成请求 · 同一 0–${MING_BENCHMARK_QPS_SCALE} 刻度`)}</text>
       <text x={phone ? 18 : 30} y={phone ? 394 : 382} class="code">streaming</text>
-      <rect x={phone ? 88 : 160} y={phone ? 382 : 367} width={phone ? 194 : 400} height="15" rx="4" fill="var(--bg)" stroke="var(--line)" />
-      <rect data-stream-qps-bar x={phone ? 88 : 160} y={phone ? 382 : 367} width={streamQpsWidth} height="15" rx="4" fill="var(--accent)" style="transition: width 700ms" />
+      <rect x={phone ? 104 : 160} y={phone ? 382 : 367} width={phone ? 140 : 400} height="15" rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <rect data-stream-qps-bar x={phone ? 104 : 160} y={phone ? 382 : 367} width={streamQpsWidth} height="15" rx="4" fill="var(--accent)" style="transition: width 700ms" />
       <text x={phone ? 282 : 590} y={phone ? 394 : 380} text-anchor="end" class="result">{phase >= 3 ? MING_C1_STREAM_QPS : '…'}</text>
       <text x={phone ? 18 : 30} y={phone ? 420 : 414} class="code">non-streaming</text>
-      <rect x={phone ? 88 : 160} y={phone ? 408 : 399} width={phone ? 194 : 400} height="15" rx="4" fill="var(--bg)" stroke="var(--line)" />
-      <rect data-nonstream-qps-bar x={phone ? 88 : 160} y={phone ? 408 : 399} width={nonstreamQpsWidth} height="15" rx="4" fill="var(--gen)" style="transition: width 700ms" />
+      <rect x={phone ? 104 : 160} y={phone ? 408 : 399} width={phone ? 140 : 400} height="15" rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <rect data-nonstream-qps-bar x={phone ? 104 : 160} y={phone ? 408 : 399} width={nonstreamQpsWidth} height="15" rx="4" fill="var(--gen)" style="transition: width 700ms" />
       <text x={phone ? 282 : 590} y={phone ? 420 : 412} text-anchor="end" class="result">{phase >= 3 ? MING_C1_NONSTREAM_QPS : '…'}</text>
-      <text x={phone ? 18 : 690} y={phone ? 440 : 439} text-anchor={phone ? 'start' : 'end'} class="result" opacity={openingThroughputVisible ? 1 : 0}>{phone ? `−${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}%` : `(${MING_C1_NONSTREAM_QPS} − ${MING_C1_STREAM_QPS}) ÷ ${MING_C1_NONSTREAM_QPS} = ${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}% ${t('lower', '更低')} · ${MING_C1_FIRST_RATIO.toFixed(2)}× ${t('time ratio', '时间比')}`}</text>
-      <text x={W / 2} y={phone ? 452 : 458} text-anchor="middle" class="result" opacity={openingQuestionVisible ? 1 : 0}>{t('Where can streaming release audio before the reply ends?', '流式路径能在回答结束前，从哪里提前发出音频？')}</text>
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'historical PR/local-patch row' : 'historical PR/local-patch evidence · not a current-production guarantee', phone ? '历史 PR/local-patch 数据' : '历史 PR/local-patch 证据 · 不保证当前生产表现')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'run count / spread: not reported' : 'run count and spread: not reported · measurements were not rerun', phone ? '次数／离散程度未报告 · 未重跑' : '未报告次数和离散程度 · 本章没有重跑测量')}</text>
+      <text x={phone ? 18 : 690} y={phone ? 440 : 439} text-anchor={phone ? 'start' : 'end'} class="result" opacity={openingThroughputVisible ? 1 : 0}>{phone ? `−${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}% · ${MING_C1_FIRST_RATIO.toFixed(2)}×` : `(${MING_C1_NONSTREAM_QPS} − ${MING_C1_STREAM_QPS}) ÷ ${MING_C1_NONSTREAM_QPS} = ${MING_C1_THROUGHPUT_COST_PERCENT.toFixed(2)}% ${t('lower', '更低')} · ${MING_C1_FIRST_RATIO.toFixed(2)}× ${t('time ratio', '时间比')}`}</text>
+      <text x={W / 2} y={phone ? 464 : 458} text-anchor="middle" class="result" opacity={openingQuestionVisible ? 1 : 0}>{t(phone ? 'Where can audio start early?' : 'Where can streaming release audio before the reply ends?', phone ? '音频能从哪里提前发出？' : '流式路径能在回答结束前，从哪里提前发出音频？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('historical PR/local-patch evidence · not a current-production guarantee', '历史 PR/local-patch 证据 · 不保证当前生产表现')}</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR/local patch · count/spread unreported · not rerun' : 'run count and spread: not reported · measurements were not rerun', phone ? '历史数据 · 次数／离散未报 · 未重跑' : '未报告次数和离散程度 · 本章没有重跑测量')}</text>
       {/if}
 
       {#if cur.scene === 'controls'}
@@ -434,11 +434,11 @@
 
       <text x={phone ? 18 : 30} y={phone ? 82 : 124} class="small strong">{t(phone ? `TIME · first chunk / full · 0–${MING_C4_BENCHMARK_TIME_SCALE_S} s` : `TIME · first SSE chunk vs complete response · same 0–${MING_C4_BENCHMARK_TIME_SCALE_S} s scale`, phone ? `时间 · 首块／完整响应 · 0–${MING_C4_BENCHMARK_TIME_SCALE_S} 秒` : `时间 · 首个 SSE chunk 对比完整响应 · 同一 0–${MING_C4_BENCHMARK_TIME_SCALE_S} 秒刻度`)}</text>
       <text x={phone ? 18 : 30} y={phone ? 96 : 146} class="code">{t('streaming first chunk', '流式首块')}</text>
-      <rect x={phone ? 18 : 150} y={phone ? 101 : 153} width={phone ? 264 : 500} height={phone ? 10 : 18} rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <rect x={phone ? 18 : 150} y={phone ? 101 : 153} width={phone ? 196 : 430} height={phone ? 10 : 18} rx="4" fill="var(--bg)" stroke="var(--line)" />
       <rect data-closing-stream-time-bar x={phone ? 18 : 150} y={phone ? 101 : 153} width={closingStreamTimeWidth} height={phone ? 10 : 18} rx="4" fill="var(--accent)" style="transition: width 700ms" />
       <text x={phone ? 282 : 666} y={phone ? 110 : 167} text-anchor="end" class="result">{phase >= 1 ? `${MING_C4_STREAM_FIRST_S.toFixed(3)} s` : '…'}</text>
       <text x={phone ? 18 : 30} y={phone ? 124 : 194} class="code">{t('non-streaming full response', '非流式完整响应')}</text>
-      <rect x={phone ? 18 : 150} y={phone ? 129 : 201} width={phone ? 264 : 500} height={phone ? 10 : 18} rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <rect x={phone ? 18 : 150} y={phone ? 129 : 201} width={phone ? 196 : 430} height={phone ? 10 : 18} rx="4" fill="var(--bg)" stroke="var(--line)" />
       <rect data-closing-nonstream-time-bar x={phone ? 18 : 150} y={phone ? 129 : 201} width={closingNonstreamTimeWidth} height={phone ? 10 : 18} rx="4" fill="var(--gen)" style="transition: width 700ms" />
       <text x={phone ? 282 : 666} y={phone ? 138 : 215} text-anchor="end" class="result">{phase >= 2 ? `${MING_C4_NONSTREAM_FULL_S.toFixed(3)} s` : '…'}</text>
       <g data-closing-delta opacity={closingDeltaVisible ? 1 : 0} style="transition: opacity 300ms">
@@ -448,14 +448,14 @@
 
       <text x={phone ? 18 : 30} y={phone ? 184 : 282} class="small strong">{t(phone ? `THROUGHPUT · req/s · 0–${MING_C4_BENCHMARK_QPS_SCALE} scale` : `THROUGHPUT · completed requests/s · same 0–${MING_C4_BENCHMARK_QPS_SCALE} scale`, phone ? `吞吐 · 请求/秒 · 0–${MING_C4_BENCHMARK_QPS_SCALE} 刻度` : `吞吐 · 每秒完成请求 · 同一 0–${MING_C4_BENCHMARK_QPS_SCALE} 刻度`)}</text>
       <text x={phone ? 18 : 30} y={phone ? 198 : 306} class="code">streaming</text>
-      <rect x={phone ? 18 : 150} y={phone ? 203 : 313} width={phone ? 264 : 500} height={phone ? 10 : 15} rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <rect x={phone ? 18 : 150} y={phone ? 203 : 313} width={phone ? 196 : 430} height={phone ? 10 : 15} rx="4" fill="var(--bg)" stroke="var(--line)" />
       <rect data-closing-stream-qps-bar x={phone ? 18 : 150} y={phone ? 203 : 313} width={closingStreamQpsWidth} height={phone ? 10 : 15} rx="4" fill="var(--accent)" style="transition: width 700ms" />
       <text x={phone ? 282 : 666} y={phone ? 212 : 326} text-anchor="end" class="result">{phase >= 3 ? MING_C4_STREAM_QPS.toFixed(3) : '…'}</text>
       <text x={phone ? 18 : 30} y={phone ? 226 : 347} class="code">non-streaming</text>
-      <rect x={phone ? 18 : 150} y={phone ? 231 : 354} width={phone ? 264 : 500} height={phone ? 10 : 15} rx="4" fill="var(--bg)" stroke="var(--line)" />
+      <rect x={phone ? 18 : 150} y={phone ? 231 : 354} width={phone ? 196 : 430} height={phone ? 10 : 15} rx="4" fill="var(--bg)" stroke="var(--line)" />
       <rect data-closing-nonstream-qps-bar x={phone ? 18 : 150} y={phone ? 231 : 354} width={closingNonstreamQpsWidth} height={phone ? 10 : 15} rx="4" fill="var(--gen)" style="transition: width 700ms" />
       <text x={phone ? 282 : 666} y={phone ? 240 : 367} text-anchor="end" class="result">{phase >= 3 ? MING_C4_NONSTREAM_QPS.toFixed(3) : '…'}</text>
-      <text x={W / 2} y={phone ? 252 : 394} text-anchor="middle" class="result" opacity={closingThroughputVisible ? 1 : 0}>{phone ? `(${MING_C4_NONSTREAM_QPS.toFixed(3)}−${MING_C4_STREAM_QPS.toFixed(3)})÷${MING_C4_NONSTREAM_QPS.toFixed(3)} = ${MING_C4_THROUGHPUT_COST_PERCENT.toFixed(2)}%` : `(${MING_C4_NONSTREAM_QPS.toFixed(3)} − ${MING_C4_STREAM_QPS.toFixed(3)}) ÷ ${MING_C4_NONSTREAM_QPS.toFixed(3)} = ${MING_C4_THROUGHPUT_COST_PERCENT.toFixed(2)}% ${t('lower', '更低')}`}</text>
+      <text x={W / 2} y={phone ? 252 : 394} text-anchor="middle" class="result" opacity={closingThroughputVisible ? 1 : 0}>{phone ? `1−${MING_C4_STREAM_QPS.toFixed(3)}÷${MING_C4_NONSTREAM_QPS.toFixed(3)} = ${MING_C4_THROUGHPUT_COST_PERCENT.toFixed(2)}% ${t('lower', '更低')}` : `(${MING_C4_NONSTREAM_QPS.toFixed(3)} − ${MING_C4_STREAM_QPS.toFixed(3)}) ÷ ${MING_C4_NONSTREAM_QPS.toFixed(3)} = ${MING_C4_THROUGHPUT_COST_PERCENT.toFixed(2)}% ${t('lower', '更低')}`}</text>
       <text x={W / 2} y={phone ? 270 : 438} text-anchor="middle" class="result" opacity={closingSummaryVisible ? 1 : 0}>{t(phone ? 'LOW CONCURRENCY · caller joins PCM' : 'LOW-CONCURRENCY FIRST-AUDIO PATH · caller joins decoded PCM', phone ? '低并发首音路径 · 调用方拼接 PCM' : '低并发首音路径 · 调用方拼接解码后的 PCM')}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'different endpoints · neither = speaker onset' : 'first chunk and full response are different milestones · neither is speaker onset', phone ? '终点不同 · 都不是扬声器开播' : '首块与完整响应是不同终点 · 都不是扬声器开播时间')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR/local patch · count/spread unreported · not rerun' : 'historical PR/local-patch row · run count and spread not reported · not rerun', phone ? '历史数据 · 次数／离散未报 · 未重跑' : '历史 PR/local-patch 数据 · 未报告次数和离散程度 · 本章未重跑')}</text>

@@ -48,6 +48,17 @@ const stateExpression = `(() => {
     const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
   }
+  const barOverlaps = [];
+  const filledBars = [...svg.querySelectorAll('[data-stream-time-bar], [data-nonstream-time-bar], [data-stream-qps-bar], [data-nonstream-qps-bar], [data-closing-stream-time-bar], [data-closing-nonstream-time-bar], [data-closing-stream-qps-bar], [data-closing-nonstream-qps-bar]')]
+    .filter((el) => shown(el) && el.getBoundingClientRect().width > 0);
+  for (const bar of filledBars) {
+    const b = bar.getBoundingClientRect();
+    for (const text of texts) {
+      const x = Math.min(b.right, text.right) - Math.max(b.left, text.left);
+      const y = Math.min(b.bottom, text.bottom) - Math.max(b.top, text.top);
+      if (x > 1 && y > 1) barOverlaps.push({ bar: bar.getAttributeNames().find((name) => name.startsWith('data-')), text: text.text, x, y });
+    }
+  }
   const cardOverflow = [];
   for (const group of svg.querySelectorAll('g')) {
     if (!shown(group)) continue;
@@ -107,7 +118,7 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'), captionText: caption?.textContent.replace(/\\s+/g, ' ').trim(),
     captionOverflow: caption ? caption.scrollHeight - caption.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, cardOverflow, footnoteCollisions, undefinedVars, resolvedVars, blackFallbacks, unresolvedColors,
+    overflow, overlaps, barOverlaps, cardOverflow, footnoteCollisions, undefinedVars, resolvedVars, blackFallbacks, unresolvedColors,
     firstFill: fig.querySelector('rect') ? getComputedStyle(fig.querySelector('rect')).fill : null,
     controlItems, firstRowWidth, documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, controlsRight: controls?.right, counterBottom: counter?.bottom, counterRight: counter?.right,
@@ -118,7 +129,7 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function expectedMechanism(phase, width) {
-  const track = width < 600 ? 264 : 500;
+  const track = width < 600 ? 196 : 430;
   const expected = {
     closingStreamTimeWidth: phase >= 1 ? track * C4.streamTime / C4.timeScale : 0,
     closingNonstreamTimeWidth: phase >= 2 ? track * C4.fullTime / C4.timeScale : 0,
@@ -156,6 +167,7 @@ function checkState(scope, state, lang, width, height, targetPhase) {
   if (phase >= 3 && state.visibleText.includes('= −54.25%')) fail(scope, `phase ${phase} throughput reduction has a negative result from a positive formula`);
   for (const item of state.overflow) fail(scope, `phase ${phase} overflow ${JSON.stringify(item)}`);
   for (const item of state.overlaps) fail(scope, `phase ${phase} overlap ${JSON.stringify(item)}`);
+  for (const item of state.barOverlaps) fail(scope, `phase ${phase} filled-bar overlap ${JSON.stringify(item)}`);
   for (const item of state.cardOverflow) fail(scope, `phase ${phase} card overflow ${JSON.stringify(item)}`);
   for (const item of state.footnoteCollisions) fail(scope, `phase ${phase} footnote collision ${JSON.stringify(item)}`);
   for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
@@ -202,7 +214,7 @@ async function stageEntry(lang, width, height, entry = 'direct', reduced = false
       let state;
       while (!state || state.phase !== targetPhase) {
         await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '6' && f.dataset.animationPhase === '${targetPhase}'; })()`, 35000);
-        await sleep(800);
+        await sleep(900);
         state = await page.evaluate(stateExpression);
         if (!state) throw new Error('missing figure');
       }

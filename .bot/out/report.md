@@ -1,23 +1,39 @@
+## lane k1 · 2026-12-22 · Omni Ch.36 Steps 1／7：填充条碰撞与 deep 对齐跟进
+
+- **起点与范围**：起点 HEAD＝`2e78cde5d4`，工作树干净。按复审只修 Step 7 的数值与填充条碰撞、Step 1 的同类问题、Step 7 双语 deep 的图外数字、手机降幅方向和中文舍入措辞。Ch.36 保持 `ready:false`，临时 ready 与 transcript 索引均已恢复；不改其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**。上一段的视觉满分与零显示洞结论缺少填充条探针，已撤回，不作为本步完成证据。
+- **修复前实测**：扩展探针逐相检查所有可见 SVG text 与填充条的二维交叠。`.bot/out/omni36-step7-before-bars/report-s7.json` 得到 **75 条填充条碰撞**，包括手机时间值、手机与桌面吞吐值；另有两条 800 ms 等待不足造成的条长误差，等待改为 900 ms 后消失。`.bot/out/omni36-step1-before-bars/report-s1.json` 得到 **61 条填充条碰撞**；其余 54 条为手机标题／问题碰撞、问题出界和缺少 2.16×，本轮一并修复。
+- **布局修复**：Step 7 把时间／吞吐轨道改为桌面 430、手机 196 viewBox 单位，给右对齐数值留独立列。Step 1 时间轨道改为桌面 470、手机 196，吞吐轨道改为桌面 400、手机 140，并移动桌面时间标签。手机缩短标题与收尾问题，保留 PR/local-patch、未报告次数／离散程度和未重跑边界。Step 7 手机用等价的 `1−1.368÷2.990 = 54.25% lower／更低`，不再省略方向。
+- **deep 修复**：`0.509` 和 `0.236` 从 `The numbers on the stage`／`代入图上的数` 移到 `Worked numbers behind the stage · from Step 1`／`图外验算 · 来自第 1 步`。三处 `相除后取整` 均改为 `保留两位小数`。双语 deep 同步说明手机公式与桌面降幅公式等价。
+- **修复后实测**：`.bot/out/omni36-step7-audit/report-s7.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states，75→0 填充条碰撞，`failures=[]`**；覆盖英中桌面、英中 360／390／430 px、全部相位、direct／previous 和 reduced-motion，条长仍与刻度公式一致。`.bot/out/omni36-step1-bar-audit/report-s1.json` 为 **10 entries、42 stage states（含 2 reduced），61→0 填充条碰撞，`failures=[]`**；手机标题、问题、来源边界和 2.16× 检查也通过。两步最低可见字号均 ≥10 CSS px，Step 7 最大手机 controls 底边 **839.5625 < 844**。
+- **独立复核与硬门**：general reviewer 只审本次机械与内容范围，结论 **scoped GO、must-fix 0**，不给出全站或整体视觉分数。最终 `ready:false` 树上 build **154 页**；transcript 双跑同 SHA-256 `9460f1982385cf844be0c979bbb2052915b6f9bbdb693878baa37754a50c957a`，**7 steps、0 flags**；Steps 1／7 readability 均 **0**；英文章节与中文 Steps 1／7 三宽 mobile 均 **no layout breaks**；`deep-check 36` **ok（7 steps）**；`zh-check` **all clear**；`git diff --check` 通过。Step 7 负控仍得到 **1 条预期失败**并以 1 退出。
+- **证据边界与提交**：代表图 `.bot/out/omni36-step7-audit/s7-zh-390-direct-p4.png` 和 `.bot/out/omni36-step1-bar-audit/s1-zh-390-direct-p4.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称整体视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU／音频、辅助技术和全站回归未运行。组件、双语 deep、两份审计、生成 transcript 和本报告由同一 `[k1]` 提交 `Fix Ming bar label collisions` 记录并推 origin。复看 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`，server 轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Ch.36 Steps 1／7 的数值与填充条碰撞，并补齐 deep 对齐。
+Step 7 填充条碰撞 **75→0（57 states）**，Step 1 **61→0（42 states）**，英中全相位、三宽手机与 reduced-motion 均通过。
+general reviewer 机械／内容范围 scoped GO；build、transcript、readability、mobile、deep-check、zh-check 全过。
+上一段视觉 12/12／零显示洞结论已撤回；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+提交信息 `Fix Ming bar label collisions`，本地页 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.36 Step 7：c=4 失去首块优势，全书收尾
 
 - **起点与范围**：起点 HEAD＝`e8a678ce08`，工作树干净。接续已推的 Ch.36 前六步，只交付 Step 7 与 Step 6→7 接缝。只改本步组件、构造常量、双语 deep／MDX、定向审计、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.36 最终保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
 - **机制与来源**：历史 c=4 新行不是 fixture 请求 R 的计时。流式首块 1.269 秒，非流式完整响应 1.260 秒，因此流式晚 `1.269−1.260=0.009` 秒。吞吐分别为 1.368 和 2.990 请求/秒，降幅为 `(2.990−1.368)÷2.990=54.25%`。第 1 步的 c=1 首块早 0.273 秒保留作对照，末步同时保留调用方拼接解码 PCM 的消费者结果。来源为 `docs/cookbook/ming_omni.md:461-517`，固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`；本章未重跑测量。
 - **动画与手机**：五相依次展示 c=1 回顾、流式时间、非流式时间与差值、两条吞吐和收尾规则。时间条共用 `0–1.4 s`，吞吐条共用 `0–3 requests/s`，探针逐相验算数据属性和实际条长。手机 viewBox 从 490 收到 320，缩短标题并合并收尾行，保留全部输入、数值、相位、来源边界和 PCM 结果；最大 controls 底边 **839.5625 < 844 CSS px**。
-- **独立复核**：general reviewer 首轮给 Step 7 **11/12、22/24**，指出手机把正数降幅公式写成 `= −54.25%`；接缝为 12/12、24/24。修正符号并在审计加入负号断言后，同一 reviewer 终审 **Step 7 与 Step 6→7 均 scoped GO：各 12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**。真实儿童冷读未运行。
+- **独立复核（旧视觉结论已撤回）**：general reviewer 首轮指出手机把正数降幅公式写成 `= −54.25%`，修正符号并加入负号断言。原终审没有检查文字与填充条的碰撞，不能支持视觉完成结论；本段旧分数和零显示洞记录不再采用。真实儿童冷读未运行。
 - **定向审计**：`.bot/out/omni36-step7-audit/report-s7.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、五相、reduced-motion 和双语四宽抽屉；三个 previous entry 都先核对 Step 6 的问题再进入 Step 7。最低桌面／手机字 **11.000001／10.760417 CSS px**。`.bot/out/omni36-step7-negative/report-s7.json` 把第 3 相预期吞吐标记改错，得到 **1 条预期失败**并以 1 退出。
 - **硬门**：最终 `ready:false` 树上 build **154 页**；transcript 双跑同 SHA-256 `9460f1982385cf844be0c979bbb2052915b6f9bbdb693878baa37754a50c957a`，**7 steps、0 flags**；Step 7 readability **0**；英文章节与中文 Step 7 三宽 mobile 均 **no layout breaks**；Omni `deep-check 36` **ok（7 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
 - **提交**：本步教程改动、定向审计、生成 transcript 和本报告由同一 `[k1]` 提交记录并推 origin，提交信息为 `Close Ming streaming concurrency tradeoff`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
 - **证据边界与剩余**：代表图 `.bot/out/omni36-step7-audit/s7-zh-390-direct-p0.png`、`s7-zh-390-direct-p3.png`、`s7-zh-390-direct-p4.png` 和抽屉图 `.bot/out/omni36-step7-audit/s7-deep-zh-390.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、公开 Python 测试、真实 checkpoint／服务器／GPU／音频、辅助技术和全站回归未运行。Ch.36 作者范围完成，下一单元按 direction／review 取最老合格项。
 - **复看**：`http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。
 
-| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
-|---|---|---:|---:|---:|---:|---:|
-| Step 7 | 四个请求同时来时，流式首块反而晚 0.009 秒，每秒完成的请求也更少。 | 12 | 24 | 0 | 0 | 0 |
-| Step 6→7 | 第 6 步问流式何时不再更早，第 7 步用 c=4 的新测量行回答。 | 12 | 24 | 0 | 0 | 0 |
+| 步／接缝 | R1 小学生复述 | 旧评分记录 |
+|---|---|---|
+| Step 7 | 四个请求同时来时，流式首块反而晚 0.009 秒，每秒完成的请求也更少。 | 未覆盖填充条碰撞，视觉结论撤回 |
+| Step 6→7 | 第 6 步问流式何时不再更早，第 7 步用 c=4 的新测量行回答。 | 未覆盖填充条碰撞，视觉结论撤回 |
 
 **本轮总结（≤5 行）**：lane k1 完成 Omni Ch.36 Step 7，用 c=4 数据收束低并发首音路径。
-general reviewer 终审本步与 Step 6→7 均 scoped GO：12/12、24/24，三类洞均 0。
-build 154 页，transcript 双跑同 SHA；57 舞台状态、8 抽屉状态与目标硬门全过。
+原视觉评分与零显示洞结论已撤回，后续填充条探针见本轮跟进。
+旧 build／transcript／DOM 门通过，但没有覆盖填充条碰撞。
 截图 `.bot/out/omni36-step7-audit/s7-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
 本地页 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`（server 轮末关闭）。
 
