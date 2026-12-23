@@ -2809,3 +2809,18 @@ export const DRAMA3_REMAINING_PROMPT_ROWS = DRAMA3_MAX_PROMPT_ROWS - DRAMA3_REFE
 if (DRAMA3_REFERENCE_EXAMPLE_ROWS !== 43 || DRAMA3_REMAINING_PROMPT_ROWS !== 8149 || DRAMA3_REFERENCE_OVER_SECONDS <= DRAMA3_REFERENCE_MAX_SECONDS) {
   throw new Error('Drama 3 must derive about 43 reference rows and reject 61 seconds');
 }
+
+// Step 4: a constructed two-codebook row layout, using the same transformation as the public prompt tests.
+export const DRAMA3_TOY_CODEBOOK_COUNT = 2;
+export const DRAMA3_TOY_ROW_WIDTH = DRAMA3_TOY_CODEBOOK_COUNT + 1;
+export const DRAMA3_TOY_SEMANTIC_BEGIN = 100;
+export const DRAMA3_TOY_TEXT_ROWS = [[7, 0, 0], [8, 0, 0]] as const;
+export const DRAMA3_TOY_AUDIO_CODES = [[11, 12], [21, 22]] as const;
+export const DRAMA3_TOY_AUDIO_ROWS = [0, 1].map((frame) => [
+  DRAMA3_TOY_SEMANTIC_BEGIN + DRAMA3_TOY_AUDIO_CODES[0][frame],
+  DRAMA3_TOY_AUDIO_CODES[0][frame],
+  DRAMA3_TOY_AUDIO_CODES[1][frame],
+] as const);
+if (DRAMA3_TOY_ROW_WIDTH !== 3 || DRAMA3_TOY_AUDIO_ROWS.map((row) => row.join(',')).join('|') !== '111,11,21|112,12,22') {
+  throw new Error('Drama 3 toy audio rows must be [111,11,21] and [112,12,22]');
+}

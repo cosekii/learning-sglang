@@ -1,3 +1,15 @@
+## lane k1 · 2026-12-23 · Omni Ch.38 Step 4：文字行与声音行的等宽布局
+
+- **范围**：接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造两码本例让每行只有 main、c0、c1 三列。文字 ID 7、8 形成 `[7,0,0]`、`[8,0,0]`；参考 c0 `[11,12]`、c1 `[21,22]` 与构造 `semantic_begin=100` 形成 `[111,11,21]`、`[112,12,22]`。初版自检拦下错写的期望行，修正后 build 通过；数值来自组件常量而非模型输出。
+- **检查**：build **157 页**；transcript **4 steps、0 flags**；Step 4 readability **0**；英文章节与中文 Step 4 三宽 mobile 均通过；`deep-check 38` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/drama3-step4/s4-en-desktop-early.png`、`s4-en-desktop-final.png`、`s4-zh-phone-final.png` 和 `s4-zh-phone-deep.png` 已生成；当前模型不支持图像输入，未目检。真实儿童冷读、公开 Python 测试、真实服务器／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 5 的生成上限。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 4 | 文字行的两个码本位补零；声音行把自己的两个码都带上。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 第 3 步问一行里有什么，第 4 步把文字和声音的四行逐格展开。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.38 Step 3：参考声音的行数与两层上限
 
 - **范围**：接续已推 Step 2，只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。

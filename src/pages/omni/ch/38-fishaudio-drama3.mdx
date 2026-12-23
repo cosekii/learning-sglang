@@ -23,6 +23,8 @@ Step 2 separates the cookbook's sixteen speaker-tag spellings from the pinned sp
 
 Step 3 uses constructed durations with public limits. A codec frame holds 2,048 samples, giving about 21.5 reference rows per second at 44.1 kHz. Two seconds therefore contribute about 43 rows, which join the template, input-text and transcript rows. The whole prompt may contain at most 8,192 rows. Each reference also has its own 60-second default limit; a constructed 61-second clip fails before encoding with HTTP 400. The arithmetic is approximate, not a promised encoded frame count (`docs/cookbook/fishaudio_drama3/reference.md:15-46`; `sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`; `sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`; `tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`).
 
+Step 4 constructs two codebooks to make the row layout visible. Text IDs 7 and 8 become `[7,0,0]` and `[8,0,0]`. Reference c0 is `[11,12]`, c1 is `[21,22]`, and the constructed `semantic_begin` is 100. Audio rows therefore become `[111,11,21]` and `[112,12,22]`. The public builder uses this same transformation with separate tokenization, zero-padded text rows and transposed audio codes; these IDs are toy values, not model output (`sglang_omni/models/fishaudio_drama3/prompt.py:151-177`; `tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -39,6 +41,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 2 步区分 cookbook 的 16 种 speaker tag 写法与固定 speech preprocessor。公开 `/v1/audio/speech` 路线接受 speaker 0，包括未带标签时被补上 speaker 0 的输入。输入或参考 transcript 中任何非零 speaker ID 都会在构造参考或编码音频前被拒绝，请求返回 HTTP 400。底层 prompt 构造器另有格式校验，直接调用时可以保留非零标签；本章跟随 speech 路线（`docs/cookbook/fishaudio_drama3.md:9`；`sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`；`sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`；`tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`）。
 
 第 3 步用构造时长配合公开限制。一个 codec frame 保存 2,048 个采样，在 44.1 kHz 下每秒约产生 21.5 行参考数据。两秒约贡献 43 行，加入模板、输入文本和 transcript 的行。整个 prompt 最多 8,192 行。每条参考声音默认另受 60 秒限制；构造的 61 秒声音在编码前返回 HTTP 400。这里只做近似换算，不保证编码后的精确帧数（`docs/cookbook/fishaudio_drama3/reference.md:15-46`；`sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`；`sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`；`tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`）。
+
+第 4 步构造两个码本来展示行布局。文字 ID 7 和 8 分别变成 `[7,0,0]` 和 `[8,0,0]`。参考 c0 为 `[11,12]`，c1 为 `[21,22]`，构造的 `semantic_begin` 为 100。声音行因此变成 `[111,11,21]` 和 `[112,12,22]`。公开构造器使用相同的变换：分别 tokenize、给文字行补零、转置声音码。这里的 ID 是玩具值，不是模型输出（`sglang_omni/models/fishaudio_drama3/prompt.py:151-177`；`tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 

@@ -116,3 +116,45 @@ The reference guide gives the exact codec setup as 44.1 kHz audio divided into f
 Step 4 uses a tiny two-codebook example to show the fields inside text and audio rows.
 
 Rate and limits: `docs/cookbook/fishaudio_drama3/reference.md:15-46`; `sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`. Prompt-cap check: `sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`; `tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 4 · Text and audio share one row width
+
+> **In one line:** Text rows use zero in the codebook columns, while audio rows carry all codebooks and a semantic main token.
+
+### On the stage
+
+- This is a constructed example with two codebooks. A **codebook** is a numbered list of sound codes. Every row has one `main` column plus `c0` and `c1`, so its width is three.
+- The text-token IDs are 7 and 8. They produce rows T1 `[7,0,0]` and T2 `[8,0,0]`. The zeroes only pad the two codebook columns; they are not two sound codes supplied by the caller.
+- The reference code grid has two frames: c0 contains 11 and 12, and c1 contains 21 and 22. The constructed `semantic_begin` is 100. For an audio frame, `main = semantic_begin + c0`. A1 is therefore `[100+11,11,12]=[111,11,21]`, and A2 is `[100+12,12,22]=[112,12,22]`.
+- The reveals add both text rows, then each audio row. The final frame retains all four rows and sends the four-by-three block to `tts_engine`. These IDs are toy values chosen for arithmetic, not output from the real tokenizer or model.
+
+### Formula
+
+$$w=1+K,\qquad \mathrm{main}_{\mathrm{audio}}=B+c_0$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $K$ | Number of codebooks | 2 | Constructed input |
+| $w$ | Columns per prompt row | 3 | $1+K$ |
+| $B$ | Constructed `semantic_begin` offset | 100 | Constructed input |
+| $c_0,c_1$ | Codes in the two codebooks | `[11,12]`, `[21,22]` | Constructed reference grid |
+| $\mathrm{main}_{\mathrm{audio}}$ | Main token in an audio row | 111 or 112 | $B+c_0$ |
+
+### The numbers on the stage
+
+| Row | Derivation | Final row |
+|---|---|---|
+| T1 | Text ID 7, then two zero pads | `[7,0,0]` |
+| T2 | Text ID 8, then two zero pads | `[8,0,0]` |
+| A1 | `[100+11,11,12]` | `[111,11,21]` |
+| A2 | `[100+12,12,22]` | `[112,12,22]` |
+
+### Source background · not drawn
+
+The implementation tokenizes each literal separately, creates zero-filled text rows and transposes `[semantic_begin + c0, all codebooks]` into audio rows. The public test uses ten codebooks and checks CPU int64 output with the same layout. This slide deliberately uses two codebooks so every value fits on one stage.
+
+### Next
+
+Step 5 applies both the remaining-context rule and the 2,048-frame generation cap before new frames join these prompt rows.
+
+Layout transformation: `sglang_omni/models/fishaudio_drama3/prompt.py:151-177`. Public layout test: `tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

@@ -116,3 +116,45 @@ $$R\approx21.5T,\qquad P_{\mathrm{text}}+P_{\mathrm{template}}+P_{\mathrm{transc
 第 4 步用一个两码本小例，展示文字行和声音行里各有什么。
 
 换算率与限制：`docs/cookbook/fishaudio_drama3/reference.md:15-46`；`sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`。prompt 上限检查：`sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`；`tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 4 步 · 文字和声音共用相同的行宽
+
+> **一句话：** 文字行的码本列补零，声音行则带上全部码本和 semantic 主 token。
+
+### 图上是什么
+
+- 这是一个两码本构造例。**码本**是一张声音码的编号表。每行都有一个 `main` 列和 `c0`、`c1` 两列，所以行宽为 3。
+- 文字 token ID 是 7 和 8，分别形成文字行 T1 `[7,0,0]` 和 T2 `[8,0,0]`。两个零只是给码本列补位，不是调用方提供的两个声音码。
+- 参考码网格有两帧：c0 是 11、12，c1 是 21、22。构造的 `semantic_begin` 为 100。声音帧使用 `main = semantic_begin + c0`。因此 A1 是 `[100+11,11,12]=[111,11,21]`，A2 是 `[100+12,12,22]=[112,12,22]`。
+- 动画先加入两行文字，再逐行加入声音。末相保留四行，把这个 4×3 的块交给 `tts_engine`。这些 ID 是为手算选择的玩具值，不是真实 tokenizer 或模型的输出。
+
+### 公式 + 符号表
+
+$$w=1+K,\qquad \mathrm{main}_{\mathrm{audio}}=B+c_0$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $K$ | 码本数量 | 2 | 构造输入 |
+| $w$ | 每个 prompt 行的列数 | 3 | $1+K$ |
+| $B$ | 构造的 `semantic_begin` 偏移 | 100 | 构造输入 |
+| $c_0,c_1$ | 两个码本中的码 | `[11,12]`、`[21,22]` | 构造参考码网格 |
+| $\mathrm{main}_{\mathrm{audio}}$ | 声音行的主 token | 111 或 112 | $B+c_0$ |
+
+### 代入图上的数
+
+| 行 | 推导 | 最终行 |
+|---|---|---|
+| T1 | 文字 ID 7，补两个零 | `[7,0,0]` |
+| T2 | 文字 ID 8，补两个零 | `[8,0,0]` |
+| A1 | `[100+11,11,12]` | `[111,11,21]` |
+| A2 | `[100+12,12,22]` | `[112,12,22]` |
+
+### 图外来源边界
+
+实现分别 tokenize 每段文字，给文字行补零，再把 `[semantic_begin + c0, 全部码本]` 转置成声音行。公开测试使用十个码本，检查相同布局的 CPU int64 输出。本步改用两个码本，让所有数值都能放在一张图上。
+
+### 接下来
+
+第 5 步同时应用剩余 context 规则和 2,048 帧生成上限，再把新帧接到这些 prompt 行后。
+
+布局变换：`sglang_omni/models/fishaudio_drama3/prompt.py:151-177`。公开布局测试：`tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

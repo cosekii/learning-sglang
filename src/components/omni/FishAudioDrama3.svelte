@@ -25,9 +25,15 @@
     DRAMA3_REFERENCE_OVER_SECONDS,
     DRAMA3_MAX_PROMPT_ROWS,
     DRAMA3_REMAINING_PROMPT_ROWS,
+    DRAMA3_TOY_CODEBOOK_COUNT,
+    DRAMA3_TOY_ROW_WIDTH,
+    DRAMA3_TOY_SEMANTIC_BEGIN,
+    DRAMA3_TOY_TEXT_ROWS,
+    DRAMA3_TOY_AUDIO_CODES,
+    DRAMA3_TOY_AUDIO_ROWS,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'speakers' | 'reference';
+  type Scene = 'opening' | 'speakers' | 'reference' | 'layout';
   type Step = {
     scene: Scene;
     caption: string;
@@ -68,6 +74,15 @@
     phoneTitle: '2 s → ABOUT 43 ROWS',
     phoneTitleZh: '2 秒 → 约 43 行',
     phases: ['rate', 'clip', 'rows', 'cap', 'too-long', 'question'],
+  }, {
+    scene: 'layout',
+    caption: 'Text rows pad their codebook columns with zero. Audio rows carry every codebook.',
+    captionZh: '文字行的码本列补零。声音行带上全部码本。',
+    title: 'TEXT AND AUDIO SHARE ONE ROW WIDTH',
+    titleZh: '文字和声音共用相同的行宽',
+    phoneTitle: 'ROWS HAVE 3 COLUMNS',
+    phoneTitleZh: '每行有 3 列',
+    phases: ['inputs', 'text', 'audio-1', 'audio-2', 'engine', 'question'],
   }];
 
   let step = $state(0);
@@ -126,6 +141,7 @@
     opening: { en: 'BLUE = new · public weight costs', zh: '蓝色 = 本相新内容 · 公开权重数据' },
     speakers: { en: 'BLUE = new · same text, different tag', zh: '蓝色 = 本相新内容 · 相同文本，不同 tag' },
     reference: { en: 'BLUE = new · constructed clip, public limits', zh: '蓝色 = 本相新内容 · 构造声音例，公开限制' },
+    layout: { en: 'BLUE = new · constructed two-codebook rows', zh: '蓝色 = 本相新内容 · 构造两码本行' },
   } as const;
 </script>
 
@@ -239,6 +255,39 @@
       </g>
       <text data-reference-question x={W / 2} y={phone ? 440 : 442} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: what sits inside one audio row?', '下一问：一行声音数据里有什么？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'about 21.5 rows/s · not an exact frame count' : 'about 21.5 rows/s · exact prompt rows come from the encoded clip', phone ? '约 21.5 行／秒 · 不是精确帧数' : '约 21.5 行／秒 · 精确 prompt 行数由编码结果决定')}</text>
+      {:else if cur.scene === 'layout'}
+      <g data-layout-input>
+        <rect x={phone ? 18 : 42} y={phone ? 58 : 70} width={phone ? 264 : 636} height={phone ? 108 : 90} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 80 : 96} class="code">CONSTRUCTED · text IDs = [7,8] · {DRAMA3_TOY_CODEBOOK_COUNT} codebooks</text>
+        <text x={phone ? 28 : 54} y={phone ? 104 : 122} class="code">reference codes = [[11,12],[21,22]]</text>
+        <text x={phone ? 28 : 54} y={phone ? 128 : 148} class="code">semantic_begin={DRAMA3_TOY_SEMANTIC_BEGIN} · audio main = {DRAMA3_TOY_SEMANTIC_BEGIN}+c0</text>
+        {#if phone}<text x="28" y="152" class="tiny">{t('codebook = a numbered list of sound codes', '码本 = 一张声音码的编号表')}</text>{/if}
+      </g>
+      {#if !phone}<text x="54" y="182" class="tiny">{t('codebook = a numbered list of sound codes', '码本 = 一张声音码的编号表')}</text>{/if}
+
+      <g data-layout-header>
+        <text x={phone ? 18 : 72} y={phone ? 190 : 208} class="small strong">row</text>
+        <text x={phone ? 88 : 220} y={phone ? 190 : 208} class="small strong">main</text>
+        <text x={phone ? 158 : 400} y={phone ? 190 : 208} class="small strong">c0</text>
+        <text x={phone ? 228 : 560} y={phone ? 190 : 208} class="small strong">c1</text>
+      </g>
+      {#each [
+        { id: 'T1', values: DRAMA3_TOY_TEXT_ROWS[0], reveal: 1, kind: 'text' },
+        { id: 'T2', values: DRAMA3_TOY_TEXT_ROWS[1], reveal: 1, kind: 'text' },
+        { id: 'A1', values: DRAMA3_TOY_AUDIO_ROWS[0], reveal: 2, kind: 'audio' },
+        { id: 'A2', values: DRAMA3_TOY_AUDIO_ROWS[1], reveal: 3, kind: 'audio' },
+      ] as item, i}
+        <g data-layout-row={item.id} data-kind={item.kind} opacity={phase >= item.reveal ? 1 : 0} style="transition: opacity 400ms">
+          <rect x={phone ? 18 : 42} y={phone ? 202 + i * 40 : 220 + i * 42} width={phone ? 264 : 636} height={phone ? 32 : 34} rx="5" fill="var(--bg)" stroke={phase === item.reveal ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 24 : 72} y={phone ? 224 + i * 40 : 243 + i * 42} class="code">{item.id}</text>
+          {#each item.values as value, j}
+            <text x={phone ? [88, 158, 228][j] : [220, 400, 560][j]} y={phone ? 224 + i * 40 : 243 + i * 42} class="result" fill={phase === item.reveal ? 'var(--accent)' : 'var(--fg)'}>{value}</text>
+          {/each}
+        </g>
+      {/each}
+      <text data-layout-engine x={W / 2} y={phone ? 388 : 424} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0} style={phase === 4 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>4 rows × {DRAMA3_TOY_ROW_WIDTH} columns → tts_engine</text>
+      <text data-layout-question x={W / 2} y={phone ? 434 : 458} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: how many new frames fit?', '下一问：还能生成多少帧？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'text pads c0,c1 with 0 · audio keeps all codes' : 'text pads codebook columns with 0 · audio rows use semantic_begin + c0 in main', phone ? '文字的 c0、c1 补零 · 声音保留全部码' : '文字的码本列补零 · 声音行的 main 是 semantic_begin+c0')}</text>
       {/if}
     </svg>
   </div>
