@@ -201,3 +201,68 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 ### Next
 
 Step 5 keeps these matrix dimensions and adds the stride records and expert offsets that locate each expert's input, weight and output data.
+
+## Step 5 · Layout spacing and matrix starts
+
+> **In one line:** Stride records describe how to walk each matrix, while row offsets and expert IDs choose the first input, weight and output slots.
+
+### On the stage
+
+- Step 4 supplies `H=256`, `I=128` and `expert_offsets[:-1]=[0,2]`. The stage defines a stride as the slots moved for the next index, and a start as the expert's first slot. The footnote limits these to CUTLASS records rather than byte strides or `PyTorch.stride()`. The labels explain `int64` as 64-bit whole numbers and `[2,3]` as two expert rows with three cells each. Every cell in one record has the same fill value.
+- The four reveals pair records that alias the same tensor. `a_strides1 = b_strides1` and `a_strides2 = b_strides2` cover inputs and packed weights. `c_strides1 = s_strides13` and `c_strides2 = s_strides2` cover outputs and scales. The labels also define `A1`, `B1` and `C1` as the first slots of the gate/up input, weight and output, `s` as scale, and `e` as the expert ID. Desktop shows the full pairs and roles; phones split the same pairs across two lines.
+- The fills come from the matrix widths. Both first-GEMM records use 256, the second input and weight record uses 128, and the second output and scale record uses 256. Blue marks one pair at a time.
+- The last reveal computes starts for the gate/up GEMM. A start is an element offset from a tensor's first slot, not a byte address. Dropping the final total 4 from the offsets leaves `start=0` for E0 and `start=2` for E1. E0 therefore keeps `A1`, `B1` and `C1` at their first slots. The `a1` and `out1` lines say that the next row is 256 slots later, so E1's start after two rows is 512 slots later.
+- The packed-weight line derives `H×(2I)÷2=H×I` before substituting E1's `1×256×256÷2=32,768`. The stage counts packed int8 slots, with two 4-bit weights in each slot. The input starts at `A1+512`, the packed weight starts at `B1+32,768`, and the output starts at `C1+512`. The input counts FP8 values and the output counts BF16 values. Reduced motion retains these same records and substitutions.
+
+### Formula and symbols
+
+For either two-dimensional grouped GEMM in the pinned standard-CUDA path:
+
+$$o_e=\texttt{expert\_offsets}[e],\qquad a_e=A+o_eK,\qquad b_e=B+\frac{eKN}{2},\qquad out_e=C+o_eN$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $e$ | Local expert ID | E0 or E1 from Step 1 |
+| $o_e$ | First packed row for expert $e$, called `start` on the stage | `expert_offsets[:-1]=[0,2]` |
+| $K$ | Reduction width | $H=256$ for gate/up, $I=128$ for down |
+| $N$ | Output width | $2I=256$ for gate/up, $H=256$ for down |
+| $A,B,C$ | First slots of the input, packed weight and output tensors | `a_base_as_int`, `b_base_as_int` and `out_base_as_int` in the source |
+| $a_e,b_e,out_e$ | Expert $e$'s first input, packed weight and output slots | `a_offsets`, `b_offsets` and `out_offsets` in the source |
+| $\frac{eKN}{2}$ | Packed int8 slots before expert $e$'s weight | Two 4-bit weights share one int8 slot |
+
+For gate/up, $K=H$ and $N=2I$, so the weight rule simplifies to $b_e=B+eHI$. The stage's `b1` line shows this simplification. Its `a1` and `out1` lines apply the other two rules to E1's two-row offset, using 256 slots per row. The plus signs move by elements of each tensor's own type. They do not add a byte count or produce a numeric hardware address.
+
+### The numbers on the stage
+
+| Stride pair | Fill derivation | Cells in each of the two expert rows |
+|---|---|---|
+| `a_strides1 = b_strides1` | $H=256$ | `[256,256,256]` |
+| `c_strides1 = s_strides13` | $2I=2\times128=256$ | `[256,256,256]` |
+| `a_strides2 = b_strides2` | $I=128$ | `[128,128,128]` |
+| `c_strides2 = s_strides2` | $H=256$ | `[256,256,256]` |
+
+For E0, `start=0` and `e=0`, so all three offsets are zero. For E1 in the gate/up GEMM:
+
+| Matrix start | Substitution | Element offset |
+|---|---|---:|
+| Input | `A1 + 2×256 = A1+512` | 512 FP8 values |
+| Packed weight | `B1 + 1×256×256÷2 = B1+32,768` | 32,768 int8 slots |
+| Output | `C1 + 2×(2×128) = C1+512` | 512 BF16 values |
+
+The weight substitution uses $H\times(2I)\div2=256\times256\div2=256\times128=32,768$. These calculations locate slots. They do not run either multiplication.
+
+**Derived · not drawn:** the same source rules give E1's down-GEMM starts. With $K=I=128$ and $N=H=256$, its input starts at `A2+2×128=A2+256`, its packed weight starts at `B2+1×128×256÷2=B2+16,384`, and its output starts at `C2+2×256=C2+512`. The stage leaves this second substitution here so one worked example remains visible at a time.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:213-243` creates the four `int64 [E,3]` records with `torch.full` and assigns the four aliases shown on the stage.
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` allocates `c1` and `c2`, then passes `expert_offsets[:-1]`, the problem sizes and the stride records to both grouped GEMMs.
+- `python/sglang/kernels/aot/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh:27-34` computes the input, packed weight and output starts from the expert row offset, expert ID, $K$ and $N$.
+
+**Not expanded in this deep dive:** scale-pointer starts, the three-dimensional start path, GEMM arithmetic, post-reorder, DeepEP, CUTLASS tile scheduling, numerical accuracy and performance. The stage derives metadata only. No model, checkpoint, kernel or GPU ran.
+
+### Next
+
+Step 6 keeps the packed-row identities through both GEMMs, then uses `c_map=[0,2,3,1]` and the saved top-k weights to combine four result rows into two token outputs.

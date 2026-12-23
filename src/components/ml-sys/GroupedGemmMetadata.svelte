@@ -101,21 +101,21 @@
     },
     {
       id: 'strides',
-      caption: 'Stride records and known offsets tell the kernel where each matrix starts.',
-      captionZh: 'stride 记录和已知 offset 告诉 kernel 每个矩阵从哪里开始。',
-      title: 'STRIDES + STARTS · LAYOUT RECORDS FOR EACH GEMM',
-      titleZh: 'STRIDE + 起点 · 两次 GEMM 的布局记录',
-      phoneTitle: 'STRIDES + START ADDRESSES',
-      phoneTitleZh: 'stride + 起始地址',
-      definition: 'stride = layout spacing record · these are CUTLASS records, not byte strides or PyTorch.stride()',
-      definitionZh: 'stride = 布局间距记录 · 这里是 CUTLASS 记录，不是字节 stride 或 PyTorch.stride()',
+      caption: 'Strides set the reading steps. Offsets and expert IDs choose matrix starts.',
+      captionZh: 'stride 决定读取步长。offset 和 expert ID 选出矩阵起点。',
+      title: 'STRIDES = READING STEPS · STARTS = FIRST SLOTS',
+      titleZh: 'STRIDE = 读取步长 · 起点 = 第一格',
+      phoneTitle: 'READING STEPS + FIRST SLOTS',
+      phoneTitleZh: '读取步长 + 第一格',
+      definition: 'stride = slots moved for the next index · start = first slot for this expert',
+      definitionZh: 'stride = 下一个索引要移动的格数 · start = 这个 expert 的第一格',
       actions: [
         act('Step 4 describes the matrices; their layout records come next.', '第 4 步描述矩阵，接下来读取布局记录。', 'problem sizes ready · layouts next', '问题尺寸备好 · 读取布局'),
         act('First input and weight records share fill H=256.', '第一组输入和权重记录都填 H=256。', 'a1=b1: fill 256', 'a1=b1：填 256'),
         act('First output and scale records share fill 2I=256.', '第一组输出和 scale 记录都填 2I=256。', 'c1=s13: fill 256', 'c1=s13：填 256'),
         act('Second input and weight records share fill I=128.', '第二组输入和权重记录都填 I=128。', 'a2=b2: fill 128', 'a2=b2：填 128'),
         act('Second output and scale records share fill H=256.', '第二组输出和 scale 记录都填 H=256。', 'c2=s2: fill 256', 'c2=s2：填 256'),
-        act('Offsets [0,2] select each expert’s activation and output starts.', 'offset [0,2] 选出每个 expert 的输入和输出起点。', 'starts=[0,2] · A1 offset=2×256', '起点=[0,2] · A1 偏移=2×256'),
+        act('Starts are ready. Next: send four result rows back to two tokens.', '起点已备好。下一步：把四行结果送回两个 token。', 'starts ready · Next: 4 rows → 2 tokens', '起点备好 · 下一步：四行 → 两个 token'),
       ],
     },
     {
@@ -145,7 +145,7 @@
     { id: 'strides', en: '5 STRIDES · locate', zh: '5 STRIDE · 定位', phoneEn: '5 STR', phoneZh: '5 布局' },
     { id: 'combine', en: '6 OUTPUT · restore', zh: '6 OUTPUT · 还原', phoneEn: '6 OUT', phoneZh: '6 输出' },
   ];
-  const steps = SCENES.slice(0, 4);
+  const steps = SCENES.slice(0, 5);
 
   let step = $state(0);
   $effect(() => {
@@ -204,13 +204,13 @@
     const route = G.packedRows[row];
     return `row ${row}: r${route.id} · token ${route.token} → E${route.expert}`;
   };
-  const mapStart = $derived(phone ? 282 : 438);
+  const mapStart = $derived(phone && cur.id === 'strides' ? 286 : phone ? 282 : 438);
   const PHONE_DEFINITIONS: Record<Id, [string, string]> = {
     routes: ['route = one expert choice · choice 0 = first, 1 = second', 'route = 一次 expert 选择 · choice 0 = 第一个，1 = 第二个'],
     offsets: ['expert_offsets = cumulative counts · start in, end out', 'expert_offsets = 累计计数 · 含起点，不含终点'],
     map: ['c_map[route] = row · constructed, not guaranteed', 'c_map[route] = 行 · 构造顺序，不保证'],
     problems: ['GEMM: multiply, then add products · Ch. 51 Step 6', 'GEMM：输入乘权重，再累加乘积 · 第 51 章第 6 步'],
-    strides: ['stride = CUTLASS layout record · not bytes or .stride()', 'stride = CUTLASS 布局记录 · 不是字节或 .stride()'],
+    strides: ['stride = slots per index · start = first expert slot', 'stride = 每个索引移动的格数 · start = expert 的第一格'],
     combine: ['post-reorder = weighted FP32 sum per token', 'post-reorder = 每个 token 的加权 FP32 求和'],
   };
 </script>
@@ -377,36 +377,60 @@
           </g>
         {/each}
       {:else if cur.id === 'strides'}
-        <text x={W / 2} y="97" text-anchor="middle" class="mono">{phone ? 'int64 [2,3] · starts=[0,2]' : 'all stride records: int64 [2,3] · starts = expert_offsets[:-1] = [0,2]'}</text>
+        {#if phone}
+          <text x={W / 2} y="90" text-anchor="middle" class="tag">{t('int64 = 64-bit integers · [2,3] = 2 experts × 3 cells', 'int64 = 64 位整数 · [2,3] = 2 个 expert × 3 格')}</text>
+          <text x={W / 2} y="103" text-anchor="middle" class="tag">{t(`offsets without total 4 → starts [${G.starts.join(',')}] · e = expert ID`, `去掉总数 4 的 offset → 起点 [${G.starts.join(',')}] · e = expert ID`)}</text>
+          <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('A1=input · B1=weight · C1=output · s=scale', 'A1=输入 · B1=权重 · C1=输出 · s=scale')}</text>
+        {:else}
+          <text x={W / 2} y="97" text-anchor="middle" class="tag">{t('int64 = 64-bit whole numbers · [2,3] = 2 expert rows × 3 cells', 'int64 = 64 位整数 · [2,3] = 2 个 expert 行 × 3 格')}</text>
+          <text x={W / 2} y="114" text-anchor="middle" class="tag">{t(`offsets without final total 4 → starts [${G.starts.join(',')}] · H=${G.hidden}, I=${G.intermediate} · e = expert ID`, `去掉末尾总数 4 的 offset → 起点 [${G.starts.join(',')}] · H=${G.hidden}, I=${G.intermediate} · e = expert ID`)}</text>
+          <text x={W / 2} y="131" text-anchor="middle" class="tag">{t('A1 = input first slot · B1 = weight first slot · C1 = output first slot · s = scale · int8 slot = 2 weights', 'A1 = 输入第一格 · B1 = 权重第一格 · C1 = 输出第一格 · s = scale · 每个 int8 槽 2 个权重')}</text>
+        {/if}
         {#each G.strides as stride, i}
           {@const at = i + 1}
+          {@const names = stride.names.split(' = ')}
           {@const x = phone ? 8 + (i % 2) * 146 : 20 + (i % 2) * 350}
-          {@const y = phone ? 96 + Math.floor(i / 2) * 48 : 116 + Math.floor(i / 2) * 84}
+          {@const y = phone ? 122 + Math.floor(i / 2) * 26 : 146 + Math.floor(i / 2) * 84}
           <g data-mech="stride-record" data-record={`stride-${stride.id}`} data-at={at} data-state={stateAt(at)}
             data-values={valuesAt(at, `names=${stride.names};shape=[2,3];dtype=int64;fill=${stride.fill};role=${stride.role}`)} class:current-field={currentAt(at)}>
-            <rect x={x} y={y} width={phone ? 138 : 330} height={phone ? 40 : 70} rx="9" fill="var(--bg)" stroke={currentAt(at) ? 'var(--accent)' : 'var(--line)'} />
+            <rect x={x} y={y} width={phone ? 138 : 330} height={phone ? 24 : 70} rx="9" fill="var(--bg)" stroke={currentAt(at) ? 'var(--accent)' : 'var(--line)'} />
             {#if phase >= at}
               <g transition:fade={{ duration: motion(260) }}>
-                <text x={x + 9} y={y + (phone ? 12 : 19)} class="mono">{stride.names}</text>
-                <text x={x + 9} y={y + (phone ? 25 : 39)} class="tag">fill = {stride.fill} · int64 [2,3]</text>
-                <text x={x + 9} y={y + (phone ? 37 : 57)} class="tag">{stride.role}</text>
+                {#if phone}
+                  <text x={x + 8} y={y + 9} class="tag">{names[0]} =</text>
+                  <text x={x + 8} y={y + 21} class="tag">{names[1]} · {t('all', '全')} {stride.fill}</text>
+                {:else}
+                  <text x={x + 9} y={y + 19} class="mono">{stride.names}</text>
+                  <text x={x + 9} y={y + 39} class="tag">{t('every cell', '每格')} = {stride.fill} · int64 [2,3]</text>
+                  <text x={x + 9} y={y + 57} class="tag">{t(stride.role, stride.roleZh)}</text>
+                {/if}
               </g>
             {:else}
-              <text x={x + 9} y={y + (phone ? 24 : 40)} class="tag">{stride.id}: {t('pending', '等待')}</text>
+              <text x={x + 9} y={y + (phone ? 16 : 40)} class="tag">{stride.id}: {t('pending', '等待')}</text>
             {/if}
           </g>
         {/each}
         <g data-mech="matrix-starts" data-record="matrix-starts" data-at="5" data-state={stateAt(5)}
-          data-values={valuesAt(5, 'starts=[0,2];activation=A+offset×inputWidth;output=D+offset×outputWidth')} class:current-field={currentAt(5)}>
-          <rect x={phone ? 8 : 20} y={phone ? 196 : 298} width={phone ? 284 : 680} height={phone ? 44 : 96} rx="10" fill="var(--bg)" stroke={currentAt(5) ? 'var(--accent)' : 'var(--line)'} />
+          data-values={valuesAt(5, `starts=${G.starts.join(',')};a1=${G.gemmStarts[0].activation[1]};b1=${G.gemmStarts[0].weight[1]};out1=${G.gemmStarts[0].output[1]};unit=elements`)} class:current-field={currentAt(5)}>
+          <rect x={phone ? 8 : 20} y={phone ? 178 : 310} width={phone ? 284 : 680} height={phone ? 78 : 112} rx="10" fill="var(--bg)" stroke={currentAt(5) ? 'var(--accent)' : 'var(--line)'} />
           {#if phase >= 5}
             <g transition:fade={{ duration: motion(260) }}>
-              <text x={W / 2} y={phone ? 215 : 324} text-anchor="middle" class="mono">A start(e) = A + offset[e] × input width</text>
-              <text x={W / 2} y={phone ? 234 : 346} text-anchor="middle" class="mono">D start(e) = D + offset[e] × output width</text>
-              {#if !phone}<text x={W / 2} y="372" text-anchor="middle" class="tag">E1 first-GEMM activation starts 2 × 256 = 512 values after A</text>{/if}
+              {#if phone}
+                <text x={W / 2} y="189" text-anchor="middle" class="tag"><tspan fill="var(--accent)" data-summary-marker="matrix-starts">■ </tspan>{t(`E0: start=0 → bases · H=${G.hidden},I=${G.intermediate}`, `E0：start=0 → 原起点 · H=${G.hidden},I=${G.intermediate}`)}</text>
+                <text x={W / 2} y="204" text-anchor="middle" class="tag">{t(`a1: next row +${G.hidden} · ${G.starts[1]} rows → A1+${G.gemmStarts[0].activation[1]}`, `a1：下一行 +${G.hidden} 格 · 经过 ${G.starts[1]} 行 → A1+${G.gemmStarts[0].activation[1]}`)}</text>
+                <text x={W / 2} y="219" text-anchor="middle" class="tag">b1=B1+e×H×(2I)÷2=B1+e×H×I</text>
+                <text x={W / 2} y="234" text-anchor="middle" class="tag">{t(`E1: 1×${G.hidden}×${2 * G.intermediate}÷2=${G.gemmStarts[0].weight[1].toLocaleString('en-US')} · int8 slot=2 weights`, `E1：1×${G.hidden}×${2 * G.intermediate}÷2=${G.gemmStarts[0].weight[1].toLocaleString('en-US')} · 每个 int8 槽 2 个权重`)}</text>
+                <text x={W / 2} y="249" text-anchor="middle" class="tag">{t(`out1: next row +${2 * G.intermediate} · ${G.starts[1]} rows → C1+${G.gemmStarts[0].output[1]}`, `out1：下一行 +${2 * G.intermediate} 格 · 经过 ${G.starts[1]} 行 → C1+${G.gemmStarts[0].output[1]}`)}</text>
+              {:else}
+                <text x={W / 2} y="324" text-anchor="middle" class="tag"><tspan fill="var(--accent)" data-summary-marker="matrix-starts">■ </tspan>{t('E0: start=0 → A1, B1 and C1 stay at their first slots', 'E0：start=0 → A1、B1、C1 都留在第一格')}</text>
+                <text x={W / 2} y="342" text-anchor="middle" class="tag">{t(`a1: next row = +${G.hidden} slots · E1 after ${G.starts[1]} rows = A1+${G.gemmStarts[0].activation[1]}`, `a1：下一行 = +${G.hidden} 格 · E1 经过 ${G.starts[1]} 行 = A1+${G.gemmStarts[0].activation[1]}`)}</text>
+                <text x={W / 2} y="360" text-anchor="middle" class="mono">b1 = B1 + e×H×(2I)÷2 = B1 + e×H×I</text>
+                <text x={W / 2} y="378" text-anchor="middle" class="tag">E1: 1×{G.hidden}×{2 * G.intermediate}÷2 = {G.gemmStarts[0].weight[1].toLocaleString('en-US')} {t('packed int8 slots', '个打包 int8 槽')}</text>
+                <text x={W / 2} y="396" text-anchor="middle" class="tag">{t(`out1: next row = +${2 * G.intermediate} slots · E1 after ${G.starts[1]} rows = C1+${G.gemmStarts[0].output[1]}`, `out1：下一行 = +${2 * G.intermediate} 格 · E1 经过 ${G.starts[1]} 行 = C1+${G.gemmStarts[0].output[1]}`)}</text>
+              {/if}
             </g>
           {:else}
-            <text x={W / 2} y={phone ? 222 : 350} text-anchor="middle" class="tag">{t('matrix starts: pending', '矩阵起点：等待')}</text>
+            <text x={W / 2} y={phone ? 222 : 366} text-anchor="middle" class="tag">{t('matrix starts: pending', '矩阵起点：等待')}</text>
           {/if}
         </g>
       {:else}
@@ -483,7 +507,9 @@
           ? t('constructed example · no kernel or GPU ran', '构造例 · 未运行 kernel 或 GPU')
           : cur.id === 'map'
             ? t('constructed standard-CUDA example · c_map order is valid, not guaranteed · no kernel or GPU ran', '构造的标准 CUDA 例 · c_map 顺序可行但不保证 · 未运行 kernel 或 GPU')
-            : t('constructed standard-CUDA example · no kernel or GPU ran', '构造的标准 CUDA 例 · 未运行 kernel 或 GPU')}</text>{/if}
+            : cur.id === 'strides'
+              ? t('constructed CUTLASS example · not byte strides or PyTorch.stride() · no kernel or GPU ran', '构造的 CUTLASS 例 · 不是字节 stride 或 PyTorch.stride() · 未运行 kernel 或 GPU')
+              : t('constructed standard-CUDA example · no kernel or GPU ran', '构造的标准 CUDA 例 · 未运行 kernel 或 GPU')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? cur.id === 'routes'
           ? t('new constructed example · no GPU ran', '新的构造例 · 未运行 GPU')
@@ -491,7 +517,9 @@
             ? t('constructed example · no GPU ran', '构造例 · 未运行 GPU')
             : cur.id === 'map'
               ? t('constructed std-CUDA · order not guaranteed · no GPU ran', '构造标准 CUDA · 顺序不保证 · 未运行 GPU')
-              : t('constructed standard-CUDA example · no GPU ran', '构造标准 CUDA 例 · 未运行 GPU')
+              : cur.id === 'strides'
+                ? t('CUTLASS example · not PyTorch.stride() · no GPU ran', 'CUTLASS 例 · 不是 PyTorch.stride() · 未运行 GPU')
+                : t('constructed standard-CUDA example · no GPU ran', '构造标准 CUDA 例 · 未运行 GPU')
         : cur.id === 'routes'
           ? t('SGLang 09cd930 · standard CUDA scope comes later', 'SGLang 09cd930 · 后续才展开标准 CUDA 路径')
           : cur.id === 'offsets'
@@ -506,7 +534,9 @@
 <style>
   .current-field > rect, .current-field text { stroke: var(--accent); fill: var(--accent); }
   .current-field[data-mech="route-map-entry"] > rect,
-  .current-field[data-mech="problem-rule"] > rect { fill: var(--bg); }
+  .current-field[data-mech="problem-rule"] > rect,
+  .current-field[data-mech="stride-record"] > rect,
+  .current-field[data-mech="matrix-starts"] > rect { fill: var(--bg); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }

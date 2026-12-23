@@ -23,7 +23,9 @@ Step 3 uses `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:71
 
 Step 4 uses `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47` and `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132,149-166,201-248`. The pinned call sets `transpose_problem_sizes=True`, so each row stores `[output width, route count, reduction width]`. With `H=256`, `I=128` and two routes per expert, gate/up writes `problem_sizes1=[[256,2,256],[256,2,256]]` from `[2I,routes,H]`; down writes `problem_sizes2=[[256,2,128],[256,2,128]]` from `[H,routes,I]`. These are dimensions only. No matrix multiplication ran.
 
-The six-step map next covers strides and post-reorder. Later steps are not claimed as implemented until their scenes and deep-dive sections are present. DeepEP, CUTLASS tile scheduling, numerical accuracy and performance stay outside this chapter.
+Step 5 uses `python/sglang/srt/layers/quantization/w4afp8.py:213-243`, `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` and `python/sglang/kernels/aot/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh:27-34`. The four `int64 [2,3]` stride records have fills 256, 256, 128 and 256. For the gate/up GEMM, E0 starts at each tensor's base. E1 starts at `A1+2×256=A1+512`, `B1+1×256×256÷2=B1+32,768` and `C1+2×256=C1+512`, counting FP8 values, packed int8 slots and BF16 values rather than bytes. The down-GEMM substitutions stay in the deep dive. No matrix multiplication ran.
+
+The six-step map next covers post-reorder. Later steps are not claimed as implemented until their scenes and deep-dive sections are present. DeepEP, CUTLASS tile scheduling, numerical accuracy and performance stay outside this chapter.
 
 Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). Its quantization formats and model-selection material stays with Learning SGLang Chapter 22 and ML Systems Chapter 51; this chapter covers only grouped-GEMM metadata.
 
@@ -42,7 +44,9 @@ Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precisi
 
 第 4 步使用 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47` 和 `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132,149-166,201-248`。固定调用设置 `transpose_problem_sizes=True`，所以每行保存 `[输出宽度, route 数, 归约宽度]`。代入 `H=256`、`I=128` 和每个 expert 两条 route，gate/up 按 `[2I,routes,H]` 写出 `problem_sizes1=[[256,2,256],[256,2,256]]`；down 按 `[H,routes,I]` 写出 `problem_sizes2=[[256,2,128],[256,2,128]]`。这些只是尺寸，没有执行矩阵乘法。
 
-六步地图接下来展开 stride 和 post-reorder。只有场景和深入讲解都实现后，才把后续步骤算作已制作。DeepEP、CUTLASS tile 调度、数值精度和性能不在本章范围内。
+第 5 步使用 `python/sglang/srt/layers/quantization/w4afp8.py:213-243`、`python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` 和 `python/sglang/kernels/aot/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh:27-34`。四条 `int64 [2,3]` stride 记录依次填 256、256、128、256。gate/up GEMM 中，E0 留在各张量原起点；E1 的起点为 `A1+2×256=A1+512`、`B1+1×256×256÷2=B1+32,768` 和 `C1+2×256=C1+512`，分别按 FP8 值、打包 int8 槽和 BF16 值计数，不按字节。down-GEMM 的代入留在深入讲解。这里没有执行矩阵乘法。
+
+六步地图接下来展开 post-reorder。只有场景和深入讲解都实现后，才把后续步骤算作已制作。DeepEP、CUTLASS tile 调度、数值精度和性能不在本章范围内。
 
 相关课程：[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。量化格式和模型选择仍归第 1 本 Ch. 22 与本书第 51 章；本章只讲 grouped-GEMM 元数据。
 

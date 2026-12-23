@@ -21,7 +21,7 @@ const EXPECTED = {
   2: { values: ['offsets=[0,2,4]'], en: ['expert_offsets = [0,2,4]', 'E0 owns rows [0,2)', 'E1 owns rows [2,4)'], zh: ['expert_offsets = [0,2,4]', 'E0 拥有行 [0,2)', 'E1 拥有行 [2,4)'], deep: ['expert_offsets', '[0,2)', 'cutlass_prepare_moe_input.cuh:48-66'] },
   3: { values: ['packedRoutes=0,3,1,2'], en: ['c_map = [0,2,3,1]', 'gateup_input: FP8 [4,256]'], zh: ['c_map = [0,2,3,1]', 'gateup_input: FP8 [4,256]'], deep: ['c_map', 'atomicAdd', 'complete_route_maps'] },
   4: { values: ['rows=[[256,2,128],[256,2,128]]'], en: ['[[256,2,256],[256,2,256]]', '[[256,2,128],[256,2,128]]'], zh: ['[[256,2,256],[256,2,256]]', '[[256,2,128],[256,2,128]]'], deep: ['problem_sizes1', 'problem_sizes2', 'transpose_problem_sizes=True'] },
-  5: { values: ['activation=A+offset×inputWidth'], en: ['a_strides1 = b_strides1', 'A start(e)', 'D start(e)'], zh: ['a_strides1 = b_strides1', 'A start(e)', 'D start(e)'], deep: ['a_strides1', 'w4a8_get_group_starts.cuh', 'not byte strides'] },
+  5: { values: ['starts=0,2', 'a1=512', 'b1=32768', 'out1=512', 'unit=elements'], en: ['a_strides1', 'next row', 'H×(2I)÷2', '32,768', 'A1+512', 'C1+512'], zh: ['a_strides1', '下一行', 'H×(2I)÷2', '32,768', 'A1+512', 'C1+512'], deep: ['a_strides1', 'w4a8_get_group_starts.cuh', 'not a byte address'], deepZh: ['a_strides1', 'w4a8_get_group_starts.cuh', '不是字节地址'] },
   6: { values: ['outputFirst=2,3'], en: ['output[0] first = 1 × (0.25×8 + 0.75×0) = 2', 'output[1] first = 1 × (0.5×2 + 0.5×4) = 3', 'StandardDispatcher.combine'], zh: ['output[0] first = 1 × (0.25×8 + 0.75×0) = 2', 'output[1] first = 1 × (0.5×2 + 0.5×4) = 3', 'StandardDispatcher.combine'], deep: ['post_reorder', '0.25\\times8', 'StandardDispatcher.combine'] },
 };
 
@@ -110,10 +110,14 @@ function checkState(scope, state, lang, width) {
     if (record.state !== expected) fail(scope, `${record.id} phase ${state.phase} state=${record.state}, expected ${expected}`);
     const highlighted = state.phase === record.at && state.phase < state.finalPhase;
     if (record.highlighted !== highlighted) fail(scope, `${record.id} phase ${state.phase} highlight=${record.highlighted}, expected ${highlighted}`);
+    if (record.highlighted && !record.text) fail(scope, `${record.id} phase ${state.phase} has no settled visible text`);
     if (STEP === 3 && record.kind === 'route-map-entry' && record.highlighted && record.rectFill === state.accentPaint) {
       fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
     }
     if (STEP === 4 && record.kind === 'problem-rule' && record.highlighted && record.rectFill === state.accentPaint) {
+      fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
+    }
+    if (STEP === 5 && ['stride-record', 'matrix-starts'].includes(record.kind) && record.highlighted && record.rectFill === state.accentPaint) {
       fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
     }
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
@@ -137,6 +141,21 @@ function checkState(scope, state, lang, width) {
     }
     if (STEP === 4 && !state.mechanism.find((record) => record.id === 'problem-sizes-2')?.hasSummaryMarker) {
       fail(scope, 'problem-sizes-2 final summary has no accent marker');
+    }
+    if (STEP === 5) {
+      if (!state.mechanism.find((record) => record.id === 'matrix-starts')?.hasSummaryMarker) {
+        fail(scope, 'matrix-starts final summary has no accent marker');
+      }
+      const required = width < 600
+        ? ['a_strides1 =', 'b_strides1']
+        : ['a_strides1 = b_strides1', 'c_strides1 = s_strides13'];
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing stride pair ${text}`);
+      if (lang === 'zh') {
+        const chinese = width < 600
+          ? ['A1=输入', 'B1=权重', 'C1=输出', 'int64 = 64 位整数', 'E0：start=0', '每个 int8 槽 2 个权重', '下一行']
+          : ['A1 = 输入第一格', 'B1 = 权重第一格', 'C1 = 输出第一格', '每个 int8 槽 2 个权重', 'E0：start=0'];
+        for (const text of chinese) if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+      }
     }
   }
 }
@@ -168,8 +187,15 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       finalPhase = current.finalPhase;
       if (!seen.has(current.phase)) await sleep(350);
       let state = await page.evaluate(stateExpression);
-      if (state.phase === finalPhase && !seen.has(finalPhase)) {
-        await waitFor(page, `(() => { const record = document.querySelector('[data-record="${NEGATIVE_RECORD[STEP]}"]'); const animated = record?.querySelector(':scope > g'); return !!record && !!record.textContent.trim() && (!animated || +getComputedStyle(animated).opacity >= 0.95); })()`);
+      if (!seen.has(state.phase) && state.phase > 0) {
+        const settlingPhase = state.phase;
+        await waitFor(page, `(() => {
+          const records = [...document.querySelectorAll('[data-mech][data-at="${settlingPhase}"]')];
+          return records.length > 0 && records.every((record) => {
+            const animated = record.querySelector(':scope > g');
+            return !!record.textContent.trim() && (!animated || +getComputedStyle(animated).opacity >= 0.95);
+          });
+        })()`);
         state = await page.evaluate(stateExpression);
       }
       if (NEGATIVE && state.phase === finalPhase) {
@@ -188,6 +214,14 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         const sizes = state.mechanism.find((item) => item.id === 'problem-sizes-2');
         if (sizes) sizes.hasSummaryMarker = false;
         state.visibleText = state.visibleText.replace('H = 256 个值进 gate/up', 'H = 256 values into gate/up').replace('H=256 个值进 gate/up', 'H=256 into gate/up');
+      }
+      if (NEGATIVE && STEP === 5) {
+        const active = state.mechanism.find((item) => item.kind === 'stride-record' && item.highlighted);
+        if (active) active.rectFill = state.accentPaint;
+        const starts = state.mechanism.find((item) => item.id === 'matrix-starts');
+        if (starts) starts.hasSummaryMarker = false;
+        state.visibleText = state.visibleText.replace('A1 = 输入第一格', 'A1 = input first slot').replace('A1=输入', 'A1=input')
+          .replace('每个 int8 槽 2 个权重', '2 weights per int8 slot');
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);
@@ -249,7 +283,8 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font=${record.minStageFont}`);
-    for (const required of EXPECTED[STEP].deep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+    const deepRequired = lang === 'zh' && EXPECTED[STEP].deepZh ? EXPECTED[STEP].deepZh : EXPECTED[STEP].deep;
+    for (const required of deepRequired) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'scope boundary missing');
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);

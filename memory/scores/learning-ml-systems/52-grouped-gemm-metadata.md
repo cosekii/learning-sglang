@@ -1,5 +1,21 @@
 # ML Systems 52 · Grouped GEMM metadata
 
+## 2026-12-23 Step 5：stride 与矩阵起点（待协调固定复审）
+
+- **范围**：起点 HEAD＝`c3788a8514`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：四条 `int64 [2,3]` stride 记录依次填 256、256、128、256。图上把 stride 解释为下一个索引移动的格数，把 start 解释为 expert 的第一格，并说明 `[2,3]`、`int64`、去掉末尾总数 4 的 offset、`A1/B1/C1` 和 `e`。E0 留在第一格；E1 的 gate/up 输入和输出都偏移 512 个元素，打包权重按 `H×(2I)÷2=H×I` 得到 `1×256×256÷2=32,768` 个 int8 槽。down 的代入标为图外推导。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `w4afp8.py:213-243`、`cutlass_w4a8_moe.py:201-248` 和 `w4a8_get_group_starts.cuh:27-34`。未运行模型、checkpoint、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 5 **NO-GO：8/12、20/24，内容洞 4**，指出 stride/start 太抽象、记录记号和矩阵符号未解释、权重起点缺推导。第二轮 **10/12、22/24，内容洞 1、最终显示洞 1**，只剩手机缺每槽两个权重及中文说明残留英文。逐项补齐后，同一 reviewer 终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step5-audit/report-s5.json` 为 **14 entries、74 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 6 相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。采集器等待每个当前记录的 fade 达到 opacity≥0.95，并拒绝空的高亮记录；最终报告无空白高亮文本。`.bot/out/ml52-step5-negative/` 的蓝底蓝字、错误起点、缺失末相标记和中文替换负控均按预期失败。
+- **硬门**：最终 `ready:false` 树上 build **157 页**；transcript 双跑均为 **5 steps、0 flags**，SHA-256 同为 `471dec758b18e70f8d2fa8a043c0b9415fdd2617e892efca01e30641cdb93703`；Step 5 readability **0**；英文章节与中文 Step 5 三宽 mobile 均通过；`deep-check 52` 为 **5 steps**，`zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step5-audit/s5-direct-en-1440-p5.png`、`s5-direct-zh-390-p5.png` 和 `s5-deep-zh-390.png` 已生成；当前模型不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位、颜色、几何探针和独立文本复核。真实儿童冷读、真实模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 6 的 post-reorder 加权还原。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=5`；检查使用本树 5126 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5126`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 5 | 12 | stride 说下一行走多远，start 说 expert 从哪格开始；E1 的输入和输出走 512 格，权重走 32,768 个 int8 槽。 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 12 | 第 4 步给出两次 GEMM 的尺寸，第 5 步用 stride 和 offset 找到这些矩阵的起点。 | 24 | 0 | 0 | 0 |
+
+
 ## 2026-12-23 Step 4 中文层返修：恢复 R11
 
 - `991311dbb0` 的中文舞台残留三处英文说明，原 12/12、24/24 满分撤回。三处现均通过 `t()` 翻译，H/I、problem_sizes、gate/up、route、数字和公式保持原样。previous 入口的相位闪现也已通过先重置 phase 修复。

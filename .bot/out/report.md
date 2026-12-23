@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 5：stride 与矩阵起点
+
+- **起点与范围**：起点 HEAD＝`c3788a8514`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：四条 `int64 [2,3]` stride 记录依次填 256、256、128、256。舞台用「下一个索引移动的格数」解释 stride，用「expert 的第一格」解释 start，并展开记录形状、offset、`A1/B1/C1` 和 `e`。E1 的 gate/up 输入和输出都偏移 512 个元素；打包权重由 `H×(2I)÷2=H×I` 推出 `1×256×256÷2=32,768` 个 int8 槽。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `w4afp8.py:213-243`、`cutlass_w4a8_moe.py:201-248` 和 `w4a8_get_group_starts.cuh:27-34`。未运行模型、checkpoint、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮为 **8/12、20/24，4 个内容洞**；第二轮为 **10/12、22/24，1 个内容洞＋1 个最终显示洞**。依次补齐白话、记录记号、矩阵符号、权重推导、手机打包规则和中文后，同一 reviewer 终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step5-audit/report-s5.json` 为 **14 entries、74 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。采集器等待每个当前记录完成 fade，并拒绝空的高亮记录。蓝底蓝字、错误起点、缺失末相标记和中文替换负控均按预期失败。
+- **硬门**：最终 `ready:false` 树上 build **157 页**；transcript 双跑同 SHA-256 `471dec758b18e70f8d2fa8a043c0b9415fdd2617e892efca01e30641cdb93703`，**5 steps、0 flags**；readability **0**；英中三宽 mobile、`deep-check 52`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step5-audit/s5-direct-en-1440-p5.png`、`s5-direct-zh-390-p5.png` 和 `s5-deep-zh-390.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、真实模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 6 的 post-reorder 加权还原。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=5`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5 | stride 说下一行走多远，start 说 expert 从哪格开始；E1 的输入和输出走 512 格，权重走 32,768 个 int8 槽。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步给出两次 GEMM 的尺寸，第 5 步用 stride 和 offset 找到这些矩阵的起点。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.52 Step 5，用读取步长和元素起点定位两次 GEMM 的数据。
+reviewer 三轮后，本步与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0。
+build 157 页，transcript 双跑同 SHA；74 舞台状态、8 抽屉状态与目标硬门全过，负控按预期失败。
+截图 `.bot/out/ml52-step5-audit/s5-direct-zh-390-p5.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.38 Step 5：context 与生成帧数上限
 
 - **范围**：接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.38 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。

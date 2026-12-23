@@ -201,3 +201,68 @@ $$P^{(1)}_e=[2n,c_e,k]=[2I,c_e,H],\qquad P^{(2)}_e=[k,c_e,n]=[H,c_e,I]$$
 ### 接下来
 
 第 5 步保留这些矩阵尺寸，加入 stride 记录和 expert offset，定位每个 expert 的输入、权重和输出数据。
+
+## 第 5 步 · 布局间距与矩阵起点
+
+> **一句话：** stride 记录说明怎样在矩阵里移动，行 offset 和 expert ID 决定输入、权重和输出从哪一格开始。
+
+### 图上是什么
+
+- 第 4 步给出 `H=256`、`I=128` 和 `expert_offsets[:-1]=[0,2]`。图上把 stride 解释为下一个索引要移动的格数，把 start 解释为 expert 的第一格。脚注限定这些是 CUTLASS 记录，不是字节 stride 或 `PyTorch.stride()`。标签还说明 `int64` 是 64 位整数，`[2,3]` 是两个 expert 行各有三格。同一条记录的六格填同一个数。
+- 四相依次展示共用同一张量的记录。`a_strides1 = b_strides1` 和 `a_strides2 = b_strides2` 对应输入和打包权重，`c_strides1 = s_strides13` 和 `c_strides2 = s_strides2` 对应输出和 scale。标签还定义 `A1`、`B1`、`C1` 分别是 gate/up 输入、权重和输出的第一格，`s` 是 scale，`e` 是 expert ID。桌面显示完整名称和用途，手机把同一组名称拆成两行。
+- 填充数来自矩阵宽度。第一次 GEMM 的两组记录都填 256，第二次的输入和权重记录填 128，输出和 scale 记录填 256。蓝色一次只标一组记录。
+- 末相计算 gate/up GEMM 的起点。起点是从张量第一格起数的元素偏移，不是字节地址。offset 去掉末尾的总数 4 后，E0 的 `start=0`，E1 的 `start=2`，所以 E0 的 `A1`、`B1`、`C1` 都留在第一格。`a1` 和 `out1` 两行说明下一行要移动 256 格，因此 E1 在两行之后要移动 512 格。
+- 打包权重行先推导 `H×(2I)÷2=H×I`，再代入 E1 的 `1×256×256÷2=32,768`。图上按打包的 int8 槽计数，每槽装两个 4-bit 权重。输入从 `A1+512` 开始，打包权重从 `B1+32,768` 开始，输出从 `C1+512` 开始；输入按 FP8 值计数，输出按 BF16 值计数。reduced-motion 保留同一组记录和代入结果。
+
+### 公式 + 符号表
+
+固定实现的标准 CUDA 路径中，两次二维 grouped GEMM 都使用下面的规则：
+
+$$o_e=\texttt{expert\_offsets}[e],\qquad a_e=A+o_eK,\qquad b_e=B+\frac{eKN}{2},\qquad out_e=C+o_eN$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $e$ | 本地 expert ID | 第 1 步的 E0 或 E1 |
+| $o_e$ | expert $e$ 的第一条打包行，图上叫 `start` | `expert_offsets[:-1]=[0,2]` |
+| $K$ | 归约宽度 | gate/up 用 $H=256$，down 用 $I=128$ |
+| $N$ | 输出宽度 | gate/up 用 $2I=256$，down 用 $H=256$ |
+| $A,B,C$ | 输入、打包权重和输出张量的第一格 | 源码中的 `a_base_as_int`、`b_base_as_int` 和 `out_base_as_int` |
+| $a_e,b_e,out_e$ | expert $e$ 的输入、打包权重和输出起点 | 源码中的 `a_offsets`、`b_offsets` 和 `out_offsets` |
+| $\frac{eKN}{2}$ | expert $e$ 之前占用的打包 int8 槽数 | 两个 4-bit 权重共用一个 int8 槽 |
+
+对 gate/up，$K=H$、$N=2I$，所以权重规则可化简为 $b_e=B+eHI$。图上的 `b1` 行展示这个化简，`a1` 和 `out1` 两行则用每行 256 格代入 E1 的两行偏移。加号表示按各张量自己的元素类型移动若干格，不是增加字节数，也不是算出一个数值硬件地址。
+
+### 代入图上的数
+
+| stride 记录对 | 填充数推导 | 两个 expert 行各自的三个数 |
+|---|---|---|
+| `a_strides1 = b_strides1` | $H=256$ | `[256,256,256]` |
+| `c_strides1 = s_strides13` | $2I=2\times128=256$ | `[256,256,256]` |
+| `a_strides2 = b_strides2` | $I=128$ | `[128,128,128]` |
+| `c_strides2 = s_strides2` | $H=256$ | `[256,256,256]` |
+
+E0 的 `start=0`、`e=0`，所以三项偏移都是 0。E1 在 gate/up GEMM 中的起点如下：
+
+| 矩阵起点 | 代入 | 元素偏移 |
+|---|---|---:|
+| 输入 | `A1 + 2×256 = A1+512` | 512 个 FP8 值 |
+| 打包权重 | `B1 + 1×256×256÷2 = B1+32,768` | 32,768 个 int8 槽 |
+| 输出 | `C1 + 2×(2×128) = C1+512` | 512 个 BF16 值 |
+
+权重代入使用 $H\times(2I)\div2=256\times256\div2=256\times128=32,768$。这些计算只定位元素格，没有执行矩阵乘法。
+
+**图外推导 · 未画出：**同一组源码规则也给出 E1 的 down-GEMM 起点。代入 $K=I=128$、$N=H=256$，输入从 `A2+2×128=A2+256` 开始，打包权重从 `B2+1×128×256÷2=B2+16,384` 开始，输出从 `C2+2×256=C2+512` 开始。舞台只保留一组完整代入，避免同时展示两套计算。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:213-243` 用 `torch.full` 创建四条 `int64 [E,3]` 记录，并设置图上的四个别名。
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` 分配 `c1` 和 `c2`，再把 `expert_offsets[:-1]`、problem size 和 stride 记录交给两次 grouped GEMM。
+- `python/sglang/kernels/aot/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh:27-34` 用 expert 行偏移、expert ID、$K$ 和 $N$ 计算输入、打包权重和输出起点。
+
+**不在本步深入展开：**scale 指针起点、三维起点路径、GEMM 算术、post-reorder、DeepEP、CUTLASS tile 调度、数值精度和性能。图上只推导元数据。本例没有运行模型、checkpoint、kernel 或 GPU。
+
+### 接下来
+
+第 6 步让打包行在两次 GEMM 中保留身份，再用 `c_map=[0,2,3,1]` 和保存的 top-k 权重，把四行结果合成两个 token 输出。

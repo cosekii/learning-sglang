@@ -3622,6 +3622,16 @@ const groupedRoutes = groupedTopkIds.flatMap((experts, token) => experts.map((ex
 const groupedCounts = groupedRouteIds.map((expert) => groupedRoutes.filter((route) => route.expert === expert).length);
 const groupedOffsets = [0];
 groupedCounts.forEach((count, expert) => groupedOffsets.push(groupedOffsets[expert] + count));
+const groupedStarts = groupedOffsets.slice(0, -1);
+const groupedGemmStarts = [
+  { gemm: 1, k: W4AFP8_H, n: 2 * W4AFP8_I },
+  { gemm: 2, k: W4AFP8_I, n: W4AFP8_H },
+].map(({ gemm, k, n }) => ({
+  gemm, k, n,
+  activation: groupedStarts.map((offset) => offset * k),
+  weight: groupedRouteIds.map((expert) => expert * k * n / 2),
+  output: groupedStarts.map((offset) => offset * n),
+}));
 // One valid constructed cursor-acquisition trace. The pinned atomic cursor does not promise this order.
 const groupedPackedRouteIds = [0, 3, 1, 2];
 const groupedCMap = Array(groupedRoutes.length).fill(-1);
@@ -3644,17 +3654,18 @@ export const W4AFP8_GROUPED = {
   topkWeights: groupedTopkWeights,
   counts: groupedCounts,
   offsets: groupedOffsets,
-  starts: groupedOffsets.slice(0, -1),
+  starts: groupedStarts,
+  gemmStarts: groupedGemmStarts,
   packedRouteIds: groupedPackedRouteIds,
   packedRows: groupedPackedRouteIds.map((route) => groupedRoutes[route]),
   cMap: groupedCMap,
   problemSizes1: groupedCounts.map((count) => [2 * W4AFP8_I, count, W4AFP8_H]),
   problemSizes2: groupedCounts.map((count) => [W4AFP8_H, count, W4AFP8_I]),
   strides: [
-    { id: 'a1', names: 'a_strides1 = b_strides1', fill: W4AFP8_H, role: 'first GEMM input + weight' },
-    { id: 'c1', names: 'c_strides1 = s_strides13', fill: 2 * W4AFP8_I, role: 'first GEMM output + scale' },
-    { id: 'a2', names: 'a_strides2 = b_strides2', fill: W4AFP8_I, role: 'second GEMM input + weight' },
-    { id: 'c2', names: 'c_strides2 = s_strides2', fill: W4AFP8_H, role: 'second GEMM output + scale' },
+    { id: 'a1', names: 'a_strides1 = b_strides1', fill: W4AFP8_H, role: 'first GEMM input + weight', roleZh: '第一次 GEMM 的输入 + 权重' },
+    { id: 'c1', names: 'c_strides1 = s_strides13', fill: 2 * W4AFP8_I, role: 'first GEMM output + scale', roleZh: '第一次 GEMM 的输出 + scale' },
+    { id: 'a2', names: 'a_strides2 = b_strides2', fill: W4AFP8_I, role: 'second GEMM input + weight', roleZh: '第二次 GEMM 的输入 + 权重' },
+    { id: 'c2', names: 'c_strides2 = s_strides2', fill: W4AFP8_H, role: 'second GEMM output + scale', roleZh: '第二次 GEMM 的输出 + scale' },
   ],
   c2First: groupedC2First,
   outputFirst: groupedOutputFirst,
@@ -3665,6 +3676,8 @@ if (W4AFP8_GROUPED.routeCapacity !== 4 || W4AFP8_GROUPED.counts.join(',') !== '2
   || W4AFP8_GROUPED.offsets.join(',') !== '0,2,4' || W4AFP8_GROUPED.cMap.join(',') !== '0,2,3,1'
   || W4AFP8_GROUPED.problemSizes1.map((row) => row.join(',')).join(';') !== '256,2,256;256,2,256'
   || W4AFP8_GROUPED.problemSizes2.map((row) => row.join(',')).join(';') !== '256,2,128;256,2,128'
+  || W4AFP8_GROUPED.gemmStarts.map((start) => `${start.activation.join(',')};${start.weight.join(',')};${start.output.join(',')}`).join('|')
+    !== '0,512;0,32768;0,512|0,256;0,16384;0,512'
   || W4AFP8_GROUPED.outputFirst.join(',') !== '2,3') {
   throw new Error('W4AFp8 grouped-GEMM metadata drifted');
 }
