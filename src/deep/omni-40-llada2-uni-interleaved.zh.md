@@ -170,3 +170,45 @@ $$T_1=\mathrm{THINK}(S),\qquad C_1=\mathrm{DECODE}(F_1)$$
 fixture 在 PNG 1 返回前先备好第 2 帧。第 5 步展示第 2 帧进入 decode 队列，文字 72 和 75 仍未发布。
 
 帧快照与 dispatch 构造：`sglang_omni/models/llada2_uni/umm.py:56-69,122-176`。增长的 prompt 与 EOI：`sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`。多 stage 路由与 continuation：`sglang_omni/pipeline/umm.py:565-594,648-682`。公开调用顺序与假图片结果，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:133-203`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 5 步 · THINK 收尾时，第 2 帧排队
+
+> **一句话：**每个请求只有一张 PNG 活跃解码，所以第 2 帧等待，THINK 则保留文字 72 和 75。
+
+### 图上是什么
+
+- 持续的解码记录从 `PNG 1 = ACTIVE`、`active = 1` 和 `waiting = 0` 开始。**每个请求只有一张 PNG 活跃解码**，意思是这个请求一次只解码一帧。等待数是排在这张活跃图片后面的已完成帧数。
+- 第二次 THINK 的公开结果是 `[72,10,22,23,12]`。文字 72 变为已生成，图上写明 `new caller output = none`。严格的头部**打开**第 2 帧，并不完成第 2 帧，所以此时没有 `FRAME 2 ✓` 标记。`IMAGE RESULT 2` 记录从 `pending` 开始。
+- 图像结果记录变为收到六个 ID，随后这个结果完成第 2 帧。活跃记录变为 `waiting = 1`，帧卡片变为 `FRAME 2 ✓ → waiting = [frame 2]`。PNG 1 仍在解码，所以 DECODE 2 不启动。这次转换同样没有调用方新增输出。
+- 收尾 THINK 的结果是 `[75,2]`。文字 75 已生成，调用方没有新增输出。**EOS** 是文字结束标记；ID 2 在两帧后结束 THINK，低于 `max_frames = 3`。PNG 1 仍在解码，第 2 帧仍在等待，所以响应尚未完成。
+
+### 公式
+
+$$A=1,\qquad W:[]\rightarrow[F_2],\qquad O_{\mathrm{THINK}}=()$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $A$ | 这个请求活跃解码的 PNG 数 | 始终为 1，是 PNG 1 | `InterleavedRun.decoding` |
+| $W$ | 等待这个请求的 decoder 的已完成帧 | 先为空，随后是第 2 帧 | `InterleavedRun.waiting` |
+| $F_2$ | 第二张已完成的图像帧 | 已排队，尚未解码 | 公开 UMM fixture |
+| $O_{\mathrm{THINK}}$ | 图上每次 THINK 转换返回给调用方的新增输出 | 每次都为空 | 第一张图片尚未完成 |
+
+### 代入图上的数
+
+| 到达的结果 | adapter 处理后的状态 | 调用方新增输出 |
+|---|---|---|
+| `[72,10,22,23,12]` | 保留文字 72；头部打开第 2 帧 | 无 |
+| 第 2 帧的图像结果 | 第 2 帧完成并进入等待队列；DECODE 2 不启动 | 无 |
+| `[75,2]` | 保留文字 75；EOS 在 $2<3$ 帧后结束 THINK | 无 |
+
+空输出只指这三次 THINK 转换，不是整个请求。文字 71 已在第 2 步发出。PNG 1 尚未返回，所以保留的文字和等待帧仍留在 adapter 中。
+
+### 实现边界 · 图外
+
+本步不启动 PNG decode，也不返回 PNG。公开 fixture 检查保留的文字与帧状态，本步不推导它的字节占用。slot 位置，以及图片 1 与文字 72 的放行规则，留给第 6 步。本步不测量实际时间、GPU 重叠或真实 decoder 输出。
+
+### 接下来
+
+第 6 步让 PNG 1 返回，从等待队列启动 DECODE 2，再按模型顺序放行图片 1 和文字 72。
+
+每请求的活跃 decode、等待队列与保留输出：`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`。文字头部、图像完成与 EOS：`sglang_omni/models/llada2_uni/interleaved.py:241-328,339-419`。公开调用顺序、空 THINK 输出与保留状态，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

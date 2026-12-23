@@ -73,6 +73,12 @@ const stateExpression = `(() => {
     forkSource: fig.querySelector('[data-fork-source]')?.textContent.replace(/\\s+/g, ' ').trim(),
     forkSnapshot: fig.querySelector('[data-fork-snapshot]')?.getAttribute('data-state'),
     forkThink: fig.querySelector('[data-fork-think]')?.getAttribute('data-state'),
+    queueWaiting: fig.querySelector('[data-queue-active]')?.getAttribute('data-waiting'),
+    queueFrame: fig.querySelector('[data-queue-waiting]')?.getAttribute('data-state'),
+    queueImage: fig.querySelector('[data-queue-image-result]')?.getAttribute('data-state'),
+    queueFill: fig.querySelector('[data-queue-waiting] rect')?.getAttribute('fill'),
+    queueStroke: fig.querySelector('[data-queue-waiting] rect')?.getAttribute('stroke'),
+    newOutputCount: texts.filter((el) => /new caller output = none|调用方无新增输出/.test(el.text)).length,
     loopVisible: texts.some((el) => /^(loops|循环)$/.test(el.text)),
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -86,7 +92,7 @@ const finalNeedles = {
   header: { en: ['phase = image', 'remaining = 6'], zh: ['phase = image', 'remaining = 6'] },
   frame: { en: ['state appends EOI', 'emit_frame = true'], zh: ['state appends EOI', 'emit_frame = true'] },
   fork: { en: ['Both dispatches await results'], zh: ['两项 dispatch 都在等待结果'] },
-  queue: { en: ['THINK done', 'RESPONSE NOT COMPLETE'], zh: ['THINK done', 'RESPONSE NOT COMPLETE'] },
+  queue: { en: ['THINK done', 'RESPONSE NOT COMPLETE'], zh: ['THINK done', '响应尚未完成'] },
   slots: { en: ['emitted = 5 / 5'], zh: ['emitted = 5 / 5'] },
   response: { en: ['content = 717275', '5 segments'], zh: ['content = 717275', '5 segments'] },
 };
@@ -109,6 +115,31 @@ function checkState(scope, state, lang, width) {
     if (state.forkThink !== think) fail(scope, `phase ${state.phase} think=${state.forkThink}, expected ${think}`);
     if (!state.forkSource?.includes('6') || !state.forkSource.includes('EOI')) fail(scope, `phase ${state.phase} lost the full-state EOI`);
     if (state.phase >= 1 && !state.visibleText.includes('no EOI or full prompt') && lang === 'en') fail(scope, `phase ${state.phase} lost snapshot boundaries`);
+  }
+  if (state.scene === 'queue') {
+    const waiting = state.phase >= 2 ? '1' : '0';
+    const queued = state.phase >= 2 ? 'queued' : 'pending';
+    const image = state.phase >= 2 ? 'received' : 'pending';
+    const frameDone = width < 600 ? 'F2 ✓' : 'FRAME 2 ✓';
+    const received = lang === 'zh' ? '收到六个 ID' : 'six IDs received';
+    if (state.queueWaiting !== waiting) fail(scope, `phase ${state.phase} waiting=${state.queueWaiting}, expected ${waiting}`);
+    if (state.queueFrame !== queued) fail(scope, `phase ${state.phase} frame=${state.queueFrame}, expected ${queued}`);
+    if (state.queueImage !== image) fail(scope, `phase ${state.phase} image=${state.queueImage}, expected ${image}`);
+    if (state.queueFill !== (state.phase === 2 ? 'var(--accent-soft)' : 'var(--bg)')) fail(scope, `phase ${state.phase} stale queue fill=${state.queueFill}`);
+    if (state.queueStroke !== (state.phase === 2 ? 'var(--accent)' : 'var(--line)')) fail(scope, `phase ${state.phase} stale queue stroke=${state.queueStroke}`);
+    if (state.newOutputCount !== Math.min(state.phase, 3)) fail(scope, `phase ${state.phase} empty outputs=${state.newOutputCount}, expected ${Math.min(state.phase, 3)}`);
+    if (!state.visibleText.includes('PNG 1 = ACTIVE · active = 1')) fail(scope, `phase ${state.phase} lost the active decode`);
+    if (state.phase < 1 && state.visibleText.includes('THINK 2 =')) fail(scope, 'text 72 leaked before its result');
+    if (state.phase >= 1 && !state.visibleText.includes('THINK 2 = [72')) fail(scope, `phase ${state.phase} lost text 72`);
+    if (state.phase === 1 && (state.visibleText.includes('FRAME 2 ✓') || state.visibleText.includes('F2 ✓'))) fail(scope, 'frame 2 completed at its header');
+    if (state.phase < 2 && state.visibleText.includes(received)) fail(scope, 'image result leaked before phase 2');
+    if (state.phase >= 2 && !state.visibleText.includes(received)) fail(scope, `phase ${state.phase} lost the image-result producer`);
+    const decodeWaiting = lang === 'zh' ? 'DECODE 2 未启动' : 'DECODE 2 not started';
+    const text75 = lang === 'zh' ? '75 已生成' : '75 generated';
+    if (state.phase < 2 && state.visibleText.includes(decodeWaiting)) fail(scope, 'frame 2 queued before its image result');
+    if (state.phase >= 2 && (!state.visibleText.includes(frameDone) || !state.visibleText.includes(decodeWaiting))) fail(scope, `phase ${state.phase} lost the queued frame`);
+    if (state.phase < 3 && state.visibleText.includes('closing THINK =')) fail(scope, 'text 75 leaked before its result');
+    if (state.phase >= 3 && (!state.visibleText.includes(text75) || !state.visibleText.includes('2 = EOS'))) fail(scope, `phase ${state.phase} lost the closing result`);
   }
   if (state.phase === state.finalPhase) {
     for (const needle of finalNeedles[state.scene]?.[lang] || []) {

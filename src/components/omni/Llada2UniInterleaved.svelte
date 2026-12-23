@@ -82,6 +82,15 @@
     phoneTitle: 'F1 → THINK + DECODE',
     phoneTitleZh: '首帧 → THINK＋DECODE',
     phases: ['source', 'snapshot', 'think', 'decode', 'both', 'question'],
+  }, {
+    scene: 'queue',
+    caption: 'Frame 2 waits while PNG 1 decodes. THINK still writes 72 and 75.',
+    captionZh: 'PNG 1 解码时，第 2 帧排队。THINK 仍写出 72 和 75。',
+    title: 'ONE ACTIVE PNG · FRAME 2 QUEUES · TEXT 72 + 75',
+    titleZh: '每次一张 PNG · 第 2 帧排队 · 文字 72＋75',
+    phoneTitle: '1 PNG · F2 QUEUES',
+    phoneTitleZh: '1 张 PNG · 第 2 帧排队',
+    phases: ['active', 'text72', 'waiting', 'closing', 'done', 'question'],
   }];
 
   let step = $state(0);
@@ -129,7 +138,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
+  const H = $derived(phone ? (cur.scene === 'queue' ? 350 : cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
   const show = (at: number) => phase >= at ? 1 : 0;
   const ink = (at: number) => phase === at ? 'var(--accent)' : 'var(--fg)';
   const headerRecord = $derived(phase === 0 ? t('suffix = unchecked · H = ? · W = ?', '后缀 = 未检查 · H = ? · W = ?')
@@ -281,28 +290,35 @@
       {/if}
 
       {#if cur.scene === 'queue'}
-      <g data-queue-active>
-        <rect x={phone ? 22 : 80} y={phone ? 50 : 78} width={phone ? 256 : 560} height={phone ? 48 : 62} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={W / 2} y={phone ? 72 : 102} text-anchor="middle" class="result">DECODE 1 = active · waiting = [{phase >= 2 ? '2' : ''}]</text>
-        <text x={W / 2} y={phone ? 88 : 126} text-anchor="middle" class="tiny">{t('one active decode per request', '每个请求只有一个活跃 decode')}</text>
+      <g data-queue-active data-waiting={phase >= 2 ? 1 : 0}>
+        <rect x={phone ? 16 : 80} y={phone ? 52 : 78} width={phone ? 268 : 560} height={phone ? 56 : 62} rx="8" fill={phase === 0 || phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 74 : 102} text-anchor="middle" class="result" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>PNG 1 = ACTIVE · active = 1 · waiting = {phase >= 2 ? 1 : 0}</text>
+        <text x={W / 2} y={phone ? 96 : 126} text-anchor="middle" class="tiny">{t('one active PNG decode per request', '每个请求只有一张 PNG 在解码')}</text>
       </g>
       <g data-queue-text72 opacity={show(1)}>
-        <text x={phone ? 28 : 76} y={phone ? 122 : 174} class="result">THINK 2 → text 72 + header → FRAME 2 ✓</text>
-        <text x={phone ? 28 : 76} y={phone ? 140 : 198} class="code">text 72 = {t('ready, not published', '已生成，未发布')}</text>
+        <text x={W / 2} y={phone ? 122 : 174} text-anchor="middle" class="result">THINK 2 = [{LLADA_INTERLEAVED_SECOND_THINK.join(phone ? ' | ' : ', ')}]</text>
+        <text x={W / 2} y={phone ? 140 : 198} text-anchor="middle" class="code" fill={ink(1)}>{phone ? t('72 generated · header opens F2', '72 已生成 · 头部打开第 2 帧') : t('72 generated · new caller output = none · header opens FRAME 2', '72 已生成 · 调用方无新增输出 · 头部打开第 2 帧')}</text>
+        {#if phone}<text x={W / 2} y="158" text-anchor="middle" class="code">{t('new caller output = none', '调用方无新增输出')}</text>{/if}
       </g>
-      <g data-queue-waiting opacity={show(2)}>
-        <rect x={phone ? 34 : 118} y={phone ? 152 : 220} width={phone ? 232 : 484} height={phone ? 36 : 48} rx="7" fill="var(--accent-soft)" stroke={ink(2)} />
-        <text x={W / 2} y={phone ? 176 : 250} text-anchor="middle" class="result">FRAME 2 → decode queue · DECODE 2 not started</text>
+      <g data-queue-image-result data-state={phase >= 2 ? 'received' : 'pending'} opacity={show(1)}>
+        <text x={W / 2} y={phone ? 178 : 216} text-anchor="middle" class="code" fill={ink(2)}>IMAGE RESULT 2 = {phase >= 2 ? t('six IDs received', '收到六个 ID') : 'pending'}</text>
+      </g>
+      <g data-queue-waiting data-state={phase >= 2 ? 'queued' : 'pending'} opacity={show(2)}>
+        <rect x={phone ? 16 : 118} y={phone ? 190 : 226} width={phone ? 268 : 484} height={phone ? 58 : 78} rx="7" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 206 : 246} text-anchor="middle" class="result">{phone ? 'F2 ✓ → waiting = [F2]' : 'FRAME 2 ✓ → waiting = [frame 2]'}</text>
+        <text x={W / 2} y={phone ? 223 : 270} text-anchor="middle" class="code">{t('DECODE 2 not started · PNG 1 still active', 'DECODE 2 未启动 · PNG 1 仍在解码')}</text>
+        <text x={W / 2} y={phone ? 240 : 294} text-anchor="middle" class="code">{t('new caller output = none', '调用方无新增输出')}</text>
       </g>
       <g data-queue-closing opacity={show(3)}>
-        <text x={phone ? 28 : 76} y={phone ? 214 : 306} class="result">closing THINK → [{LLADA_INTERLEAVED_CLOSING_THINK.join(', ')}]</text>
-        <text x={phone ? 28 : 76} y={phone ? 232 : 330} class="code">75 = text · 2 = EOS · text 75 = {t('ready, not published', '已生成，未发布')}</text>
+        <text x={W / 2} y={phone ? 262 : 330} text-anchor="middle" class="result">closing THINK = [{LLADA_INTERLEAVED_CLOSING_THINK.join(phone ? ' | ' : ', ')}]</text>
+        <text x={W / 2} y={phone ? 280 : 354} text-anchor="middle" class="code" fill={ink(3)}>{t('75 generated · new caller output = none', '75 已生成 · 调用方无新增输出')}</text>
+        <text x={W / 2} y={phone ? 298 : 378} text-anchor="middle" class="code">{t('2 = EOS = end of THINK', '2 = EOS = THINK 结束标记')}</text>
       </g>
       <g data-queue-done opacity={show(4)}>
-        <text x={W / 2} y={phone ? 260 : 376} text-anchor="middle" class="result">THINK done · RESPONSE NOT COMPLETE</text>
-        <text x={W / 2} y={phone ? 280 : 400} text-anchor="middle" class="code">2 frames &lt; max_frames 3 · decode 1 active · frame 2 waiting</text>
+        <text x={W / 2} y={phone ? 314 : 410} text-anchor="middle" class="result" fill={ink(4)}>THINK done · {t('RESPONSE NOT COMPLETE', '响应尚未完成')}</text>
+        <text x={W / 2} y={phone ? 330 : 434} text-anchor="middle" class="code">{phone ? '2 frames < cap 3 · PNG 1 active · F2 waiting' : `${LLADA_INTERLEAVED_COMPLETED_FRAMES} frames < max_frames ${LLADA_INTERLEAVED_FIXTURE_MAX_FRAMES} · decode 1 active · frame 2 waiting`}</text>
       </g>
-      <text x={W / 2} y={phone ? 320 : 452} text-anchor="middle" class="result" opacity={show(5)}>{t('Next: when can the caller read 72 and 75?', '下一问：调用方何时能读到 72 和 75？')}</text>
+      <text x={W / 2} y={phone ? 346 : 470} text-anchor="middle" class="result" fill={ink(5)} opacity={show(5)}>{t('Next: when can the caller read 72 and 75?', '下一问：调用方何时能读到 72 和 75？')}</text>
       {/if}
 
       {#if cur.scene === 'slots'}

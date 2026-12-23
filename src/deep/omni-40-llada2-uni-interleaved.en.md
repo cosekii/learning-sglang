@@ -170,3 +170,45 @@ The snapshot also carries the latest completed segment and `task_kind`; those fi
 The fixture advances frame 2 before PNG 1 returns. Step 5 shows frame 2 entering the decode queue while text 72 and text 75 remain unpublished.
 
 Frame snapshot and dispatch construction: `sglang_omni/models/llada2_uni/umm.py:56-69,122-176`. Growing prompt and EOI: `sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`. Multi-stage routing and continuations: `sglang_omni/pipeline/umm.py:565-594,648-682`. Public call order and fake image results, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:133-203`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 5 · Queue frame 2 while THINK finishes
+
+> **In one line:** One active PNG decode per request makes frame 2 wait while THINK retains text 72 and text 75.
+
+### On the stage
+
+- The persistent decode record starts with `PNG 1 = ACTIVE`, `active = 1` and `waiting = 0`. **One active PNG decode per request** means that this request can decode only one frame at a time. The waiting count is the number of completed frames queued behind that active decode.
+- The second THINK result is the public record `[72,10,22,23,12]`. Text 72 changes to `generated`, with `new caller output = none`. The exact header **opens** frame 2. It does not complete frame 2, so no `FRAME 2 ✓` mark appears yet. An `IMAGE RESULT 2` record starts as `pending`.
+- The image-result record changes to `six IDs received`, then the next image result completes frame 2. The active record changes to `waiting = 1`, and the frame card changes to `FRAME 2 ✓ → waiting = [frame 2]`. PNG 1 remains active, so DECODE 2 does not start. This transition also has `new caller output = none`.
+- The closing THINK result is `[75,2]`. Text 75 is generated with no new caller output. **EOS** is the end-of-text marker; ID 2 ends THINK after two frames, below `max_frames = 3`. The response remains incomplete because PNG 1 is active and frame 2 is waiting.
+
+### Formula
+
+$$A=1,\qquad W:[]\rightarrow[F_2],\qquad O_{\mathrm{THINK}}=()$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $A$ | Active PNG decodes for this request | 1, PNG 1 throughout | `InterleavedRun.decoding` |
+| $W$ | Completed frames waiting for this request's decoder | Empty, then frame 2 | `InterleavedRun.waiting` |
+| $F_2$ | The second completed image frame | Queued, not decoding | Public UMM fixture |
+| $O_{\mathrm{THINK}}$ | New caller outputs returned by each THINK transition shown | Empty each time | First image still unfinished |
+
+### The numbers on the stage
+
+| Arrival | State after the adapter handles it | New caller output |
+|---|---|---|
+| `[72,10,22,23,12]` | Text 72 is retained; the header opens frame 2 | None |
+| Frame 2's image result | Frame 2 completes and joins the waiting queue; DECODE 2 does not start | None |
+| `[75,2]` | Text 75 is retained; EOS ends THINK after $2<3$ frames | None |
+
+The empty outputs apply to these three THINK transitions, not to the whole request. Text 71 already left in Step 2. The held text and waiting frame remain in the adapter because PNG 1 has not returned.
+
+### Implementation boundary · not drawn
+
+This step starts no PNG decode and returns no PNG. The public fixture checks retained text and frame state, but this slide does not derive its byte usage. Slot positions and the rule that releases image 1 with text 72 belong to Step 6. No wall-clock timing, GPU overlap or real decoder output is measured.
+
+### Next
+
+Step 6 returns PNG 1, starts DECODE 2 from the waiting queue, and releases image 1 with text 72 in model order.
+
+Per-request active decode, waiting queue and held outputs: `sglang_omni/models/llada2_uni/umm.py:79-94,122-199`. Text headers, image completion and EOS: `sglang_omni/models/llada2_uni/interleaved.py:241-328,339-419`. Public call order, empty THINK outputs and retained state, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
