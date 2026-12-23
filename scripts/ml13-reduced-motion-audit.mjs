@@ -60,9 +60,9 @@ try {
   ]) {
     const page = await browser.tab({ width: test.width, height: test.height, mobile: test.mobile, reducedMotion: true });
     await page.goto(test.lang === 'zh' ? `${url}&lang=zh` : url);
-    await sleep(60);
-    const current = await state(page);
+    const current = await waitFor(page, (candidate) => candidate.step === 7 && candidate.reduced && candidate.phase === candidate.final);
     entries.push({ entry: test.name, ...current, text: undefined });
+    check(test.name, current.step === 7, `URL identity is step ${current.step + 1}, not Step 8`);
     check(test.name, current.reduced, 'reduced-motion media query is not active');
     check(test.name, current.phase === current.final, `phase ${current.phase} is not final phase ${current.final}`);
     check(test.name, EXPECT_BROKEN ? current.running.length > 0 : current.running.length === 0,
