@@ -3701,6 +3701,7 @@ export const BNB_CHECKPOINT_CONFIG = {
   quantMethod: 'bitsandbytes',
   loadIn4bit: true,
   loadIn8bit: false,
+  skipModules: ['lm_head', 'multi_modal_projector', 'merger', 'modality_projection'],
 };
 
 if (BNB_CHECKPOINT_CONFIG.quantMethod !== 'bitsandbytes'
@@ -3799,4 +3800,47 @@ if (BNB_APPLY_EXAMPLE.packedRows !== 32 || BNB_APPLY_EXAMPLE.shardOffsets.join('
   || BNB_APPLY_EXAMPLE.weights.slice(8).some((value) => value !== 0)
   || BNB_APPLY_EXAMPLE.output.join(',') !== '2,0,0,0,0,0,0,0') {
   throw new Error('BitsAndBytes apply example drifted');
+}
+
+// Chapter 53 Step 6: pinned component and cumulative-prefix matching for skipped LinearBase layers.
+export const BNB_SKIP_MODULES = BNB_CHECKPOINT_CONFIG.skipModules;
+const bnbSkipRouteInputs = [
+  { id: 'ordinary', prefix: 'model.layers.0.mlp.down_proj' },
+  { id: 'near-name', prefix: 'model.lm_head_extra' },
+  { id: 'head', prefix: 'lm_head' },
+  { id: 'merger', prefix: 'model.merger' },
+  { id: 'projector', prefix: 'vision.multi_modal_projector' },
+  { id: 'modality', prefix: 'model.modality_projection' },
+];
+export const BNB_SKIP_ROUTES = bnbSkipRouteInputs.map((route) => {
+  const components = route.prefix.split('.');
+  const cumulativePrefixes = components.map((_, index) => components.slice(0, index + 1).join('.'));
+  const componentMatches = BNB_SKIP_MODULES.filter((name) => components.includes(name));
+  const prefixMatches = BNB_SKIP_MODULES.filter((name) => cumulativePrefixes.includes(name));
+  const skipped = componentMatches.length > 0 || prefixMatches.length > 0;
+  return {
+    ...route,
+    componentMatches,
+    prefixMatches,
+    skipped,
+    method: skipped ? 'UnquantizedLinearMethod' : 'BitsAndBytesLinearMethod',
+  };
+});
+
+export const BNB_SKIP_EXAMPLE = {
+  shape: [BNB_SLOT_OUTPUT_SIZE, BNB_SLOT_INPUT_SIZE],
+  paramsDtype: BNB_SLOT_PARAMS_DTYPE,
+  bytesPerValue: BNB_SLOT_PARAMS_BITS / 8,
+  weightBytes: BNB_SLOT_TOTAL_SIZE * (BNB_SLOT_PARAMS_BITS / 8),
+  packedShape: [BNB_SLOT_ROWS, 1],
+  packedBytes: BNB_SLOT_BYTES,
+};
+
+if (BNB_SKIP_ROUTES.map((route) => route.method).join(',')
+    !== 'BitsAndBytesLinearMethod,BitsAndBytesLinearMethod,UnquantizedLinearMethod,UnquantizedLinearMethod,UnquantizedLinearMethod,UnquantizedLinearMethod'
+  || BNB_SKIP_ROUTES[1].componentMatches.length !== 0 || BNB_SKIP_ROUTES[1].prefixMatches.length !== 0
+  || BNB_SKIP_ROUTES[2].componentMatches.join(',') !== 'lm_head'
+  || BNB_SKIP_ROUTES[3].componentMatches.join(',') !== 'merger' || BNB_SKIP_ROUTES[3].prefixMatches.length !== 0
+  || BNB_SKIP_EXAMPLE.weightBytes !== 128 || BNB_SKIP_EXAMPLE.packedBytes !== 32) {
+  throw new Error(`BitsAndBytes skip-layer example drifted: ${JSON.stringify(BNB_SKIP_ROUTES)} ${JSON.stringify(BNB_SKIP_EXAMPLE)}`);
 }

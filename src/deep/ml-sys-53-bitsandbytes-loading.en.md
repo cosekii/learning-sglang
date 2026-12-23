@@ -6,7 +6,7 @@
 
 - This step compares two article-reported runtime GPU-memory values for `Phi-4-mini-instruct`. The original model has no 4-bit quantization. The other model uses BNB, short for BitsAndBytes, the quantization library associated with this checkpoint. BNB-quantized linear weights use 4 bits, a unit introduced in Ch. 10 Step 1. The checkpoint does not quantize every weight: `lm_head`, `multi_modal_projector`, `merger` and `modality_projection` are listed as skip modules. These GB values are not checkpoint file sizes.
 - Both bars start at zero and use the same 0–8 GB scale. Orange marks article-reported GPU memory. The `PHI-4-MINI-INSTRUCT` bar appears first with 7.27 GB, then the `PHI-4-MINI-INSTRUCT-BNB-4BIT` bar appears with 2.86 GB. Blue marks only the record being added.
-- The saving card computes `7.27−2.86=4.41 GB` and `4.41÷7.27≈61%`. It answers the chapter's opening cost question before naming any loading mechanism. The scale statement stays visible when the single closing handoff appears: `Next: choose BNB before creating weight slots.` The map marks Step 6 as planned.
+- The saving card computes `7.27−2.86=4.41 GB` and `4.41÷7.27≈61%`. It answers the chapter's opening cost question before naming any loading mechanism. The scale statement stays visible when the single closing handoff appears: `Next: choose BNB before creating weight slots.` The map names Step 6 as the skipped-layer route covered later in the chapter.
 - Phones preserve the same model, values, origin, scale and arithmetic. They collapse the six-entry map into a next/planned summary. Reduced motion shows the completed bars and saving card without the reveals or a loop badge. No throughput, latency or accuracy claim appears on this slide.
 
 ### Formula and symbols
@@ -287,3 +287,63 @@ Only the first weight row has nonzero values. The other seven output values are 
 ### Next
 
 Step 6 follows `llm_int8_skip_modules` into `is_layer_skipped_bnb`. Exact dot-separated component matches and prefix matches select `UnquantizedLinearMethod` for named layers while ordinary layers keep the BNB path from Steps 2–5.
+
+## Step 6 · Skip names select unquantized BF16 layers
+
+> **In one line:** Exact skip-name matches select `UnquantizedLinearMethod`, which registers an ordinary BF16 parameter as `layer.weight`.
+
+### On the stage
+
+- The checkpoint supplies four names in `llm_int8_skip_modules`: `lm_head`, `multi_modal_projector`, `merger` and `modality_projection`. A component is the text between dots. A cumulative prefix joins components from the left. OR accepts either exact match, never a substring. `UnquantizedLinearMethod` means the ordinary-precision method.
+- Two negative examples keep BNB. Step 2's `model.layers.0.mlp.down_proj` matches no listed component or prefix. The new constructed near-name `model.lm_head_extra` also has no exact match: `lm_head_extra` is not `lm_head`.
+- `lm_head` matches both the complete component and the one-component prefix `lm_head`. `model.merger` matches only component `merger`; its cumulative prefixes `model` and `model.merger` are not skip names, but the OR still skips quantization. The other two listed names also match their layers. Every listed layer therefore selects `UnquantizedLinearMethod`; ordinary `LinearBase` layers keep `BitsAndBytesLinearMethod`.
+- A new constructed skipped `lm_head` reuses only the small 8 × 8 teaching shape. Its BF16 parameter has shape `[8,8]`, so 64 values occupy `64×2 B=128 B`. Step 3's constructed `down_proj` packs the same number of logical positions into uint8 `[32,1]`, or 32 B. The skipped parameter registers as `layer.weight`, which this layer reads on a later forward. These are different constructed layers and two slot-only accounts, not dimensions or a complete memory account for Phi-4-mini. This slide does not choose an apply backend.
+- Blue marks only the record being added. Phones shorten the prefixes and combine the negative routes. They label the near-name as constructed and keep both constructed layer identities, `lm_head` and the earlier `down_proj`, with a slot-only boundary. They preserve the four skip names, both match rules, the `UnquantizedLinearMethod = ordinary precision` gloss, registration as `layer.weight`, the later-forward consumer and the BF16 allocation contrast. Reduced motion shows the complete routes with no loop badge. Before the last phase, the map marks Step 6 as current; only the final phase marks the chapter complete.
+
+### Formula and symbols
+
+For a `LinearBase` prefix $p$ and skip set $S$:
+
+$$C(p)=\operatorname{split}(p,\texttt{"."}),\qquad P(p)=\left\{\operatorname{join}(C(p)_{1..i},\texttt{"."})\mid 1\le i\le |C(p)|\right\}$$
+
+$$\operatorname{skip}(p,S)=\left(S\cap C(p)\ne\varnothing\right)\lor\left(S\cap P(p)\ne\varnothing\right)$$
+
+$$M(p)=\begin{cases}\texttt{UnquantizedLinearMethod},&\operatorname{skip}(p,S)\\\texttt{BitsAndBytesLinearMethod},&\text{otherwise}\end{cases}$$
+
+$$W=\operatorname{empty}(O,I,\texttt{params\_dtype}),\qquad \operatorname{bytes}(W)=O\times I\times2\quad(\texttt{BF16})$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $p$ | One `LinearBase` prefix | The route cards; the near-name is constructed |
+| $S$ | `llm_int8_skip_modules` | Four names in the pinned checkpoint |
+| $C(p)$ | Dot-separated components of $p$ | `prefix.split(".")` |
+| $P(p)$ | All cumulative prefixes of $p$ | Joining one, two, and more leading components |
+| $M(p)$ | Method selected for this linear layer | `BitsAndBytesConfig.get_quant_method` |
+| $O,I$ | Output and input sizes of the constructed skipped layer | Both are 8 in the new example |
+| $W$ | BF16 parameter allocated and registered as `layer.weight` | Shape `[8,8]` on the stage; the layer reads it on a later forward |
+
+### The numbers on the stage
+
+| Input | Component and prefix result | Selected method or size |
+|---|---|---|
+| `model.layers.0.mlp.down_proj` | No listed match | `BitsAndBytesLinearMethod` |
+| `model.lm_head_extra` | `lm_head_extra` is not `lm_head`; no match | `BitsAndBytesLinearMethod` |
+| `lm_head` | Component `lm_head`; prefix `lm_head` | `UnquantizedLinearMethod` |
+| `model.merger` | Component `merger`; no skip-name prefix match | `UnquantizedLinearMethod` |
+| Constructed BF16 slot | $8\times8\times2$ B | 128 B, shape `[8,8]` |
+| BNB comparison from Step 3 | $64\div2$ uint8 cells × 1 B | 32 B, shape `[32,1]` |
+
+The byte contrast covers only these two constructed slots. It does not replace Step 1's article-reported whole-model memory comparison.
+
+### Source and scope
+
+- `unsloth/Phi-4-mini-instruct-bnb-4bit@cece1fd36f04ff79f55ec861f206ca4e16acea6e`, `config.json` under `quantization_config.llm_int8_skip_modules`, supplies the four names.
+- `python/sglang/srt/layers/quantization/bitsandbytes.py:156-184` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` selects `UnquantizedLinearMethod` for a skipped `LinearBase`. It computes exact component matches and cumulative-prefix matches, then ORs the two results.
+- `layers/quantization/unquant.py:1048-1071` allocates an ordinary `[sum(output_partition_sizes),input_size_per_partition]` parameter with `params_dtype` and registers it as `layer.weight`. This slide stops at registration and does not claim which apply backend a deployment selects.
+- The near-name, 8 × 8 `lm_head`, byte counts and route animation are teaching constructions. No model, checkpoint, kernel or GPU ran.
+
+**Not expanded in this deep dive:** loading values into the skipped parameter, optimized unquantized kernels, embeddings, `FusedMoE`, non-linear layers, other checkpoint skip lists, throughput, latency, accuracy and a new whole-model memory estimate.
+
+### Next
+
+This closes the chapter. The six steps now connect the reported memory cost, BNB configuration, packed allocation, metadata, 4-bit apply and skipped unquantized layers.

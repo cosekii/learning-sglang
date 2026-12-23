@@ -11,6 +11,28 @@
 | Step 1 | 服务器按每张图片三项工作再加两项工作先估算；十张通过，十一张超过 32 次上限。 | 12 | 24 | 0 | 0 | 0 |
 | Ch.39→40 | 第 39 章问交错生成前怎样估算，第 40 章用三个同上限的例子回答。 | 12 | 24 | 0 | 0 | 0 |
 
+## lane k2 · 2026-12-23 · ML Systems Ch.53 Step 6：跳过层名称路由与普通 BF16 槽
+
+- **起点与范围**：起点 HEAD＝`f0d3c17642`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝、必要的路线图状态、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：checkpoint 给出 `lm_head`、`multi_modal_projector`、`merger`、`modality_projection` 四个跳过名称。`is_layer_skipped_bnb` 对完整名称段或累计 prefix 的匹配取 OR。普通 `down_proj` 与构造近似名 `model.lm_head_extra` 没有匹配；`lm_head` 同时匹配名称段和 prefix，`model.merger` 只匹配名称段，OR 仍让它跳过。普通层继续用 BNB，匹配层选择 `UnquantizedLinearMethod`。另起构造的 8 × 8 BF16 `lm_head` 注册 `[8,8]` 为 `layer.weight`，即 `64×2 B=128 B`，随后由该层在前向中读取；第 3 步构造的 `down_proj` 用 `[32,1]` uint8 和 32 B 只作同位置数对照，不构成整模型显存账。本步不选择 apply 后端。来源固定 `unsloth/Phi-4-mini-instruct-bnb-4bit@cece1fd36f04ff79f55ec861f206ca4e16acea6e` 的配置，以及 SGLang `09cd93015a...` 的 `bitsandbytes.py:156-184`、`unquant.py:1048-1071`。未运行模型、checkpoint、kernel 或 GPU。
+- **动画与呈现**：八个相位依次形成跳过名单、两个负向路由、`lm_head`、`model.merger`、另外两个名称、方法、BF16 槽和本章回顾。地图在末相之前标 `current / IN PROGRESS`，只在末相显示 `COMPLETE`。手机和 reduced-motion 保留构造身份、`UnquantizedLinearMethod = ordinary precision`、`layer.weight`、随后前向的使用方和「仅构造槽」边界。
+- **独立复核**：general reviewer 首轮指出 apply 路径过宽、手机构造身份缺失、概念过载和提前 `COMPLETE`，Step 6 为 **9/12、19/24**，接缝为 **9/12、20/24**。第二轮只剩手机方法白话、注册和使用方，分别为 **11/12、21/24** 与 **11/12、22/24**。逐项修复后，同一 reviewer 终审 **Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step6-audit/report-s6.json` 为 **13 entries、90 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。Step 5 回归 `.bot/out/ml53-step5-audit/report-s5.json` 为 **13 entries、101 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml53-step6-negative/report-s6.json` 得到 **522** 条预期失败，覆盖蓝底蓝字、未来值泄漏、错误方法、缺失构造身份／注册／使用方、路线图状态和 reduced-motion loops。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `6cc58df932d07326f3138229ea93772d85e2b863aa807a1809f569a264ad1be1`；Step 6 readability **0**；英文章节与中文 Step 6 三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step6-audit/s6-direct-en-1440-p6.png`、`s6-direct-zh-390-p7.png`、`s6-previous-zh-390-p7.png` 和 `s6-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位与几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一单元按规划接 Ch.54 Step 1，不在本轮开始。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=6`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | 名单里的准确名称得到普通 BF16 权重槽；近似名称继续走打包 BNB。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 第 5 步用打包 BNB 权重，第 6 步指出哪些层保留普通 BF16 槽供随后前向使用。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.53 Step 6，用完整名称段与累计 prefix 的 OR 匹配分开 BNB 和普通 BF16 槽，并收束六步地图。
+reviewer 三轮修复 apply 范围、概念负载、提前完成和手机证据链，终审本步与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0。
+build 159 页，transcript 双跑同 SHA；90 舞台状态、8 抽屉状态与目标硬门全过，Step 5 回归全过，负控 522 条预期失败。
+截图 `.bot/out/ml53-step6-audit/s6-direct-zh-390-p7.png`；PNG 目检、真实儿童冷读和真实 checkpoint／kernel／GPU 未运行。
+本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 8：复审术语与 caller 定义修正
 
 - **范围**：只处理主人复查指出的三处文字问题和指定浏览器清理，不改数值、动画、其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。

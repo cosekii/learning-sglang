@@ -5,7 +5,7 @@ const STEP = Number(process.env.STEP || 1);
 const BASE = process.env.BASE || 'http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml53-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const TOTAL = 5;
+const TOTAL = 6;
 const COUNTER = `0${STEP} / 0${TOTAL}`;
 const PAGE = `${BASE}?step=${STEP}`;
 mkdirSync(OUT, { recursive: true });
@@ -59,7 +59,7 @@ const EXPECTED = STEP === 1 ? {
   deepZh: ['反序列化演算构造的输入', '0×1+2=2', '其余 62 个码', 'QuantState.from_dict',
     '只读取五条元数据记录', '五条序列化元数据记录', 'model.load_weights', 'quant_type="nf4"', 'nested_dtype="float32"',
     'loader.py:2972-3014', 'functional.py:1116-1137', '不是 quantize_4bit 的输出'],
-} : {
+} : STEP === 5 ? {
   values: ['shape=8,8', 'packFactor=2', 'qweightShape=32,1', 'quantStates={0:QuantState}',
     'producer=loader', 'packedRows=32', 'bnbShardOffsets=0,32', 'units=uint8-rows',
     'consumer=apply_bnb_4bit', 'slice=qweight[0:32]', 'before=32,1', 'after=1,32', 'transpose=true',
@@ -78,6 +78,23 @@ const EXPECTED = STEP === 1 ? {
   deepZh: ['qweight.bnb_quant_state={0: QuantState}', 'quant_states[0]', '不是另一份存下来的 offset 张量',
     'dequantize_4bit(B) 返回', 'MatMul4Bit', 'NF4 码 7 对应 0', '不是模型、checkpoint、量化器、kernel 或 GPU 的输出',
     'loader.py:3174-3191', ':398-419', '不在本步深入展开'],
+} : {
+  values: ['skipModules=lm_head,multi_modal_projector,merger,modality_projection', 'count=4',
+    'ordinaryPrefix=model.layers.0.mlp.down_proj', 'ordinaryComponentMatches=0', 'ordinaryPrefixMatches=0',
+    'nearName=model.lm_head_extra', 'nearNameComponentMatches=0', 'nearNamePrefixMatches=0',
+    'componentMatches=lm_head', 'prefixMatches=lm_head', 'componentMatches=merger', 'allFourSkipped=true',
+    'layer=LinearBase', 'skip=true', 'method=UnquantizedLinearMethod', 'shape=8,8', 'dtype=bfloat16',
+    'bytesPerValue=2', 'weightBytes=128', 'packedShape=32,1', 'packedBytes=32', 'sameLogicalPositions=64',
+    'registered=layer.weight', 'consumer=later-layer-forward', 'constructed=true', 'scope=slot-only', 'chapterSteps=6', 'complete=true'],
+  en: ['llm_int8_skip_modules', 'lm_head_extra', 'model.merger', 'UnquantizedLinearMethod',
+    'BF16 [8,8]', '128 B', '6/6'],
+  zh: ['llm_int8_skip_modules', 'lm_head_extra', 'model.merger', 'UnquantizedLinearMethod',
+    'BF16 [8,8]', '128 B', '6/6'],
+  deep: ['model.lm_head_extra', 'cumulative prefixes model and model.merger are not skip names',
+    'registers it as layer.weight', 'does not claim which apply backend', 'bitsandbytes.py:156-184', 'unquant.py:1048-1071', '128 B',
+    'Not expanded in this deep dive'],
+  deepZh: ['model.lm_head_extra', '累计 prefix model 和 model.merger 都不在名单里',
+    '并注册为 layer.weight', '不声称部署会选择哪个 apply 后端', 'bitsandbytes.py:156-184', 'unquant.py:1048-1071', '128 B', '不在本步深入展开'],
 };
 
 async function waitFor(page, expression, timeout = 20000) {
@@ -189,9 +206,19 @@ function checkState(scope, state, lang, width) {
     if (record.highlighted && !record.text) fail(scope, `${record.id} phase ${state.phase} has no settled visible text`);
     if (state.phase < record.at && record.value !== 'pending') fail(scope, `${record.id} phase ${state.phase} leaked future values`);
     if (state.phase >= record.at && record.value === 'pending') fail(scope, `${record.id} phase ${state.phase} kept pending values`);
-    if (['memory-saving', 'config-input', 'config-method', 'config-handoff', 'slot-input', 'empty-slot', 'metadata-input', 'metadata-handoff', 'apply-handoff'].includes(record.kind)
+    if (['memory-saving', 'config-input', 'config-method', 'config-handoff', 'slot-input', 'empty-slot', 'metadata-input', 'metadata-handoff', 'apply-handoff', 'skip-input', 'skip-complete'].includes(record.kind)
       && record.highlighted && record.rectFill === state.accentPaint) fail(scope, `${record.id} has accent text on an accent background`);
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
+  }
+  if (STEP === 6 && state.phase < state.finalPhase) {
+    if (width >= 600) {
+      const sixth = state.roadmap.find((record) => record.id === 'roadmap-6');
+      if (sixth?.state !== 'current') fail(scope, `roadmap-6 intermediate state=${sixth?.state}, expected current`);
+    }
+    const progressText = width < 600
+      ? (lang === 'zh' ? '地图 · 第 6 步进行中' : 'MAP · STEP 6 IN PROGRESS')
+      : (lang === 'zh' ? '六步地图 · 第 6 步进行中' : 'SIX-STEP MAP · STEP 6 IN PROGRESS');
+    if (!state.visibleText.includes(progressText)) fail(scope, `missing in-progress map ${progressText}`);
   }
   if (state.phase === state.finalPhase) {
     if (state.mechanism.some((record) => record.highlighted)) fail(scope, 'stale final highlight');
@@ -205,14 +232,16 @@ function checkState(scope, state, lang, width) {
       }
     } else {
       const summary = STEP === 1
-        ? (lang === 'zh' ? '地图 · 下一步：配置 · 6 待做' : 'MAP · NEXT: CONFIG · 6 PLANNED')
+        ? (lang === 'zh' ? '地图 · 下一步：配置 · 6 步' : 'MAP · NEXT: CONFIG · 6 STEPS')
         : STEP === 2
-          ? (lang === 'zh' ? '地图 · 下一步：打包 · 6 待做' : 'MAP · NEXT: PACK · 6 PLANNED')
+          ? (lang === 'zh' ? '地图 · 下一步：打包 · 6 步' : 'MAP · NEXT: PACK · 6 STEPS')
         : STEP === 3
-          ? (lang === 'zh' ? '地图 · 下一步：元数据 · 6 待做' : 'MAP · NEXT: METADATA · 6 PLANNED')
+          ? (lang === 'zh' ? '地图 · 下一步：元数据 · 6 步' : 'MAP · NEXT: METADATA · 6 STEPS')
           : STEP === 4
-            ? (lang === 'zh' ? '地图 · 下一步：执行 · 6 待做' : 'MAP · NEXT: APPLY · 6 PLANNED')
-            : (lang === 'zh' ? '地图 · 下一步：跳过 · 6 待做' : 'MAP · NEXT: SKIP · 6 PLANNED');
+            ? (lang === 'zh' ? '地图 · 下一步：执行 · 6 步' : 'MAP · NEXT: APPLY · 6 STEPS')
+            : STEP === 5
+              ? (lang === 'zh' ? '地图 · 下一步：跳过 · 6 步' : 'MAP · NEXT: SKIP · 6 STEPS')
+              : (lang === 'zh' ? '地图 · 6 / 6 完成' : 'MAP · 6 / 6 COMPLETE');
       if (!state.visibleText.includes(summary)) fail(scope, `missing phone roadmap summary ${summary}`);
     }
     if (STEP === 1) {
@@ -309,7 +338,7 @@ function checkState(scope, state, lang, width) {
             '5 · NF4 = 16-ROW 4-BIT LOOKUP TABLE', 'code 0 → −1 · code 15 → +1', '−1 × 2 = −2 · +1 × 2 = +2',
             'other 62 codes not drawn', 'not a full-tensor kernel run']);
       for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing metadata stage text ${text}`);
-    } else {
+    } else if (STEP === 5) {
       if (!state.mechanism.find((record) => record.id === 'apply-handoff')?.hasSummaryMarker) fail(scope, 'apply handoff has no accent marker');
       const handoffText = width < 600
         ? (lang === 'zh' ? '无 bias · 下一步：跳过名单' : 'no bias · next: skip list')
@@ -353,6 +382,56 @@ function checkState(scope, state, lang, width) {
             'y = [2,0,0,0,0,0,0,0] · BF16', 'apply_bnb_4bit: out[:,0:8] = [2,0,0,0,0,0,0,0]',
             'BF16 [1,8] · no bias · constructed arithmetic, not a kernel run']);
       for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing apply stage text ${text}`);
+    } else {
+      if (!state.mechanism.find((record) => record.id === 'skip-complete')?.hasSummaryMarker) fail(scope, 'skip recap has no accent marker');
+      const recapText = width < 600
+        ? (lang === 'zh' ? 'layer.weight → 随后前向 · 6/6' : 'layer.weight → later forward · 6/6')
+        : (lang === 'zh' ? '6/6 完成：成本 → 配置 → 打包 → 元数据 → 执行 → 跳过' : '6/6 complete: cost → config → slot → metadata → apply → skip');
+      const recapCount = state.visibleText.split(recapText).length - 1;
+      if (recapCount !== 1) fail(scope, `recap occurrences=${recapCount}, expected 1`);
+      const order = state.mechanism.map((record) => record.id).join(',');
+      const expectedOrder = 'skip-input,skip-ordinary,skip-head,skip-merger,skip-others,skip-method,skip-allocation,skip-complete';
+      if (order !== expectedOrder) fail(scope, `skip order=${order}, expected ${expectedOrder}`);
+      const required = width < 600
+        ? (lang === 'zh'
+          ? ['llm_int8_skip_modules · 4 个名称', 'down_proj + 构造 lm_head_extra · 不匹配 → BNB',
+            'lm_head · 名称段 + prefix 匹配', 'model.merger · 仅名称段匹配 → 跳过',
+            '另外两个也匹配 → 未量化', '构造 lm_head · BF16 [8,8]=128 B',
+            '不是 down_proj 的 uint8 [32,1]=32 B · 仅构造槽', 'UnquantizedLinearMethod = 普通精度',
+            'layer.weight → 随后前向 · 6/6', '地图 · 6 / 6 完成']
+          : ['llm_int8_skip_modules · 4 names', 'down_proj + constructed lm_head_extra · no match → BNB',
+            'lm_head · component + prefix match', 'model.merger · component only → skip',
+            'other 2 names also match → unquantized', 'constructed lm_head · BF16 [8,8]=128 B',
+            'not down_proj uint8 [32,1]=32 B · slots only', 'UnquantizedLinearMethod = ordinary precision',
+            'layer.weight → later forward · 6/6', 'MAP · 6 / 6 COMPLETE'])
+        : (lang === 'zh'
+          ? ['quantization_config · llm_int8_skip_modules', 'lm_head · multi_modal_projector · merger · modality_projection',
+            'model.layers.0.mlp.down_proj', '名称段和 prefix 都不匹配 → BitsAndBytesLinearMethod',
+            'lm_head_extra 不是 lm_head：不匹配 → BNB', '名称段 lm_head + prefix lm_head → 未量化',
+            '仅名称段 merger 匹配；prefix 不匹配 → 未量化',
+            'multi_modal_projector + modality_projection 也匹配 → 4 个全部跳过',
+            'UnquantizedLinearMethod', '构造 lm_head · 同样 64 个位置', 'BF16 [8,8] · 64 × 2 B = 128 B',
+            'down_proj BNB: uint8 [32,1] · 32 B', '注册为 layer.weight', '由这层在随后的前向中读取',
+            '普通 LinearBase → BNB：打包 uint8 + QuantState → matmul_4bit',
+            '匹配跳过名 → UnquantizedLinearMethod：BF16 [8,8] → layer.weight',
+            '6/6 完成：成本 → 配置 → 打包 → 元数据 → 执行 → 跳过']
+          : ['quantization_config · llm_int8_skip_modules', 'lm_head · multi_modal_projector · merger · modality_projection',
+            'model.layers.0.mlp.down_proj', 'no component or prefix match → BitsAndBytesLinearMethod',
+            'lm_head_extra is not lm_head: no match → BNB', 'component lm_head + prefix lm_head → unquantized',
+            'component merger only; no prefix match → unquantized',
+            'multi_modal_projector + modality_projection also match → all 4 skipped',
+            'UnquantizedLinearMethod', 'constructed lm_head · same 64 positions', 'BF16 [8,8] · 64 × 2 B = 128 B',
+            'down_proj BNB: uint8 [32,1] · 32 B', 'registered as layer.weight', 'read by this layer on a later forward',
+            'ordinary LinearBase → BNB: packed uint8 + QuantState → matmul_4bit',
+            'skip match → UnquantizedLinearMethod: BF16 [8,8] → layer.weight',
+            '6/6 complete: cost → config → slot → metadata → apply → skip']);
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing skip stage text ${text}`);
+      if (lang === 'zh') {
+        for (const text of ['ordinary LinearBase → BNB:', 'skip match → UnquantizedLinearMethod:', '6/6 complete: cost',
+          'other 2 names also match', 'registered as layer.weight', 'constructed lm_head', 'ordinary routes: pending']) {
+          if (state.visibleText.includes(text)) fail(scope, `untranslated Chinese stage text ${text}`);
+        }
+      }
     }
   }
 }
@@ -531,6 +610,32 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           .replaceAll('Next: llm_int8_skip_modules keeps named layers unquantized.', 'missing')
           .replaceAll('下一步：llm_int8_skip_modules 让指定层保持未量化。', 'missing')
           .replaceAll('no bias · next: skip list', 'missing').replaceAll('无 bias · 下一步：跳过名单', 'missing');
+      }
+      if (NEGATIVE && STEP === 6 && state.phase === 1) {
+        const ordinary = state.mechanism.find((item) => item.id === 'skip-ordinary');
+        if (ordinary) ordinary.value = 'pending';
+      }
+      if (NEGATIVE && STEP === 6 && state.phase === 0) {
+        const input = state.mechanism.find((item) => item.id === 'skip-input');
+        if (input) input.rectFill = state.accentPaint;
+      }
+      if (NEGATIVE && STEP === 6 && state.phase === finalPhase) {
+        for (const id of ['skip-input', 'skip-ordinary', 'skip-head', 'skip-merger', 'skip-others', 'skip-method', 'skip-allocation', 'skip-complete']) {
+          const record = state.mechanism.find((item) => item.id === id);
+          if (record) record.value = 'broken';
+        }
+        const recap = state.mechanism.find((item) => item.id === 'skip-complete');
+        if (recap) recap.hasSummaryMarker = false;
+        const roadmap = state.roadmap.find((item) => item.id === 'roadmap-6');
+        if (roadmap) roadmap.state = 'planned';
+        if (state.reducedMotion) state.loopVisible = true;
+        state.visibleText = state.visibleText.replaceAll('UnquantizedLinearMethod', 'WrongMethod')
+          .replaceAll('lm_head_extra is not lm_head', 'missing').replaceAll('lm_head_extra 不是 lm_head', 'missing')
+          .replaceAll('component merger only; no prefix match', 'missing').replaceAll('仅名称段 merger 匹配；prefix 不匹配', 'missing')
+          .replaceAll('64 × 2 B = 128 B', 'missing').replaceAll('registered as layer.weight', 'missing')
+          .replaceAll('注册为 layer.weight', 'missing').replaceAll('constructed lm_head', 'missing').replaceAll('构造 lm_head', 'missing')
+          .replaceAll('6/6 complete: cost', 'missing').replaceAll('6/6 完成：成本', 'missing')
+          .replaceAll('layer.weight → later forward', 'missing').replaceAll('layer.weight → 随后前向', 'missing');
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);

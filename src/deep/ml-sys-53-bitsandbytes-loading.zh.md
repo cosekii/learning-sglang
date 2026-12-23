@@ -6,7 +6,7 @@
 
 - 本步对照文章报告的两个运行时 GPU 显存数值，分别来自 `Phi-4-mini-instruct` 和它的 BNB 4-bit checkpoint。未量化模型没有使用 4-bit 量化。BNB 是 BitsAndBytes 的缩写，也是这个 checkpoint 对应的量化库。BNB 量化的 linear 权重使用 4 bit，第 10 章第 1 步已经介绍这个单位。这个 checkpoint 没有量化所有权重：`lm_head`、`multi_modal_projector`、`merger` 和 `modality_projection` 都列在跳过模块里。这些 GB 不是 checkpoint 文件大小。
 - 两根柱子都从 0 开始，共用 0–8 GB 尺。橙色表示文章报告的 GPU 显存。先出现 `PHI-4-MINI-INSTRUCT` 的 7.27 GB，再出现 `PHI-4-MINI-INSTRUCT-BNB-4BIT` 的 2.86 GB。蓝色只标当前新增的记录。
-- 节省卡计算 `7.27−2.86=4.41 GB` 和 `4.41÷7.27≈61%`。它先回答本章开头的成本问题，再进入加载机制。同一尺的说明一直保留，最后只新增一条交棒：「下一步：创建权重槽之前先选择 BNB。」地图把第 6 步标为待做。
+- 节省卡计算 `7.27−2.86=4.41 GB` 和 `4.41÷7.27≈61%`。它先回答本章开头的成本问题，再进入加载机制。同一尺的说明一直保留，最后只新增一条交棒：「下一步：创建权重槽之前先选择 BNB。」地图列出本章后面要讲的第 6 步跳过层路由。
 - 手机保留同一个模型、数值、起点、尺和算式，把六步地图收成一条「下一步／待做」摘要。reduced-motion 不逐相揭示，直接显示完整柱子和节省卡，也不显示 loops 徽标。本步没有出现吞吐、延迟或准确率结论。
 
 ### 公式 + 符号表
@@ -287,3 +287,63 @@ $$y_j=\sum_k x_kW_{j,k}$$
 ### 接下来
 
 第 6 步跟随 `llm_int8_skip_modules` 进入 `is_layer_skipped_bnb`。按点分开的完整名称匹配和前缀匹配会让指定层选择 `UnquantizedLinearMethod`，普通层继续走第 2–5 步的 BNB 路径。
+
+## 第 6 步 · 跳过名称选择未量化的 BF16 层
+
+> **一句话：**完全匹配的跳过名称选择 `UnquantizedLinearMethod`，把普通 BF16 参数注册为 `layer.weight`。
+
+### 图上是什么
+
+- checkpoint 在 `llm_int8_skip_modules` 里给出四个名称：`lm_head`、`multi_modal_projector`、`merger` 和 `modality_projection`。名称段是点之间的文字，累计 prefix 是从左边逐段拼接。OR 接受任一完全匹配，不匹配子串。`UnquantizedLinearMethod` 是普通精度方法。
+- 两个反例继续走 BNB。第 2 步的 `model.layers.0.mlp.down_proj` 不匹配任何名单名称段或 prefix。新构造的近似名称 `model.lm_head_extra` 也没有完全匹配，因为 `lm_head_extra` 不是 `lm_head`。
+- `lm_head` 同时匹配完整名称段和只有一段的 prefix `lm_head`。`model.merger` 只匹配名称段 `merger`；累计 prefix `model` 和 `model.merger` 都不在名单里，但 OR 仍然让它跳过量化。另外两个名单名称也匹配各自的层。因此，名单中的层都选择 `UnquantizedLinearMethod`，普通 `LinearBase` 层继续使用 `BitsAndBytesLinearMethod`。
+- 新构造的跳过层 `lm_head` 只沿用 8 × 8 的小教学形状。它的 BF16 参数形状为 `[8,8]`，64 个数占 `64×2 B=128 B`。第 3 步构造的 `down_proj` 把同样多的逻辑位置装进 uint8 `[32,1]`，共 32 B。跳过参数注册为 `layer.weight`，由这层在随后的前向中读取。它们是不同的构造层和两笔小槽账，不是 Phi-4-mini 的尺寸，也不是整模型的显存账。本步不选择 apply 后端。
+- 蓝色只标正在新增的记录。手机缩短 prefix，并合并负向路由；近似名称标为构造，两个构造层 `lm_head` 和此前的 `down_proj` 都保留身份和「仅构造槽」边界。四个跳过名称、两种匹配规则、`UnquantizedLinearMethod = 普通精度` 的白话、注册为 `layer.weight`、随后前向的使用方和 BF16 分配对照都保留。reduced-motion 直接显示完整路由，不显示 loops 徽标。末相之前，地图把第 6 步标为当前；只有末相才标记本章完成。
+
+### 公式 + 符号表
+
+对一个 `LinearBase` 的 prefix $p$ 和跳过集合 $S$：
+
+$$C(p)=\operatorname{split}(p,\texttt{"."}),\qquad P(p)=\left\{\operatorname{join}(C(p)_{1..i},\texttt{"."})\mid 1\le i\le |C(p)|\right\}$$
+
+$$\operatorname{skip}(p,S)=\left(S\cap C(p)\ne\varnothing\right)\lor\left(S\cap P(p)\ne\varnothing\right)$$
+
+$$M(p)=\begin{cases}\texttt{UnquantizedLinearMethod},&\operatorname{skip}(p,S)\\\texttt{BitsAndBytesLinearMethod},&\text{否则}\end{cases}$$
+
+$$W=\operatorname{empty}(O,I,\texttt{params\_dtype}),\qquad \operatorname{bytes}(W)=O\times I\times2\quad(\texttt{BF16})$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $p$ | 一个 `LinearBase` 的 prefix | 路由卡；近似名称是构造的 |
+| $S$ | `llm_int8_skip_modules` | 固定 checkpoint 中的四个名称 |
+| $C(p)$ | $p$ 按点分开的名称段 | `prefix.split(".")` |
+| $P(p)$ | $p$ 的所有累计 prefix | 逐段拼接一个、两个或更多前导名称段 |
+| $M(p)$ | 为这个 linear 层选择的方法 | `BitsAndBytesConfig.get_quant_method` |
+| $O,I$ | 构造跳过层的输出和输入尺寸 | 新例中都是 8 |
+| $W$ | 分配并注册为 `layer.weight` 的 BF16 参数 | 图上的 `[8,8]`；这层在随后的前向中读取它 |
+
+### 代入图上的数
+
+| 输入 | 名称段和 prefix 的结果 | 选择的方法或尺寸 |
+|---|---|---|
+| `model.layers.0.mlp.down_proj` | 没有名单匹配 | `BitsAndBytesLinearMethod` |
+| `model.lm_head_extra` | `lm_head_extra` 不是 `lm_head`，不匹配 | `BitsAndBytesLinearMethod` |
+| `lm_head` | 名称段 `lm_head`；prefix `lm_head` | `UnquantizedLinearMethod` |
+| `model.merger` | 名称段 `merger`；累计 prefix 没有名单匹配 | `UnquantizedLinearMethod` |
+| 构造 BF16 槽 | $8\times8\times2$ B | 128 B，形状 `[8,8]` |
+| 第 3 步的 BNB 对照 | $64\div2$ 个 uint8 格 × 1 B | 32 B，形状 `[32,1]` |
+
+字节对照只覆盖这两个构造槽，不替代第 1 步文章报告的整模型显存比较。
+
+### 出处与边界
+
+- `unsloth/Phi-4-mini-instruct-bnb-4bit@cece1fd36f04ff79f55ec861f206ca4e16acea6e` 的 `config.json` 在 `quantization_config.llm_int8_skip_modules` 中给出四个名称。
+- 固定实现 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/layers/quantization/bitsandbytes.py:156-184` 为匹配的 `LinearBase` 选择 `UnquantizedLinearMethod`。它分别计算完整名称段匹配和累计 prefix 匹配，再对两个结果取 OR。
+- `layers/quantization/unquant.py:1048-1071` 用 `params_dtype` 分配普通的 `[sum(output_partition_sizes),input_size_per_partition]` 参数，并注册为 `layer.weight`。本步停在注册，不声称部署会选择哪个 apply 后端。
+- 近似名称、8 × 8 的 `lm_head`、字节数和路由动画都是教学构造。本例没有运行模型、checkpoint、kernel 或 GPU。
+
+**不在本步深入展开：**向跳过参数装入数值、优化的未量化 kernel、embedding、`FusedMoE`、非 linear 层、其他 checkpoint 的跳过名单、吞吐、延迟、准确率和新的整模型显存估算。
+
+### 接下来
+
+本章到此收束。六步已经连接报告的显存成本、BNB 配置、打包分配、元数据、4-bit 执行和跳过的未量化层。

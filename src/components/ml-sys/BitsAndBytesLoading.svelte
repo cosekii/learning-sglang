@@ -25,6 +25,9 @@
     BNB_SLOT_BYTES as SLOT_BYTES,
     BNB_METADATA_EXAMPLE as META,
     BNB_APPLY_EXAMPLE as APPLY,
+    BNB_SKIP_MODULES as SKIP_MODULES,
+    BNB_SKIP_ROUTES as SKIP_ROUTES,
+    BNB_SKIP_EXAMPLE as SKIP,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -76,12 +79,23 @@
     { en: 'The dot product is 1×−2 + 2×+2 = 2; other outputs are zero.', zh: '点积是 1×−2 + 2×+2 = 2；其他输出都是 0。', phoneEn: 'y0=1×−2+2×+2=2 · other 7 = 0', phoneZh: 'y0=1×−2+2×+2=2 · 其余 7 个 = 0' },
     { en: 'The constructed apply is complete; the skip list comes next.', zh: '构造的执行已完成；下一步看跳过名单。', phoneEn: 'constructed apply complete · next: Step 6', phoneZh: '构造执行完成 · 下一步：第 6 步' },
   ];
+  const skipActions = [
+    { en: 'Read the four skip names saved in the checkpoint.', zh: '读取 checkpoint 保存的四个跳过名称。', phoneEn: 'read 4 checkpoint skip names', phoneZh: '读取 4 个跳过名称' },
+    { en: 'down_proj and lm_head_extra have no exact match, so both keep BNB.', zh: 'down_proj 和 lm_head_extra 没有完全匹配，继续走 BNB。', phoneEn: 'down_proj + lm_head_extra · no match → BNB', phoneZh: '两个名称都不匹配 → BNB' },
+    { en: 'lm_head matches a complete component and the one-component prefix.', zh: 'lm_head 匹配完整名称段，也匹配一段 prefix。', phoneEn: 'lm_head · component + prefix match', phoneZh: 'lm_head · 名称段和 prefix 都匹配' },
+    { en: 'model.merger matches only component merger; the OR still skips quantization.', zh: 'model.merger 只匹配名称段 merger，OR 仍然跳过量化。', phoneEn: 'model.merger · component only → skip', phoneZh: 'model.merger · 仅名称段匹配 → 跳过' },
+    { en: 'The other two names also match; all four listed layers stay unquantized.', zh: '另外两个名称也匹配，名单中的四层都保持未量化。', phoneEn: 'other 2 names match → unquantized', phoneZh: '另外两个也匹配 → 未量化' },
+    { en: 'A skipped LinearBase receives UnquantizedLinearMethod.', zh: '被跳过的 LinearBase 得到 UnquantizedLinearMethod。', phoneEn: 'skipped LinearBase → UnquantizedLinearMethod', phoneZh: '跳过层 → UnquantizedLinearMethod' },
+    { en: 'The constructed skipped layer registers BF16 [8,8] as layer.weight.', zh: '构造的跳过层把 BF16 [8,8] 注册为 layer.weight。', phoneEn: 'constructed lm_head · BF16 [8,8] = 128 B', phoneZh: '构造 lm_head · BF16 [8,8] = 128 B' },
+    { en: 'The routes are complete: packed BNB for ordinary layers, BF16 for skipped layers.', zh: '两条路已完成：普通层用 BNB，跳过层用 BF16。', phoneEn: '6/6 complete · ordinary BNB · skipped BF16', phoneZh: '6/6 完成 · 普通层 BNB · 跳过层 BF16' },
+  ];
   const steps = [
     { caption: 'The BNB 4-bit model reports 2.86 GB of GPU memory, not 7.27 GB.', captionZh: 'BNB 的 4-bit 模型占 2.86 GB 显存，未量化模型占 7.27 GB。' },
     { caption: 'Config selects BNB; with 8-bit off, the next slot uses the 4-bit branch.', captionZh: '配置选择 BNB；8-bit 关闭，所以权重槽走 4-bit 分支。' },
     { caption: 'BF16 gives ratio 2, so 64 logical positions reserve 32 empty uint8 cells.', captionZh: 'BF16 与 uint8 的比例是 2。64 个位置需要 32 个空字节。' },
     { caption: `Metadata restores multiplier ${META.restoredScale}. NF4 codes 0 and 15 become weights ${signed(META.restoredValues[0])} and ${signed(META.restoredValues[1])}.`, captionZh: `元数据先还原整块的乘数 ${META.restoredScale}。两个 NF4 码再变成权重 ${signed(META.restoredValues[0])} 和 ${signed(META.restoredValues[1])}。` },
     { caption: 'Packed offsets select rows; shape selects output columns. One constructed matmul returns 2, then seven zeros.', captionZh: '打包 offset 选行，shape 选输出列。构造的矩阵乘法得到 2 和七个 0。' },
+    { caption: 'Skip-list matches choose UnquantizedLinearMethod; other linear layers keep BNB. The skipped layer keeps an ordinary BF16 weight slot.', captionZh: '名单里的层保持未量化，普通层继续走 BNB。跳过层保留普通 BF16 权重槽。' },
   ];
   const ROADMAP = [
     { en: '1 COST · memory', zh: '1 成本 · 显存', phoneEn: '1 COST', phoneZh: '1 成本' },
@@ -116,7 +130,7 @@
   const motion = (ms: number) => reduceMotion ? 0 : ms;
 
   const PHASE_MS = 1600, REST_MS = 5000;
-  const sceneActions = $derived(step === 0 ? costActions : step === 1 ? configActions : step === 2 ? slotActions : step === 3 ? metadataActions : applyActions);
+  const sceneActions = $derived(step === 0 ? costActions : step === 1 ? configActions : step === 2 ? slotActions : step === 3 ? metadataActions : step === 4 ? applyActions : skipActions);
   const FINAL_PHASE = $derived(sceneActions.length - 1);
   const caption = $derived(steps[step].caption);
   const captionZh = $derived(steps[step].captionZh);
@@ -208,7 +222,7 @@
 
       {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: CONFIG', '六步地图 · 下一步：配置')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: CONFIG · 6 PLANNED', '地图 · 下一步：配置 · 6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: CONFIG · 6 STEPS', '地图 · 下一步：配置 · 6 步')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -310,7 +324,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: PACKED SLOTS', '六步地图 · 下一步：打包槽')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: PACK · 6 PLANNED', '地图 · 下一步：打包 · 6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: PACK · 6 STEPS', '地图 · 下一步：打包 · 6 步')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -424,7 +438,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: METADATA', '六步地图 · 下一步：元数据')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: METADATA · 6 PLANNED', '地图 · 下一步：元数据 · 6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: METADATA · 6 STEPS', '地图 · 下一步：元数据 · 6 步')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -592,7 +606,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: APPLY', '六步地图 · 下一步：执行')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: APPLY · 6 PLANNED', '地图 · 下一步：执行 · 6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: APPLY · 6 STEPS', '地图 · 下一步：执行 · 6 步')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -605,7 +619,7 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('constructed metadata · no GPU ran', '构造元数据 · 未运行 GPU')
         : t('Constructed metadata arithmetic + pinned sources · no model, checkpoint, quantizer, kernel or GPU ran', '构造的元数据演算和固定源码 · 未运行模型、checkpoint、量化器、kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 4}
       <text x={W / 2} y={phone ? 26 : 25} text-anchor="middle" class="boxtitle">{phone ? t('APPLY · 4-BIT', '执行 · 4-bit') : t('APPLY · TWO SLICES, ONE CONSTRUCTED MATMUL', '执行 · 两个切片，一次构造矩阵乘法')}</text>
       <text x={W / 2} y={phone ? 42 : 47} text-anchor="middle" class="tag">{phone
         ? t('offset = a slice boundary in an array', 'offset = 数组里切片起止的位置数')
@@ -772,7 +786,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: SKIPPED LAYERS', '六步地图 · 下一步：跳过层')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="282" text-anchor="middle" class="tag">{t('MAP · NEXT: SKIP · 6 PLANNED', '地图 · 下一步：跳过 · 6 待做')}</text>
+        <text x={W / 2} y="282" text-anchor="middle" class="tag">{t('MAP · NEXT: SKIP · 6 STEPS', '地图 · 下一步：跳过 · 6 步')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -785,6 +799,177 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('constructed apply arithmetic · no GPU ran', '构造执行演算 · 未运行 GPU')
         : t('Constructed apply arithmetic + pinned sources · no model, checkpoint, quantizer, kernel or GPU ran', '构造的执行演算和固定源码 · 未运行模型、checkpoint、量化器、kernel 或 GPU')}</text>
+      {:else}
+      <text x={W / 2} y={phone ? 26 : 25} text-anchor="middle" class="boxtitle">{phone ? t('SKIP', '跳过') : t('SKIP · NAMES CHOOSE ORDINARY PRECISION', '跳过 · 名称选择普通精度')}</text>
+      <text x={W / 2} y={phone ? 42 : 47} text-anchor="middle" class="tag">{phone
+        ? t('component = text between dots', '名称段 = 点之间的文字')
+        : t('component = text between dots · cumulative prefix = components joined from the left', '名称段 = 点之间的文字 · 累计 prefix = 从左边逐段拼接')}</text>
+      <text x={W / 2} y={phone ? 56 : 66} text-anchor="middle" class="tag">{phone
+        ? t('prefix = components joined from left · blue = new', 'prefix = 从左拼接 · 蓝色 = 新记录')
+        : t('OR accepts either exact match, never a substring · blue = new record', 'OR 接受任一完全匹配，不匹配子串 · 蓝色 = 新记录')}</text>
+      <text x={W / 2} y={phone ? 72 : 88} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+
+      <g data-mech="skip-input" data-record="skip-input" data-at="0" data-state={stateAt(0)}
+        data-values={valuesAt(0, `skipModules=${SKIP_MODULES.join(',')};count=${SKIP_MODULES.length};source=checkpoint.quantization_config`)}
+        class:current-field={currentAt(0)} class="skip-record">
+        <rect x={phone ? 8 : 20} y={phone ? 82 : 104} width={phone ? 284 : 680} height={phone ? 60 : 42} rx="10" fill="var(--bg)" stroke={currentAt(0) ? 'var(--accent)' : 'var(--line)'} />
+        {#if phone}
+          <text x="14" y="94" class="tag strong">llm_int8_skip_modules · {t('4 names', '4 个名称')}</text>
+          <text x="14" y="110" class="mono">lm_head · merger</text>
+          <text x="14" y="126" class="mono">multi_modal_projector · modality_projection</text>
+        {:else}
+          <text x="30" y="120" class="slab strong small">quantization_config · llm_int8_skip_modules</text>
+          <text x="30" y="138" class="mono">{SKIP_MODULES.join(' · ')}</text>
+        {/if}
+      </g>
+
+      <rect x={phone ? 8 : 20} y={phone ? 150 : 158} width={phone ? 284 : 430} height={phone ? 102 : 220} rx="10" fill="var(--bg)"
+        stroke={currentAt(1) || currentAt(2) || currentAt(3) || currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
+      <text x={phone ? 14 : 30} y={phone ? 162 : 174} class={phone ? 'tag strong' : 'slab strong small'}>{phone
+        ? t('NAME MATCHES → METHOD', '名称匹配 → 方法')
+        : t('NAME MATCHES CHOOSE THE METHOD', '名称匹配选择方法')}</text>
+      {#if !phone}<text x="30" y="194" class="tag">{t('A near-name is a constructed negative example.', '近似名称是构造的反例。')}</text>{/if}
+
+      <g data-mech="skip-ordinary" data-record="skip-ordinary" data-at="1" data-state={stateAt(1)}
+        data-values={valuesAt(1, `ordinaryPrefix=${SKIP_ROUTES[0].prefix};ordinaryComponentMatches=${SKIP_ROUTES[0].componentMatches.length};ordinaryPrefixMatches=${SKIP_ROUTES[0].prefixMatches.length};nearName=${SKIP_ROUTES[1].prefix};nearNameComponentMatches=${SKIP_ROUTES[1].componentMatches.length};nearNamePrefixMatches=${SKIP_ROUTES[1].prefixMatches.length};methods=BitsAndBytesLinearMethod`)}
+        class:current-field={currentAt(1)}>
+        {#if phase >= 1}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="176" class="tag">down_proj + {t('constructed', '构造')} lm_head_extra · {t('no match → BNB', '不匹配 → BNB')}</text>
+            {:else}
+              <text x="30" y="214" class="mono">{SKIP_ROUTES[0].prefix}</text>
+              <text x="30" y="232" class="tag">{t('no component or prefix match → BitsAndBytesLinearMethod', '名称段和 prefix 都不匹配 → BitsAndBytesLinearMethod')}</text>
+              <text x="30" y="252" class="mono">{SKIP_ROUTES[1].prefix}</text>
+              <text x="30" y="270" class="tag">{t('lm_head_extra is not lm_head: no match → BNB', 'lm_head_extra 不是 lm_head：不匹配 → BNB')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="30" y="224" class="tag">{t('ordinary routes: pending', '普通层路由：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="skip-head" data-record="skip-head" data-at="2" data-state={stateAt(2)}
+        data-values={valuesAt(2, `prefix=${SKIP_ROUTES[2].prefix};componentMatches=${SKIP_ROUTES[2].componentMatches.join(',')};prefixMatches=${SKIP_ROUTES[2].prefixMatches.join(',')};method=${SKIP_ROUTES[2].method}`)}
+        class:current-field={currentAt(2)}>
+        {#if phase >= 2}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="190" class="tag">lm_head · {t('component + prefix match', '名称段 + prefix 匹配')}</text>
+            {:else}
+              <text x="30" y="292" class="mono">lm_head</text>
+              <text x="30" y="310" class="tag">{t('component lm_head + prefix lm_head → unquantized', '名称段 lm_head + prefix lm_head → 未量化')}</text>
+            {/if}
+          </g>
+        {/if}
+      </g>
+      <g data-mech="skip-merger" data-record="skip-merger" data-at="3" data-state={stateAt(3)}
+        data-values={valuesAt(3, `prefix=${SKIP_ROUTES[3].prefix};componentMatches=${SKIP_ROUTES[3].componentMatches.join(',')};prefixMatches=${SKIP_ROUTES[3].prefixMatches.join(',')};method=${SKIP_ROUTES[3].method}`)}
+        class:current-field={currentAt(3)}>
+        {#if phase >= 3}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="204" class="tag">model.merger · {t('component only → skip', '仅名称段匹配 → 跳过')}</text>
+            {:else}
+              <text x="30" y="330" class="mono">model.merger</text>
+              <text x="30" y="348" class="tag">{t('component merger only; no prefix match → unquantized', '仅名称段 merger 匹配；prefix 不匹配 → 未量化')}</text>
+            {/if}
+          </g>
+        {/if}
+      </g>
+      <g data-mech="skip-others" data-record="skip-others" data-at="4" data-state={stateAt(4)}
+        data-values={valuesAt(4, `projector=${SKIP_ROUTES[4].prefix};projectorComponent=${SKIP_ROUTES[4].componentMatches.join(',')};projectorPrefix=${SKIP_ROUTES[4].prefixMatches.join(',')};modality=${SKIP_ROUTES[5].prefix};modalityComponent=${SKIP_ROUTES[5].componentMatches.join(',')};modalityPrefix=${SKIP_ROUTES[5].prefixMatches.join(',')};allFourSkipped=true`)}
+        class:current-field={currentAt(4)}>
+        {#if phase >= 4}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="218" class="tag">{t('other 2 names also match → unquantized', '另外两个也匹配 → 未量化')}</text>
+            {:else}
+              <text x="30" y="368" class="tag">{t('multi_modal_projector + modality_projection also match → all 4 skipped', 'multi_modal_projector + modality_projection 也匹配 → 4 个全部跳过')}</text>
+            {/if}
+          </g>
+        {/if}
+      </g>
+
+      {#if !phone}
+        <rect x="470" y="158" width="230" height="220" rx="10" fill="var(--bg)"
+          stroke={currentAt(5) || currentAt(6) ? 'var(--accent)' : 'var(--line)'} />
+        <text x="480" y="174" class="slab strong small">{t('SKIPPED LinearBase', '跳过的 LinearBase')}</text>
+      {/if}
+      <g data-mech="skip-method" data-record="skip-method" data-at="5" data-state={stateAt(5)}
+        data-values={valuesAt(5, 'layer=LinearBase;skip=true;method=UnquantizedLinearMethod;ordinaryMethod=BitsAndBytesLinearMethod')}
+        class:current-field={currentAt(5)}>
+        {#if phase === 5 || (!phone && phase >= 5)}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="232" class="tag strong">{t('UnquantizedLinearMethod = ordinary precision', 'UnquantizedLinearMethod = 普通精度')}</text>
+            {:else}
+              <text x="480" y="202" class="mono strong">UnquantizedLinearMethod</text>
+              <text x="480" y="222" class="tag">{t('ordinary-precision method for the skipped layer', '跳过层的普通精度方法')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="480" y="210" class="tag">{t('method: pending', '方法：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="skip-allocation" data-record="skip-allocation" data-at="6" data-state={stateAt(6)}
+        data-values={valuesAt(6, `shape=${SKIP.shape.join(',')};dtype=${SKIP.paramsDtype};bytesPerValue=${SKIP.bytesPerValue};weightBytes=${SKIP.weightBytes};packedShape=${SKIP.packedShape.join(',')};packedBytes=${SKIP.packedBytes};sameLogicalPositions=${SLOT_TOTAL};registered=layer.weight;consumer=later-layer-forward;constructed=true;scope=slot-only`)}
+        class:current-field={currentAt(6)}>
+        {#if phase >= 6}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="232" class="tag strong">{t(`constructed lm_head · BF16 [8,8]=${SKIP.weightBytes} B`, `构造 lm_head · BF16 [8,8]=${SKIP.weightBytes} B`)}</text>
+              <text x="14" y="246" class="tag">{t(`not down_proj uint8 [32,1]=${SKIP.packedBytes} B · slots only`, `不是 down_proj 的 uint8 [32,1]=${SKIP.packedBytes} B · 仅构造槽`)}</text>
+            {:else}
+              <text x="480" y="250" class="tag">{t('constructed lm_head · same 64 positions', '构造 lm_head · 同样 64 个位置')}</text>
+              <text x="480" y="272" class="mono strong">BF16 [8,8] · 64 × 2 B = {SKIP.weightBytes} B</text>
+              <text x="480" y="294" class="tag">down_proj BNB: uint8 [32,1] · {SKIP.packedBytes} B</text>
+              <text x="480" y="322" class="mono strong">{t('registered as layer.weight', '注册为 layer.weight')}</text>
+              <text x="480" y="344" class="tag">{t('read by this layer on a later forward', '由这层在随后的前向中读取')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="480" y="272" class="tag">{t('weight slot: pending', '权重槽：等待')}</text>
+        {/if}
+      </g>
+
+      <g data-mech="skip-complete" data-record="skip-complete" data-at="7" data-state={stateAt(7)}
+        data-values={valuesAt(7, 'ordinary=BitsAndBytesLinearMethod;skipped=UnquantizedLinearMethod;ordinaryPath=packed-BNB;skippedPath=BF16-layer.weight;consumer=later-layer-forward;chapterSteps=6;complete=true')}
+        class:current-field={currentAt(7)} class="skip-record">
+        {#if !phone}<rect x="20" y="382" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />{/if}
+        {#if phase >= 7}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x={W / 2} y="258" text-anchor="middle" class="tag strong">{t('UnquantizedLinearMethod = ordinary precision', 'UnquantizedLinearMethod = 普通精度')}</text>
+              <text x={W / 2} y="272" text-anchor="middle" class="tag strong"><tspan fill="var(--accent)" data-summary-marker="skip-complete">■ </tspan>{t('layer.weight → later forward · 6/6', 'layer.weight → 随后前向 · 6/6')}</text>
+            {:else}
+              <text x="26" y="402" class="pt">·</text>
+              <text x="36" y="402" class="tag">{t('ordinary LinearBase → BNB: packed uint8 + QuantState → matmul_4bit', '普通 LinearBase → BNB：打包 uint8 + QuantState → matmul_4bit')}</text>
+              <text x="26" y="424" class="pt">·</text>
+              <text x="36" y="424" class="tag">{t('skip match → UnquantizedLinearMethod: BF16 [8,8] → layer.weight', '匹配跳过名 → UnquantizedLinearMethod：BF16 [8,8] → layer.weight')}</text>
+              <text x="26" y="446" class="pt">·</text>
+              <text x="36" y="446" class="tag"><tspan fill="var(--accent)" data-summary-marker="skip-complete">■ </tspan>{t('6/6 complete: cost → config → slot → metadata → apply → skip', '6/6 完成：成本 → 配置 → 打包 → 元数据 → 执行 → 跳过')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x={W / 2} y="424" text-anchor="middle" class="tag">{t('chapter recap: pending', '本章回顾：等待')}</text>
+        {/if}
+      </g>
+
+      {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{phase >= FINAL_PHASE ? t('SIX-STEP MAP · COMPLETE', '六步地图 · 完成') : t('SIX-STEP MAP · STEP 6 IN PROGRESS', '六步地图 · 第 6 步进行中')}</text>{/if}
+      {#if phone}
+        <text x={W / 2} y="288" text-anchor="middle" class="tag">{phase >= FINAL_PHASE ? t('MAP · 6 / 6 COMPLETE', '地图 · 6 / 6 完成') : t('MAP · STEP 6 IN PROGRESS', '地图 · 第 6 步进行中')}</text>
+      {:else}
+        {#each ROADMAP as entry, i}
+          {@const column = i % 2}
+          {@const row = Math.floor(i / 2)}
+          <g data-record={`roadmap-${i + 1}`} data-state={i < steps.length - 1 || phase >= FINAL_PHASE ? 'implemented' : 'current'} data-values={`step=${i + 1};status=${i < steps.length - 1 || phase >= FINAL_PHASE ? 'implemented' : 'current'}`}>
+            <text x={45 + column * 350} y={482 + row * 16} class="tag">{`${t(entry.en, entry.zh)}${i === steps.length - 1 && phase < FINAL_PHASE ? t(' · current', ' · 当前') : ''}`}</text>
+          </g>
+        {/each}
+      {/if}
+      <text x={W / 2} y={phone ? 302 : H - 10} text-anchor="middle" class="footnote">{phone
+        ? t('constructed slots only · no model or GPU ran', '仅构造槽 · 未运行模型或 GPU')
+        : t('Pinned checkpoint config + SGLang source · constructed shapes only · no model, checkpoint, kernel or GPU ran', '固定 checkpoint 配置和 SGLang 源码 · 只有构造形状 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
       {/if}
     </svg>
   </div>
@@ -794,7 +979,7 @@
 
 <style>
   .current-field > rect, .current-field text { stroke: var(--accent); fill: var(--accent); }
-  .current-field[data-mech="memory-saving"] > rect, .current-field.config-record > rect, .current-field.slot-record > rect, .current-field.meta-record > rect, .current-field.apply-record > rect { fill: var(--bg); }
+  .current-field[data-mech="memory-saving"] > rect, .current-field.config-record > rect, .current-field.slot-record > rect, .current-field.meta-record > rect, .current-field.apply-record > rect, .current-field.skip-record > rect { fill: var(--bg); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
