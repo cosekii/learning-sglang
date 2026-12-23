@@ -10,6 +10,28 @@
 | Step 3 | 六个 ID 填满六格，剩余数归零，state 加上结束标记，再让 adapter 排队解码。 | 12 | 24 | 0 | 0 | 0 |
 | Step 2→3 | 第 2 步留下六个空格，第 3 步用同一份六 ID 结果填满并结束这一帧。 | 12 | 24 | 0 | 0 | 0 |
 
+## lane k2 · 2026-12-23 · ML Systems Ch.54 Step 1：动态 BNB 显存与三个新增跳过层
+
+- **起点与范围**：起点 HEAD＝`670bbac5a0`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Ch.53 Step 6，只交付 Ch.54 Step 1 与 Ch.53→54 草稿接缝、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。两章最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：同一 Phi-4-mini 的文章报告值为 7.27、2.86、3.17 GB。动态 BNB 比 BNB 多 `3.17−2.86=0.31 GB`，比未量化少 `7.27−3.17=4.10 GB`，约 56%。动态配置在第 53 章四个跳过名称外增加 `model.layers.1.mlp`、`model.layers.3.mlp`、`model.layers.30.mlp`，共七项；新增 MLP 保持普通精度，其他 linear 层继续 BNB。来源为 `Awesome/sglang/quantization/unsloth.md:50-89`、`unsloth/Phi-4-mini-instruct-unsloth-bnb-4bit@592a72d622b2cfa275bf38b17fc4d2e5e83aa504` 和 SGLang `09cd93015a...` 的 `bitsandbytes.py:156-184`。文章没有逐层拆解 0.31 GB，未运行模型、checkpoint、kernel 或 GPU。
+- **动画与呈现**：八个相位依次给出第 53 章名单、三根同尺显存柱、两项差值、三个新增 MLP、精度路由和明确 deferred 的 `gate_up` 交棒。手机完整保留四个原名称、合并三个新增 prefix 和 linear 范围。reduced-motion 直接显示完整记录，不显示 loops。路线图删除未解释的 Gemma-3、SigLIP 和 MMLU；规划中的第 2 步不冒充已交付。
+- **独立复核**：general reviewer 首轮 Step 1 为 **10/12、20/24**，接缝为 **12/12、19/24**，指出精确百分比、未实现的下一步、手机身份与 linear 范围、路线图术语和 ready 接缝问题。改为 56.40%、显式 deferred、完整手机记录与白话路线图，并恢复最终 `ready:false` 后，同一 reviewer 终审 **Step 1 与 Ch.53→54 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml54-step1-audit/report-s1.json` 为 **13 entries、90 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。覆盖 direct、实际 Ch.53→54 入口、全部相位、reduced-motion 和双语四宽抽屉，并逐视口验算柱宽与记录。`.bot/out/ml54-step1-negative/report-s1.json` 得到 **215** 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **161 页**；transcript **1 step、0 flags**，双跑同 SHA-256 `59895439f29917ecbd79ab4dc09aeba196b8afea70a76593508be7c82955c1d3`；Step 1 readability **0**；英文章节与中文 Step 1 三宽 mobile、`deep-check 54`、`zh-check` 和 `git diff --check` 全过。两个 zero-to-sglang 课程链接均返回 **200**。
+- **证据边界与剩余**：代表图 `.bot/out/ml54-step1-audit/s1-direct-en-1440-p7.png`、`s1-direct-zh-390-p7.png`、`s1-previous-zh-390-p7.png` 和 `s1-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位与几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一单元按规划接 `gate_up` 的 shard offset，不在本轮开始。
+- **复看**：`http://localhost:5127/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=1`；检查使用本树 5127 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | 动态版让另外三个 MLP 保留普通精度；它的显存比 BNB 多一点，比未量化少很多。 | 12 | 24 | 0 | 0 | 0 |
+| Ch.53→54 | 第 53 章讲完四个跳过名称；第 54 章草稿沿用它们，再加三个 MLP prefix。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.54 Step 1，用同尺三根柱和七个跳过名称解释动态 BNB 的 3.17 GB。
+reviewer 首轮五组问题已修，终审本步与 Ch.53→54 均 scoped GO：12/12、24/24，三类洞均 0。
+build 161 页，transcript 双跑同 SHA；90 舞台状态、8 抽屉状态与目标硬门全过，负控 215 条预期失败。
+截图 `.bot/out/ml54-step1-audit/s1-direct-zh-390-p7.png`；PNG 目检、真实儿童冷读和真实 checkpoint／kernel／GPU 未运行。
+本地页 `http://localhost:5127/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 2：严格图像头与六格预算
 
 - **范围**：接续已推 Step 1，只交付 Step 2 与 Step 1→2 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。

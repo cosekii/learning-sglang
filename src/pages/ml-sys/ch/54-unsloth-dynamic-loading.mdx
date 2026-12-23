@@ -1,0 +1,37 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 54-unsloth-dynamic-loading
+---
+import UnslothDynamicLoading from '../../../components/ml-sys/UnslothDynamicLoading.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-54-unsloth-dynamic-loading');
+
+<UnslothDynamicLoading client:load {...mlSysNeighbors('54-unsloth-dynamic-loading')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses `Awesome/sglang/quantization/unsloth.md:50-89`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. Its evaluation table reports 7.27 GB for `Phi-4-mini-instruct`, 2.86 GB for `Phi-4-mini-instruct-bnb-4bit`, and 3.17 GB for `Phi-4-mini-instruct-unsloth-bnb-4bit`. On one 0–8 GB scale, dynamic BNB costs `3.17−2.86=0.31 GB` more than BNB and `7.27−3.17=4.10 GB` less than the original. The latter is about 56%. These are article-reported runtime GPU-memory values, not checkpoint file sizes or local measurements. The article does not provide repeated samples or a per-layer decomposition of the 0.31 GB difference.
+
+The public `unsloth/Phi-4-mini-instruct-unsloth-bnb-4bit@592a72d622b2cfa275bf38b17fc4d2e5e83aa504` config lists seven `llm_int8_skip_modules`: the four names from Ch. 53 plus `model.layers.1.mlp`, `model.layers.3.mlp` and `model.layers.30.mlp`. MLP names a matrix block that transforms each token. The same skip-list rule from Ch. 53 Step 6 leaves those three MLPs unquantized while other linear layers use BNB. The article associates intermediate memory with skipped layers, but this step does not claim that it has measured each added layer's contribution. Throughput, latency and accuracy remain for later steps.
+
+Planned Step 2 will inspect the pre-concatenated `gate_up` checkpoint tensor described by the article and `sgl-project/sglang#4982`. `gate_up` means the gate and up matrices are already stored together; the next question is how the loader should count its shard offsets. No model, checkpoint, kernel or GPU ran for this chapter.
+
+Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). Its model-page guidance also says to inspect `quantization_config` rather than infer every weight's precision from the model name.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用固定在 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome/sglang/quantization/unsloth.md:50-89`。评估表报告 `Phi-4-mini-instruct` 占 7.27 GB，`Phi-4-mini-instruct-bnb-4bit` 占 2.86 GB，`Phi-4-mini-instruct-unsloth-bnb-4bit` 占 3.17 GB。在同一根 0–8 GB 尺上，动态 BNB 比 BNB 多 `3.17−2.86=0.31 GB`，比未量化少 `7.27−3.17=4.10 GB`，后者约为 56%。这些是文章报告的运行时 GPU 显存，不是 checkpoint 文件大小，也不是本地实测。文章没有给重复样本，也没有逐层拆解这 0.31 GB。
+
+公开的 `unsloth/Phi-4-mini-instruct-unsloth-bnb-4bit@592a72d622b2cfa275bf38b17fc4d2e5e83aa504` 配置列出七个 `llm_int8_skip_modules`：第 53 章的四个名称，加上 `model.layers.1.mlp`、`model.layers.3.mlp` 和 `model.layers.30.mlp`。MLP 是用矩阵变换每个 token 的模块。第 53 章第 6 步的同一条跳过规则让这三个 MLP 保持未量化，其他 linear 层继续使用 BNB。文章把中间显存与跳过层联系起来，本步不声称已经测出每个新增层的贡献。吞吐、延迟和准确率留给后续步骤。
+
+规划中的第 2 步将查看文章和 `sgl-project/sglang#4982` 描述的预拼接 `gate_up` checkpoint 张量。`gate_up` 表示 gate 和 up 两个矩阵已经存在一起；接下来的问题是加载器该怎样计算它的分片 offset。本章没有运行模型、checkpoint、kernel 或 GPU。
+
+相关课程：[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。课程的模型页说明也要求查看 `quantization_config`，不能只凭模型名称推断每个权重的精度。
+
+</details>

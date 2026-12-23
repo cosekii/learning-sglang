@@ -3844,3 +3844,18 @@ if (BNB_SKIP_ROUTES.map((route) => route.method).join(',')
   || BNB_SKIP_EXAMPLE.weightBytes !== 128 || BNB_SKIP_EXAMPLE.packedBytes !== 32) {
   throw new Error(`BitsAndBytes skip-layer example drifted: ${JSON.stringify(BNB_SKIP_ROUTES)} ${JSON.stringify(BNB_SKIP_EXAMPLE)}`);
 }
+
+// Chapter 54 Step 1: article-reported memory and the pinned dynamic checkpoint's skip list.
+export const UNSLOTH_DYNAMIC_MEMORY_GB = 3.17;
+export const UNSLOTH_DYNAMIC_EXTRA_GB = Number((UNSLOTH_DYNAMIC_MEMORY_GB - BNB_4BIT_MEMORY_GB).toFixed(2));
+export const UNSLOTH_DYNAMIC_SAVED_GB = Number((BNB_ORIGINAL_MEMORY_GB - UNSLOTH_DYNAMIC_MEMORY_GB).toFixed(2));
+export const UNSLOTH_DYNAMIC_SAVED_SHARE = UNSLOTH_DYNAMIC_SAVED_GB / BNB_ORIGINAL_MEMORY_GB;
+export const UNSLOTH_DYNAMIC_SAVED_PERCENT = Math.round(UNSLOTH_DYNAMIC_SAVED_SHARE * 100);
+export const UNSLOTH_DYNAMIC_EXTRA_SKIP_MODULES = ['model.layers.1.mlp', 'model.layers.3.mlp', 'model.layers.30.mlp'];
+export const UNSLOTH_DYNAMIC_SKIP_MODULES = [...BNB_SKIP_MODULES, ...UNSLOTH_DYNAMIC_EXTRA_SKIP_MODULES];
+
+if (UNSLOTH_DYNAMIC_EXTRA_GB !== 0.31 || UNSLOTH_DYNAMIC_SAVED_GB !== 4.10
+  || UNSLOTH_DYNAMIC_SAVED_PERCENT !== 56 || UNSLOTH_DYNAMIC_SKIP_MODULES.length !== 7
+  || UNSLOTH_DYNAMIC_EXTRA_SKIP_MODULES.some((name) => !name.endsWith('.mlp'))) {
+  throw new Error('Unsloth dynamic memory or skip-list example drifted');
+}
