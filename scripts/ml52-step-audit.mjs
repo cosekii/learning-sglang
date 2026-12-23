@@ -22,7 +22,7 @@ const EXPECTED = {
   3: { values: ['packedRoutes=0,3,1,2'], en: ['c_map = [0,2,3,1]', 'gateup_input: FP8 [4,256]'], zh: ['c_map = [0,2,3,1]', 'gateup_input: FP8 [4,256]'], deep: ['c_map', 'atomicAdd', 'complete_route_maps'] },
   4: { values: ['rows=[[256,2,128],[256,2,128]]'], en: ['[[256,2,256],[256,2,256]]', '[[256,2,128],[256,2,128]]'], zh: ['[[256,2,256],[256,2,256]]', '[[256,2,128],[256,2,128]]'], deep: ['problem_sizes1', 'problem_sizes2', 'transpose_problem_sizes=True'] },
   5: { values: ['starts=0,2', 'a1=512', 'b1=32768', 'out1=512', 'unit=elements'], en: ['a_strides1', 'next row', 'H×(2I)÷2', '32,768', 'A1+512', 'C1+512'], zh: ['a_strides1', '下一行', 'H×(2I)÷2', '32,768', 'A1+512', 'C1+512'], deep: ['a_strides1', 'w4a8_get_group_starts.cuh', 'not a byte address'], deepZh: ['a_strides1', 'w4a8_get_group_starts.cuh', '不是字节地址'] },
-  6: { values: ['outputFirst=2,3'], en: ['output[0] first = 1 × (0.25×8 + 0.75×0) = 2', 'output[1] first = 1 × (0.5×2 + 0.5×4) = 3', 'StandardDispatcher.combine'], zh: ['output[0] first = 1 × (0.25×8 + 0.75×0) = 2', 'output[1] first = 1 × (0.5×2 + 0.5×4) = 3', 'StandardDispatcher.combine'], deep: ['post_reorder', '0.25\\times8', 'StandardDispatcher.combine'] },
+  6: { values: ['outputFirst=2,3', 'outputShape=[2,256]', 'consumer=StandardDispatcher.combine'], en: ['output[0] first = 1 × (0.25×8 + 0.75×0) = 2', 'output[1] first = 1 × (0.5×2 + 0.5×4) = 3', 'StandardDispatcher.combine', 'topk_weights', 'routed_scaling_factor=1', 'constructed c2'], zh: ['output[0] 首值 = 1 × (0.25×8 + 0.75×0) = 2', 'output[1] 首值 = 1 × (0.5×2 + 0.5×4) = 3', 'StandardDispatcher.combine', 'topk_weights', 'routed_scaling_factor=1', '构造'], deep: ['post_reorder', '0.25×8', 'StandardDispatcher.combine'], deepZh: ['post_reorder', '0.25×8', 'StandardDispatcher.combine'] },
 };
 
 async function waitFor(page, expression, timeout = 20000) {
@@ -120,6 +120,9 @@ function checkState(scope, state, lang, width) {
     if (STEP === 5 && ['stride-record', 'matrix-starts'].includes(record.kind) && record.highlighted && record.rectFill === state.accentPaint) {
       fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
     }
+    if (STEP === 6 && ['c2-row', 'token-output', 'combine-consumer'].includes(record.kind) && record.highlighted && record.rectFill === state.accentPaint) {
+      fail(scope, `${record.id} phase ${state.phase} has accent text on an accent background`);
+    }
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
   if (state.phase === state.finalPhase) {
@@ -157,11 +160,21 @@ function checkState(scope, state, lang, width) {
         for (const text of chinese) if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
       }
     }
+    if (STEP === 6) {
+      if (!state.mechanism.find((record) => record.id === 'combine-consumer')?.hasSummaryMarker) {
+        fail(scope, 'combine-consumer final summary has no accent marker');
+      }
+      if (lang === 'zh') {
+        const chinese = width < 600 ? ['构造的 c2', '首值=', '首值 =', '→ 模型'] : ['构造的 c2', '构造值', '权重', '首值', '→ 模型前向'];
+        for (const text of chinese) if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+      }
+    }
   }
 }
 
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
   const scope = `${entry}-${lang}-${width}${reduced ? '-reduced' : ''}`;
+  console.log(`stage ${scope}`);
   const page = await browser.tab({ width, height, mobile: width < 600 });
   const states = [];
   const seen = new Set();
@@ -223,6 +236,15 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         state.visibleText = state.visibleText.replace('A1 = 输入第一格', 'A1 = input first slot').replace('A1=输入', 'A1=input')
           .replace('每个 int8 槽 2 个权重', '2 weights per int8 slot');
       }
+      if (NEGATIVE && STEP === 6) {
+        const active = state.mechanism.find((item) => ['c2-row', 'token-output'].includes(item.kind) && item.highlighted);
+        if (active) active.rectFill = state.accentPaint;
+        const consumer = state.mechanism.find((item) => item.id === 'combine-consumer');
+        if (consumer) consumer.hasSummaryMarker = false;
+        state.visibleText = state.visibleText.replace('routed_scaling_factor=1', 'scale=1')
+          .replace('构造的 c2', 'constructed c2').replace('构造值', 'constructed')
+          .replace('首值=', 'first=').replace('首值 =', 'first =').replace('权重', 'weight');
+      }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);
         states.push(state);
@@ -248,6 +270,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
 
 async function deepEntry(lang, width, height) {
   const scope = `deep-${lang}-${width}`;
+  console.log(scope);
   const page = await browser.tab({ width, height, mobile: width < 600 });
   try {
     await page.goto(`${BASE}?step=${STEP}`);

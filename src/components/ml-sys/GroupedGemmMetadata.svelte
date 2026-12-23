@@ -13,6 +13,17 @@
   const list = (values: readonly number[]) => `[${values.join(',')}]`;
   const table = (rows: readonly (readonly number[])[]) => `[${rows.map(list).join(',')}]`;
   const shape = (values: readonly number[]) => list(values);
+  const routesForToken = (token: number) => G.routes.filter((route) => route.token === token);
+  const combineEquation = (token: number, zh = false) => {
+    const terms = routesForToken(token).map((route) => `${route.weight}×${G.c2First[G.cMap[route.id]]}`).join(' + ');
+    return `output[${token}] ${zh ? '首值' : 'first'} = ${G.routedScalingFactor} × (${terms}) = ${G.outputFirst[token]}`;
+  };
+  const combineSources = (token: number, zh = false) => routesForToken(token).map((route) =>
+    `r${route.id}→${zh ? '第' : 'row '}${G.cMap[route.id]}${zh ? '行' : ''} (${zh ? '权重' : 'weight'} ${route.weight})`).join(' + ');
+  const combineActionZh = (token: number) => {
+    const rows = routesForToken(token).map((route) => G.cMap[route.id]).join('、');
+    return `token ${token} 按 c_map 读取第 ${rows} 行，权重是 ${G.topkWeights[token].join('、')}。`;
+  };
 
   type Id = 'routes' | 'offsets' | 'map' | 'problems' | 'strides' | 'combine';
   type Action = { en: string; zh: string; phoneEn: string; phoneZh: string };
@@ -120,19 +131,28 @@
     },
     {
       id: 'combine',
-      caption: 'The same route map combines four expert rows into two token outputs.',
-      captionZh: '同一张 route map 把四行 expert 结果合成两个 token 输出。',
+      caption: 'The route map combines four expert rows into two token outputs.',
+      captionZh: 'route map 把四行结果合成两个 token 输出。',
       title: 'POST-REORDER · PACKED ROWS → ORIGINAL TOKENS',
       titleZh: 'POST-REORDER · 打包行 → 原 token',
       phoneTitle: '4 EXPERT ROWS → 2 TOKENS',
-      phoneTitleZh: '四行 expert 结果 → 两个 token',
+      phoneTitleZh: '四行结果 → 两个 token',
       definition: 'post-reorder = read each token’s routed rows, multiply by their weights, then sum in FP32',
       definitionZh: 'post-reorder = 读取每个 token 的 route 行，乘各自权重，再用 FP32 求和',
       actions: [
-        act('The packed rows keep their identities through both GEMMs.', '打包行在两次 GEMM 中保留身份。', 'two GEMMs keep four packed rows', '两次 GEMM 保留四行身份'),
-        act('Constructed c2 values give us four rows to send home.', '构造的 c2 数值提供四行待送回的记录。', 'c2 first values: 8,4,0,2', 'c2 首值：8、4、0、2'),
-        act('Token 0 reads rows 0 and 2: 0.25×8 + 0.75×0 = 2.', 'token 0 读取第 0、2 行：0.25×8+0.75×0=2。', 'output[0] first = 2', 'output[0] 首值 = 2'),
-        act('Token 1 reads rows 3 and 1: 0.5×2 + 0.5×4 = 3.', 'token 1 读取第 3、1 行：0.5×2+0.5×4=3。', 'output[1] first = 3', 'output[1] 首值 = 3'),
+        act('The packed rows keep their token identities through both GEMMs.', '打包行在两次 GEMM 中保留原 token 身份。', 'two GEMMs keep token identities', '两次 GEMM 保留 token 身份'),
+        ...G.packedRows.map((route, row) => act(
+          `Read c2[${row}]: r${route.id} belongs to token ${route.token}; its constructed first value is ${G.c2First[row]}.`,
+          `读取 c2[${row}]：r${route.id} 属于 token ${route.token}，构造首值是 ${G.c2First[row]}。`,
+          `c2[${row}] · r${route.id}→t${route.token} · first=${G.c2First[row]}`,
+          `c2[${row}] · r${route.id}→t${route.token} · 首值=${G.c2First[row]}`,
+        )),
+        ...[0, 1].map((token) => act(
+          `Token ${token} reads ${combineSources(token)}.`,
+          combineActionZh(token),
+          combineEquation(token),
+          combineEquation(token, true),
+        )),
         act('StandardDispatcher.combine returns BF16 [2,256] hidden states to the model.', 'StandardDispatcher.combine 把 BF16 [2,256] hidden states 交回模型。', 'BF16 [2,256] → model forward', 'BF16 [2,256] → 模型前向'),
       ],
     },
@@ -145,7 +165,7 @@
     { id: 'strides', en: '5 STRIDES · locate', zh: '5 STRIDE · 定位', phoneEn: '5 STR', phoneZh: '5 布局' },
     { id: 'combine', en: '6 OUTPUT · restore', zh: '6 OUTPUT · 还原', phoneEn: '6 OUT', phoneZh: '6 输出' },
   ];
-  const steps = SCENES.slice(0, 5);
+  const steps = SCENES;
 
   let step = $state(0);
   $effect(() => {
@@ -434,25 +454,29 @@
           {/if}
         </g>
       {:else}
-        <text x={W / 2} y="96" text-anchor="middle" class="mono">{phone ? `c_map=${list(G.cMap)} · scale=1` : `c_map = ${list(G.cMap)} · routed_scaling_factor = 1`}</text>
-        <text x={W / 2} y={phone ? 113 : 118} text-anchor="middle" class="tag">{phone
-          ? '[4,256]→c1[4,256]→q[4,128]→c2[4,256]'
-          : 'FP8 [4,256] → BF16 c1 [4,256] → FP8 q [4,128] → BF16 c2 [4,256]'}</text>
+        <text x={W / 2} y={phone ? 90 : 96} text-anchor="middle" class={phone ? 'tag' : 'mono'}>{phone
+          ? `c_map=${list(G.cMap)} · routed_scaling_factor=${G.routedScalingFactor}`
+          : `c_map = ${list(G.cMap)} · topk_weights = ${table(G.topkWeights)}`}</text>
+        <text x={W / 2} y={phone ? 104 : 114} text-anchor="middle" class="tag">{phone
+          ? `topk_weights=${table(G.topkWeights)}`
+          : t(`constructed c2 · FP8[4,256] → c1 BF16[4,256] → q FP8[4,128] → c2 BF16[4,256] · routed_scaling_factor=${G.routedScalingFactor}`, `构造的 c2 · FP8[4,256] → c1 BF16[4,256] → q FP8[4,128] → c2 BF16[4,256] · routed_scaling_factor=${G.routedScalingFactor}`)}</text>
+        {#if phone}<text x={W / 2} y="118" text-anchor="middle" class="tag">{t('constructed c2 · [4,256]→c1[4,256]→q[4,128]→c2[4,256]', '构造的 c2 · [4,256]→c1[4,256]→q[4,128]→c2[4,256]')}</text>{/if}
         {#each G.packedRows as route, row}
-          {@const at = 1}
+          {@const at = row + 1}
           {@const x = phone ? 8 + row * 73 : 20 + row * 172}
           <g data-mech="c2-row" data-record={`c2-row-${row}`} data-at={at} data-state={stateAt(at)}
-            data-values={valuesAt(at, `row=${row};route=${route.id};token=${route.token};expert=${route.expert};first=${G.c2First[row]}`)} class:current-field={currentAt(at)}>
+            data-values={valuesAt(at, `row=${row};route=${route.id};token=${route.token};expert=${route.expert};first=${G.c2First[row]};constructed=true`)} class:current-field={currentAt(at)}>
             <rect x={x} y={phone ? 124 : 140} width={phone ? 65 : 152} height={phone ? 48 : 72} rx="9" fill="var(--bg)" stroke={expertStroke(route.expert, at)} />
-            {#if phase >= 1}
+            {#if phase >= at}
               <g transition:fade={{ duration: motion(260) }}>
                 {#if phone}
                   <text x={x + 5} y="138" class="tag">c2[{row}]</text>
                   <text x={x + 5} y="151" class="tag">r{route.id}→t{route.token}</text>
-                  <text x={x + 5} y="164" class="tag">first={G.c2First[row]}·E{route.expert}</text>
+                  <text x={x + 5} y="164" class="tag">{t('first', '首值')}={G.c2First[row]}·E{route.expert}</text>
                 {:else}
                   <text x={x + 9} y="161" class="mono">c2[{row}]: r{route.id} → t{route.token}</text>
                   <text x={x + 9} y="184" class="tag">first = {G.c2First[row]} · E{route.expert}</text>
+                  <text x={x + 9} y="202" class="tag">{t('constructed value', '构造值')}</text>
                 {/if}
               </g>
             {:else}
@@ -461,29 +485,28 @@
           </g>
         {/each}
         {#each [0, 1] as token}
-          {@const at = token + 2}
-          {@const y = phone ? 180 + token * 34 : 238 + token * 66}
+          {@const at = token + 5}
+          {@const y = phone ? 180 + token * 34 : 230 + token * 74}
           <g data-mech="token-output" data-record={`output-${token}`} data-at={at} data-state={stateAt(at)}
-            data-values={valuesAt(at, `token=${token};first=${G.outputFirst[token]};shape=[256];dtype=bfloat16`)} class:current-field={currentAt(at)}>
-            <rect x={phone ? 8 : 20} y={y} width={phone ? 284 : 680} height={phone ? 28 : 54} rx="9" fill="var(--bg)" stroke={currentAt(at) ? 'var(--accent)' : 'var(--line)'} />
+            data-values={valuesAt(at, `token=${token};rows=${routesForToken(token).map((route) => G.cMap[route.id]).join(',')};weights=${G.topkWeights[token].join(',')};first=${G.outputFirst[token]};shape=[256];dtype=bfloat16`)} class:current-field={currentAt(at)}>
+            <rect x={phone ? 8 : 20} y={y} width={phone ? 284 : 680} height={phone ? 28 : 64} rx="9" fill="var(--bg)" stroke={currentAt(at) ? 'var(--accent)' : 'var(--line)'} />
             {#if phase >= at}
               <g transition:fade={{ duration: motion(260) }}>
-                <text x={phone ? 18 : 32} y={y + (phone ? 19 : 33)} class={phone ? 'tag' : 'mono'}>{token === 0
-                  ? 'output[0] first = 1 × (0.25×8 + 0.75×0) = 2'
-                  : 'output[1] first = 1 × (0.5×2 + 0.5×4) = 3'}</text>
+                {#if !phone}<text x="32" y={y + 20} class="tag">{t(`token ${token} · ${combineSources(token)}`, `token ${token} · ${combineSources(token, true)}`)}</text>{/if}
+                <text x={phone ? 18 : 32} y={y + (phone ? 19 : 46)} class={phone ? 'tag' : 'mono'}>{t(combineEquation(token), combineEquation(token, true))}</text>
               </g>
             {:else}
-              <text x={phone ? 18 : 32} y={y + (phone ? 19 : 33)} class="tag">output[{token}]: {t('pending', '等待')}</text>
+              <text x={phone ? 18 : 32} y={y + (phone ? 19 : 38)} class="tag">output[{token}]: {t('pending', '等待')}</text>
             {/if}
           </g>
         {/each}
-        <g data-mech="combine-consumer" data-record="combine-consumer" data-at="4" data-state={stateAt(4)}
-          data-values={valuesAt(4, 'outputFirst=2,3;outputShape=[2,256];consumer=StandardDispatcher.combine;result=modelForward')} class:current-field={currentAt(4)}>
-          <rect x={phone ? 8 : 20} y={phone ? 244 : 378} width={phone ? 284 : 680} height={phone ? 18 : 42} rx="7" fill="var(--bg)" stroke={currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
-          {#if phase >= 4}
-            <text x={W / 2} y={phone ? 250 : 405} text-anchor="middle" class={phone ? 'tag' : 'mono'}>{phone
-              ? 'StandardDispatcher.combine → BF16 [2,256]'
-              : 'StandardDispatcher.combine → BF16 [2,256], first values [2,3] → model forward'}</text>
+        <g data-mech="combine-consumer" data-record="combine-consumer" data-at="7" data-state={stateAt(7)}
+          data-values={valuesAt(7, `outputFirst=${G.outputFirst.join(',')};outputShape=${shape(G.outputShape)};consumer=StandardDispatcher.combine;result=modelForward`)} class:current-field={currentAt(7)}>
+          <rect x={phone ? 8 : 20} y={phone ? 244 : 378} width={phone ? 284 : 680} height={phone ? 18 : 42} rx="7" fill="var(--bg)" stroke={currentAt(7) ? 'var(--accent)' : 'var(--line)'} />
+          {#if phase >= 7}
+            <text x={W / 2} y={phone ? 250 : 405} text-anchor="middle" class={phone ? 'tag' : 'mono'}><tspan fill="var(--accent)" data-summary-marker="combine-consumer">■ </tspan>{phone
+              ? t(`StandardDispatcher.combine → BF16 ${shape(G.outputShape)} → model`, `StandardDispatcher.combine → BF16 ${shape(G.outputShape)} → 模型`)
+              : t(`StandardDispatcher.combine → BF16 ${shape(G.outputShape)}, first values ${list(G.outputFirst)} → model forward`, `StandardDispatcher.combine → BF16 ${shape(G.outputShape)}，首值 ${list(G.outputFirst)} → 模型前向`)}</text>
           {:else}
             <text x={W / 2} y={phone ? 250 : 405} text-anchor="middle" class="tag">{t('consumer: pending', '消费者：等待')}</text>
           {/if}
@@ -536,7 +559,10 @@
   .current-field[data-mech="route-map-entry"] > rect,
   .current-field[data-mech="problem-rule"] > rect,
   .current-field[data-mech="stride-record"] > rect,
-  .current-field[data-mech="matrix-starts"] > rect { fill: var(--bg); }
+  .current-field[data-mech="matrix-starts"] > rect,
+  .current-field[data-mech="c2-row"] > rect,
+  .current-field[data-mech="token-output"] > rect,
+  .current-field[data-mech="combine-consumer"] > rect { fill: var(--bg); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }

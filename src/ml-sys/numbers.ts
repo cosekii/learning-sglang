@@ -3637,7 +3637,8 @@ const groupedPackedRouteIds = [0, 3, 1, 2];
 const groupedCMap = Array(groupedRoutes.length).fill(-1);
 groupedPackedRouteIds.forEach((route, row) => { groupedCMap[route] = row; });
 const groupedC2First = [8, 4, 0, 2];
-const groupedOutputFirst = groupedTopkIds.map((_, token) => groupedTopkWeights[token].reduce((sum, weight, slot) => {
+const groupedRoutedScalingFactor = 1;
+const groupedOutputFirst = groupedTopkIds.map((_, token) => groupedRoutedScalingFactor * groupedTopkWeights[token].reduce((sum, weight, slot) => {
   const route = token * groupedTopk + slot;
   return sum + weight * groupedC2First[groupedCMap[route]];
 }, 0));
@@ -3668,6 +3669,7 @@ export const W4AFP8_GROUPED = {
     { id: 'c2', names: 'c_strides2 = s_strides2', fill: W4AFP8_H, role: 'second GEMM output + scale', roleZh: '第二次 GEMM 的输出 + scale' },
   ],
   c2First: groupedC2First,
+  routedScalingFactor: groupedRoutedScalingFactor,
   outputFirst: groupedOutputFirst,
   outputShape: [groupedTokens, W4AFP8_H],
 };

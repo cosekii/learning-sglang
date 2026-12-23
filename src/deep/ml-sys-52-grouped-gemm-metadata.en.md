@@ -266,3 +266,63 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 ### Next
 
 Step 6 keeps the packed-row identities through both GEMMs, then uses `c_map=[0,2,3,1]` and the saved top-k weights to combine four result rows into two token outputs.
+
+## Step 6 · Weighted rows return to their tokens
+
+> **In one line:** Post-reorder follows `c_map` back from each packed result row, multiplies by the saved routing weight, and sums the rows for each original token.
+
+### On the stage
+
+- Step 5 located the matrices. This step uses Step 3's `c_map=[0,2,3,1]` in the reverse direction. For a token's saved choice, `c_map` finds the packed row produced for that choice. `topk_weights=[[0.25,0.75],[0.5,0.5]]` supplies one weight per choice, and `routed_scaling_factor=1` scales the finished sum. Post-reorder is this lookup, weighted FP32 sum and return to the original token order.
+- Applying Ch. 51 Step 6's shape chain to this chapter's four routes ends at BF16 `c2 [4,256]`. The four `c2` cards are constructed teaching values, not measured GEMM results. Each card shows only the first of its 256 values: rows 0–3 contain `8,4,0,2`. The other 255 values are unspecified. Desktop labels each value as constructed; the phone header and footnote carry the same boundary.
+- One phase reveals one `c2` row. The cards preserve the route and original token: row 0 is `r0→t0`, row 1 is `r3→t1`, row 2 is `r1→t0`, and row 3 is `r2→t1`. Blue marks only the new card. Phones keep the same identities and values in shorter labels.
+- Token 0 then reads rows 0 and 2 with weights 0.25 and 0.75, producing first value 2. Token 1 reads rows 3 and 1 with weights 0.5 and 0.5, producing first value 3. Each token gets one output card in original token order. Desktop also spells out the route, row and weight inputs above each equation; phones retain those inputs in the top `c_map` and weight lines and in the four cards.
+- The implementation converts each BF16 input value and routing weight to FP32, accumulates in FP32, multiplies the sum by `routed_scaling_factor`, and casts to the output dtype. Here that dtype is BF16. The final record is BF16 `[2,256]` with first values `[2,3]`. `StandardCombineInput` wraps it, and `StandardDispatcher.combine` returns its hidden states to the model's forward path.
+- The final phase keeps all four inputs, both equations, the consumer and the completed six-step map. Reduced motion shows the same final records without the reveals. This is the chapter's final step, so it closes the path instead of asking a question for another chapter.
+
+### Formula and symbols
+
+For output element $j$ of token $t$:
+
+$$r=tS+s,\qquad d_{t,s}=\texttt{c\_map}[r]$$
+$$z_{t,j}=\sum_{s=0}^{S-1}w_{t,s}\,\operatorname{FP32}(\texttt{c2}[d_{t,s},j])$$
+$$\texttt{output}[t,j]=\operatorname{BF16}(\lambda z_{t,j})$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $t,s$ | Original token index and its choice index | Step 1's route records |
+| $S$ | Choices per token | Constructed value 2 |
+| $r$ | Flat original route index | $tS+s$ |
+| $d_{t,s}$ | Packed row for choice $s$ of token $t$ | Step 3's `c_map` |
+| $\texttt{c2}[d,j]$ | Element $j$ of packed BF16 result row $d$ | The constructed `c2` cards |
+| $w_{t,s}$ | Routing weight for this choice | `topk_weights` on the stage |
+| $z_{t,j}$ | FP32 weighted sum before the final scale and cast | `sum_vec` in the source |
+| $\lambda$ | `routed_scaling_factor` | Constructed value 1 on the stage |
+| $j$ | Position within one 256-value row | The stage evaluates $j=0$, the first value |
+| $\texttt{output}[t,j]$ | BF16 hidden-state element in original token order | `output` and then `StandardCombineInput` |
+
+### The numbers on the stage
+
+| Token | Route lookup and weight | First-value substitution | Output first value |
+|---|---|---|---:|
+| 0 | `r0→c2[0]`, weight 0.25; `r1→c2[2]`, weight 0.75 | $1\times(0.25\times8+0.75\times0)=2$ | 2 |
+| 1 | `r2→c2[3]`, weight 0.5; `r3→c2[1]`, weight 0.5 | $1\times(0.5\times2+0.5\times4)=3$ | 3 |
+
+The two calculations produce only `output[0][0]=2` and `output[1][0]=3`. The shape derivation supplies two complete BF16 rows of 256 values each, but this constructed example does not assign their remaining values. `StandardDispatcher.combine` returns the resulting `[2,256]` hidden-state tensor to the model.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:250-265` allocates `output` with `empty_like(a)` and passes `c2`, `src2dst`, the saved IDs and weights, and `routed_scaling_factor` to `post_reorder_for_cutlass_moe`.
+- `python/sglang/kernels/ops/moe/ep_moe_kernels.py:1344-1389` reads `src2dst` separately for each original token, converts inputs and weights to FP32, accumulates `sum_vec`, applies the routed scale, and stores the output dtype. `ep_moe_kernels.py:1392-1417` launches that post-reorder kernel.
+- `python/sglang/srt/layers/quantization/w4afp8.py:302-338` wraps the result in `StandardCombineInput`; `routed_scaling_factor or 1.0` supplies this example's factor of 1.
+- `python/sglang/srt/layers/moe/token_dispatcher/standard.py:81-89,304-316` defines `StandardCombineInput` and unwraps it in `combine`. `python/sglang/srt/layers/moe/fused_moe_triton/layer.py:1832-1846,1893-1906` supplies the consumer chain back to the model's forward path.
+
+**Derived · not drawn:** the kernel skips negative and non-local expert IDs. All four IDs in this constructed example are valid local choices, so every route contributes. Empty token sets, padding and dropped routes are outside this example.
+
+**Not expanded in this deep dive:** numeric GEMM execution, the other 255 output values, invalid-route examples, DeepEP, CUTLASS tile scheduling, accuracy and performance. The four first values were chosen for arithmetic, not produced by a model, checkpoint, kernel or GPU.
+
+### Next
+
+This closes the chapter. To check the metadata path, follow one choice through its count, packed interval and `c_map` row, then verify the two GEMM records and the weighted return to that choice's original token. No later tutorial step is linked.

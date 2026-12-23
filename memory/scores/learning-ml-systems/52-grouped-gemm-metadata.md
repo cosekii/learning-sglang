@@ -1,5 +1,21 @@
 # ML Systems 52 · Grouped GEMM metadata
 
+## 2026-12-23 Step 6：post-reorder 加权还原（待协调固定复审）
+
+- **范围**：起点 HEAD＝`126b76ccac`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`c_map=[0,2,3,1]` 按原 token 找回打包行，构造的 BF16 `c2` 首值为 `8、4、0、2`，其余 255 个值未指定。token 0 用第 0、2 行算出 `1×(0.25×8+0.75×0)=2`，token 1 用第 3、1 行算出 `1×(0.5×2+0.5×4)=3`。实现用 FP32 累加，再乘 `routed_scaling_factor=1` 并转成 BF16 `[2,256]`，由 `StandardDispatcher.combine` 交回模型。八相依次保留身份、揭示四行、生成两个输出并接上消费者；末相和 reduced-motion 保留完整因果链。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `cutlass_w4a8_moe.py:250-265`、`ep_moe_kernels.py:1344-1417`、`w4afp8.py:302-338` 和 `standard.py:81-89,304-316`。未运行模型、checkpoint、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 6 为 **11/12、22/24，2 个内容洞**，接缝为 **11/12、23/24，1 个内容洞**：`scale=1` 与第 5 步量化 scale 混淆，且把本例 `[4,256]` 错归给第 51 章。统一改成 `routed_scaling_factor=1`，并明确「把第 51 章的形状链用于本章四条 route」后，同一 reviewer 终审 **Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step6-audit/report-s6.json` 为 **14 entries、98 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 8 相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml52-step6-negative/report-s6.json` 得到 **156** 条预期失败，覆盖蓝底蓝字、错误输出、缺失末相标记、把系数缩回 `scale=1` 和中文替换。
+- **硬门**：最终 `ready:false` 树上 build **157 页**；transcript 双跑均为 **6 steps、0 flags**，SHA-256 同为 `58eb9765ffae10275ff305dc02475d8ab14a5e03d9155ab7ddab486ece36ff92`；Step 6 readability **0**；英文章节与中文 Step 6 三宽 mobile 均通过；`deep-check 52` 为 **6 steps**，`zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step6-audit/s6-direct-en-1440-p7.png`、`s6-direct-zh-390-p7.png` 和 `s6-deep-zh-390.png` 已生成；当前模型不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实模型／kernel／GPU、辅助技术和全站回归未运行。下一单元按 SOUL 续写 ML 规划，再开始下一章。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=6`；检查使用本树 5126 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5126`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 6 | 12 | 每个 token 找回自己的两行结果，乘各自权重后加成一行；两个 token 的首值分别是 2 和 3。 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 12 | 第 5 步找到矩阵数据，第 6 步把结果行加权送回原 token。 | 24 | 0 | 0 | 0 |
+
+
 ## 2026-12-23 Step 5：stride 与矩阵起点（待协调固定复审）
 
 - **范围**：起点 HEAD＝`c3788a8514`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

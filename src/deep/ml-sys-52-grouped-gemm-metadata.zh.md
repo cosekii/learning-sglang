@@ -266,3 +266,63 @@ E0 的 `start=0`、`e=0`，所以三项偏移都是 0。E1 在 gate/up GEMM 中�
 ### 接下来
 
 第 6 步让打包行在两次 GEMM 中保留身份，再用 `c_map=[0,2,3,1]` 和保存的 top-k 权重，把四行结果合成两个 token 输出。
+
+## 第 6 步 · 加权结果回到原 token
+
+> **一句话：** post-reorder 按 `c_map` 找回每个选择对应的打包结果行，乘保存的路由权重，再按原 token 求和。
+
+### 图上是什么
+
+- 第 5 步定位了矩阵。本步反向使用第 3 步的 `c_map=[0,2,3,1]`：对一个 token 保存的选择，`c_map` 找到这个选择对应的打包行。`topk_weights=[[0.25,0.75],[0.5,0.5]]` 给每个选择一份权重，`routed_scaling_factor=1` 再乘最后的总和。post-reorder 就是这次查行、FP32 加权求和，以及回到原 token 顺序。
+- 把第 51 章第 6 步的形状链用于本章的四条 route，末端是 BF16 `c2 [4,256]`。四张 `c2` 卡是构造的教学数值，不是实测 GEMM 结果。每张卡只写 256 个值中的第一个：第 0–3 行依次是 `8、4、0、2`，其余 255 个值没有指定。桌面把每个值标为构造值，手机由顶部和脚注说明同一边界。
+- 每一相只揭示一行 `c2`。卡片保留 route 和原 token：第 0 行是 `r0→t0`，第 1 行是 `r3→t1`，第 2 行是 `r1→t0`，第 3 行是 `r2→t1`。蓝色只标新卡片。手机用较短标签保留相同身份和数值。
+- 随后 token 0 用权重 0.25、0.75 读取第 0、2 行，首值得到 2；token 1 用权重 0.5、0.5 读取第 3、1 行，首值得到 3。两个 token 各得到一张输出卡，顺序回到原 token。桌面在算式上方另写 route、行号和权重；手机由顶部 `c_map`、权重行和四张卡保留这些输入。
+- 实现把 BF16 输入值和路由权重转成 FP32，用 FP32 累加，给总和乘 `routed_scaling_factor`，再转成输出 dtype。本例输出 dtype 是 BF16。最后的记录是 BF16 `[2,256]`，首值为 `[2,3]`。`StandardCombineInput` 包装它，`StandardDispatcher.combine` 取出其中的 hidden states，交给模型的前向路径。
+- 末相保留四行输入、两条算式、消费者和完整的六步地图。reduced-motion 不做逐相揭示，直接显示同一组末相记录。本步是全章末步，因此收束这条路径，不再给下一章留问题。
+
+### 公式 + 符号表
+
+对 token $t$ 的输出元素 $j$：
+
+$$r=tS+s,\qquad d_{t,s}=\texttt{c\_map}[r]$$
+$$z_{t,j}=\sum_{s=0}^{S-1}w_{t,s}\,\operatorname{FP32}(\texttt{c2}[d_{t,s},j])$$
+$$\texttt{output}[t,j]=\operatorname{BF16}(\lambda z_{t,j})$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $t,s$ | 原 token 编号和它的 choice 编号 | 第 1 步的 route 记录 |
+| $S$ | 每个 token 的选择数 | 构造值 2 |
+| $r$ | 展开后的原 route 编号 | $tS+s$ |
+| $d_{t,s}$ | token $t$ 的第 $s$ 个选择对应的打包行 | 第 3 步的 `c_map` |
+| $\texttt{c2}[d,j]$ | 打包 BF16 结果第 $d$ 行的第 $j$ 个值 | 构造的 `c2` 卡 |
+| $w_{t,s}$ | 这个选择的路由权重 | 图上的 `topk_weights` |
+| $z_{t,j}$ | 最后乘系数和转类型前的 FP32 加权和 | 源码中的 `sum_vec` |
+| $\lambda$ | `routed_scaling_factor` | 图上的构造值 1 |
+| $j$ | 一行 256 个值中的位置 | 图上代入 $j=0$，即首值 |
+| $\texttt{output}[t,j]$ | 按原 token 顺序放置的 BF16 hidden-state 值 | `output`，再交给 `StandardCombineInput` |
+
+### 代入图上的数
+
+| token | route 查行和权重 | 首值代入 | 输出首值 |
+|---|---|---|---:|
+| 0 | `r0→c2[0]`，权重 0.25；`r1→c2[2]`，权重 0.75 | $1\times(0.25\times8+0.75\times0)=2$ | 2 |
+| 1 | `r2→c2[3]`，权重 0.5；`r3→c2[1]`，权重 0.5 | $1\times(0.5\times2+0.5\times4)=3$ | 3 |
+
+两条计算只给出 `output[0][0]=2` 和 `output[1][0]=3`。形状推导给出两行各 256 个 BF16 值，但构造例没有指定其余值。`StandardDispatcher.combine` 把得到的 `[2,256]` hidden-state 张量交回模型。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:250-265` 用 `empty_like(a)` 分配 `output`，把 `c2`、`src2dst`、保存的 ID、权重和 `routed_scaling_factor` 传给 `post_reorder_for_cutlass_moe`。
+- `python/sglang/kernels/ops/moe/ep_moe_kernels.py:1344-1389` 按原 token 分别读取 `src2dst`，把输入和权重转成 FP32，累加 `sum_vec`，乘路由系数，再按输出 dtype 保存。`ep_moe_kernels.py:1392-1417` 启动这个 post-reorder kernel。
+- `python/sglang/srt/layers/quantization/w4afp8.py:302-338` 把结果装进 `StandardCombineInput`；`routed_scaling_factor or 1.0` 给出本例的系数 1。
+- `python/sglang/srt/layers/moe/token_dispatcher/standard.py:81-89,304-316` 定义 `StandardCombineInput`，并在 `combine` 中取出 hidden states。`python/sglang/srt/layers/moe/fused_moe_triton/layer.py:1832-1846,1893-1906` 给出交回模型前向路径的消费者链。
+
+**图外推导 · 未画出：**kernel 会跳过负数和非本地 expert ID。本例四个 ID 都是有效的本地选择，所以四条 route 都参与求和。空 token 集、padding 和被丢弃的 route 不在本例中。
+
+**不在本步深入展开：**GEMM 数值执行、其余 255 个输出值、非法 route 示例、DeepEP、CUTLASS tile 调度、精度和性能。四个首值是为了手算而构造的，不是模型、checkpoint、kernel 或 GPU 算出的。
+
+### 接下来
+
+本章到此结束。检查这条元数据路径时，把一个选择依次对到计数、打包区间和 `c_map` 行，再核对两组 GEMM 记录，以及它加权回到原 token 的结果。没有后续教程步骤链接。
