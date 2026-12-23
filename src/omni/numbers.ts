@@ -2754,3 +2754,24 @@ if (VOXCPM_STREAM_WHOLE_EXAMPLE.chunks.flat().join(',') !== VOXCPM_STREAM_WHOLE_
   || VOXCPM_STREAM_WHOLE_EXAMPLE.output.join(',') !== '1,3,6,9,12') {
   throw new Error('The public TinyDecoder fixture must join [1,2] and [3,4,5] into [1,3,6,9,12]');
 }
+
+// Step 8: a new constructed delivery example uses real PCM16 byte layout, not Step 7's float32 values.
+const pcm16Bytes = (samples: readonly number[]) => samples.flatMap((value) => [value & 0xff, (value >> 8) & 0xff]);
+const byteHex = (bytes: readonly number[]) => bytes.map((value) => value.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+
+export const VOXCPM_DELIVERY_CHUNKS = [[0, 1], [-1]].map((samples, index) => {
+  const bytes = pcm16Bytes(samples);
+  return { id: `C${index + 1}`, samples, bytes, hex: byteHex(bytes) };
+});
+export const VOXCPM_DELIVERY_RAW_BYTES = VOXCPM_DELIVERY_CHUNKS.flatMap((chunk) => chunk.bytes);
+export const VOXCPM_DELIVERY_RAW_HEX = byteHex(VOXCPM_DELIVERY_RAW_BYTES);
+export const VOXCPM_PCM16_SAMPLE_BYTES = 2;
+export const VOXCPM_WAV_HEADER_BYTES = 44;
+export const VOXCPM_WAV_TOTAL_BYTES = VOXCPM_WAV_HEADER_BYTES + VOXCPM_DELIVERY_RAW_BYTES.length;
+export const VOXCPM_DELIVERY_FINISH_REASON = 'stop';
+if (VOXCPM_DELIVERY_CHUNKS.map((chunk) => chunk.hex).join('|') !== '00 00 01 00|FF FF'
+  || VOXCPM_DELIVERY_RAW_HEX !== '00 00 01 00 FF FF'
+  || VOXCPM_DELIVERY_RAW_BYTES.length !== 3 * VOXCPM_PCM16_SAMPLE_BYTES
+  || VOXCPM_WAV_TOTAL_BYTES !== 50) {
+  throw new Error('The delivery example must encode three PCM16 samples as six bytes and wrap them in a 50-byte WAV file');
+}

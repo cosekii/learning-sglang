@@ -13,9 +13,11 @@
     VOXCPM_REFERENCE_DISPLAY_COMBINED, VOXCPM_REFERENCE_DISPLAY_TEXT, VOXCPM_REFERENCE_EXAMPLE,
     VOXCPM_ROUTE_EXAMPLE, VOXCPM_SCHEDULE_ROWS, VOXCPM_SHARED_STAGES, VOXCPM_STOP_ROWS, VOXCPM_STOP_TOKEN_ID,
     VOXCPM_STREAM_WHOLE_EXAMPLE, VOXCPM_V1_DEFAULT_RETAINED_PATCHES,
+    VOXCPM_DELIVERY_CHUNKS, VOXCPM_DELIVERY_FINISH_REASON, VOXCPM_DELIVERY_RAW_BYTES, VOXCPM_DELIVERY_RAW_HEX,
+    VOXCPM_PCM16_SAMPLE_BYTES, VOXCPM_WAV_HEADER_BYTES, VOXCPM_WAV_TOTAL_BYTES,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping' | 'history' | 'schedule';
+  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping' | 'history' | 'schedule' | 'delivery' | 'cleanup';
   type Step = {
     scene: Scene;
     caption: string;
@@ -92,6 +94,24 @@
     phoneTitle: 'DECODE SCHEDULE',
     phoneTitleZh: '解码日程',
     phases: ['rules', 'default-g1', 'override-g1', 'default-g2', 'override-g2', 'default-g3', 'override-g3', 'default-g4', 'override-g4', 'whole-input', 'whole-output'],
+  }, {
+    scene: 'delivery',
+    caption: 'R joins raw PCM chunks without a header. W wraps the same samples into a WAV file.',
+    captionZh: 'R 拼接不带文件头的 raw PCM 块。W 把相同采样装进 WAV 文件。',
+    title: 'RAW PCM OR A WAV FILE',
+    titleZh: 'raw PCM 或 WAV 文件',
+    phoneTitle: 'RAW PCM OR WAV',
+    phoneTitleZh: 'raw PCM 或 WAV',
+    phases: ['requests', 'chunk-1', 'chunk-2', 'adapter', 'wav'],
+  }, {
+    scene: 'cleanup',
+    caption: 'The terminal adapter records the finish reason, then clears state in finally. W\'s WAV wrap follows that cleanup.',
+    captionZh: '终端适配记录结束原因，再在 finally 中清除状态。W 的 WAV 封装随后进行。',
+    title: 'FINALLY: CLEAR REQUEST STATE',
+    titleZh: 'finally：清除请求状态',
+    phoneTitle: 'FINALLY: CLEAR STATE',
+    phoneTitleZh: 'finally：清除状态',
+    phases: ['terminal', 'finish', 'reset', 'runner-release', 'vae-release', 'model-release'],
   }];
 
   let step = $state(0);
@@ -177,6 +197,16 @@
   const scheduleWholeInput = $derived(cur.scene === 'schedule' && phase >= 9);
   const scheduleWholeOutput = $derived(cur.scene === 'schedule' && phase >= 10);
   const scheduleQuestion = $derived(cur.scene === 'schedule' && phase >= 10);
+  const deliveryRawChunks = $derived(cur.scene === 'delivery' ? phase >= 2 ? 2 : phase >= 1 ? 1 : 0 : 0);
+  const deliveryRawComplete = $derived(cur.scene === 'delivery' && phase >= 2);
+  const deliveryAdapter = $derived(cur.scene === 'delivery' && phase >= 3);
+  const deliveryWav = $derived(cur.scene === 'delivery' && phase >= 4);
+  const deliveryQuestion = $derived(cur.scene === 'delivery' && phase >= 3);
+  const cleanupFinish = $derived(cur.scene === 'cleanup' && phase >= 1);
+  const cleanupReset = $derived(cur.scene === 'cleanup' && phase >= 2);
+  const cleanupRunnerReleased = $derived(cur.scene === 'cleanup' && phase >= 3);
+  const cleanupVaeReleased = $derived(cur.scene === 'cleanup' && phase >= 4);
+  const cleanupModelReleased = $derived(cur.scene === 'cleanup' && phase >= 5);
   type StopRow = (typeof VOXCPM_STOP_ROWS)[number];
   const stopGateLabel = (row: StopRow) => row.stopFlag === 0 ? 'flag=0 ✗' : `${row.i}>${row.minLen} ${row.modelStop ? '✓' : '✗'}`;
   const stopLimitLabel = (row: StopRow) => `${row.stepCount}≥${row.maxNewTokens} ${row.reachedLimit ? '✓' : '✗'}`;
@@ -205,7 +235,12 @@
       data-schedule-default-rows={scheduleDefaultRows} data-schedule-override-rows={scheduleOverrideRows}
       data-schedule-default-active={scheduleDefaultActive} data-schedule-override-active={scheduleOverrideActive}
       data-schedule-whole-input={scheduleWholeInput ? 1 : 0} data-schedule-whole-output={scheduleWholeOutput ? 1 : 0}
-      data-schedule-question={scheduleQuestion ? 1 : 0}>
+      data-schedule-question={scheduleQuestion ? 1 : 0}
+      data-delivery-raw-chunks={deliveryRawChunks} data-delivery-raw-complete={deliveryRawComplete ? 1 : 0}
+      data-delivery-adapter={deliveryAdapter ? 1 : 0} data-delivery-wav={deliveryWav ? 1 : 0} data-delivery-question={deliveryQuestion ? 1 : 0}
+      data-cleanup-finish={cleanupFinish ? 1 : 0} data-cleanup-reset={cleanupReset ? 1 : 0}
+      data-cleanup-runner-released={cleanupRunnerReleased ? 1 : 0} data-cleanup-vae-released={cleanupVaeReleased ? 1 : 0}
+      data-cleanup-model-released={cleanupModelReleased ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -585,7 +620,7 @@
           <text x="28" y="283" class="code">assert_close = {t('numbers close', '数值接近')} · {t('fixture only', '仅限本例')}</text>
         </g>
         <text data-schedule-question-label x={W / 2} y="298" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('PCM16 = 16-bit samples · WAV = audio file', 'PCM16 = 16 位音频采样 · WAV = 音频文件')}</text>
-        <text x={W / 2} y="312" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('When is state released?', '状态何时释放？')}</text>
+        <text x={W / 2} y="312" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('How do chunks become either?', '这些块怎样变成其中一种？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('V1 walks patches · float32 ≠ PCM16 · waveform can differ', 'V1 逐 patch 解码 · float32 ≠ PCM16 · 波形可能不同')}</text>
       {:else}
         <rect x="30" y="82" width="320" height="190" rx="8" fill="var(--bg)" stroke="var(--line)" />
@@ -621,10 +656,107 @@
           <text x="380" y="366" class="result">joined → [{VOXCPM_STREAM_WHOLE_EXAMPLE.output.join(',')}]</text>
           <text x={W / 2} y="394" text-anchor="middle" class="code">torch.testing.assert_close = {t('numeric closeness check', '数值接近检查')} · {t('this fixture only', '仅限本测试例')}</text>
         </g>
-        <text data-schedule-question-label x={W / 2} y="440" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('How do chunks become PCM16 (16-bit samples) or a WAV audio file? When is state released?', '这些块怎样变成 PCM16（16 位音频采样）或 WAV 音频文件？状态何时释放？')}</text>
+        <text data-schedule-question-label x={W / 2} y="440" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('How do chunks become PCM16 (16-bit samples) or a WAV audio file?', '这些块怎样变成 PCM16（16 位音频采样）或 WAV 音频文件？')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('V1 grouped calls still walk patch by patch · test override ≠ production default', 'V1 分组调用仍逐 patch 解码 · 测试 override ≠ 生产默认')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('float32 test values, not PCM16 · incremental decoding can change real waveforms', 'float32 测试值，不是 PCM16 · 增量解码可能改变真实波形')}</text>
       {/if}
+      {/if}
+
+      {#if cur.scene === 'delivery'}
+      <rect x={phone ? 18 : 30} y={phone ? 27 : 42} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 34 : 46} y={phone ? 38 : 54} class="small strong">{t(phone ? 'BLUE = new · constructed R,W · stop' : 'BLUE = new record · constructed R,W · stop · no model run', phone ? '蓝框 = 新记录 · 构造 R、W · stop' : '蓝色 = 本相新记录 · 构造 R、W · 模型停止 · 未运行模型')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 52 : 72} class="code" style={phase === 0 ? 'fill: var(--accent)' : ''}>PCM16 [0,1,-1] {phone ? `×${VOXCPM_PCM16_SAMPLE_BYTES}B=${VOXCPM_DELIVERY_RAW_BYTES.length}B` : `× ${VOXCPM_PCM16_SAMPLE_BYTES} B = ${VOXCPM_DELIVERY_RAW_BYTES.length} B`} · {t('low byte first', '低字节在前')}</text>
+      {#if !phone}<text x="30" y="90" class="code">R: stream=true + pcm · W: stream=false + wav · {t('same three samples', '相同三个采样')}</text>{/if}
+
+      {#if phone}
+        <rect x="18" y="60" width="264" height="84" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="74" class="result">R · stream=true · pcm</text>
+        <text x="28" y="88" class="small">{t('raw body · no WAV header', 'raw 数据体 · 没有 WAV 头')}</text>
+        {#each VOXCPM_DELIVERY_CHUNKS as chunk, i}
+          <g data-delivery-chunk={chunk.id} data-hex={chunk.hex} data-byte-count={chunk.bytes.length} opacity={deliveryRawChunks > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="22" y={92 + i * 16} width="256" height="16" rx="3" fill={phase === i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i + 1 ? 'var(--accent)' : 'none'} />
+            <text x="28" y={104 + i * 16} class="code">{chunk.id}: {chunk.hex} = {chunk.bytes.length} B</text>
+          </g>
+        {/each}
+        <text data-delivery-raw-summary x="28" y="137" class="result" opacity={deliveryRawComplete ? 1 : 0}>join: {VOXCPM_DELIVERY_RAW_HEX} = {VOXCPM_DELIVERY_RAW_BYTES.length} B</text>
+
+        <rect x="18" y="150" width="264" height="70" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x="28" y="164" class="result">W · stream=false · wav</text>
+        <text data-delivery-adapter x="28" y="182" class="code" opacity={deliveryAdapter ? 1 : 0} style={phase === 3 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>adapter → finally: ? → Client.speech</text>
+        <g data-delivery-wav-summary opacity={deliveryWav ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="205" class="result">{VOXCPM_WAV_HEADER_BYTES} B + {VOXCPM_DELIVERY_RAW_BYTES.length} B = {VOXCPM_WAV_TOTAL_BYTES} B · RIFF…WAVE</text>
+        </g>
+
+        <rect x="18" y="226" width="264" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="240" class="small strong">result_adapter = {t('final reply', '最终回复')}</text>
+        <g data-delivery-question opacity={deliveryQuestion ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="258" class="result">{t('finally: what clears', 'finally 清除什么')}</text>
+          <text x="28" y="274" class="result">{t('before W\'s WAV wrap?', '在 W 的 WAV 封装前？')}</text>
+        </g>
+        <text x={W / 2} y="306" text-anchor="middle" class="result" opacity={deliveryWav ? 1 : 0}>raw {VOXCPM_DELIVERY_RAW_BYTES.length} B · WAV {VOXCPM_WAV_TOTAL_BYTES} B</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no model run · SSE/resample/abort omitted', '未运行模型 · SSE／重采样／中止未展开')}</text>
+      {:else}
+        <rect x="30" y="96" width="320" height="164" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="118" class="result">R · stream=true · response_format=pcm</text>
+        <text x="42" y="138" class="small">{t('raw body · no WAV header', 'raw 数据体 · 没有 WAV 头')}</text>
+        {#each VOXCPM_DELIVERY_CHUNKS as chunk, i}
+          <g data-delivery-chunk={chunk.id} data-hex={chunk.hex} data-byte-count={chunk.bytes.length} opacity={deliveryRawChunks > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="42" y={146 + i * 36} width="296" height="28" rx="5" fill={phase === i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="50" y={165 + i * 36} class="code">{chunk.id} [{chunk.samples.join(',')}] → {chunk.hex} = {chunk.bytes.length} B</text>
+          </g>
+        {/each}
+        <text data-delivery-raw-summary x="42" y="238" class="result" opacity={deliveryRawComplete ? 1 : 0}>join → {VOXCPM_DELIVERY_RAW_HEX} = {VOXCPM_DELIVERY_RAW_BYTES.length} B</text>
+
+        <rect x="370" y="96" width="320" height="164" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x="382" y="118" class="result">W · stream=false · response_format=wav</text>
+        <text x="382" y="138" class="small">{t('offline file = header + same PCM', '离线文件 = 文件头 + 相同 PCM')}</text>
+        <text data-delivery-adapter x="382" y="166" class="code" opacity={deliveryAdapter ? 1 : 0} style={phase === 3 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>result_adapter → finally: ? → Client.speech</text>
+        <g data-delivery-wav-summary opacity={deliveryWav ? 1 : 0} style="transition: opacity 350ms">
+          <text x="382" y="196" class="result">{VOXCPM_WAV_HEADER_BYTES} B header + {VOXCPM_DELIVERY_RAW_BYTES.length} B PCM = {VOXCPM_WAV_TOTAL_BYTES} B</text>
+          <text x="382" y="220" class="code">{t('same six sample bytes', '相同六个采样字节')}</text>
+          <text x="382" y="242" class="code">{t('file labels: RIFF … WAVE', '文件标记：RIFF … WAVE')}</text>
+        </g>
+
+        <rect x="30" y="286" width="660" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="308" class="small strong">result_adapter = {t('packs the final reply', '打包最终回复')}</text>
+        <text data-delivery-question x={W / 2} y="342" text-anchor="middle" class="result" opacity={deliveryQuestion ? 1 : 0}>{t('What does its finally clear before W\'s WAV wrap?', '它的 finally 在 W 的 WAV 封装前清除什么？')}</text>
+        <text x={W / 2} y="366" text-anchor="middle" class="code" opacity={deliveryWav ? 1 : 0}>R raw {VOXCPM_DELIVERY_RAW_BYTES.length} B · W WAV {VOXCPM_WAV_TOTAL_BYTES} B</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('raw stream: cookbook · WAV: non-streaming Client.speech', 'raw 流：cookbook · WAV：非流式 Client.speech')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed bytes · no model run · SSE, resampling and aborts not drawn', '构造字节 · 未运行模型 · SSE、重采样和中止未展开')}</text>
+      {/if}
+      {/if}
+
+      {#if cur.scene === 'cleanup'}
+      <rect x={phone ? 18 : 30} y={phone ? 27 : 42} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 34 : 46} y={phone ? 38 : 54} class="small strong">{t(phone ? 'BLUE = new · constructed R,W · stop' : 'BLUE = new record · constructed R,W · stop · no model run', phone ? '蓝框 = 新记录 · 构造 R、W · stop' : '蓝色 = 本相新记录 · 构造 R、W · 模型停止 · 未运行模型')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 52 : 72} class="code" style={phase === 0 ? 'fill: var(--accent)' : ''}>finish_kind="{VOXCPM_DELIVERY_FINISH_REASON}"{phone ? '' : ` · R raw ${VOXCPM_DELIVERY_RAW_BYTES.length} B ${t('delivered', '已交付')} · W PCM16 ${VOXCPM_DELIVERY_RAW_BYTES.length} B ${t('waiting', '待返回')}`}</text>
+      {#if !phone}
+        <rect x="30" y="96" width="320" height="66" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="118" class="result">R · {t('raw body already with caller', 'raw 数据体已在调用方')}</text>
+        <text x="42" y="142" class="code">C1 + C2 = {VOXCPM_DELIVERY_RAW_BYTES.length} B</text>
+        <rect x="370" y="96" width="320" height="66" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="382" y="118" class="result">W · {t('PCM16 ready for terminal', 'PCM16 等待终端返回')}</text>
+        <text x="382" y="142" class="code">{t('same', '相同')} {VOXCPM_DELIVERY_RAW_BYTES.length} B</text>
+      {:else}
+        <text x="18" y="70" class="code">R: raw {VOXCPM_DELIVERY_RAW_BYTES.length} B {t('with caller', '已在调用方')} · W: PCM {VOXCPM_DELIVERY_RAW_BYTES.length} B {t('waiting', '待返回')}</text>
+      {/if}
+
+      <rect x={phone ? 18 : 30} y={phone ? 88 : 178} width={phone ? 264 : 660} height={phone ? 134 : 160} rx="8" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 28 : 42} y={phone ? 102 : 200} class="small strong">result_adapter = {t('packs the final reply', '打包最终回复')}</text>
+      <text data-cleanup-finish x={phone ? 28 : 42} y={phone ? 120 : 228} class="result" opacity={cleanupFinish ? 1 : 0} style={phase === 1 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>finish_reason = "{VOXCPM_DELIVERY_FINISH_REASON}" · R,W</text>
+      <text data-cleanup-reset x={phone ? 28 : 42} y={phone ? 138 : 256} class="code" opacity={cleanupReset ? 1 : 0} style={phase === 2 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>finally: reset_request(R) · reset_request(W)</text>
+      <text data-cleanup-runner-released x={phone ? 28 : 42} y={phone ? 156 : 284} class="code" opacity={cleanupRunnerReleased ? 1 : 0} style={phase === 3 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>request_states: {'{R,W}'} → {'{}'}</text>
+      <text data-cleanup-vae-released x={phone ? 28 : 42} y={phone ? 174 : 306} class="code" opacity={cleanupVaeReleased ? 1 : 0} style={phase === 4 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>{t(phone ? 'VAE initialized IDs: R,W removed' : 'VAE initialized + window + layer history: R,W removed', phone ? 'VAE 初始化 ID：删除 R、W' : 'VAE 初始化记录 + 窗口 + 层历史：删除 R、W')}</text>
+      {#if phone}<text data-cleanup-vae-history x="28" y="190" class="code" opacity={cleanupVaeReleased ? 1 : 0} style={phase === 4 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>{t('window + layer history: R,W removed', '窗口 + 层历史：删除 R、W')}</text>{/if}
+      <text data-cleanup-model-released x={phone ? 28 : 42} y={phone ? 212 : 328} class="code" opacity={cleanupModelReleased ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 350ms' : 'transition: opacity 350ms'}>{t('model row state: R,W reset', '模型行状态：重置 R、W')}</text>
+
+      <rect x={phone ? 18 : 30} y={phone ? 228 : 354} width={phone ? 264 : 660} height={phone ? 66 : 80} rx="8" fill="var(--bg)" stroke="var(--line)" />
+      <text data-cleanup-r-outcome x={phone ? 28 : 42} y={phone ? 246 : 380} class="code" opacity={cleanupModelReleased ? 1 : 0}>{phone ? `R: reset → finish_reason="${VOXCPM_DELIVERY_FINISH_REASON}" ${t('sent', '已交付')}` : `R: reset done → finish_reason="${VOXCPM_DELIVERY_FINISH_REASON}" ${t('delivered', '已交付')}`}</text>
+      <text data-cleanup-w-outcome x={phone ? 28 : 42} y={phone ? 264 : 404} class="code" opacity={cleanupModelReleased ? 1 : 0}>W: reset done → Client.speech{phone ? '' : ` → ${VOXCPM_WAV_HEADER_BYTES}+${VOXCPM_DELIVERY_RAW_BYTES.length}=${VOXCPM_WAV_TOTAL_BYTES} B WAV`}</text>
+      {#if phone}<text data-cleanup-w-bytes x="28" y="282" class="code" opacity={cleanupModelReleased ? 1 : 0}>{VOXCPM_WAV_HEADER_BYTES}+{VOXCPM_DELIVERY_RAW_BYTES.length}={VOXCPM_WAV_TOTAL_BYTES} B WAV</text>{/if}
+      <text x={W / 2} y={phone ? 306 : 458} text-anchor="middle" class="result" opacity={cleanupModelReleased ? 1 : 0}>{t(phone ? 'R raw chunks arrived before cleanup' : 'R: raw chunks → cleanup → finish metadata · W: cleanup → WAV', phone ? 'R 的 raw 块在清理前到达' : 'R：raw 块 → 清理 → 结束信息 · W：清理 → WAV')}</text>
+      {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('finally finishes before the adapter return reaches the caller', 'finally 在适配返回值到达调用方之前完成')}</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed · errors/aborts omitted' : 'constructed · public tests read not run · errors and aborts not drawn', phone ? '构造例 · 错误／中止未展开' : '构造例 · 公开测试只读未跑 · 错误和中止未展开')}</text>
       {/if}
     </svg>
   </div>

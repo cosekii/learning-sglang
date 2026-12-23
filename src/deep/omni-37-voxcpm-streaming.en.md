@@ -291,7 +291,7 @@ Decoder policies and updates: `sglang_omni/models/voxcpm_common/streaming_vae.py
 - **Default:** `vae_decode_patch_count = 1`. Calls $g_1$ through $g_4$ emit `[1]`, `[2]`, `[3]` and `[4]` immediately. The public default test uses `streaming_prefix_len = 4`, so the first three messages prove that decoder-history length is not playback buffering. Its fourth call has no stop flag.
 - **Test override:** the public fixture directly assigns `runner.vae_decode_patch_count = 3`. After $g_1$, the pending row is `[1]`; after $g_2$, it is `[1,2]`. The visible `no emit` cells follow from the flush condition. The test reads its first message only after call 3, so it does not separately assert an empty outbox after calls 1 and 2. Call 3 emits `[1,2,3]` and clears the pending row. Call 4 adds stop and flushes `[4]`. The test asserts exact float32 stream bytes for both messages, stored audio chunks `[[1,2,3],[4]]`, saved latents `[1,2,3,4]`, `stop_step = 3` and `finish_kind = "stop"`.
 - The blue border and `NEW` label reveal one default or override row at a time. Earlier rows stay visible. The override is not the production default and does not make the producer generate three patches in one step. A footnote also says that a grouped V1 call still walks its bounded window patch by patch.
-- A separate panel uses `test_streaming_vae_chunks_match_full_causal_decode`. Whole decoding reads `[1,2,3,4,5]`. Streaming reads `[1,2]`, then `[3,4,5]`, and joins the outputs. Both visible results are `[1,3,6,9,12]`. The public test uses `torch.testing.assert_close`, a numeric closeness check with default tolerances. This is a small all-ones TinyDecoder comparison, not a general PCM16 or real-waveform equality guarantee. The final question defines **PCM16** as 16-bit audio samples and **WAV** as an audio file, then asks how chunks become those outputs and when decoder state is released.
+- A separate panel uses `test_streaming_vae_chunks_match_full_causal_decode`. Whole decoding reads `[1,2,3,4,5]`. Streaming reads `[1,2]`, then `[3,4,5]`, and joins the outputs. Both visible results are `[1,3,6,9,12]`. The public test uses `torch.testing.assert_close`, a numeric closeness check with default tolerances. This is a small all-ones TinyDecoder comparison, not a general PCM16 or real-waveform equality guarantee. The final question defines **PCM16** as 16-bit audio samples and **WAV** as an audio file, then asks how chunks become those two outputs.
 
 ### Formula
 
@@ -338,8 +338,109 @@ The runner reads `SGLANG_VOXCPM_VAE_DECODE_EVERY` with default `1`. The three-pa
 
 V1's `window` policy splits a grouped input into patches, decodes each bounded window and keeps only each patch's new audio. V2's `zero_context` policy updates per-layer generated state. Neither policy makes `streaming_prefix_len` a playback buffer. The whole-output panel is the public full-causal TinyDecoder check, not the result adapter's offline whole-utterance trimming path. That adapter, its prefix trimming, CUDA arena comparisons and production non-streaming defaults are outside this step. The cookbook warns that incremental decoding can change the waveform. The displayed float32 payloads are not PCM16 samples. Public Python tests were read but not run.
 
-### Planned follow-up · no Step 8 yet
+### Next
 
-The chapter has not yet written Step 8. A later step will follow the caller's raw PCM16 or WAV delivery and the release of the request's decoder state.
+Step 8 follows two constructed callers, R and W. R receives a raw PCM16 stream without a WAV header. W receives the same PCM16 samples in a WAV file. The closing question asks what the terminal adapter clears before W's WAV wrap.
 
 Schedule selection and flush behavior: `sglang_omni/models/voxcpm_common/model_runner.py:51-55,71-73,463-476,769-805,807-910`. Default immediate-emission test: `tests/unit_test/voxcpm/test_runtime.py:1469-1500`. Three-patch override and stop flush: `tests/unit_test/voxcpm/test_runtime.py:1554-1615`. Streamed-versus-whole check: `tests/unit_test/voxcpm/test_runtime.py:1134-1146`; TinyDecoder at `tests/unit_test/voxcpm/test_runtime.py:817-825`. Decoder policies: `sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`. Waveform and PCM boundaries: `docs/cookbook/voxcpm.md:50-54`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 8 · Raw PCM or a WAV file
+
+> **In one line:** R joins header-free PCM16 chunks, while W wraps the same samples in a WAV file after its terminal adapter returns.
+
+### On the stage
+
+- This is a **new constructed delivery example**, not Step 7's float32 test. Requests R and W are separate alternatives with the same three PCM16 samples, `[0,1,-1]`, and a model-stop finish. PCM16 stores each sample as a signed 16-bit integer. This stream is mono and little-endian, so each sample occupies two bytes with its low byte first. No model ran.
+- **R, raw stream:** `stream=true` and `response_format=pcm`. Phase 1 delivers C1, samples `[0,1]`, as `00 00 01 00`. Phase 2 delivers C2, sample `[-1]`, as `FF FF`. Joining the chunks in arrival order gives `00 00 01 00 FF FF`, exactly six bytes. The raw body has no WAV header. The blue border marks the chunk that just arrived.
+- **W, offline WAV:** `stream=false` and `response_format=wav`. Phase 3 shows `result_adapter → finally: ? → Client.speech`, leaving the adapter's cleanup as the only question. Phase 4 wraps the same six PCM bytes in a 44-byte WAV header, producing a 50-byte file. `RIFF` and `WAVE` are file labels, not extra audio samples. The PCM bytes after the header stay unchanged. The final question asks what `finally` clears before W's WAV wrap.
+- The phone keeps the same request identities, raw chunk bytes, adapter question and 44 + 6 = 50-byte WAV calculation. Both layouts show the blue input record first, then highlight each new chunk, the adapter chain or the WAV record. The legend calls blue the current new record.
+
+### Formula
+
+$$\operatorname{pcm16}(s)=\text{16-bit little-endian bytes}(s)$$
+$$B_{\mathrm{raw}}=C_1\Vert C_2,\qquad B_{\mathrm{WAV}}=H_{44}\Vert B_{\mathrm{raw}}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $s$ | One signed PCM16 sample | $0,1,-1$ | Constructed input |
+| $C_1,C_2$ | Two raw chunks in arrival order | Four bytes, then two bytes | Constructed delivery schedule |
+| $\Vert$ | Byte concatenation without inserting another header | C1 followed by C2 | Cookbook's raw-stream rule |
+| $B_{\mathrm{raw}}$ | Raw response body | Six bytes | Three samples × two bytes |
+| $H_{44}$ | WAV metadata header | 44 bytes | `wav_from_pcm16` |
+| $B_{\mathrm{WAV}}$ | Complete WAV file | $44+6=50$ bytes | Header plus unchanged PCM bytes |
+
+### The numbers on the stage
+
+| Sample | Signed 16-bit value | Little-endian bytes |
+|---:|---:|---|
+| 0 | 0 | `00 00` |
+| 1 | 1 | `01 00` |
+| -1 | -1 | `FF FF` |
+
+| Output | Calculation | Bytes |
+|---|---|---:|
+| C1 | Two samples × 2 B | 4 |
+| C2 | One sample × 2 B | 2 |
+| R raw body | $4+2$ | 6 |
+| W WAV file | $44+6$ | 50 |
+
+### Implementation boundary · not drawn
+
+The cookbook's raw streaming route says to request `response_format="pcm"` and concatenate the body in arrival order. That body is signed 16-bit little-endian mono audio at the model's output sample rate, with no WAV container header. The stage's R follows that route.
+
+W uses non-streaming `Client.speech`. With PCM16 input, no output-rate conversion and speed 1, `encode_audio` preserves the original PCM bytes. For `response_format="wav"`, `wav_from_pcm16` writes the RIFF/WAVE header and then those bytes. Resampling, speed changes, SSE framing, streaming WAV headers, compressed formats and error responses follow other paths and are not drawn.
+
+The stage deliberately leaves `result_adapter`'s `finally` as a question rather than expanding a second mechanism. In the real W sequence, that `finally` finishes before the adapter's return reaches `Client.speech`; only then does `Client.speech` wrap the WAV. Step 9 opens that cleanup. The byte arithmetic here is a constructed tutorial example, not an audio measurement.
+
+### Next
+
+Step 9 answers the visible `finally: ?` question. It records the finish reason, clears runner, VAE and model state, then delivers R's terminal metadata and lets W's `Client.speech` wrap the WAV.
+
+Raw PCM delivery: `docs/cookbook/voxcpm.md:54-60`. WAV assembly and non-streaming client encoding: `sglang_omni/client/client.py:483-581`; `sglang_omni/client/audio.py:255-286,416-458`. Adapter position and `finally`: `sglang_omni/models/voxcpm_common/engine_io.py:556-647`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 9 · The terminal `finally` clears request state
+
+> **In one line:** The terminal adapter records `stop`, clears runner, VAE and model state in `finally`, then lets R's metadata and W's WAV reach their callers.
+
+### On the stage
+
+- The same constructed R and W continue from Step 8 with `finish_kind = "stop"`. R's six raw bytes already reached its caller in two chunks. W's identical six PCM bytes are still inside the terminal path. The first blue record marks this starting state; later blue text marks only the record added by the current phase.
+- Phase 1 writes `finish_reason = "stop"` into each terminal payload. The field is not delivered yet. Phase 2 enters `finally` and calls `reset_request(R)` and `reset_request(W)`. The adapter finishes this cleanup before its return reaches either caller.
+- Phase 3 pops R and W from the runner's `request_states`. Phase 4 removes their VAE initialized IDs, window history and per-layer history. The phone splits those VAE keys across two adjacent blue lines rather than dropping the initialized IDs or either history store. Phase 5 resets their model row state.
+- The final outcome cards show the two different delivery orders. R's raw chunks arrived before cleanup, while its `finish_reason = "stop"` metadata follows cleanup. W's `Client.speech` wraps and delivers its 50-byte WAV after cleanup. The delivered audio bytes remain with the callers; only request-local working state is cleared.
+
+### Formula
+
+$$\mathrm{finish\_reason}=\mathrm{finish\_kind}\ \text{or}\ \mathrm{stop}$$
+$$\mathrm{adapter}: \text{write payload} \rightarrow \text{finally reset} \rightarrow \text{return to caller}$$
+$$W: \text{reset} \rightarrow \text{Client.speech WAV}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $\mathrm{finish\_kind}$ | Runner's recorded ending | `stop` for R and W | Constructed model-stop input |
+| $\mathrm{finish\_reason}$ | Terminal payload metadata | `stop` | `data.finish_kind or "stop"` |
+| R | Raw-stream request | Six PCM bytes before cleanup; finish metadata after cleanup | Step 8 plus terminal adapter |
+| W | Offline WAV request | 50-byte WAV after cleanup | `Client.speech` after the adapter returns |
+
+### The numbers on the stage
+
+| Phase | Record that changes | R and W afterward |
+|---:|---|---|
+| 1 | `finish_reason = "stop"` is written | Not delivered yet |
+| 2 | `finally: reset_request(...)` | Cleanup starts before the adapter return completes |
+| 3 | `request_states: {R,W} → {}` | No runner record for R or W |
+| 4 | Initialized IDs + window + layer history removed | No request-keyed VAE history for R or W |
+| 5 | Model row state reset | R metadata and W WAV can now reach their callers |
+| Final | Delivery | R has raw 6 B + `stop`; W has 44 + 6 = 50 B WAV |
+
+### Implementation boundary · not drawn
+
+`result_adapter` flushes pending audio, writes `finish_reason = data.finish_kind or "stop"`, and calls `reset_request(request_id)` in `finally`, including when payload construction raises. A hard-limit ending would record `length`; this step draws only model stop. Errors and aborts follow other routes and are not drawn.
+
+`reset_request` pops the runner record, releases the streaming decoder and calls the model reset. Decoder release removes the request's initialized ID, window history and per-layer state. The model reset also resets its state-pool row and any audio-VAE graph or arena slot; those internals, global weights and the CUDA arena are outside this picture. Public tests cover repeated runner resets and release, but this chapter read rather than ran them.
+
+### Next
+
+This is the last planned step of the VoxCPM chapter and part. `src/omni/chapters.ts` has no following chapter. R's final line keeps raw delivery before cleanup and terminal metadata after it; W's final line keeps WAV delivery after cleanup. No new question is needed.
+
+Terminal payload and `finally`: `sglang_omni/models/voxcpm_common/engine_io.py:556-647`. Runner reset: `sglang_omni/models/voxcpm_common/model_runner.py:146-153`. Decoder and model-row release: `sglang_omni/models/voxcpm_common/streaming_vae.py:163-168`; `sglang_omni/models/voxcpm_common/core.py:1339-1363`. W delivery after the adapter return: `sglang_omni/client/client.py:521-581`; `sglang_omni/client/audio.py:255-286,416-458`. Public reset test, read not run: `tests/unit_test/voxcpm/test_runtime.py:1216-1232`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

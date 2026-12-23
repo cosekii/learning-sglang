@@ -291,7 +291,7 @@ V2 的 `DEFAULT_V2_PREFIX_PATCHES = 4`，所以 request builder 最多准备三�
 - **默认路径**：`vae_decode_patch_count = 1`。$g_1$ 到 $g_4$ 分别立即发出 `[1]`、`[2]`、`[3]`、`[4]`。公开默认测试使用 `streaming_prefix_len = 4`，前三条消息证明解码历史长度不是播放缓冲。它的第四次调用没有 stop flag。
 - **测试 override**：公开 fixture 直接设置 `runner.vae_decode_patch_count = 3`。$g_1$ 后待解码行是 `[1]`，$g_2$ 后是 `[1,2]`。图上的 `no emit` 由排空条件推出；测试只在第 3 次调用后读取第一条消息，没有分别断言前两次调用后的 outbox 为空。第 3 次发出 `[1,2,3]` 并清空待解码行。第 4 次带 stop，排空 `[4]`。测试精确断言两条消息的 float32 字节、保存的声音块 `[[1,2,3],[4]]`、保存的 latent `[1,2,3,4]`、`stop_step = 3` 和 `finish_kind = "stop"`。
 - 蓝框和 `NEW`／`新` 每次揭示一行默认或 override 记录，旧行保留。override 不是生产默认，也不表示生产者一步生成三个 patch。脚注还说明，V1 分组调用仍按有界窗口逐 patch 解码。
-- 下面的面板使用 `test_streaming_vae_chunks_match_full_causal_decode`。整段解码读取 `[1,2,3,4,5]`。流式先读 `[1,2]`，再读 `[3,4,5]`，然后拼接输出。图上两个结果都是 `[1,3,6,9,12]`。公开测试使用 `torch.testing.assert_close`，也就是带默认容差的数值接近检查。这只是全 1 权重 TinyDecoder 的小例子，不保证真实 PCM16 或波形始终相同。最后把 **PCM16** 解释为 16 位音频采样，把 **WAV** 解释为音频文件，再问这些块怎样变成这些输出，以及解码器状态何时释放。
+- 下面的面板使用 `test_streaming_vae_chunks_match_full_causal_decode`。整段解码读取 `[1,2,3,4,5]`。流式先读 `[1,2]`，再读 `[3,4,5]`，然后拼接输出。图上两个结果都是 `[1,3,6,9,12]`。公开测试使用 `torch.testing.assert_close`，也就是带默认容差的数值接近检查。这只是全 1 权重 TinyDecoder 的小例子，不保证真实 PCM16 或波形始终相同。最后把 **PCM16** 解释为 16 位音频采样，把 **WAV** 解释为音频文件，再问这些块怎样变成这两种输出。
 
 ### 公式 + 符号表
 
@@ -338,8 +338,109 @@ runner 读取 `SGLANG_VOXCPM_VAE_DECODE_EVERY`，默认是 `1`。三个 patch �
 
 V1 的 `window` 策略把分组输入拆成 patch，逐个解码有界窗口，只保留每个 patch 的新声音。V2 的 `zero_context` 策略更新逐层生成状态。两种策略都不把 `streaming_prefix_len` 当成播放缓冲。整段输出面板是公开的全因果 TinyDecoder 检查，不是 result adapter 的离线整段裁剪路径。该 adapter、前缀裁剪、CUDA arena 对照和生产非流式默认值不在本步展开。cookbook 提醒增量解码可能改变波形。图上的 float32 payload 不是 PCM16 采样。公开 Python 测试只读未跑。
 
-### 后续计划 · 尚未写成第 8 步
+### 接下来
 
-本章还没有写出第 8 步。后续会跟随调用方接收 raw PCM16 或 WAV，以及该请求的解码器状态释放。
+第 8 步跟随两个构造的调用方 R 和 W。R 接收没有 WAV 头的 raw PCM16 流，W 接收包含相同 PCM16 采样的 WAV 文件。最后问终端适配在 W 的 WAV 封装前清除什么。
 
 日程选择与排空：`sglang_omni/models/voxcpm_common/model_runner.py:51-55,71-73,463-476,769-805,807-910`。默认立即发出测试：`tests/unit_test/voxcpm/test_runtime.py:1469-1500`。三个 patch 的 override 与 stop 排空：`tests/unit_test/voxcpm/test_runtime.py:1554-1615`。流式与整段核对：`tests/unit_test/voxcpm/test_runtime.py:1134-1146`；TinyDecoder 见 `tests/unit_test/voxcpm/test_runtime.py:817-825`。解码策略：`sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`。波形和 PCM 边界：`docs/cookbook/voxcpm.md:50-54`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 8 步 · raw PCM 或 WAV 文件
+
+> **一句话：** R 拼接不带文件头的 PCM16 块，W 在终端适配返回后把相同采样装进 WAV 文件。
+
+### 图上是什么
+
+- 这是**新的构造交付例**，不是第 7 步的 float32 测试。R 和 W 是两个独立的替代请求，使用相同三个 PCM16 采样 `[0,1,-1]`，都以模型停止结束。PCM16 把每个采样存成一个有符号 16 位整数。这条流是单声道、小端序，每个采样占两个字节，低字节在前。没有运行模型。
+- **R，raw 流**：`stream=true` 且 `response_format=pcm`。第 1 相交付 C1，把采样 `[0,1]` 编成 `00 00 01 00`。第 2 相交付 C2，把采样 `[-1]` 编成 `FF FF`。按到达顺序拼接得到 `00 00 01 00 FF FF`，正好六个字节。raw 数据体没有 WAV 头。蓝框标出刚到达的块。
+- **W，离线 WAV**：`stream=false` 且 `response_format=wav`。第 3 相显示 `result_adapter → finally: ? → Client.speech`，只留下适配清理这一个问题。第 4 相给相同六个 PCM 字节加上 44 字节 WAV 头，得到 50 字节文件。`RIFF` 和 `WAVE` 是文件标记，不是额外的声音采样。文件头后面的 PCM 字节不变。最后问 `finally` 在 W 的 WAV 封装前清除什么。
+- 手机保留相同的请求身份、raw 块字节、适配问题和 44 + 6 = 50 字节 WAV 算式。两种布局先用蓝色标出输入记录，再高亮每个新块、适配链或 WAV 记录。图例把蓝色定义为本相新记录。
+
+### 公式 + 符号表
+
+$$\operatorname{pcm16}(s)=\text{采样 }s\text{ 的有符号 16 位小端字节对}$$
+$$B_{\mathrm{raw}}=C_1\Vert C_2,\qquad B_{\mathrm{WAV}}=H_{44}\Vert B_{\mathrm{raw}}$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $s$ | 一个有符号 PCM16 采样 | $0,1,-1$ | 构造输入 |
+| $C_1,C_2$ | 按到达顺序排列的两个 raw 块 | 先四字节，再两字节 | 构造交付日程 |
+| $\Vert$ | 直接拼接字节，中间不插入另一个文件头 | C1 后接 C2 | cookbook 的 raw 流规则 |
+| $B_{\mathrm{raw}}$ | raw 响应数据体 | 六字节 | 三个采样 × 每采样两字节 |
+| $H_{44}$ | WAV 元数据头 | 44 字节 | `wav_from_pcm16` |
+| $B_{\mathrm{WAV}}$ | 完整 WAV 文件 | $44+6=50$ 字节 | 文件头加不变的 PCM 字节 |
+
+### 代入图上的数
+
+| 采样 | 有符号 16 位值 | 小端字节 |
+|---:|---:|---|
+| 0 | 0 | `00 00` |
+| 1 | 1 | `01 00` |
+| -1 | -1 | `FF FF` |
+
+| 输出 | 计算 | 字节数 |
+|---|---|---:|
+| C1 | 两个采样 × 2 B | 4 |
+| C2 | 一个采样 × 2 B | 2 |
+| R raw 数据体 | $4+2$ | 6 |
+| W WAV 文件 | $44+6$ | 50 |
+
+### 实现边界 · 图外说明
+
+cookbook 的 raw 流式路线要求 `response_format="pcm"`，再按到达顺序拼接数据体。数据体是按模型输出采样率排列的有符号 16 位小端单声道音频，没有 WAV 容器头。图上的 R 走这条路线。
+
+W 使用非流式 `Client.speech`。输入已是 PCM16、没有输出采样率转换且速度为 1 时，`encode_audio` 保留原 PCM 字节。`response_format="wav"` 时，`wav_from_pcm16` 先写 RIFF/WAVE 头，再写这些字节。重采样、变速、SSE 帧、流式 WAV 头、压缩格式和错误响应走其他路径，本步不画。
+
+图上故意把 `result_adapter` 的 `finally` 留作问题，不在本步展开第二个机制。真实 W 顺序中，`finally` 先完成，适配返回值才到达 `Client.speech`；随后 `Client.speech` 才封装 WAV。第 9 步展开这段清理。这里的字节算术是教程构造例，不是音频测量。
+
+### 接下来
+
+第 9 步回答图上的 `finally: ?`。它记录结束原因，清除 runner、VAE 和模型状态，再交付 R 的终端信息，并让 W 的 `Client.speech` 封装 WAV。
+
+raw PCM 交付：`docs/cookbook/voxcpm.md:54-60`。WAV 组装和非流式 client 编码：`sglang_omni/client/client.py:483-581`；`sglang_omni/client/audio.py:255-286,416-458`。适配位置和 `finally`：`sglang_omni/models/voxcpm_common/engine_io.py:556-647`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 9 步 · 终端 finally 清除请求状态
+
+> **一句话：** 终端适配记录 `stop`，在 `finally` 中清除 runner、VAE 和模型状态，再把 R 的结束信息和 W 的 WAV 交给调用方。
+
+### 图上是什么
+
+- 同一对构造请求 R 和 W 从第 8 步继续，都有 `finish_kind = "stop"`。R 的六个 raw 字节已经分两块到达调用方。W 的六个相同 PCM 字节仍在终端路径里。第一条蓝色记录标出这个起点，之后的蓝字只标本相新增的记录。
+- 第 1 相把 `finish_reason = "stop"` 写入两份终端 payload，还没有交付这个字段。第 2 相进入 `finally`，调用 `reset_request(R)` 和 `reset_request(W)`。适配返回值到达任一调用方之前，这段清理已经完成。
+- 第 3 相从 runner 的 `request_states` 删除 R 和 W。第 4 相删除它们的 VAE 初始化 ID、窗口历史和逐层历史。手机把这些 VAE 键拆成相邻两行蓝字，不丢初始化 ID 或任何一份历史。第 5 相重置它们的模型行状态。
+- 最后的输出卡展示两种交付顺序。R 的 raw 块在清理前到达，`finish_reason = "stop"` 元数据在清理后到达。W 的 `Client.speech` 在清理后封装并交付 50 字节 WAV。声音字节仍由调用方持有，清除的只是请求自己的工作状态。
+
+### 公式 + 符号表
+
+$$\mathrm{finish\_reason}=\mathrm{finish\_kind}\ \text{or}\ \mathrm{stop}$$
+$$\mathrm{adapter}: \text{write payload} \rightarrow \text{finally reset} \rightarrow \text{return to caller}$$
+$$W: \text{reset} \rightarrow \text{Client.speech WAV}$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $\mathrm{finish\_kind}$ | runner 记录的结束方式 | R 和 W 都是 `stop` | 构造的模型停止输入 |
+| $\mathrm{finish\_reason}$ | 终端 payload 元数据 | `stop` | `data.finish_kind or "stop"` |
+| R | raw 流请求 | 清理前六个 PCM 字节，清理后结束信息 | 第 8 步和终端适配 |
+| W | 离线 WAV 请求 | 清理后得到 50 字节 WAV | 适配返回后的 `Client.speech` |
+
+### 代入图上的数
+
+| 相位 | 变化的记录 | R 和 W 随后的状态 |
+|---:|---|---|
+| 1 | 写入 `finish_reason = "stop"` | 尚未交付 |
+| 2 | `finally: reset_request(...)` | 适配返回完成前开始清理 |
+| 3 | `request_states: {R,W} → {}` | R、W 没有 runner 记录 |
+| 4 | 删除初始化 ID + 窗口 + 逐层历史 | R、W 没有按请求保存的 VAE 历史 |
+| 5 | 模型行状态重置 | R 的结束信息和 W 的 WAV 可以到达调用方 |
+| 末相 | 交付 | R 有 raw 6 B + `stop`；W 有 44 + 6 = 50 B WAV |
+
+### 实现边界 · 图外说明
+
+`result_adapter` 先排空待处理音频，写入 `finish_reason = data.finish_kind or "stop"`，再在 `finally` 调用 `reset_request(request_id)`；即使构造 payload 抛错也会调用。达到硬上限时会记录 `length`，本步只画模型停止。错误和中止走其他路线，不画出。
+
+`reset_request` 删除 runner 记录，释放流式解码器，再调用模型重置。解码器释放会删除该请求的初始化 ID、窗口历史和逐层状态。模型重置还会重置 state-pool 行以及可能存在的 audio-VAE graph 或 arena slot；这些内部结构、全局权重和 CUDA arena 不在图中。公开测试覆盖重复 runner reset 和释放，本章只读未跑。
+
+### 接下来
+
+这是 VoxCPM 本章和本部分的最后一个规划步。`src/omni/chapters.ts` 没有下一章。R 的末行保留 raw 块在清理前到达、结束信息在清理后到达；W 的末行保留 WAV 在清理后交付，不再提出新问题。
+
+终端 payload 和 `finally`：`sglang_omni/models/voxcpm_common/engine_io.py:556-647`。runner 重置：`sglang_omni/models/voxcpm_common/model_runner.py:146-153`。解码器和模型行释放：`sglang_omni/models/voxcpm_common/streaming_vae.py:163-168`；`sglang_omni/models/voxcpm_common/core.py:1339-1363`。适配返回后的 W 交付：`sglang_omni/client/client.py:521-581`；`sglang_omni/client/audio.py:255-286,416-458`。公开重置测试，只读未跑：`tests/unit_test/voxcpm/test_runtime.py:1216-1232`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

@@ -20,6 +20,30 @@ build 156 页，transcript 双跑同 SHA；62 舞台状态、8 抽屉状态与�
 截图 `.bot/out/ml52-step4-audit/s4-direct-zh-390-p4.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
 本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=4`（server 轮末关闭）。
 
+## lane k1 · 2026-12-23 · Omni Ch.37 Steps 8–9：PCM/WAV 交付与终端状态释放
+
+- **起点与范围**：起点 HEAD＝`54ba2dc5af`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`。接续已推 Step 7，交付 Step 8 的 raw PCM／WAV 对照、Step 9 的终端清理，以及 Step 7→8→9 接缝；不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书收尾」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新构造 R、W 使用 `[0,1,-1]`，低字节在前得到 C1 `00 00 01 00`、C2 `FF FF`，合计 6 B。R 按到达顺序拼接 raw PCM，无 WAV 头；W 看到 `result_adapter → finally: ? → Client.speech`，再加 44 B 头得到 50 B。第 9 步写 `finish_reason="stop"`，先完成 `finally` 清理再返回：R 的 raw 块早已到达，结束信息在清理后到达；W 的 WAV 也在清理后封装。清理依次删除 runner 记录、VAE 初始化 ID／窗口／逐层历史，再重置模型行。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`，公开 Python 测试只读未跑。
+- **独立复核**：首轮 reviewer 为 **8/12、18/24**，指出 W 封装与 reset 顺序颠倒、一步两问、little-endian 未解释、手机丢 VAE 键、蓝色高亮不一致和临时 ready。拆成 Steps 8／9 并修正顺序、白话、键集和每相蓝色记录后，同一 reviewer 终审 **Step 8、Step 9、Step 7→8、Step 8→9 均 scoped GO**；两步各 **12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：Step 8 `.bot/out/omni37-step8-audit/report.json` 为 **26 entries、82 stage states（含 2 reduced）＋8 deep states、64 transitions、`failures=[]`，M1／S0／F0／X0**；Step 9 `.bot/out/omni37-step9-audit/report.json` 为 **26 entries、98 stage states（含 2 reduced）＋8 deep states、80 transitions、`failures=[]`，M1／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、reduced-motion 和双语四宽抽屉。最低字 **10.760417 CSS px**，手机 controls 最大底边 **838.59375 < 844**。两步负控分别篡改 C2 字节与 runner 键集，均被检出。
+- **修复过程**：首轮审计发现手机长行、末行交叠和 deep 长公式，逐项缩短或拆行；相位再拆成 runner／VAE／model 三次释放。探针曾误选 4321 的旧页面，并把 SVG 根当作释放文字而清空舞台；改用本树 5137 和 `text[...]` 选择器后原页面通过，这些 harness artifact 不记产品 finding。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript **9 steps、0 flags**，双跑同 SHA-256 `50a47f112531bd209164774e69c58294560228932e81f977e99dbab3122a08a5`；Steps 8／9 readability 均 **0**；英文章节与中文 Steps 8／9 三宽 mobile 均通过；`deep-check 37` 为 **9 steps**，`zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-step8-audit/s8-en-1440-direct-p4.png`、`s8-zh-390-direct-p4.png`、`.bot/out/omni37-step9-audit/s9-en-1440-direct-p5.png`、`s9-zh-390-direct-p5.png` 和两步 `*-deep-zh-390.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。本章与 VoxCPM 部分按规划收尾，roster 无下一章。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=9`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 8 | R 分两串收到六个声音字节，前面没有文件信息；W 在前面加 44 字节文件信息，得到 50 字节文件。 | 12 | 24 | 0 | 0 | 0 |
+| Step 7→8 | 第 7 步只问块怎样变成 PCM16 或 WAV，第 8 步用 R 的 raw 流和 W 的文件回答，再问 finally 清什么。 | 12 | 24 | 0 | 0 | 0 |
+| Step 9 | 适配写下模型停止，清掉 R、W 的工作记录，再把停止信息给 R、把声音文件给 W。 | 12 | 24 | 0 | 0 | 0 |
+| Step 8→9 | 第 8 步问 finally 清什么，第 9 步从 R 已收到字节、W 等待返回的位置回答。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.37 Steps 8–9，分开 raw PCM／WAV 交付和终端状态释放。
+reviewer 首轮顺序与一步两问等问题已修，终审两步及两段接缝均 scoped GO：12/12、24/24，三类洞均 0。
+build 156 页，transcript 双跑同 SHA；82＋98 舞台状态、16 抽屉状态与目标硬门全过，负控均检出。
+截图 `.bot/out/omni37-step9-audit/s9-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=9`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 3：c_map 把原 route 放进打包行
 
 - **起点与范围**：起点 HEAD＝`9b1612472f`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 2（`95ff9d03c7`），只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
