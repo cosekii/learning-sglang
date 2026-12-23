@@ -1,21 +1,33 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
+const STEP = Number(process.env.STEP || 1);
 const BASE = process.env.BASE || 'http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
-const OUT = (process.env.OUT || new URL('../.bot/out/ml53-step1-audit/', import.meta.url).pathname).replace(/\/?$/, '/');
+const OUT = (process.env.OUT || new URL(`../.bot/out/ml53-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
+const COUNTER = `0${STEP} / 02`;
+const PAGE = `${BASE}?step=${STEP}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
 const stageEntries = [];
 const deepEntries = [];
 const fail = (scope, message) => failures.push(`${scope}: ${message}`);
-const EXPECTED = {
+const EXPECTED = STEP === 1 ? {
   values: ['memoryGB=7.27', 'memoryGB=2.86', 'savedGB=4.41', 'savedPercent=61', 'next=config'],
   en: ['BitsAndBytes', 'PHI-4-MINI-INSTRUCT', 'PHI-4-MINI-INSTRUCT-BNB-4BIT', 'lm_head', '7.27 GB', '2.86 GB', '4.41', '61%', 'Next: choose BNB'],
   zh: ['BitsAndBytes', 'PHI-4-MINI-INSTRUCT', 'PHI-4-MINI-INSTRUCT-BNB-4BIT', 'lm_head', '7.27 GB', '2.86 GB', '4.41', '61%', '下一步：创建权重槽之前先选择 BNB'],
   deep: ['unsloth.md:67-76', '454.375', 'Orange', 'lm_head', 'not a local measurement'],
   deepZh: ['unsloth.md:67-76', '454.375', '橙色', 'lm_head', '不当作本地测量'],
+} : {
+  values: ['quantMethod=bitsandbytes', 'loadIn4bit=true', 'loadIn8bit=false', 'configClass=BitsAndBytesConfig',
+    'method=BitsAndBytesLinearMethod', 'consumer=create_weights', 'branch=else', 'slot=4bit', 'slotState=empty'],
+  en: ['quant_method = "bitsandbytes"', 'load_in_4bit = true', 'load_in_8bit = false', 'BitsAndBytesConfig',
+    'BitsAndBytesLinearMethod', 'create_weights', 'else', 'empty 4-bit slot'],
+  zh: ['quant_method = "bitsandbytes"', 'load_in_4bit = true', 'load_in_8bit = false', 'BitsAndBytesConfig',
+    'BitsAndBytesLinearMethod', 'create_weights', 'else', '空的 4-bit 槽'],
+  deep: ['config.json:32-50', 'tests only load_in_8bit', 'Config-class selection', 'empty 4-bit slot', 'Not expanded in this deep dive'],
+  deepZh: ['config.json:32-50', '只检查 load_in_8bit', 'config 类选择', '空的 4-bit 槽', '不在本步深入展开'],
 };
 
 async function waitFor(page, expression, timeout = 20000) {
@@ -64,6 +76,9 @@ const stateExpression = `(() => {
     rectWidth: el.querySelector(':scope > rect') ? Number(el.querySelector(':scope > rect').getAttribute('width')) : null,
     hasSummaryMarker: !!el.querySelector('[data-summary-marker]'),
   }));
+  const roadmap = [...fig.querySelectorAll('[data-record^="roadmap-"]')].map((el) => ({
+    id: el.getAttribute('data-record'), state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
+  }));
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   probe.style.fill = 'var(--accent)'; svg.appendChild(probe);
   const accentPaint = getComputedStyle(probe).fill; probe.remove();
@@ -73,6 +88,7 @@ const stateExpression = `(() => {
     if (match) vars.add(match[1]);
   }
   const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
+  const loopVisible = [...svg.querySelectorAll('text')].filter(shown).some((el) => /^(loops|循环)$/.test(el.textContent.trim()));
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
@@ -82,7 +98,8 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'), captionText: captionEl?.textContent.replace(/\\s+/g, ' ').trim(),
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, undefinedVars, mechanism, accentPaint,
+    overflow, overlaps, undefinedVars, mechanism, roadmap, accentPaint, loopVisible,
+    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
@@ -91,13 +108,15 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkState(scope, state, lang, width) {
-  if (state.counter !== '01 / 01') fail(scope, `counter=${state.counter}`);
+  if (state.counter !== COUNTER) fail(scope, `counter=${state.counter}, expected ${COUNTER}`);
   if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch: ${state.aria} vs ${state.captionText}`);
   for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
   for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
   for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
   if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
   if (state.minFont < 10) fail(scope, `phase ${state.phase} font=${state.minFont}`);
+  if (state.reducedMotion && state.loopVisible) fail(scope, 'reduced motion shows a loop badge');
+  if (!state.reducedMotion && !state.loopVisible) fail(scope, 'animated entry has no loop badge');
   if (width < 600 && (state.controlsBottom > 845 || state.counterBottom > 845)) fail(scope, `controls below viewport: ${state.controlsBottom}/${state.counterBottom}`);
   for (const record of state.mechanism) {
     const expected = state.phase < record.at ? 'waiting' : state.phase === record.at && state.phase < state.finalPhase ? 'current' : 'complete';
@@ -105,34 +124,60 @@ function checkState(scope, state, lang, width) {
     const highlighted = state.phase === record.at && state.phase < state.finalPhase;
     if (record.highlighted !== highlighted) fail(scope, `${record.id} phase ${state.phase} highlight=${record.highlighted}, expected ${highlighted}`);
     if (record.highlighted && !record.text) fail(scope, `${record.id} phase ${state.phase} has no settled visible text`);
-    if (record.kind === 'memory-saving' && record.highlighted && record.rectFill === state.accentPaint) fail(scope, `${record.id} has accent text on an accent background`);
+    if (state.phase < record.at && record.value !== 'pending') fail(scope, `${record.id} phase ${state.phase} leaked future values`);
+    if (state.phase >= record.at && record.value === 'pending') fail(scope, `${record.id} phase ${state.phase} kept pending values`);
+    if (['memory-saving', 'config-input', 'config-method', 'config-handoff'].includes(record.kind)
+      && record.highlighted && record.rectFill === state.accentPaint) fail(scope, `${record.id} has accent text on an accent background`);
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
   if (state.phase === state.finalPhase) {
     if (state.mechanism.some((record) => record.highlighted)) fail(scope, 'stale final highlight');
     for (const required of EXPECTED.values) if (!state.mechanism.some((record) => record.value?.includes(required))) fail(scope, `missing final value ${required}`);
     for (const required of EXPECTED[lang]) if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
-    if (!state.mechanism.find((record) => record.id === 'cost-handoff')?.hasSummaryMarker) fail(scope, 'cost handoff has no accent marker');
-    const handoffText = lang === 'zh' ? '下一步：创建权重槽之前先选择 BNB。' : 'Next: choose BNB before creating weight slots.';
-    const handoffCount = state.visibleText.split(handoffText).length - 1;
-    if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
-    const scaleText = width < 600 ? (lang === 'zh' ? '同一尺' : 'same 0–8 GB') : (lang === 'zh' ? '相同起点，共用 0–8 GB 尺' : 'same origin and 0–8 GB scale');
-    if (!state.visibleText.includes(scaleText)) fail(scope, `missing persistent scale statement ${scaleText}`);
-    const widths = width < 600 ? { 'memory-original': 181.75, 'memory-bnb': 71.5 } : { 'memory-original': 454.375, 'memory-bnb': 178.75 };
-    for (const [id, expected] of Object.entries(widths)) {
-      const actual = state.mechanism.find((record) => record.id === id)?.rectWidth;
-      if (Math.abs(actual - expected) > 0.001) fail(scope, `${id} width=${actual}, expected ${expected}`);
+    if (width >= 600) {
+      for (const [id, expected] of [['roadmap-1', 'implemented'], ['roadmap-2', 'implemented'], ['roadmap-3', 'planned'], ['roadmap-6', 'planned']]) {
+        const actual = state.roadmap.find((record) => record.id === id)?.state;
+        if (actual !== expected) fail(scope, `${id} state=${actual}, expected ${expected}`);
+      }
+    } else {
+      const summary = STEP === 1
+        ? (lang === 'zh' ? '地图 · 下一步：配置 · 3–6 待做' : 'MAP · NEXT: CONFIG · 3–6 PLANNED')
+        : (lang === 'zh' ? '地图 · 下一步：打包 · 3–6 待做' : 'MAP · NEXT: PACK · 3–6 PLANNED');
+      if (!state.visibleText.includes(summary)) fail(scope, `missing phone roadmap summary ${summary}`);
     }
-    if (lang === 'zh') {
-      for (const text of ['未量化', '更少 GPU 显存', '下一步：创建权重槽之前先选择 BNB']) {
-        if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+    if (STEP === 1) {
+      if (!state.mechanism.find((record) => record.id === 'cost-handoff')?.hasSummaryMarker) fail(scope, 'cost handoff has no accent marker');
+      const handoffText = lang === 'zh' ? '下一步：创建权重槽之前先选择 BNB。' : 'Next: choose BNB before creating weight slots.';
+      const handoffCount = state.visibleText.split(handoffText).length - 1;
+      if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
+      const scaleText = width < 600 ? (lang === 'zh' ? '同一尺' : 'same 0–8 GB') : (lang === 'zh' ? '相同起点，共用 0–8 GB 尺' : 'same origin and 0–8 GB scale');
+      if (!state.visibleText.includes(scaleText)) fail(scope, `missing persistent scale statement ${scaleText}`);
+      const widths = width < 600 ? { 'memory-original': 181.75, 'memory-bnb': 71.5 } : { 'memory-original': 454.375, 'memory-bnb': 178.75 };
+      for (const [id, expected] of Object.entries(widths)) {
+        const actual = state.mechanism.find((record) => record.id === id)?.rectWidth;
+        if (Math.abs(actual - expected) > 0.001) fail(scope, `${id} width=${actual}, expected ${expected}`);
+      }
+      if (lang === 'zh') {
+        for (const text of ['未量化', '更少 GPU 显存', '下一步：创建权重槽之前先选择 BNB']) {
+          if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+        }
+      }
+    } else {
+      if (!state.mechanism.find((record) => record.id === 'config-handoff')?.hasSummaryMarker) fail(scope, 'config handoff has no accent marker');
+      const handoffText = lang === 'zh' ? '下一步：先建空的 4-bit 槽，再装入 checkpoint 数值。' : 'Next: an empty 4-bit slot, before checkpoint values load.';
+      const handoffCount = state.visibleText.split(handoffText).length - 1;
+      if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
+      if (lang === 'zh') {
+        for (const text of ['普通', '不在第 1 步跳过名单里', '下一步：先建空的 4-bit 槽']) {
+          if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+        }
       }
     }
   }
 }
 
-async function stageEntry(lang, width, height, reduced = false) {
-  const scope = `direct-${lang}-${width}${reduced ? '-reduced' : ''}`;
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${entry}-${lang}-${width}${reduced ? '-reduced' : ''}`;
   console.log(`stage ${scope}`);
   const page = await browser.tab({ width, height, mobile: width < 600 });
   const states = [];
@@ -143,8 +188,13 @@ async function stageEntry(lang, width, height, reduced = false) {
     if (reduced) await page.setReducedMotion(true);
     await page.goto(BASE);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(BASE);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0' && document.querySelector('.counter')?.textContent.includes('01 / 01')${width < 600 ? " && document.querySelector('figure.viz svg')?.getAttribute('viewBox')?.startsWith('0 0 300 ')" : ''}`);
+    await page.goto(entry === 'direct' ? PAGE : `${BASE}?step=${STEP - 1}`);
+    if (entry === 'previous') {
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 2}' && document.querySelector('.counter')?.textContent.includes('0${STEP - 1} / 02')`);
+      await sleep(500);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}' && document.querySelector('.counter')?.textContent.includes('${COUNTER}')${width < 600 ? " && document.querySelector('figure.viz svg')?.getAttribute('viewBox')?.startsWith('0 0 300 ')" : ''}`);
     if (reduced) await waitFor(page, `(() => { const f=document.querySelector('figure.viz'); return f && f.dataset.animationPhase===f.dataset.animationFinalPhase; })()`);
     const start = Date.now();
     while (Date.now() - start < 30000) {
@@ -153,7 +203,7 @@ async function stageEntry(lang, width, height, reduced = false) {
       finalPhase = current.finalPhase;
       if (!seen.has(current.phase)) await sleep(350);
       let state = await page.evaluate(stateExpression);
-      if (!seen.has(state.phase) && state.phase > 0) {
+      if (!seen.has(state.phase) && state.phase > 0 && state.phase < finalPhase) {
         const settlingPhase = state.phase;
         await waitFor(page, `(() => {
           const records = [...document.querySelectorAll('[data-mech][data-at="${settlingPhase}"]')];
@@ -168,7 +218,7 @@ async function stageEntry(lang, width, height, reduced = false) {
         await sleep(400);
         state = await page.evaluate(stateExpression);
       }
-      if (NEGATIVE && state.phase === finalPhase) {
+      if (NEGATIVE && STEP === 1 && state.phase === finalPhase) {
         const saving = state.mechanism.find((item) => item.id === 'memory-saving');
         if (saving) saving.value = 'broken';
         const handoff = state.mechanism.find((item) => item.id === 'cost-handoff');
@@ -179,9 +229,32 @@ async function stageEntry(lang, width, height, reduced = false) {
         const original = state.mechanism.find((item) => item.id === 'memory-original');
         if (original) original.rectWidth = 1;
       }
-      if (NEGATIVE && state.phase === 3) {
+      if (NEGATIVE && STEP === 1 && state.phase === 3) {
         const saving = state.mechanism.find((item) => item.id === 'memory-saving');
         if (saving) saving.rectFill = state.accentPaint;
+      }
+      if (NEGATIVE && STEP === 2 && state.phase === 1) {
+        const configClass = state.mechanism.find((item) => item.id === 'config-class');
+        if (configClass) configClass.value = 'pending';
+      }
+      if (NEGATIVE && STEP === 2 && state.phase === 4) {
+        const handoff = state.mechanism.find((item) => item.id === 'config-handoff');
+        if (handoff) handoff.rectFill = state.accentPaint;
+      }
+      if (NEGATIVE && STEP === 2 && state.phase === finalPhase) {
+        for (const id of ['config-input', 'config-method', 'config-handoff']) {
+          const record = state.mechanism.find((item) => item.id === id);
+          if (record) record.value = 'broken';
+        }
+        const handoff = state.mechanism.find((item) => item.id === 'config-handoff');
+        if (handoff) handoff.hasSummaryMarker = false;
+        const roadmap = state.roadmap.find((item) => item.id === 'roadmap-2');
+        if (roadmap) roadmap.state = 'planned';
+        if (state.reducedMotion) state.loopVisible = true;
+        state.visibleText = state.visibleText.replaceAll('BitsAndBytesLinearMethod', 'WrongMethod')
+          .replace('empty 4-bit slot', 'empty 8-bit slot').replace('空的 4-bit 槽', '空的 8-bit 槽').replace('普通', 'wrong')
+          .replace('3–6 PLANNED', '3–6 READY').replace('3–6 待做', '3–6 已做');
+        state.visibleText += lang === 'zh' ? ' 下一步：先建空的 4-bit 槽，再装入 checkpoint 数值。' : ' Next: an empty 4-bit slot, before checkpoint values load.';
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);
@@ -189,7 +262,7 @@ async function stageEntry(lang, width, height, reduced = false) {
         signatures.add(state.mechanism.map((item) => `${item.id}:${item.state}:${item.value}:${item.highlighted}:${item.text}`).join('|'));
         checkState(scope, state, lang, width);
         if ((lang === 'en' && width === 1440 && !reduced) || (lang === 'zh' && width === 390 && !reduced)) {
-          writeFileSync(`${OUT}s1-${scope}-p${state.phase}.png`, await page.screenshot());
+          writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         }
       }
       if (reduced ? seen.has(finalPhase) : seen.size === finalPhase + 1) break;
@@ -198,7 +271,7 @@ async function stageEntry(lang, width, height, reduced = false) {
     if (!seen.has(finalPhase)) fail(scope, `saw ${[...seen]}, missing final ${finalPhase}`);
     if (reduced && states.length !== 1) fail(scope, `reduced states=${states.length}`);
     if (!reduced && signatures.size !== finalPhase + 1) fail(scope, `mechanism changes=${signatures.size}, expected ${finalPhase + 1}`);
-    stageEntries.push({ scope, lang, width, height, reduced, states, mechanismChanges: signatures.size });
+    stageEntries.push({ scope, entry, lang, width, height, reduced, states, mechanismChanges: signatures.size });
   } catch (error) {
     fail(scope, error.stack || error.message);
   } finally {
@@ -213,8 +286,8 @@ async function deepEntry(lang, width, height) {
   try {
     await page.goto(BASE);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(BASE);
-    await waitFor(page, `(() => { const f=document.querySelector('figure.viz'); return f && f.dataset.animationPhase===f.dataset.animationFinalPhase; })()`);
+    await page.goto(PAGE);
+    await waitFor(page, `(() => { const f=document.querySelector('figure.viz'); return f && f.dataset.animationStep==='${STEP - 1}' && f.dataset.animationPhase===f.dataset.animationFinalPhase && document.querySelector('.counter')?.textContent.includes('${COUNTER}'); })()`);
     await page.press('D');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
     await sleep(300);
@@ -238,7 +311,7 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
-    if (record.counter !== '01 / 01' || !record.heading?.includes(lang === 'zh' ? '第 1 步' : 'Step 1')) fail(scope, `wrong drawer: ${record.counter} ${record.heading}`);
+    if (record.counter !== COUNTER || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
@@ -248,7 +321,7 @@ async function deepEntry(lang, width, height) {
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
-    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s1-${scope}.png`, await page.screenshot());
+    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
     await page.press('Escape');
     await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
     deepEntries.push({ scope, lang, width, height, ...record, tabInside });
@@ -267,6 +340,11 @@ try {
     { lang: 'en', width: 1440, height: 900, reduced: true }, { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
   for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
+  if (STEP === 2) {
+    for (const config of configs.filter((item) => !item.reduced && (item.width === 1440 || (item.lang === 'zh' && item.width === 390)))) {
+      await stageEntry(config.lang, config.width, config.height, false, 'previous');
+    }
+  }
   for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -274,7 +352,7 @@ try {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  base: BASE, capturedAt: new Date().toISOString(), step: 1, totalSteps: 1,
+  base: BASE, capturedAt: new Date().toISOString(), step: STEP, totalSteps: 2,
   stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,
@@ -285,7 +363,7 @@ const report = {
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
   stageEntries, deepEntries, failures,
 };
-writeFileSync(`${OUT}report-s1.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates,
   deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont,
   minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));

@@ -1,5 +1,20 @@
 # ML Systems 53 · Run a BitsAndBytes checkpoint
 
+## 2026-12-23 Step 2：配置选择 BNB 与 4-bit 分配分支（待协调固定复审）
+
+- **范围**：起点 HEAD＝`f40696ec0a`，工作树干净，接续已推 Step 1。本单元只交付 Ch.53 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：固定 checkpoint 声明 `quant_method="bitsandbytes"`、`load_in_4bit=true`、`load_in_8bit=false`，启动例不设置 `--quantization`。注册表先选择 `BitsAndBytesConfig`，`from_config` 保留两个加载标记；普通、未跳过的 `LinearBase` 再由 `get_quant_method` 得到 `BitsAndBytesLinearMethod`。下一步 `create_weights` 检查 `load_in_8bit`，false 走 4-bit `else` 空槽分支。本步没有分配槽或加载数值，也不声称端到端加载成功。来源为固定 HF `config.json:32-50` 与 SGLang `09cd93015a...` 的 `model_config.py:2544-2564,2590-2593`、`layers/quantization/__init__.py:67-83,172-199`、`bitsandbytes.py:108-167,205-270`、`layers/linear.py:245-279`。
+- **独立复核**：general reviewer 首轮 Step 2 与接缝均 **12/12、21/24，scoped NO-GO**，指出 Next 误写 BF16 打包、Step 1 路线图仍把 Step 2 标为待做、手机丢失 3–6 待做状态、reduced-motion 仍显示 loops。逐项修正并补审计后，同一 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step2-audit/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 6 相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml53-step1-regression/report-s1.json` 为 **10 entries、42 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml53-step2-negative/report-s2.json` 得到 **141** 条预期失败，覆盖 pending 泄漏、蓝底蓝字、错误方法、缺失交棒、路线图状态、手机摘要和 reduced-motion loops。
+- **硬门**：最终 `ready:false` 树上 build **158 页**；transcript 双跑同 SHA-256 `d4e423d475363cd1e1ac891a7106b36bdf5227a227a9ad41c380b3cedc974083`，**2 steps、0 flags**；Step 2 readability **0**；英文章节与中文 Step 2 三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step2-audit/s2-direct-en-1440-p5.png`、`s2-direct-zh-390-p5.png`、`s2-previous-zh-390-p5.png` 和 `s2-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的 `params_dtype` 与 uint8 空槽大小。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=2`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 2 | 12 | 保存的配置选择 BNB；8-bit 关闭，下一步就为权重准备空的 4-bit 槽。 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 12 | 4-bit checkpoint 少占显存，它的配置先选择 BNB，再准备空的 4-bit 权重槽。 | 24 | 0 | 0 | 0 |
+
 ## 2026-12-23 Step 1：同尺比较两种 checkpoint 的显存（待协调固定复审）
 
 - **范围**：起点 HEAD＝`7d4572c317`，工作树干净，Ch.52 Step 6 已接受。按 SOUL 扩展下一部分 `prequantizedModels`，规划 Ch.53 的 BNB 加载与 Ch.54 的 Unsloth 动态加载；本单元只交付 Ch.53 Step 1 与 Ch.52→53 接缝，不改其他章、其他书或 `.bot/memory/`。两章保持 `ready:false`，Ch.53 的临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

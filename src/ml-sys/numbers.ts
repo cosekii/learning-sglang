@@ -3695,3 +3695,15 @@ export const BNB_SAVED_MEMORY_PERCENT = Math.round(BNB_SAVED_MEMORY_SHARE * 100)
 if (BNB_SAVED_MEMORY_GB !== 4.41 || BNB_SAVED_MEMORY_PERCENT !== 61) {
   throw new Error('BitsAndBytes memory comparison drifted');
 }
+
+// Chapter 53 Step 2: fields declared by the pinned Phi-4-mini BNB checkpoint.
+export const BNB_CHECKPOINT_CONFIG = {
+  quantMethod: 'bitsandbytes',
+  loadIn4bit: true,
+  loadIn8bit: false,
+};
+
+if (BNB_CHECKPOINT_CONFIG.quantMethod !== 'bitsandbytes'
+  || !BNB_CHECKPOINT_CONFIG.loadIn4bit || BNB_CHECKPOINT_CONFIG.loadIn8bit) {
+  throw new Error('BitsAndBytes checkpoint config drifted');
+}
