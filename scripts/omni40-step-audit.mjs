@@ -70,6 +70,9 @@ const stateExpression = `(() => {
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     overflow, overlaps, undefinedVars: [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim()),
     slotStates: [...fig.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-state')),
+    forkSource: fig.querySelector('[data-fork-source]')?.textContent.replace(/\\s+/g, ' ').trim(),
+    forkSnapshot: fig.querySelector('[data-fork-snapshot]')?.getAttribute('data-state'),
+    forkThink: fig.querySelector('[data-fork-think]')?.getAttribute('data-state'),
     loopVisible: texts.some((el) => /^(loops|循环)$/.test(el.text)),
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -82,7 +85,7 @@ const finalNeedles = {
   admission: { en: ['3×11+2=35', 'REJECT'], zh: ['3×11+2=35', '拒绝'] },
   header: { en: ['phase = image', 'remaining = 6'], zh: ['phase = image', 'remaining = 6'] },
   frame: { en: ['state appends EOI', 'emit_frame = true'], zh: ['state appends EOI', 'emit_frame = true'] },
-  fork: { en: ['Both stage dispatches are in flight'], zh: ['两个 stage dispatch 都在途中'] },
+  fork: { en: ['Both dispatches await results'], zh: ['两项 dispatch 都在等待结果'] },
   queue: { en: ['THINK done', 'RESPONSE NOT COMPLETE'], zh: ['THINK done', 'RESPONSE NOT COMPLETE'] },
   slots: { en: ['emitted = 5 / 5'], zh: ['emitted = 5 / 5'] },
   response: { en: ['content = 717275', '5 segments'], zh: ['content = 717275', '5 segments'] },
@@ -99,6 +102,14 @@ function checkState(scope, state, lang, width) {
   if (state.reducedMotion && state.loopVisible) fail(scope, 'reduced motion shows loops');
   if (!state.reducedMotion && !state.loopVisible) fail(scope, 'animated entry has no loops');
   if (width < 600 && (state.controlsBottom > 845 || state.counterBottom > 845)) fail(scope, `controls below viewport: ${state.controlsBottom}/${state.counterBottom}`);
+  if (state.scene === 'fork') {
+    const snapshot = state.phase >= 3 ? 'dispatched' : state.phase >= 1 ? 'ready' : 'pending';
+    const think = state.phase >= 2 ? 'dispatched' : 'pending';
+    if (state.forkSnapshot !== snapshot) fail(scope, `phase ${state.phase} snapshot=${state.forkSnapshot}, expected ${snapshot}`);
+    if (state.forkThink !== think) fail(scope, `phase ${state.phase} think=${state.forkThink}, expected ${think}`);
+    if (!state.forkSource?.includes('6') || !state.forkSource.includes('EOI')) fail(scope, `phase ${state.phase} lost the full-state EOI`);
+    if (state.phase >= 1 && !state.visibleText.includes('no EOI or full prompt') && lang === 'en') fail(scope, `phase ${state.phase} lost snapshot boundaries`);
+  }
   if (state.phase === state.finalPhase) {
     for (const needle of finalNeedles[state.scene]?.[lang] || []) {
       if (!state.visibleText.includes(needle)) fail(scope, `missing final text ${needle}`);

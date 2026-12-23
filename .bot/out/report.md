@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-23 · Omni Ch.40 Step 4：一帧派出两种工作
+
+- **范围**：起点 HEAD＝`86442c1696`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：第一张非最终帧在 decoder 空闲时，由 `LLaDA2UniUMMAdapter.advance` 在同一次转换中先返回下一次文字 THINK，再返回 PNG DECODE。THINK 接收完整请求状态，保留旧 ID、六个图像 ID 和 EOI；DECODE 接收帧快照，图上有六个图像 ID 和图像设置，没有 EOI 或完整 prompt。两个结果均未返回，不据此声称 GPU kernel 同时执行或提速。快照还携带最近 segment 与 `task_kind`，在双语 deep 标为图外。出处固定 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00` 的 `umm.py:56-69,122-176`、`interleaved.py:368-405,408-419`、`pipeline/umm.py:565-594,648-682` 和公开 fixture。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 Step 4 **12/12、20/24、scoped NO-GO**，Step 3→4 为 **12/12、24/24、scoped GO**。五项问题分别是 scope 句写反、`advance` 所有者误写为 `after_thinker`、具体 ID 误标为图上可见、DECODE 输入误写为输出、旧箭头持续使用当前变化蓝色。逐项修正后，同一 reviewer 终审 **Step 4 与 Step 3→4 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。
+- **硬门**：最终 `ready:false` 树上 build **160 页**；transcript **4 steps、0 flags**，双跑同 SHA-256 `d1feeeca708ef04885353be2bd5ea7c32184fd817e20771aeecd6c4e8a64b2ef`；Step 4 readability **0**；英文章节与中文 Step 4 三宽 mobile、`BOOK=omni node scripts/deep-check.mjs 40`、`zh-check` 和 `git diff --check` 全过。
+- **定向审计**：`.bot/out/omni40-step4/audit/report.json` 为 **21 entries、73 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，覆盖双语桌面、中文三宽、direct／previous、全部相位、reduced-motion 和双语四宽抽屉。相位 1–3 改变快照与 THINK 的持久记录，相位 4–5 只总结与提问。Step 3 回归 `.bot/out/omni40-step4/step3-regression/report.json` 同为 **73＋8 states、`failures=[]`**。负控 `.bot/out/omni40-step4/negative/report.json` 得到 **13** 条预期失败。
+- **证据边界与剩余**：代表图 `.bot/out/omni40-step4/audit/s4-direct-zh-390-p5.png` 与双语各相图已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／服务器／GPU／PNG 解码、辅助技术和全站回归未运行。下一提交接 Step 5 的 decode 排队与有序发布。
+- **复看**：`http://localhost:5140/learning-sglang/omni/ch/40-llada2-uni-interleaved/?step=4`；检查使用本树 5140 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 4 | 第一张图片准备好后，下一项文字工作拿到完整记录，PNG 工作拿到六个图像 ID 和设置；两个结果都还没回来。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 第 3 步完成图片记录，第 4 步把完整记录交给文字工作，把较小的一份记录交给 PNG 工作。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 3：六格完成与 EOI 追加
 
 - **范围**：接续已推 Step 2，只交付 Step 3 与 Step 2→3 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。

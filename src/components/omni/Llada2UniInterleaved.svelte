@@ -73,6 +73,15 @@
     phoneTitle: '6 IDS → GRID → EOI',
     phoneTitleZh: '6 个 ID → 网格 → EOI',
     phases: ['input', 'result', 'fill', 'remaining', 'eoi', 'close'],
+  }, {
+    scene: 'fork',
+    caption: 'For frame 1, the adapter dispatches next-text THINK and PNG DECODE together. Their inputs differ.',
+    captionZh: '首帧完成后，adapter 同时派出文字 THINK 和 PNG DECODE。两者输入不同。',
+    title: 'ONE FRAME · TWO DISPATCHES · TWO INPUTS',
+    titleZh: '一帧完成 · 两项 dispatch · 两份输入',
+    phoneTitle: 'F1 → THINK + DECODE',
+    phoneTitleZh: '首帧 → THINK＋DECODE',
+    phases: ['source', 'snapshot', 'think', 'decode', 'both', 'question'],
   }];
 
   let step = $state(0);
@@ -120,7 +129,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'admission' ? 360 : 340) : 500);
+  const H = $derived(phone ? (cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
   const show = (at: number) => phase >= at ? 1 : 0;
   const ink = (at: number) => phase === at ? 'var(--accent)' : 'var(--fg)';
   const headerRecord = $derived(phase === 0 ? t('suffix = unchecked · H = ? · W = ?', '后缀 = 未检查 · H = ? · W = ?')
@@ -143,8 +152,8 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
       <defs>
-        <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" />
+        <marker id="arrow-line" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--line)" />
         </marker>
       </defs>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
@@ -244,31 +253,31 @@
 
       {#if cur.scene === 'fork'}
       <g data-fork-source>
-        <rect x={phone ? 54 : 46} y={phone ? 58 : 164} width={phone ? 192 : 190} height={phone ? 66 : 112} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 150 : 141} y={phone ? 86 : 198} text-anchor="middle" class="result">FRAME 1 ✓</text>
-        <text x={phone ? 150 : 141} y={phone ? 106 : 224} text-anchor="middle" class="code">6 image IDs + EOI</text>
-        <text x={phone ? 150 : 141} y={phone ? 124 : 250} text-anchor="middle" class="tiny">emit_frame = true</text>
+        <rect x={phone ? 16 : 40} y={phone ? 52 : 82} width={phone ? 268 : 640} height={phone ? 56 : 70} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 72 : 106} text-anchor="middle" class="result">FRAME 1 ✓ · emit_frame = true</text>
+        <text x={W / 2} y={phone ? 94 : 132} text-anchor="middle" class="code">{phone ? t('full state = old IDs + 6 image IDs + EOI', '完整状态 = 旧 ID＋6 图像 ID＋EOI') : t('full request state = earlier IDs + 6 image IDs + EOI', '完整请求状态 = 旧 ID＋6 个图像 ID＋EOI')}</text>
       </g>
       {#if !phone}
-      <path d="M 236 220 C 300 220 300 130 360 130" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" opacity={show(2)} />
-      <path d="M 236 220 C 300 220 300 330 360 330" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)" opacity={show(3)} />
+      <path d="M 525 152 L 525 186" fill="none" stroke="var(--line)" stroke-width="2" marker-end="url(#arrow-line)" opacity={show(1)} />
+      <path d="M 195 152 L 195 186" fill="none" stroke="var(--line)" stroke-width="2" marker-end="url(#arrow-line)" opacity={show(2)} />
       {/if}
-      <g data-fork-snapshot opacity={show(1)}>
-        <text x={W / 2} y={phone ? 146 : 98} text-anchor="middle" class="code">{t('same request · completed-frame snapshot', '同一请求 · 完成帧的快照')}</text>
+      <g data-fork-snapshot data-state={phase >= 3 ? 'dispatched' : phase >= 1 ? 'ready' : 'pending'} opacity={show(1)}>
+        <rect x={phone ? 16 : 370} y={phone ? 198 : 190} width={phone ? 268 : 310} height={phone ? 80 : 170} rx="8" fill={phase === 1 || phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 150 : 525} y={phone ? 218 : 220} text-anchor="middle" class="result">FRAME SNAPSHOT</text>
+        <text x={phone ? 150 : 525} y={phone ? 236 : 248} text-anchor="middle" class="tiny">{t("one frame's decode input · no EOI or full prompt", '一帧的解码输入 · 无 EOI 或完整 prompt')}</text>
+        <text x={phone ? 150 : 525} y={phone ? 254 : 278} text-anchor="middle" class="code">{phone ? t('6 IDs + image settings', '6 个 ID＋图像设置') : t('6 image IDs + image settings', '6 个图像 ID＋图像设置')}</text>
+        <text x={phone ? 150 : 525} y={phone ? 272 : 326} text-anchor="middle" class="result" fill={ink(3)}>{phase >= 3 ? t('PNG DECODE dispatched · result pending', 'PNG DECODE 已派出 · 等待结果') : t('not dispatched yet', '尚未派出')}</text>
       </g>
-      <g data-fork-think opacity={show(2)}>
-        <rect x={phone ? 30 : 370} y={phone ? 158 : 84} width={phone ? 240 : 300} height={phone ? 60 : 94} rx="8" fill="var(--accent-soft)" stroke={ink(2)} />
-        <text x={phone ? 150 : 520} y={phone ? 184 : 116} text-anchor="middle" class="result">THINK → next text</text>
-        <text x={phone ? 150 : 520} y={phone ? 204 : 144} text-anchor="middle" class="code">{t('full growing token state', '持续增长的完整 token 状态')}</text>
+      <g data-fork-think data-state={phase >= 2 ? 'dispatched' : 'pending'} opacity={show(2)}>
+        <rect x={phone ? 16 : 40} y={phone ? 120 : 190} width={phone ? 268 : 310} height={phone ? 66 : 170} rx="8" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={ink(2)} />
+        <text x={phone ? 150 : 195} y={phone ? 140 : 220} text-anchor="middle" class="result">THINK → next text</text>
+        <text x={phone ? 150 : 195} y={phone ? 158 : 252} text-anchor="middle" class="code">INPUT = {t('full request state', '完整请求状态')}</text>
+        {#if !phone}<text x="195" y="282" text-anchor="middle" class="tiny">{t('keeps earlier IDs + 6 image IDs + EOI', '保留旧 ID＋6 个图像 ID＋EOI')}</text>{/if}
+        <text x={phone ? 150 : 195} y={phone ? 176 : 326} text-anchor="middle" class="result" fill={ink(2)}>{t('dispatched · result pending', '已派出 · 等待结果')}</text>
       </g>
-      <g data-fork-decode opacity={show(3)}>
-        <rect x={phone ? 30 : 370} y={phone ? 230 : 284} width={phone ? 240 : 300} height={phone ? 60 : 94} rx="8" fill="var(--accent-soft)" stroke={ink(3)} />
-        <text x={phone ? 150 : 520} y={phone ? 256 : 316} text-anchor="middle" class="result">DECODE → frame 1 PNG</text>
-        <text x={phone ? 150 : 520} y={phone ? 276 : 344} text-anchor="middle" class="code">active decode = 1 · {t('frame snapshot only', '只带这一帧的快照')}</text>
-      </g>
-      <text x={W / 2} y={phone ? 312 : 420} text-anchor="middle" class="result" opacity={show(4)}>{t('Both stage dispatches are in flight', '两个 stage dispatch 都在途中')}</text>
-      <text x={W / 2} y={phone ? 332 : 452} text-anchor="middle" class="code" opacity={show(5)}>{t('Next: frame 2 finishes before PNG 1. Where does it go?', '下一问：第 2 帧先于 PNG 1 完成，它去哪里？')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{t('Dispatch overlap proves no simultaneous GPU kernels or speedup.', '同时派发不证明 GPU kernel 同时执行，也不证明提速。')}</text>
+      <text x={W / 2} y={phone ? 298 : 396} text-anchor="middle" class="result" fill={ink(4)} opacity={show(4)}>{t('Both dispatches await results', '两项 dispatch 都在等待结果')}</text>
+      <text x={W / 2} y={phone ? 328 : 438} text-anchor="middle" class="code" opacity={show(5)}>{phone ? t('Fixture: PNG 1 pending · frame 2 waits where?', '下一问：PNG 1 未返回，第 2 帧去哪等？') : t('Next in the fixture: frame 2 is ready before PNG 1. Where does it wait?', '下一问：fixture 先备好第 2 帧，PNG 1 后返回。第 2 帧去哪等？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{phone ? t('No proof of GPU overlap or speedup', '不证明 GPU 同时执行或提速') : t('Two dispatches do not prove simultaneous GPU kernels or speedup.', '两项 dispatch 不证明 GPU kernel 同时执行，也不证明提速。')}</text>
       {/if}
 
       {#if cur.scene === 'queue'}

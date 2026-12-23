@@ -122,6 +122,51 @@ Another public state-machine test returns two IDs and then four. This step delib
 
 ### Next
 
-This is the current last implemented step. The completed frame is ready, but no later step is linked yet.
+Step 4 zooms into this same adapter transition. The completed frame supplies a PNG DECODE snapshot, while the full request state supplies the next text THINK.
 
 Image accumulation, grid completion and EOI append: `sglang_omni/models/llada2_uni/interleaved.py:339-405`. Flag consumer: `sglang_omni/models/llada2_uni/umm.py:132-134,157-164`. Public six-ID UMM fixture, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. Separate partial-result fixture used only to verify the scope boundary: `tests/unit_test/llada2_uni/test_interleaved.py:77-115`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 4 · Dispatch THINK and DECODE with different inputs
+
+> **In one line:** The first completed frame produces next-text THINK and PNG DECODE dispatches with different inputs.
+
+### On the stage
+
+- This picture zooms into Step 3's adapter transition. It does not complete frame 1 again. The source record has `emit_frame = true`. Its **full request state** keeps the earlier prompt IDs, the six image IDs and the state-appended EOI.
+- The **frame snapshot** is a small new record for decoding one frame. It starts as `not dispatched yet`. The stage shows its six image IDs and image-generation settings. The snapshot contains neither EOI nor the full prompt.
+- The next-text THINK card receives the full request state, including EOI. The snapshot card then changes to `PNG DECODE dispatched · result pending`. Inside one adapter transition, the returned dispatch order is THINK and then DECODE. The cards do not show stage start times.
+- Both dispatches end with results pending. The footnote limits the claim: two dispatches do not prove simultaneous GPU kernels or a speedup.
+
+### Formula
+
+$$D_1=(T_1,C_1)$$
+
+$$T_1=\mathrm{THINK}(S),\qquad C_1=\mathrm{DECODE}(F_1)$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $D_1$ | Dispatches returned after frame 1 completes | THINK, then DECODE | `LLaDA2UniUMMAdapter.advance` |
+| $T_1$ | Next-text THINK dispatch | Result pending | Adapter transition |
+| $C_1$ | PNG DECODE dispatch for frame 1 | Result pending | Idle decoder branch |
+| $S$ | Full request state | Earlier IDs, six image IDs and EOI | `state` passed to the next THINK |
+| $F_1$ | Frame 1's reduced decode snapshot | Six image IDs and image settings, without EOI or the full prompt | `frame_state(state)` |
+
+### The numbers on the stage
+
+| Input record | Values retained on the stage | Consumer |
+|---|---|---|
+| Full request state $S$ | Earlier IDs + six image IDs + EOI | Next-text THINK |
+| Frame snapshot $F_1$ | Six image IDs + image-generation settings | PNG DECODE |
+| Outstanding results | THINK pending + PNG DECODE pending = two results pending | Controller continuations |
+
+**Values carried from Step 3 · not drawn:** the six image IDs are 157184 through 157189, and EOI is ID 11. The six image IDs in DECODE's input snapshot do not include EOI. EOI remains in the full prompt used by THINK.
+
+### Implementation boundary · not drawn
+
+The snapshot also carries the latest completed segment and `task_kind`; those fields are not drawn. This example is the fixture's first non-final frame with an idle decoder. A final frame has no following THINK. If another decode is active, a later completed frame waits instead of immediately producing another DECODE; Step 5 shows that case. The controller routes both payloads in one pass and tracks their continuations separately. The fixture supplies labelled fake image results, not real PNG decoder output.
+
+### Next
+
+The fixture advances frame 2 before PNG 1 returns. Step 5 shows frame 2 entering the decode queue while text 72 and text 75 remain unpublished.
+
+Frame snapshot and dispatch construction: `sglang_omni/models/llada2_uni/umm.py:56-69,122-176`. Growing prompt and EOI: `sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`. Multi-stage routing and continuations: `sglang_omni/pipeline/umm.py:565-594,648-682`. Public call order and fake image results, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:133-203`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

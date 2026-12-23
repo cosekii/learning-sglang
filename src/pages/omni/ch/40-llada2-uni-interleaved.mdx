@@ -21,6 +21,8 @@ Step 2 uses the public first THINK result `[71,10,22,23,12]`. Text 71 precedes t
 
 Step 3 uses the UMM fixture's single image result with IDs 157184 through 157189. All six persistent cells change from `?` to those IDs, so `remaining=6−6=0`. The state then appends EOI ID 11 to the prompt and sets `emit_frame=true`; EOI is not part of the model's image result. The UMM adapter reads that flag and queues the frame for PNG `DECODE`, not for the caller. A separate state-machine test with a 2+4 split is not mixed into this trace (`sglang_omni/models/llada2_uni/interleaved.py:339-405`; `sglang_omni/models/llada2_uni/umm.py:132-134,157-164`; `tests/unit_test/llada2_uni/test_interleaved.py:77-115,154-203`).
 
+Step 4 zooms into the same adapter transition. The first non-final frame returns next-text THINK and then PNG DECODE with the decoder initially idle. THINK receives the full request state, including the six image IDs and EOI. DECODE receives a reduced frame snapshot with the six image IDs, latest segment, `task_kind` and image-generation settings, but no EOI or full prompt. Both results remain pending. The controller routes the two payloads together; this proves neither simultaneous GPU kernels nor a speedup. A final frame has no following THINK, and a busy decoder makes a later frame wait (`sglang_omni/models/llada2_uni/umm.py:56-69,122-176`; `sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`; `sglang_omni/pipeline/umm.py:565-594,648-682`; `tests/unit_test/llada2_uni/test_interleaved.py:133-203`).
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 
 </details>
@@ -35,6 +37,8 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 第 2 步使用第一次公开 THINK 的结果 `[71,10,22,23,12]`。文字 71 在严格的 `SOI/H/W/BOI` 后缀之前。SOI 是 `<|image|>`，BOI 是 `<boi>`；公开 tokenizer 中，保留 ID 22 和 23 分别表示高度 2 和宽度 3。头部打开 2×3 网格，剩六个图像格。`6≤4096` 与 `6+1≤1500` 都通过，额外一个位置属于网格完成后由 state 追加的结尾标记（`sglang_omni/models/llada2_uni/interleaved.py:24-42,109-152,241-336,339-379`；`tests/unit_test/llada2_uni/test_interleaved.py:22-48,77-114`）。
 
 第 3 步使用 UMM fixture 的一次图像结果，ID 为 157184 到 157189。六个持续格子同时从 `?` 变为这些 ID，所以 `remaining=6−6=0`。随后 state 把 EOI ID 11 追加到 prompt，并令 `emit_frame=true`；EOI 不属于模型这次图像结果。UMM adapter 读取这个标记，把完成的帧排入 PNG `DECODE`，不是交给调用方。另一个按 2＋4 分批的状态机测试不混入这条轨迹（`sglang_omni/models/llada2_uni/interleaved.py:339-405`；`sglang_omni/models/llada2_uni/umm.py:132-134,157-164`；`tests/unit_test/llada2_uni/test_interleaved.py:77-115,154-203`）。
+
+第 4 步放大观察同一次 adapter 转换。decoder 起初空闲时，第一张非最终帧先返回下一次文字 THINK，再返回 PNG DECODE。THINK 接收完整请求状态，包括六个图像 ID 和 EOI。DECODE 接收精简的帧快照，其中有六个图像 ID、最近的 segment、`task_kind` 和图像生成设置，但没有 EOI 或完整 prompt。两个结果都未返回。controller 在一次路由中派出两个 payload；这不证明 GPU kernel 同时执行，也不证明提速。最终帧没有下一次 THINK；decoder 忙碌时，后完成的帧会等待（`sglang_omni/models/llada2_uni/umm.py:56-69,122-176`；`sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`；`sglang_omni/pipeline/umm.py:565-594,648-682`；`tests/unit_test/llada2_uni/test_interleaved.py:133-203`）。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
 

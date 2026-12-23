@@ -122,6 +122,51 @@ EOI 不占六个生成网格之一，它随后进入保留的 prompt。第 2 步
 
 ### 接下来
 
-这是当前最后一个已实现步骤。完成的帧已经准备好，后续步骤尚未链接。
+第 4 步放大观察同一次 adapter 转换。完成的帧提供 PNG DECODE 快照，完整请求状态则提供下一次文字 THINK。
 
 图像累积、网格完成与 EOI 追加：`sglang_omni/models/llada2_uni/interleaved.py:339-405`。标记消费者：`sglang_omni/models/llada2_uni/umm.py:132-134,157-164`。公开六 ID UMM fixture，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。用于界定范围的分批 fixture：`tests/unit_test/llada2_uni/test_interleaved.py:77-115`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 4 步 · 用不同输入派出 THINK 和 DECODE
+
+> **一句话：**第一帧完成后，下一次文字 THINK 和 PNG DECODE 使用不同输入。
+
+### 图上是什么
+
+- 本图放大观察第 3 步的同一次 adapter 转换，不是再次完成第一帧。源记录有 `emit_frame = true`。**完整请求状态**保留较早的 prompt ID、六个图像 ID 和 state 追加的 EOI。
+- **帧快照**是用于解码一帧的小型新记录，初始状态是 `not dispatched yet`。图上展示六个图像 ID 和图像生成设置。快照没有 EOI，也没有完整 prompt。
+- 下一次文字 THINK 卡接收完整请求状态，包括 EOI。随后帧快照卡变为 `PNG DECODE dispatched · result pending`。在同一次 adapter 转换中，返回顺序是 THINK，再到 DECODE。卡片不表示 stage 的开始时间。
+- 两项 dispatch 最后都在等待结果。脚注限定结论：两项 dispatch 不证明 GPU kernel 同时执行，也不证明提速。
+
+### 公式
+
+$$D_1=(T_1,C_1)$$
+
+$$T_1=\mathrm{THINK}(S),\qquad C_1=\mathrm{DECODE}(F_1)$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $D_1$ | 第一帧完成后返回的 dispatch | 先 THINK，再 DECODE | `LLaDA2UniUMMAdapter.advance` |
+| $T_1$ | 下一次文字 THINK dispatch | 等待结果 | adapter 转换 |
+| $C_1$ | 第一帧的 PNG DECODE dispatch | 等待结果 | decoder 空闲的分支 |
+| $S$ | 完整请求状态 | 旧 ID、六个图像 ID 和 EOI | 传给下一次 THINK 的 `state` |
+| $F_1$ | 第一帧的精简解码快照 | 六个图像 ID 和图像设置，没有 EOI 或完整 prompt | `frame_state(state)` |
+
+### 代入图上的数
+
+| 输入记录 | 图上保留的值 | 消费者 |
+|---|---|---|
+| 完整请求状态 $S$ | 旧 ID＋六个图像 ID＋EOI | 下一次文字 THINK |
+| 帧快照 $F_1$ | 六个图像 ID＋图像生成设置 | PNG DECODE |
+| 未返回的结果 | THINK 等待＋PNG DECODE 等待＝两个等待结果 | controller 的 continuation |
+
+**从第 3 步带来的值 · 图外：**六个图像 ID 是 157184 到 157189，EOI 是 ID 11。DECODE 输入快照中的六个图像 ID 不含 EOI。EOI 留在 THINK 使用的完整 prompt 中。
+
+### 实现边界 · 图外
+
+帧快照还携带最近完成的 segment 和 `task_kind`，这些字段没有画出。本例是 fixture 的第一张非最终帧，decoder 起初空闲。最终帧没有下一次 THINK。如果另一个 decode 正在执行，后完成的帧会等待，不会立即产生另一个 DECODE；第 5 步展示这种情况。controller 在一次路由中派出两个 payload，分别跟踪 continuation。fixture 提供带标签的假图片结果，不是真实 PNG 解码输出。
+
+### 接下来
+
+fixture 在 PNG 1 返回前先备好第 2 帧。第 5 步展示第 2 帧进入 decode 队列，文字 72 和 75 仍未发布。
+
+帧快照与 dispatch 构造：`sglang_omni/models/llada2_uni/umm.py:56-69,122-176`。增长的 prompt 与 EOI：`sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`。多 stage 路由与 continuation：`sglang_omni/pipeline/umm.py:565-594,648-682`。公开调用顺序与假图片结果，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:133-203`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
