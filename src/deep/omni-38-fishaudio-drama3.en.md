@@ -73,3 +73,46 @@ Malformed spellings, including a leading zero or an ID above 15, fail the prompt
 Step 3 turns reference seconds into approximate prompt rows and compares the per-reference and whole-prompt limits.
 
 Cookbook tag list: `docs/cookbook/fishaudio_drama3.md:9`. Gate and call order: `sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`. Public accepted and rejected examples: `tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`. Lower-level tag validation: `sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 3 · Reference seconds become prompt rows
+
+> **In one line:** Reference audio adds about 21.5 rows per second, and each clip and the whole prompt have separate limits.
+
+### On the stage
+
+- A **reference clip** is an example voice given to the model. A **codec frame** groups 2,048 audio samples. At 44,100 samples per second, the documented rate is about 21.5 codec frames, and therefore about 21.5 audio rows, per second.
+- The constructed clip lasts two seconds. Its approximate audio contribution is $2\times21.5\approx43$ rows. Those rows join the prompt-template, input-text and reference-transcript rows. The approximation does not promise an exact encoded frame count.
+- The whole prompt has a separate cap of 8,192 rows. After setting aside the approximate 43 audio rows, 8,149 rows remain for all other prompt content. The generation budget belongs to Step 5, not this 8,192-row prompt cap.
+- A second constructed clip lasts 61 seconds. The per-reference default limit is 60 seconds, so this clip fails before encoding with HTTP 400. The 60-second rule applies separately to every reference; it is not a total across clips.
+- The final frame retains the rate, the two-second calculation, the whole-prompt cap and the rejection, then asks what one audio row contains.
+
+### Formula
+
+$$R\approx21.5T,\qquad P_{\mathrm{text}}+P_{\mathrm{template}}+P_{\mathrm{transcript}}+R\leq8192,\qquad T\leq60$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $T$ | Duration of one reference clip | 2 s accepted example, 61 s rejected example | Constructed inputs |
+| $R$ | Approximate audio rows contributed by that clip | About 43 for 2 s | Documented rate |
+| $P_{\mathrm{text}},P_{\mathrm{template}},P_{\mathrm{transcript}}$ | Input, template and transcript rows | Not individually drawn | Prompt builder structure |
+| $8192$ | Whole-prompt row cap | 8,192 | `DEFAULT_MAX_PROMPT_ROWS` |
+| $60$ | Per-reference duration cap | 60 s | `max_reference_audio_seconds` |
+
+### The numbers on the stage
+
+| Computation | Result |
+|---|---|
+| $44,100\div2,048$ | About 21.5 frames per second |
+| $2\times21.5$ | About 43 audio rows |
+| $8,192-43$ | 8,149 other prompt rows |
+| $61>60$ | Reject before encoding with HTTP 400 |
+
+### Source background · not drawn
+
+The reference guide gives the exact codec setup as 44.1 kHz audio divided into frames of 2,048 samples. Public tests check that one extra prompt row is rejected and that a 1.2-second clip fails a test-specific one-second limit. This chapter does not run those tests or measure the two-second clip.
+
+### Next
+
+Step 4 uses a tiny two-codebook example to show the fields inside text and audio rows.
+
+Rate and limits: `docs/cookbook/fishaudio_drama3/reference.md:15-46`; `sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`. Prompt-cap check: `sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`; `tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

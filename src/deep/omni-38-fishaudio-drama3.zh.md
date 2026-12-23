@@ -73,3 +73,46 @@ $$A(s)=\begin{cases}\text{继续构造 prompt}, & s=0,\\\text{参考编码前返
 第 3 步把参考声音秒数换算成大致的 prompt 行数，并比较每条参考和整个 prompt 的限制。
 
 cookbook 标签清单：`docs/cookbook/fishaudio_drama3.md:9`。校验与调用顺序：`sglang_omni/models/fishaudio_drama3/speech_request.py:213-267`。公开通过与拒绝例：`tests/unit_test/fishaudio_drama3/test_speech_request.py:145-156,338-372`。底层标签格式校验：`sglang_omni/models/fishaudio_drama3/prompt.py:26-80,97-103`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 3 步 · 参考声音秒数变成 prompt 行
+
+> **一句话：** 参考声音每秒约增加 21.5 行，每条声音和整个 prompt 分别有自己的上限。
+
+### 图上是什么
+
+- **参考声音**是给模型听的示例声音。**codec frame** 把 2,048 个声音采样合成一帧。按每秒 44,100 个采样计算，文档给出每秒约 21.5 个 codec frame，也就是约 21.5 行声音数据。
+- 构造的参考声音长两秒，约贡献 $2\times21.5\approx43$ 行。它们加入 prompt 模板、输入文本和参考 transcript 的行。这个近似值不保证编码后恰好得到多少帧。
+- 整个 prompt 另有 8,192 行上限。先减去约 43 行声音数据，其他 prompt 内容还剩 8,149 行。生成预算属于第 5 步，不包含在这条 prompt 上限里。
+- 另一条构造声音长 61 秒。每条参考声音默认最多 60 秒，所以它在编码前返回 HTTP 400。60 秒规则分别检查每条参考，不是把多条声音的秒数加在一起。
+- 末相保留换算率、两秒算式、prompt 上限和拒绝结果，再问一行声音数据里有什么。
+
+### 公式 + 符号表
+
+$$R\approx21.5T,\qquad P_{\mathrm{text}}+P_{\mathrm{template}}+P_{\mathrm{transcript}}+R\leq8192,\qquad T\leq60$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $T$ | 一条参考声音的时长 | 通过例 2 秒，拒绝例 61 秒 | 构造输入 |
+| $R$ | 这条声音约贡献的行数 | 2 秒约 43 行 | 公开换算率 |
+| $P_{\mathrm{text}},P_{\mathrm{template}},P_{\mathrm{transcript}}$ | 输入、模板和 transcript 行数 | 未分别画出 | prompt 构造器结构 |
+| $8192$ | 整个 prompt 的行数上限 | 8,192 | `DEFAULT_MAX_PROMPT_ROWS` |
+| $60$ | 每条参考声音的时长上限 | 60 秒 | `max_reference_audio_seconds` |
+
+### 代入图上的数
+
+| 计算 | 结果 |
+|---|---|
+| $44,100\div2,048$ | 每秒约 21.5 帧 |
+| $2\times21.5$ | 约 43 行声音数据 |
+| $8,192-43$ | 其他 prompt 内容还有 8,149 行 |
+| $61>60$ | 编码前返回 HTTP 400 |
+
+### 图外来源边界
+
+参考文档给出确切 codec 设置：44.1 kHz 声音按每 2,048 个采样分成一帧。公开测试检查多出一行就拒绝，也检查 1.2 秒声音在测试专用的一秒限制下被拒绝。本章不运行这些测试，也不实际测量两秒声音。
+
+### 接下来
+
+第 4 步用一个两码本小例，展示文字行和声音行里各有什么。
+
+换算率与限制：`docs/cookbook/fishaudio_drama3/reference.md:15-46`；`sglang_omni/models/fishaudio_drama3/config.py:20-28,54-57,72-75`。prompt 上限检查：`sglang_omni/models/fishaudio_drama3/speech_request.py:258-274`；`tests/unit_test/fishaudio_drama3/test_speech_request.py:452-477,617-638`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

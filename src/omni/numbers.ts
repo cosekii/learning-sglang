@@ -2795,3 +2795,17 @@ export const DRAMA3_SPEAKER_REJECTED_ID = 1;
 if (DRAMA3_SPEAKER_ACCEPTED_ID >= DRAMA3_SPEAKER_REJECTED_ID || DRAMA3_SPEAKER_SERVER_COUNT !== 1) {
   throw new Error('Drama 3 must contrast accepted speaker 0 with rejected speaker 1');
 }
+
+// Step 3: documented reference-rate and prompt limits, with a constructed two-second example.
+export const DRAMA3_REFERENCE_SAMPLE_RATE = 44100;
+export const DRAMA3_REFERENCE_SAMPLES_PER_FRAME = 2048;
+export const DRAMA3_REFERENCE_ROWS_PER_SECOND = 21.5;
+export const DRAMA3_REFERENCE_EXAMPLE_SECONDS = 2;
+export const DRAMA3_REFERENCE_EXAMPLE_ROWS = Math.round(DRAMA3_REFERENCE_EXAMPLE_SECONDS * DRAMA3_REFERENCE_ROWS_PER_SECOND);
+export const DRAMA3_REFERENCE_MAX_SECONDS = 60;
+export const DRAMA3_REFERENCE_OVER_SECONDS = 61;
+export const DRAMA3_MAX_PROMPT_ROWS = 8192;
+export const DRAMA3_REMAINING_PROMPT_ROWS = DRAMA3_MAX_PROMPT_ROWS - DRAMA3_REFERENCE_EXAMPLE_ROWS;
+if (DRAMA3_REFERENCE_EXAMPLE_ROWS !== 43 || DRAMA3_REMAINING_PROMPT_ROWS !== 8149 || DRAMA3_REFERENCE_OVER_SECONDS <= DRAMA3_REFERENCE_MAX_SECONDS) {
+  throw new Error('Drama 3 must derive about 43 reference rows and reject 61 seconds');
+}

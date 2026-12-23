@@ -16,9 +16,18 @@
     DRAMA3_SPEAKER_COOKBOOK_COUNT,
     DRAMA3_SPEAKER_REJECTED_ID,
     DRAMA3_SPEAKER_SERVER_COUNT,
+    DRAMA3_REFERENCE_SAMPLE_RATE,
+    DRAMA3_REFERENCE_SAMPLES_PER_FRAME,
+    DRAMA3_REFERENCE_ROWS_PER_SECOND,
+    DRAMA3_REFERENCE_EXAMPLE_SECONDS,
+    DRAMA3_REFERENCE_EXAMPLE_ROWS,
+    DRAMA3_REFERENCE_MAX_SECONDS,
+    DRAMA3_REFERENCE_OVER_SECONDS,
+    DRAMA3_MAX_PROMPT_ROWS,
+    DRAMA3_REMAINING_PROMPT_ROWS,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'speakers';
+  type Scene = 'opening' | 'speakers' | 'reference';
   type Step = {
     scene: Scene;
     caption: string;
@@ -50,6 +59,15 @@
     phoneTitle: 'ONLY SPEAKER 0',
     phoneTitleZh: '只有 speaker 0',
     phases: ['cookbook', 'request-a', 'accept-a', 'request-b', 'reject-b', 'question'],
+  }, {
+    scene: 'reference',
+    caption: 'Two seconds add about 43 reference rows. A 61-second clip fails the 60-second limit.',
+    captionZh: '两秒参考声音约增加 43 行。61 秒的参考声音超过 60 秒上限。',
+    title: 'REFERENCE SECONDS BECOME PROMPT ROWS',
+    titleZh: '参考声音秒数变成 prompt 行',
+    phoneTitle: '2 s → ABOUT 43 ROWS',
+    phoneTitleZh: '2 秒 → 约 43 行',
+    phases: ['rate', 'clip', 'rows', 'cap', 'too-long', 'question'],
   }];
 
   let step = $state(0);
@@ -104,6 +122,11 @@
     { en: 'make new audio frames', zh: '生成新的声音帧' },
     { en: 'turn frames into sound', zh: '把声音帧变成声音' },
   ] as const;
+  const legends = {
+    opening: { en: 'BLUE = new · public weight costs', zh: '蓝色 = 本相新内容 · 公开权重数据' },
+    speakers: { en: 'BLUE = new · same text, different tag', zh: '蓝色 = 本相新内容 · 相同文本，不同 tag' },
+    reference: { en: 'BLUE = new · constructed clip, public limits', zh: '蓝色 = 本相新内容 · 构造声音例，公开限制' },
+  } as const;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -112,7 +135,7 @@
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{cur.scene === 'opening' ? t('BLUE = new · public weight costs', '蓝色 = 本相新内容 · 公开权重数据') : t('BLUE = new · same text, different tag', '蓝色 = 本相新内容 · 相同文本，不同 tag')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(legends[cur.scene].en, legends[cur.scene].zh)}</text>
 
       {#if cur.scene === 'opening'}
       <g data-weight="fp8" style={phase === 0 ? 'color: var(--accent)' : ''}>
@@ -187,6 +210,35 @@
       </g>
       <text data-speaker-question x={W / 2} y={phone ? 420 : 420} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: how many rows does a clip cost?', '下一问：一段参考声音占多少行？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'HTTP 400 = request rejected' : 'HTTP 400 = reject the caller request · pinned implementation', phone ? 'HTTP 400 = 拒绝请求' : 'HTTP 400 = 拒绝调用方请求 · 固定实现')}</text>
+      {:else if cur.scene === 'reference'}
+      <g data-reference-definition>
+        <rect x={phone ? 18 : 42} y={phone ? 58 : 72} width={phone ? 264 : 636} height={phone ? 62 : 64} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 80 : 96} class="code">{t('reference clip = an example voice', '参考声音 = 给模型听的示例声音')}</text>
+        <text x={phone ? 28 : 54} y={phone ? 104 : 122} class="code">1 codec frame = {DRAMA3_REFERENCE_SAMPLES_PER_FRAME.toLocaleString('en-US')} {t('samples', '个采样')}</text>
+      </g>
+      <text data-reference-rate x={W / 2} y={phone ? 152 : 166} text-anchor="middle" class="result" opacity={phase >= 0 ? 1 : 0}>{DRAMA3_REFERENCE_SAMPLE_RATE.toLocaleString('en-US')} ÷ {DRAMA3_REFERENCE_SAMPLES_PER_FRAME.toLocaleString('en-US')} ≈ {DRAMA3_REFERENCE_ROWS_PER_SECOND} rows/s</text>
+
+      <g data-reference-clip opacity={phase >= 1 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 18 : 42} y={phone ? 176 : 196} width={phone ? 264 : 394} height={phone ? 92 : 108} rx="8" fill="var(--bg)" stroke={phase === 1 || phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 198 : 222} class="small strong">{t('CONSTRUCTED CLIP', '构造声音例')} · {DRAMA3_REFERENCE_EXAMPLE_SECONDS} s</text>
+        <text data-reference-rows x={phone ? 28 : 54} y={phone ? 228 : 256} class="result" opacity={phase >= 2 ? 1 : 0} fill="var(--accent)">{DRAMA3_REFERENCE_EXAMPLE_SECONDS} × {DRAMA3_REFERENCE_ROWS_PER_SECOND} ≈ {DRAMA3_REFERENCE_EXAMPLE_ROWS} {t('rows', '行')}</text>
+        <text x={phone ? 28 : 54} y={phone ? 252 : 282} class="code" opacity={phase >= 2 ? 1 : 0}>{t('audio rows join text + template rows', '声音行加入文本行和模板行')}</text>
+      </g>
+      <g data-reference-cap opacity={phase >= 3 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 18 : 458} y={phone ? 282 : 196} width={phone ? 264 : 220} height={phone ? 64 : 108} rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 470} y={phone ? 304 : 222} class="small strong">{t('WHOLE PROMPT', '整个 prompt')}</text>
+        <text x={phone ? 28 : 470} y={phone ? 330 : 254} class="result">≤ {DRAMA3_MAX_PROMPT_ROWS.toLocaleString('en-US')} rows</text>
+        {#if !phone}<text x="470" y="282" class="code">8,192−43=8,149 {t('other rows', '其他行')}</text>{/if}
+      </g>
+      {#if phone}<text data-reference-remaining x="28" y="332" class="code" opacity={phase >= 3 ? 1 : 0}>8,192−43=8,149 {t('other rows', '其他行')}</text>{/if}
+
+      <g data-reference-too-long opacity={phase >= 4 ? 1 : 0} style="transition: opacity 400ms">
+        <rect x={phone ? 18 : 42} y={phone ? 362 : 330} width={phone ? 264 : 636} height={phone ? 52 : 60} rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 384 : 354} class="result">{DRAMA3_REFERENCE_OVER_SECONDS} s &gt; {DRAMA3_REFERENCE_MAX_SECONDS} s · HTTP 400</text>
+        <text x={phone ? 28 : 54} y={phone ? 404 : 376} class="code">{t('each reference is checked before encoding', '每条参考声音都在编码前检查')}</text>
+      </g>
+      <text data-reference-question x={W / 2} y={phone ? 440 : 442} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style={phase === 5 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: what sits inside one audio row?', '下一问：一行声音数据里有什么？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'about 21.5 rows/s · not an exact frame count' : 'about 21.5 rows/s · exact prompt rows come from the encoded clip', phone ? '约 21.5 行／秒 · 不是精确帧数' : '约 21.5 行／秒 · 精确 prompt 行数由编码结果决定')}</text>
       {/if}
     </svg>
   </div>
