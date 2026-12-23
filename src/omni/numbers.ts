@@ -2930,3 +2930,14 @@ if (LLADA_UNMASK_QUOTAS.join(',') !== '2,2,1,1' || LLADA_UNMASK_QUOTAS.reduce((a
   || LLADA_CONFIDENCES.filter((confidence) => confidence > LLADA_CONFIDENCE_THRESHOLD).length !== 3) {
   throw new Error('LLaDA Step 3 must commit 3, 2, then 1 cell and stop before the fourth round');
 }
+
+// Step 4 constructs one CFG logit and reuses Step 3's first keep set on both branches.
+export const LLADA_CFG_CONDITIONAL_LOGIT = 3;
+export const LLADA_CFG_NO_TEXT_LOGIT = 1;
+export const LLADA_CFG_SCALE = 4;
+export const LLADA_CFG_RESCALE = 0;
+export const LLADA_CFG_GUIDED_LOGIT = LLADA_CFG_NO_TEXT_LOGIT + LLADA_CFG_SCALE * (LLADA_CFG_CONDITIONAL_LOGIT - LLADA_CFG_NO_TEXT_LOGIT);
+export const LLADA_CFG_KEEP = LLADA_SELECTION_ROUNDS[0];
+if (LLADA_CFG_GUIDED_LOGIT !== 9 || LLADA_CFG_RESCALE !== 0 || LLADA_CFG_KEEP.join(',') !== '0,1,2') {
+  throw new Error('LLaDA Step 4 must derive guided logit 9 and share the same three-cell keep set');
+}

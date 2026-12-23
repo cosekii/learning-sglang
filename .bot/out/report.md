@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 4：两行分数共享一次提交
+
+- **范围**：只交付 Step 4 与 Step 3→4 接缝，不改其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新构造例中，条件分数 3、无文字分数 1、scale 4 得到引导分数 `1+4×(3−1)=9`，不做 rescale。两个分支复用第 3 步 R1 的 p0–p2，引导后的预测和 keep 在两边同步。默认 scale 1 不产生第二行。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+- **复核**：reviewer 指出 confidence 生产者、标量与词表行混用、手机新例身份、蓝色语义和术语过载。修正后又把末问改回普通色，终审 **Step 4 与 Step 3→4 均 scoped GO：12/12、24/24，三类洞均 0**。
+- **硬门**：build **159 页**；transcript **4 steps、0 flags**；readability **0**；英中三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。英中 DOM 矩阵无交叠，最低字 **10 CSS px**，手机 controls 最大底边 **839.5625 < 844**。
+- **证据边界**：代表图 `.bot/out/llada39-step4/s4-en-early.png` 与 `s4-zh-390-final.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 5 的 VQ ID 还原与放大。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 4 | 模型把有文字和无文字的分数合在一起，再在两个网格里填相同的三格。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 第 3 步留下三格提交，第 4 步用新例说明两行分数也必须提交同样的格子。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 3：confidence 与配额三轮填格
 
 - **范围**：只交付 Step 3 与 Step 2→3 接缝，不改其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。

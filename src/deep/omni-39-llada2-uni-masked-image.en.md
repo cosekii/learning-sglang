@@ -123,3 +123,57 @@ If $R_k=\varnothing$, there is no top-q selection and the loop has already stopp
 Step 4 compares a conditional and a no-text score row, then applies one shared commit decision to both CFG branches.
 
 Quota, threshold and early stop: `sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+## Step 4 · Two score rows share one decision
+
+> **In one line:** Thinker CFG combines conditional and no-text scores, then copies the guided predictions and commit mask to both branches.
+
+### On the stage
+
+- This is a new constructed example. **CFG** is the operation that uses a with-text row and a no-text row to guide one choice. The second row uses `<uncondition>` with the same image header. Phone and desktop both label the example as new and name Step 3's R1 as the source of the three commits.
+- At position p0, the constructed conditional score is $C=3$ and the no-text score is $U=1$. With scale $s=4$ and no rescaling, the guided candidate score is $G=1+4(3-1)=9$. Other candidates are not drawn, so this arithmetic does not claim to redo the full `argmax`.
+- Both grids reuse Step 3's first commit set: p0, p1 and p2. Only those three positions turn blue and change from `?·c` to `c` in both branches. The implementation takes `active_ids` and `row_mask` from the conditional branch. It then computes `predicted_ids`, `confidence` and `keep` from the **guided** row, and copies those guided predictions and that keep mask to every second branch. Confidence does not come directly from the conditional row.
+- The final frame retains both input rows, the guided arithmetic and the identical three-cell commits. Blue means committed cells only; the guided score is not a fourth blue object. The default scale 1 boundary is also visible: it creates no second row.
+
+### Formula
+
+The displayed candidate uses scalar scores:
+
+$$G=U+s(C-U)$$
+
+The implementation applies the same operation to complete vocabulary rows $\vec C$ and $\vec U$:
+
+$$\vec{\mathcal G}=\vec U+s(\vec C-\vec U),\qquad \vec{\mathcal R}=\vec{\mathcal G}\frac{\operatorname{std}(\vec C)}{\operatorname{std}(\vec{\mathcal G})+10^{-6}},\qquad \vec{\mathcal G}_{\mathrm{out}}=r\vec{\mathcal R}+(1-r)\vec{\mathcal G}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $C,U$ | Conditional and no-text candidate scores at p0 | 3 and 1 | Constructed inputs |
+| $\vec C,\vec U$ | Complete conditional and no-text vocabulary rows | Not drawn | Model forward |
+| $s$ | Thinker text-guidance scale | 4 | Cookbook example |
+| $G$ | Displayed candidate's guided score | 9 | $U+s(C-U)$ |
+| $\vec{\mathcal G}$ | Complete guided vocabulary row | Not drawn | $\vec U+s(\vec C-\vec U)$ |
+| $r$ | Optional rescale mix | 0 in this example | Constructed setting |
+| $\vec{\mathcal R}$ | Complete row after standard-deviation rescaling | Not evaluated | `cfg_rescale` formula |
+| $\vec{\mathcal G}_{\mathrm{out}}$ | Final guided row after the optional rescale mix | Equals $\vec{\mathcal G}$ when $r=0$ | Rescale mix |
+| $G_{\mathrm{out}}$ | Final score at the displayed candidate | 9 when $r=0$ | The candidate in $\vec{\mathcal G}_{\mathrm{out}}$ |
+
+The standard deviations are across complete vocabulary rows, not across the displayed scalar candidate. With $r=0$, $\vec{\mathcal G}_{\mathrm{out}}=\vec{\mathcal G}$ and the displayed candidate remains $G_{\mathrm{out}}=G=9$.
+
+### The numbers on the stage
+
+| Computation | Result |
+|---|---|
+| $C-U=3-1$ | 2 |
+| $U+s(C-U)=1+4\times2$ | 9 |
+| $r=0$ | Keep the guided row without evaluating $\vec{\mathcal R}$ |
+| Shared commits | p0, p1 and p2 in both grids |
+
+### Source background · not drawn
+
+The preprocessor creates the second row only when `cfg_scale>1`. It left-pads that row with mask tokens to the conditional length and rejects a longer second row. Both branches share one batched forward. This CFG belongs to the thinker, not the image decoder; Step 6 keeps that second decoder's behavior separate.
+
+### Next
+
+Step 5 removes the image-vocabulary offset from the output IDs and restores the semantic grid.
+
+CFG construction and defaults: `sglang_omni/models/llada2_uni/components/preprocessor.py:52,73-95,504-522,712-728`. Guidance and synchronized commits: `sglang_omni/models/llada2_uni/low_confidence_cfg.py:60-76,84-108,113-145,162-239`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.

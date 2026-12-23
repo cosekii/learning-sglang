@@ -21,6 +21,8 @@ Step 2 constructs a 2×3 masked grid. One forward produces candidate scores and 
 
 Step 3 uses six constructed confidences: 0.99, 0.97, 0.96, 0.40, 0.30 and 0.20. With `dllm_steps=4`, `divmod(6,4)=(1,2)` gives minimum quotas 2, 2, 1 and 1. Round 1 commits three cells because all three exceed the strict 0.95 threshold; round 2 commits the top two remaining cells below the threshold; round 3 commits the last one. The loop stops before round 4 because no masks remain. These are constructed values, not measured model confidences (`sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`).
 
+Step 4 starts a new constructed CFG example with conditional logit 3, no-text logit 1, scale 4 and `cfg_rescale=0`. The guided candidate logit is `1 + 4×(3−1) = 9`; other candidates are not drawn, so this does not claim a complete `argmax`. Both branches reuse Step 3's first keep set, p0–p2, and receive the same predicted IDs and commit mask. Scale 4 follows the cookbook; the implementation default is scale 1, which has no companion (`sglang_omni/models/llada2_uni/components/preprocessor.py:52,73-95,504-522,712-728`; `sglang_omni/models/llada2_uni/low_confidence_cfg.py:60-76,84-108,113-145,162-239`).
+
 Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 
 </details>
@@ -35,6 +37,8 @@ Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 第 2 步构造 2×3 masked 网格。一次前向并行给每个位置产生候选分数和预测码，所以六个持续的格子同时从 `?` 变成构造标签 `c0`–`c5`。这些标签不做输出 ID 算术，第 5 步单独解释图像 token offset（`sglang_omni/models/llada2_uni/low_confidence_cfg.py:51-59,78-87,112-125`）。
 
 第 3 步使用六个构造 confidence：0.99、0.97、0.96、0.40、0.30 和 0.20。`dllm_steps=4` 时，`divmod(6,4)=(1,2)` 给出最少配额 2、2、1、1。第 1 轮有三格严格大于 0.95，所以提交三格；第 2 轮提交剩余前两名，即使它们低于阈值；第 3 轮提交最后一格。没有 masked cell 后，循环在第 4 轮前结束。这些数值是构造例，不是实测模型 confidence（`sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`）。
+
+第 4 步另起一个构造 CFG 例：条件 logit 为 3，无文字 logit 为 1，scale 为 4，`cfg_rescale=0`。引导候选 logit 为 `1 + 4×(3−1) = 9`；其他候选不画，所以不声称完成整次 `argmax`。两个分支复用第 3 步第一轮的 keep（p0–p2），得到相同的预测 ID 和提交掩码。scale 4 来自 cookbook；实现默认 scale 为 1，此时没有 companion（`sglang_omni/models/llada2_uni/components/preprocessor.py:52,73-95,504-522,712-728`；`sglang_omni/models/llada2_uni/low_confidence_cfg.py:60-76,84-108,113-145,162-239`）。
 
 代码出处固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
 

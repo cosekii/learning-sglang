@@ -123,3 +123,57 @@ $$K_k=\operatorname{TopQ}(R_k,q_k)\cup\{i\in R_k:c_i>\tau\}$$
 第 4 步比较条件文本和无文字的两行分数，再把同一次提交决定应用到两个 CFG 分支。
 
 配额、阈值和提前结束：`sglang_omni/models/llada2_uni/low_confidence_cfg.py:26,66-83,112-146`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+
+## 第 4 步 · 两行分数共享一次选择
+
+> **一句话：** thinker CFG 合并条件文本和无文字的分数，再把引导后的预测和提交掩码复制给两个分支。
+
+### 图上是什么
+
+- 这是一个新的构造例。**CFG** 是用有文字行和无文字行引导一次选择的操作。第二行使用 `<uncondition>` 和相同的图像头部。手机和桌面都标明这是新例，也说明三格提交来自第 3 步的 R1。
+- 在位置 p0，构造的条件分数为 $C=3$，无文字分数为 $U=1$。scale $s=4$，不做 rescale，这个候选的引导分数为 $G=1+4(3-1)=9$。其他候选不画，所以这组算术不声称重新完成整次 `argmax`。
+- 两个网格复用第 3 步第一轮提交的 p0、p1、p2。只有这三个位置变蓝，并从 `?·c` 变成 `c`。实现从条件分支取得 `active_ids` 和 `row_mask`，再从**引导后的行**计算 `predicted_ids`、`confidence` 和 `keep`，把这些预测和 keep 掩码复制给每个第二分支。confidence 不是直接来自条件行。
+- 末相保留两行输入、引导算式和相同的三格提交。蓝色只表示已提交格，引导分数不是另一种蓝色对象。图中也标明默认 scale 1 不产生第二行。
+
+### 公式
+
+图中候选使用标量分数：
+
+$$G=U+s(C-U)$$
+
+实现对完整词表行 $\vec C$ 和 $\vec U$ 执行同样的操作：
+
+$$\vec{\mathcal G}=\vec U+s(\vec C-\vec U),\qquad \vec{\mathcal R}=\vec{\mathcal G}\frac{\operatorname{std}(\vec C)}{\operatorname{std}(\vec{\mathcal G})+10^{-6}},\qquad \vec{\mathcal G}_{\mathrm{out}}=r\vec{\mathcal R}+(1-r)\vec{\mathcal G}$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $C,U$ | p0 的条件和无文字候选分数 | 3 和 1 | 构造输入 |
+| $\vec C,\vec U$ | 完整的条件和无文字词表行 | 图外 | 模型前向 |
+| $s$ | thinker 文本引导 scale | 4 | cookbook 例 |
+| $G$ | 图中候选的引导分数 | 9 | $U+s(C-U)$ |
+| $\vec{\mathcal G}$ | 完整的引导词表行 | 图外 | $\vec U+s(\vec C-\vec U)$ |
+| $r$ | 可选 rescale 混合比例 | 本例为 0 | 构造设置 |
+| $\vec{\mathcal R}$ | 标准差重缩放后的完整行 | 本例不求值 | `cfg_rescale` 公式 |
+| $\vec{\mathcal G}_{\mathrm{out}}$ | 可选 rescale 后的最终引导行 | $r=0$ 时等于 $\vec{\mathcal G}$ | rescale 混合 |
+| $G_{\mathrm{out}}$ | 图中候选的最终分数 | $r=0$ 时为 9 | $\vec{\mathcal G}_{\mathrm{out}}$ 中对应候选 |
+
+标准差在完整词表行上计算，不是在图中的一个标量候选上计算。$r=0$ 时，$\vec{\mathcal G}_{\mathrm{out}}=\vec{\mathcal G}$，图中候选仍是 $G_{\mathrm{out}}=G=9$。
+
+### 代入图上的数
+
+| 计算 | 结果 |
+|---|---|
+| $C-U=3-1$ | 2 |
+| $U+s(C-U)=1+4\times2$ | 9 |
+| $r=0$ | 保留引导行，不计算 $\vec{\mathcal R}$ |
+| 共同提交 | 两个网格都是 p0、p1、p2 |
+
+### 源码背景 · 图外
+
+preprocessor 只在 `cfg_scale>1` 时创建第二行。它用 mask token 在第二行左侧补齐到条件行长度，第二行更长则拒绝。两个分支共享一次 batched forward。这个 CFG 属于 thinker，不属于 image decoder；第 6 步单独说明第二个 decoder 的行为。
+
+### 接下来
+
+第 5 步去掉输出 ID 的图像词表 offset，还原语义网格。
+
+CFG 构造与默认值：`sglang_omni/models/llada2_uni/components/preprocessor.py:52,73-95,504-522,712-728`。引导与同步提交：`sglang_omni/models/llada2_uni/low_confidence_cfg.py:60-76,84-108,113-145,162-239`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。

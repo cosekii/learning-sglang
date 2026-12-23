@@ -18,9 +18,14 @@
     LLADA_CONFIDENCES,
     LLADA_UNMASK_QUOTAS,
     LLADA_SELECTION_ROUNDS,
+    LLADA_CFG_CONDITIONAL_LOGIT,
+    LLADA_CFG_NO_TEXT_LOGIT,
+    LLADA_CFG_SCALE,
+    LLADA_CFG_GUIDED_LOGIT,
+    LLADA_CFG_KEEP,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'parallel' | 'confidence';
+  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg';
   type Step = {
     scene: Scene;
     caption: string;
@@ -61,6 +66,15 @@
     phoneTitle: '3 ROUNDS · 3+2+1',
     phoneTitleZh: '三轮 · 3＋2＋1',
     phases: ['input', 'quotas', 'round-1', 'round-2', 'round-3', 'close'],
+  }, {
+    scene: 'cfg',
+    caption: 'Two score rows become one decision. Both grids commit the same cells.',
+    captionZh: '两行分数形成一次选择。两个网格提交相同的格子。',
+    title: 'TWO SCORE ROWS · ONE SHARED DECISION',
+    titleZh: '两行分数 · 同一次选择',
+    phoneTitle: '2 ROWS · 1 DECISION',
+    phoneTitleZh: '两行 · 一次选择',
+    phases: ['inputs', 'guidance', 'commit', 'question'],
   }];
 
   let step = $state(0);
@@ -108,7 +122,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : 280) : 500);
+  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' ? 320 : 280) : 500);
   const gridLines = Array.from({ length: 33 }, (_, i) => i);
   const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
   const committed = (code: number) => phase >= 2 && LLADA_SELECTION_ROUNDS.slice(0, phase - 1).some((round) => round.includes(code));
@@ -126,9 +140,9 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      {#if cur.scene !== 'confidence' || phase >= 2}
+      {#if (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : 'BLUE = committed cells', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : '蓝色 = 已提交码的格子')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' ? 'BLUE = committed cells' : 'BLUE = committed cells', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' ? '蓝色 = 已提交码的格子' : '蓝色 = 已提交码的格子')}</text>
       {/if}
 
       {#if cur.scene === 'opening'}
@@ -268,6 +282,39 @@
       </g>
       <text data-confidence-close x={W / 2} y={phone ? 296 : 414} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} fill={phase === 5 ? 'var(--accent)' : 'var(--fg)'}>{t('Next: what changes with two score rows?', '下一问：两行分数会怎样改变选择？')}</text>
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('constructed confidences · threshold is strict: 0.95 does not pass', '构造 confidence · 严格大于阈值：0.95 不通过')}</text>{/if}
+      {:else if cur.scene === 'cfg'}
+      <g data-cfg-scope>
+        <text x={W / 2} y={phone ? 64 : 82} text-anchor="middle" class="code">{t(phone ? 'NEW EXAMPLE · Step 3 R1 commits' : 'NEW CONSTRUCTED EXAMPLE · two score rows guide one choice', phone ? '新例 · 第 3 步第 1 轮提交' : '新的构造例 · 两行分数引导一次选择')}</text>
+        <text x={W / 2} y={phone ? 82 : 104} text-anchor="middle" class="tiny">{t(phone ? `same image header · scale=${LLADA_CFG_SCALE}, no rescale` : 'default scale = 1: no second row', phone ? `相同图像头部 · scale=${LLADA_CFG_SCALE}，不做 rescale` : '默认 scale = 1：没有第二行')}</text>
+        {#if phone}<text x={W / 2} y="100" text-anchor="middle" class="tiny">{t('default scale 1 → no second row', '默认 scale 1 → 没有第二行')}</text>{/if}
+      </g>
+      {#each [
+        { id: 'text', label: `WITH TEXT · C=${LLADA_CFG_CONDITIONAL_LOGIT}`, labelZh: `有文字 · C=${LLADA_CFG_CONDITIONAL_LOGIT}`, note: 'with-text prompt', noteZh: '有文字的 prompt' },
+        { id: 'no-text', label: `NO TEXT · U=${LLADA_CFG_NO_TEXT_LOGIT}`, labelZh: `无文字 · U=${LLADA_CFG_NO_TEXT_LOGIT}`, note: '<uncondition> + same header', noteZh: '<uncondition>＋相同头部' },
+      ] as branch, branchIndex}
+        <g data-cfg-branch={branch.id}>
+          <rect x={phone ? 18 + branchIndex * 138 : 42 + branchIndex * 326} y={phone ? 110 : 126} width={phone ? 126 : 310} height={phone ? 92 : 182} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 24 + branchIndex * 138 : 58 + branchIndex * 326} y={phone ? 127 : 152} class="small strong">{t(branch.label, branch.labelZh)}</text>
+          <text x={phone ? 24 + branchIndex * 138 : 58 + branchIndex * 326} y={phone ? 143 : 176} class="tiny">{t(phone ? (branch.id === 'text' ? 'conditional' : '<uncondition>') : branch.note, branch.noteZh)}</text>
+          {#each LLADA_TOY_CODES as code, i}
+            {@const committed = phase >= 2 && LLADA_CFG_KEEP.includes(code)}
+            {@const x = phone ? 24 + branchIndex * 138 + (i % 3) * 38 : 58 + branchIndex * 326 + (i % 3) * 96}
+            {@const y = phone ? 146 + Math.floor(i / 3) * 24 : 194 + Math.floor(i / 3) * 48}
+            <g data-cfg-cell={code} data-state={committed ? 'committed' : 'predicted'}>
+              <rect x={x} y={y} width={phone ? 34 : 88} height={phone ? 20 : 42} rx="4" fill={committed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 && committed ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + (phone ? 17 : 44)} y={y + (phone ? 14 : 28)} text-anchor="middle" class="code" fill={phase === 2 && committed ? 'var(--accent)' : 'var(--fg)'}>{committed ? `c${code}` : `?·c${code}`}</text>
+            </g>
+          {/each}
+        </g>
+      {/each}
+      <g data-cfg-formula opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 18 : 190} y={phone ? 210 : 330} width={phone ? 264 : 340} height={phone ? 44 : 68} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 228 : 356} text-anchor="middle" class="result">guided G = {LLADA_CFG_NO_TEXT_LOGIT} + {LLADA_CFG_SCALE} × ({LLADA_CFG_CONDITIONAL_LOGIT}−{LLADA_CFG_NO_TEXT_LOGIT}) = {LLADA_CFG_GUIDED_LOGIT}</text>
+        <text x={W / 2} y={phone ? 246 : 380} text-anchor="middle" class="tiny">{t('one candidate score at p0 · other candidates not drawn', 'p0 的一个候选分数 · 其他候选不画')}</text>
+      </g>
+      <text data-cfg-shared x={W / 2} y={phone ? 272 : 426} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{t('same predictions + same commits = no grid drift', '相同预测＋相同提交 = 两个网格不分叉')}</text>
+      <text data-cfg-question x={W / 2} y={phone ? 302 : 456} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} fill="var(--fg)">{t('Next: how do output IDs become a grid?', '下一问：输出 ID 怎样变回网格？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('new constructed example · R1 commits come from Step 3', '新的构造例 · 第 1 轮提交来自第 3 步')}</text>{/if}
       {/if}
     </svg>
   </div>
