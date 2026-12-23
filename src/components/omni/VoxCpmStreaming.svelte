@@ -5,9 +5,12 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { VOXCPM_CAP_FIXTURES, VOXCPM_DEFAULT_MAX_NEW_TOKENS, VOXCPM_MOTIVATION_EXTRA_PATCHES } from '../../omni/numbers';
+  import {
+    VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
+    VOXCPM_MODEL_VERSIONS, VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES,
+  } from '../../omni/numbers';
 
-  type Scene = 'budget';
+  type Scene = 'budget' | 'route';
   type Step = {
     scene: Scene;
     caption: string;
@@ -30,6 +33,15 @@
     phoneTitle: 'MIN WINS',
     phoneTitleZh: '较小上限',
     phases: ['rule', '681-input', '681-bound', '681-cap', '682-input', '682-bound', '682-cap', 'large-input', 'large-bound', 'large-cap', 'small-input', 'small-bound', 'small-cap', 'question'],
+  }, {
+    scene: 'route',
+    caption: 'Three model versions use the same two-stage layout. Each engine makes patches, then decodes them.',
+    captionZh: '三个模型版本用相同的两阶段布局。各自引擎生成 patch，再解码成声音。',
+    title: 'THREE VERSIONS · SAME STAGE LAYOUT',
+    titleZh: '三个版本 · 相同的两阶段布局',
+    phoneTitle: 'SHARED LAYOUT',
+    phoneTitleZh: '相同布局',
+    phases: ['models', 'configs', 'stages', 'state', 'patches', 'sound', 'question'],
   }];
 
   let step = $state(0);
@@ -84,13 +96,21 @@
   const visibleCaps = $derived(VOXCPM_CAP_FIXTURES.filter((_, i) => budgetRowStates[i] === 3).map((fixture) => fixture.cap));
   const lastCap = $derived(capReveal ? VOXCPM_CAP_FIXTURES[capReveal - 1].cap : 0);
   const budgetQuestion = $derived(cur.scene === 'budget' && phase >= 13);
+  const routeConfigs = $derived(cur.scene === 'route' && phase >= 1 ? VOXCPM_CONFIG_COUNT : 0);
+  const routeStages = $derived(cur.scene === 'route' && phase >= 2 ? VOXCPM_SHARED_STAGES.length : 0);
+  const routeState = $derived(cur.scene === 'route' && phase >= 3 ? 1 : 0);
+  const routePatches = $derived(cur.scene === 'route' && phase >= 4 ? 2 : 0);
+  const routeSound = $derived(cur.scene === 'route' && phase >= 5 ? 2 : 0);
+  const routeQuestion = $derived(cur.scene === 'route' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-scene={cur.scene} data-cap-reveal={capReveal} data-visible-caps={visibleCaps.join(',')} data-last-cap={lastCap}
-      data-budget-states={budgetRowStates.join(',')} data-active-budget-row={activeBudgetRow}>
+      data-budget-states={budgetRowStates.join(',')} data-active-budget-row={activeBudgetRow}
+      data-route-configs={routeConfigs} data-route-stages={routeStages} data-route-state={routeState}
+      data-route-patches={routePatches} data-route-sound={routeSound} data-route-question={routeQuestion ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -120,6 +140,90 @@
       <text x={W / 2} y={phone ? 319 : H - 26} text-anchor="middle" class="footnote">{t(phone ? 'patch ≠ text token · patch ≠ one PCM sample' : 'one acoustic patch is not a text token or one PCM sample', phone ? 'patch ≠ 文本 token · patch ≠ 单个 PCM 采样' : '一个 acoustic patch 不是文本 token 或单个 PCM 采样')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('patch duration is not fixed', 'patch 的时长不固定')}</text>
       {/if}
+
+      {#if cur.scene === 'route'}
+      <defs>
+        <marker id="voxcpm-route-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 L8 4 L0 8 Z" fill="var(--line)" />
+        </marker>
+      </defs>
+      <text x={phone ? 18 : 30} y={phone ? 34 : 54} class="small">{t(phone ? 'model path=saved files · config=stage choices' : 'model path = saved model files · config = stage choices', phone ? 'model path=模型文件 · config=阶段选择' : 'model path = 保存的模型文件 · config = 阶段选择')}</text>
+
+      {#each VOXCPM_MODEL_VERSIONS as model, i}
+        <g data-model-card={i}>
+          <rect x={phone ? 18 : 30 + i * 225} y={phone ? 40 + i * 38 : 64} width={phone ? 264 : 210} height={phone ? 36 : 88} rx="7" fill="var(--bg)" stroke="var(--line)" />
+          {#if phone}
+            <text x="26" y={53 + i * 38} class="code">VoxCPM {model.version} · {model.checkpoint}</text>
+          {:else}
+            <text x={42 + i * 225} y="86" class="result">VoxCPM {model.version}</text>
+            <text x={42 + i * 225} y="110" class="code">{model.checkpoint}</text>
+          {/if}
+          <g data-model-config={i} opacity={routeConfigs > 0 ? 1 : 0} style="transition: opacity 350ms">
+            <text x={phone ? 26 : 42 + i * 225} y={phone ? 69 + i * 38 : 136} class="code">{model.config}</text>
+          </g>
+        </g>
+      {/each}
+
+      <g data-route-links opacity={routeStages > 0 ? 1 : 0} style="transition: opacity 350ms">
+        {#if !phone}
+          {#each VOXCPM_MODEL_VERSIONS as _, i}
+            <path d={`M${135 + i * 225} 152 V182 H145`} fill="none" stroke="var(--line)" />
+          {/each}
+          <path d="M145 182 V192" fill="none" stroke="var(--line)" marker-end="url(#voxcpm-route-arrow)" />
+        {:else}
+          <text x={W / 2} y="170" text-anchor="middle" class="small strong">{t('all three configs → same stage layout', '三个 config 都用相同的阶段布局')}</text>
+        {/if}
+      </g>
+
+      <g data-preprocessing opacity={routeStages > 0 ? 1 : 0} style="transition: opacity 350ms">
+        <rect x={phone ? 18 : 40} y={phone ? 178 : 196} width={phone ? 108 : 210} height={phone ? 116 : 210} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 72 : 145} y={phone ? 190 : 220} text-anchor="middle" class="result">preprocessing</text>
+        <text x={phone ? 72 : 145} y={phone ? 206 : 240} text-anchor="middle" class="small">{t(phone ? 'prepare state' : 'prepare request state', phone ? '准备请求状态' : '准备请求状态')}</text>
+        <g data-route-state-details opacity={routeState ? 1 : 0} style="transition: opacity 350ms">
+          <text x={phone ? 26 : 52} y={phone ? 226 : 272} class="code">{t('request state', '请求状态')}</text>
+          <text x={phone ? 26 : 52} y={phone ? 242 : 296} class="code">{t('target text', '目标文本')}</text>
+          <text x={phone ? 26 : 52} y={phone ? 258 : 320} class="code">request = {VOXCPM_ROUTE_EXAMPLE.requested.toLocaleString('en-US')}</text>
+          <text x={phone ? 26 : 52} y={phone ? 274 : 344} class="code engine-detail">{t('voice recording?', '示例录音？')}</text>
+        </g>
+      </g>
+
+      <text data-stage-arrow x={phone ? 135 : 305} y={phone ? 238 : 290} text-anchor="middle" class="result" opacity={routeStages > 0 ? 1 : 0}>→</text>
+
+      <g data-engine opacity={routeStages > 0 ? 1 : 0} style="transition: opacity 350ms">
+        <rect x={phone ? 144 : 360} y={phone ? 178 : 196} width={phone ? 138 : 330} height={phone ? 116 : 210} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 213 : 525} y={phone ? 190 : 220} text-anchor="middle" class="result">tts_engine{routeSound > 0 ? ` → ${t('sound', '声音')}` : ''}</text>
+        <text x={phone ? 213 : 525} y={phone ? 206 : 240} text-anchor="middle" class="small">{t('generate + decode', '生成 + 解码')}</text>
+        <g data-route-patch-details opacity={routePatches > 0 ? 1 : 0} style="transition: opacity 350ms">
+          <text x={phone ? 152 : 372} y={phone ? 224 : 266} class="code">T={VOXCPM_ROUTE_EXAMPLE.targetTokens} ({t('direct', '直接输入')})</text>
+          <text x={phone ? 152 : 372} y={phone ? 240 : 288} class="code engine-detail">{t('Step 1 cap', '第 1 步上限')} = {VOXCPM_ROUTE_EXAMPLE.cap.toLocaleString('en-US')}</text>
+          {#if phone}
+            <text x="152" y="256" class="code engine-detail">{t('steps → p1 · p2 · …', '模型步 → p1 · p2 · …')}</text>
+          {:else}
+            <text x="372" y="314" class="code engine-detail">{t('model steps → patches', '模型步 → patch')}</text>
+            <rect x="372" y="326" width="38" height="20" rx="3" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="418" y="326" width="38" height="20" rx="3" fill="var(--bg)" stroke="var(--line)" />
+            <text x="391" y="340" text-anchor="middle" class="code">p1</text>
+            <text x="437" y="340" text-anchor="middle" class="code">p2</text>
+            <text x="468" y="340" class="code">…</text>
+          {/if}
+        </g>
+        <g data-route-decoders opacity={routeSound > 0 ? 1 : 0} style="transition: opacity 350ms">
+          <text x={phone ? 152 : 372} y={phone ? 272 : 364} class="code engine-detail">1.0, 1.5: AudioVAE</text>
+          <text x={phone ? 152 : 372} y={phone ? 288 : 388} class="code engine-detail">2.0: AudioVAEV2</text>
+        </g>
+      </g>
+
+      <g data-route-question-label opacity={routeQuestion ? 1 : 0} style="transition: opacity 350ms">
+        {#if phone}
+          <text x={W / 2} y="304" text-anchor="middle" class="result">{t('How does a voice recording', '示例录音会怎样改变')}</text>
+          <text x={W / 2} y="320" text-anchor="middle" class="result">{t('change this layout?', '这种布局？')}</text>
+        {:else}
+          <text x={W / 2} y="442" text-anchor="middle" class="result">{t('How does a voice recording change this layout?', '示例录音会怎样改变这种布局？')}</text>
+        {/if}
+      </g>
+      {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('route shape · each model builds its own stage list', '路线形状 · 每个模型各自生成阶段列表')}</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public route · no model run' : 'public model names + implementation route · no model execution', phone ? '公开路线 · 未运行模型' : '公开模型名与实现路线 · 未运行模型')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -138,6 +242,7 @@
     .small { font-size: 11px; }
     .result { font-size: 11px; }
     .code { font-size: 10px; }
+    .engine-detail { font-size: 9.5px; }
     .footnote { font-size: 11px; }
     :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
     :global(.viz > .controls .buttons) { max-width: calc(100% - 1px); }

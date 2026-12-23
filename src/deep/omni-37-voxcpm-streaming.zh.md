@@ -39,3 +39,44 @@ $$C=\min(R,6T+10)$$
 第 2 步比较文档中的三个模型版本，并展示它们共用的 `preprocessing → tts_engine` 发声路线。
 
 预算和 target token 计数出处：`sglang_omni/models/voxcpm_common/engine_io.py:45-46,403-412,505-513`；`tests/unit_test/voxcpm/test_pipeline.py:374-390`；`docs/cookbook/voxcpm.md:63-70`。patch 形状和生成出处：`sglang_omni/models/voxcpm_common/core.py:1201-1205,1471-1505,1581-1618`。AudioVAE 名字见 `sglang_omni/models/voxcpm_common/audio_vae.py:682,792`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 2 步 · 三个版本，相同的两阶段布局
+
+> **一句话：** 两个 pipeline config 给三个 model path 生成相同的两阶段布局，各自引擎生成 patch 并解码成声音。
+
+### 图上是什么
+
+- 三张卡分别写出 VoxCPM 1.0、1.5、2.0 和它们的 model path。**model path** 指向保存下来的模型文件。随后出现的 **config** 是选择阶段布局的记录。1.0 和 1.5 都用 `VoxCPMPipelineConfig`，2.0 用 `VoxCPM2PipelineConfig`。
+- 三个 config 随后都指向相同的双框布局：`preprocessing → tts_engine`。这里说的是相同的路线形状，不是三个模型共用一套正在运行的阶段实例。桌面脚注说明，每个模型各自生成阶段列表。阶段名下方的大白话说明，preprocessing 准备请求状态，引擎负责生成和解码。
+- 请求状态里有目标文本、`request = 5,000`，以及可选的示例录音。这条边上还没有 acoustic patch。这里仍是请求值 5,000，不是截断后的值。
+- `tts_engine` 内的上方是公开例子的直接输入 $T=682$ 和第 1 步的 4,102 上限，下方是 `模型步 → patch`。`p1`、`p2` 两个图标代表生成的前两捆数字，不是文本 token 或 PCM 采样。4,102 是上限，不保证实际一定生成这么多个 patch。
+- 最后一组机制变化把两行解码器都留在 `tts_engine` 内：1.0 和 1.5 使用 `AudioVAE`，2.0 使用 `AudioVAEV2`。阶段标题随后变成 `tts_engine → 声音`。两个解码器都不是第三个 pipeline 阶段。
+- 末相保留三个模型身份、两个 config、两阶段布局、请求状态、patch 和解码输出，再问示例录音会怎样改变这种布局。
+
+### 公式 + 符号表
+
+$$C=\min(R,6T+10)$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $T$ | 公开例子中的目标文本 token 数 | 682 | 第 1 步带来的直接输入 |
+| $R$ | 请求状态中的 `max_new_tokens` | 5,000 | 第 1 步的公开例子 |
+| $C$ | 引擎应用上限后允许生成的 acoustic patch 最大数量 | 4,102 | $R$ 和 $6T+10$ 中较小的值 |
+
+### 代入图上的数
+
+| 输入 | 计算 | 结果 |
+|---|---|---|
+| $T=682$，$R=5,000$ | $6T+10=6\times682+10=4,102$ | $C=\min(5,000,4,102)=4,102$ |
+
+直接输入 $T$ 和请求值都能在本步看到。文本上限的算式来自第 1 步，这里只用它核对图上标出的 cap。
+
+### 路线边界
+
+每个 config 类都调用 `default_stages(variant)`。每次调用都返回一张新的阶段列表，里面有 `preprocessing`，它的 `next="tts_engine"`，以及终止阶段 `tts_engine`；模型并不共用正在运行的阶段实例。实现把请求字段叫作 `max_new_tokens`，把示例录音叫作 `ref_audio`。preprocessing 保存 `VoxCPMState`。引擎重建这份状态，构造 prompt 并在生成前应用 cap。本步不展开输出采样率、参考音频条件模式、解码器历史或流式解码日程。
+
+### 接下来
+
+第 3 步跟随参考音频和 `ref_text`，看 VoxCPM2 的 reference-only 与 continuation 两种模式。
+
+model path 身份：`examples/configs/voxcpm1.yaml:1-2`；`examples/configs/voxcpm.yaml:1-2`；`examples/configs/voxcpm2.yaml:1-2`。config 选择：`sglang_omni/models/voxcpm/config.py:14-25`；`sglang_omni/models/voxcpm2/config.py:14-24`。相同布局：`sglang_omni/models/voxcpm_common/pipeline.py:16-33`；`tests/unit_test/voxcpm/test_pipeline.py:84-109`。状态和引擎请求路径：`sglang_omni/models/voxcpm_common/stages.py:16-51`；`sglang_omni/models/voxcpm_common/engine_io.py:403-412,431-554`。解码器选择：`sglang_omni/models/voxcpm_common/engine_builder.py:232-257`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

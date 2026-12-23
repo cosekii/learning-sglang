@@ -2612,3 +2612,19 @@ if (VOXCPM_CAP_FIXTURES.map((fixture) => fixture.relativeBound).join(',') !== '4
   || VOXCPM_MOTIVATION_EXTRA_PATCHES !== 898) {
   throw new Error('The public VoxCPM cap fixtures must choose 4096, 4096, 4102 and 512; the 5000 request is 898 higher');
 }
+
+// Step 2: two pipeline configs produce the same two-stage layout for three documented model paths.
+export const VOXCPM_MODEL_VERSIONS = [
+  { version: '1.0', checkpoint: 'openbmb/VoxCPM-0.5B', config: 'VoxCPMPipelineConfig', decoder: 'AudioVAE' },
+  { version: '1.5', checkpoint: 'OpenBMB/VoxCPM1.5', config: 'VoxCPMPipelineConfig', decoder: 'AudioVAE' },
+  { version: '2.0', checkpoint: 'openbmb/VoxCPM2', config: 'VoxCPM2PipelineConfig', decoder: 'AudioVAEV2' },
+] as const;
+export const VOXCPM_SHARED_STAGES = ['preprocessing', 'tts_engine'] as const;
+export const VOXCPM_CONFIG_COUNT = new Set(VOXCPM_MODEL_VERSIONS.map((model) => model.config)).size;
+export const VOXCPM_ROUTE_EXAMPLE = VOXCPM_CAP_FIXTURES[2];
+if (VOXCPM_MODEL_VERSIONS.length !== 3 || VOXCPM_CONFIG_COUNT !== 2
+  || VOXCPM_SHARED_STAGES.join('→') !== 'preprocessing→tts_engine'
+  || VOXCPM_MODEL_VERSIONS.map((model) => model.decoder).join(',') !== 'AudioVAE,AudioVAE,AudioVAEV2'
+  || VOXCPM_ROUTE_EXAMPLE.cap !== 4102) {
+  throw new Error('Three VoxCPM model paths use two configs, one two-stage layout and versioned sound decoders');
+}

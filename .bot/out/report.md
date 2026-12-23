@@ -21,6 +21,28 @@ build 155 页，transcript 双跑同 SHA；86 舞台状态、8 抽屉状态、St
 截图 `.bot/out/ml51-step7-audit/s7-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
 本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=7`（server 轮末关闭）。
 
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 2：三个版本的相同两阶段布局
+
+- **起点与范围**：起点 HEAD＝`7ea6e7d9ff`，工作树干净。direction 没有新的 k1 指派；开放 P0／P1 的已推修复批次保持原样，最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 1，只交付 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复为零 diff。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：三个 model path 是 `openbmb/VoxCPM-0.5B`、`OpenBMB/VoxCPM1.5`、`openbmb/VoxCPM2`。1.0／1.5 使用 `VoxCPMPipelineConfig`，2.0 使用 `VoxCPM2PipelineConfig`。每次 `default_stages(variant)` 都返回新的 `preprocessing → tts_engine` 列表，所以图讲的是相同布局，不是共用运行实例。preprocessing 传递未截断的请求状态，引擎再应用第 1 步 cap、生成 patch；1.0／1.5 的 `AudioVAE` 和 2.0 的 `AudioVAEV2` 都在引擎内。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+- **动画与布局**：七相依次显示模型身份、两个 config、相同阶段布局、请求状态、cap 与 patch、两行解码器和示例录音问题。末相保留完整因果链。手机合并模型名与路径、保留全部 config／状态／patch／解码器身份；初轮 **487** 条文字交叠经重排降为 0，新增连接线与卡片后代检查也发现并清除一处真实碰撞。
+- **独立复核**：内容 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0**。呈现 reviewer 对 **66** 个非末相和 **13** 个末相均给 GO，产品显示洞 0；抽屉八态通过面板边界、横向溢出、Tab／Shift+Tab 和焦点回归检查。真实儿童冷读、对比度与完整 accessibility tree 检查未运行。
+- **定向审计**：`.bot/out/omni37-audit/report-s2.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、`failures=[]`**；`report-s1.json` 为 **13 entries、156 stage states＋8 deep states、`failures=[]`**。previous entry 先保存第 1 步末相再进入第 2 步。最低桌面／手机字 **11.000006／10.222396 CSS px**，手机 controls 最大底边 **838.59375 < 844**。元数据负控得到 **1** 条预期失败，渲染 cap 负控得到 **11** 条预期失败，均以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript **2 steps、0 flags**，双跑同 SHA-256 `04fb62ef5e79faf8b73cbe5cd113b9c18de06d2e655e09dfae24d5d23c5b55e8`；readability **0**；英文章节与中文 Step 2 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-audit/s2-zh-390-direct-p4.png`、`s2-zh-390-direct-final.png` 和 `s2-deep-zh-390.png` 已生成；当前模型与 reviewer 不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。下一步新增 Step 3 的 reference audio 与 `ref_text` 模式，不改本步已审范围。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=2`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | 三个版本都用同样两个框：一个准备请求，另一个生成 patch 并变成声音。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 第 1 步问谁解码 patch，第 2 步给出三个版本、相同布局和解码器。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.37 Step 2，演清三个版本使用相同的两阶段布局。
+两名 reviewer 终审本步与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；79＋156 舞台状态、16 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni37-audit/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 1：易读性与出处修订
 
 - **逐项修正**：`T` 与 `request default = 4,096` 分行；898 只写 5,000 截到 4,102 后不生成的 patch，不再写 positions 或成本；开场改用 `PUBLIC EXAMPLE` 和「模型版本」，去掉未解释的 fixture／checkpoint；预算与 tokenizer 出处同 patch 形状出处分开，AudioVAE 补 `audio_vae.py:682,792`；Ch.36 双语 deep 改为收束本章和 Ming-Omni 部分，不再称全书最后一步。

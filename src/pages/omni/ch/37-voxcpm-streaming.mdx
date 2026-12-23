@@ -19,6 +19,8 @@ Step 1 uses the public cap examples. `target_token_count` counts tokenizer token
 
 An acoustic patch is the bundle of numbers one model step writes, and the sound decoder later turns those numbers into sound (`sglang_omni/models/voxcpm_common/core.py:1201-1205,1471-1505,1581-1618`). The implementation names that decoder AudioVAE (`sglang_omni/models/voxcpm_common/audio_vae.py:682,792`).
 
+Step 2 reads the three shipped YAML files: VoxCPM 1.0 uses `openbmb/VoxCPM-0.5B`, 1.5 uses `OpenBMB/VoxCPM1.5`, and 2.0 uses `openbmb/VoxCPM2`. The first two select `VoxCPMPipelineConfig`; 2.0 selects `VoxCPM2PipelineConfig`. Each config class calls `default_stages(variant)`. Each call returns a new `preprocessing → tts_engine` list, so the models use one layout rather than shared running stage instances. The public pipeline test checks both variants. Preprocessing passes the uncapped request state. The engine's request builder computes $T$ and applies Step 1's cap. Versions 1.0 and 1.5 attach `AudioVAE`; 2.0 attaches `AudioVAEV2`. Both decoders belong to the engine, not another stage. The slide reuses the direct public example inputs $T=682$ and request 5,000; it does not derive 682 from the displayed target text (`examples/configs/voxcpm1.yaml:1-2`; `examples/configs/voxcpm.yaml:1-2`; `examples/configs/voxcpm2.yaml:1-2`; `sglang_omni/models/voxcpm/config.py:14-25`; `sglang_omni/models/voxcpm2/config.py:14-24`; `sglang_omni/models/voxcpm_common/pipeline.py:16-33`; `tests/unit_test/voxcpm/test_pipeline.py:84-109`; `sglang_omni/models/voxcpm_common/engine_io.py:403-412,431-554`; `sglang_omni/models/voxcpm_common/engine_builder.py:232-257`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -31,6 +33,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 1 步使用公开的预算例子。`target_token_count` 计算目标文本的 tokenizer token 数。有效上限是 `min(请求的 max_new_tokens, 6 × target_token_count + 10)`，请求默认值为 4,096。四个直接边界输入分别选择 4,096、4,096、4,102 和 512。目标 token 数为 682 时，请求会从 5,000 截到 4,102，多出的 898 个 patch 不会用于生成本例。这里只比较 patch 数量。测试构造的请求输入都是 `"Hello"`；681 和 682 是直接传给预算函数的整数，不是 prompt 的 token 数（`sglang_omni/models/voxcpm_common/engine_io.py:45-46,403-412,505-513`；`tests/unit_test/voxcpm/test_pipeline.py:374-390`；`docs/cookbook/voxcpm.md:63-70`）。
 
 acoustic patch 是一步模型写下的一捆数字，声音解码器随后把这些数字变成声音（`sglang_omni/models/voxcpm_common/core.py:1201-1205,1471-1505,1581-1618`）。实现把这个解码器命名为 AudioVAE（`sglang_omni/models/voxcpm_common/audio_vae.py:682,792`）。
+
+第 2 步读取三个随项目发布的 YAML：VoxCPM 1.0 使用 `openbmb/VoxCPM-0.5B`，1.5 使用 `OpenBMB/VoxCPM1.5`，2.0 使用 `openbmb/VoxCPM2`。前两个选择 `VoxCPMPipelineConfig`，2.0 选择 `VoxCPM2PipelineConfig`。每个 config 类都调用 `default_stages(variant)`。每次调用都返回新的 `preprocessing → tts_engine` 列表，所以三个模型使用相同的布局，而不是共用正在运行的阶段实例。公开 pipeline 测试检查两个 variant。preprocessing 传递尚未应用上限的请求状态，引擎的 request builder 才计算 $T$ 并应用第 1 步的 cap。1.0 和 1.5 接入 `AudioVAE`，2.0 接入 `AudioVAEV2`。两个解码器都属于引擎，不是另一个阶段。本步沿用公开例子的直接输入 $T=682$ 和请求值 5,000，不从图上的目标文本推出 682（`examples/configs/voxcpm1.yaml:1-2`；`examples/configs/voxcpm.yaml:1-2`；`examples/configs/voxcpm2.yaml:1-2`；`sglang_omni/models/voxcpm/config.py:14-25`；`sglang_omni/models/voxcpm2/config.py:14-24`；`sglang_omni/models/voxcpm_common/pipeline.py:16-33`；`tests/unit_test/voxcpm/test_pipeline.py:84-109`；`sglang_omni/models/voxcpm_common/engine_io.py:403-412,431-554`；`sglang_omni/models/voxcpm_common/engine_builder.py:232-257`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 
