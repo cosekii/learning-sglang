@@ -11,6 +11,7 @@
     W4AFP8_TENSORS, W4AFP8_TOTAL, W4AFP8_CODES_PER_BYTE, W4AFP8_CONFIG,
     W4AFP8_GROUP_SIZE, W4AFP8_CREATE_SHAPES, W4AFP8_PROCESS_SHAPES,
     W4AFP8_INTERLEAVE_BEFORE, W4AFP8_INTERLEAVE_AFTER, W4AFP8_INPUT_SCALE_EXAMPLES,
+    W4AFP8_APPLY_EXAMPLE,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -249,18 +250,88 @@
       },
     ],
   };
+  const applyScene: Scene = {
+    caption: 'apply turns one token and six prepared tensors into hidden states.',
+    captionZh: 'apply 用六份备好的张量，把一个 token 算成 hidden states。',
+    title: 'APPLY · ONE TOKEN THROUGH THE STANDARD MOE PATH',
+    titleZh: 'APPLY · 一个 token 走过标准 MoE 路径',
+    phoneTitle: 'APPLY → CUTLASS → OUTPUT',
+    phoneTitleZh: 'APPLY → CUTLASS → 输出',
+    desktopH: 520,
+    phoneH: 310,
+    actions: [
+      {
+        en: 'Step 5 leaves two packed weights and four prepared scales.',
+        zh: '第 5 步留下两个打包权重和四个备好的 scale。',
+        phoneEn: 'six tensors ready',
+        phoneZh: '六份张量已备好',
+      },
+      {
+        en: 'StandardDispatchOutput supplies one BF16 token and its top-2 routing.',
+        zh: 'StandardDispatchOutput 提供一个 BF16 token 和它的 top-2 路由。',
+        phoneEn: 'StandardDispatchOutput · x + top-2',
+        phoneZh: 'StandardDispatchOutput · x + 两个 expert',
+      },
+      {
+        en: 'apply sends the token, routing and six prepared tensors to CUTLASS.',
+        zh: 'apply 把 token、路由和六份备好的张量交给 CUTLASS。',
+        phoneEn: 'apply → CUTLASS',
+        phoneZh: 'apply → CUTLASS',
+      },
+      {
+        en: 'Top-2 expansion and the 0.75 input scale produce two FP8 rows.',
+        zh: 'top-2 展开和 0.75 输入 scale 产生两行 FP8。',
+        phoneEn: 'x2 + [.75] → FP8 [2,256]',
+        phoneZh: 'x2 + [.75] → FP8 [2,256]',
+      },
+      {
+        en: 'The gate/up GEMM writes two BF16 rows, one per chosen expert.',
+        zh: 'gate/up GEMM 写出两行 BF16，每个选中的 expert 一行。',
+        phoneEn: 'gate/up → c1 [2,256]',
+        phoneZh: 'gate/up → c1 [2,256]',
+      },
+      {
+        en: 'SiLU(gate) × up and the 0.5 input scale produce two FP8 intermediate rows.',
+        zh: 'SiLU(gate) × up 和 0.5 输入 scale 产生两行 FP8 中间值。',
+        phoneEn: 'SiLU(gate)×up + [.5] → q [2,128]',
+        phoneZh: 'SiLU(gate)×up + [.5] → q [2,128]',
+      },
+      {
+        en: 'The down GEMM writes two BF16 rows, one per chosen expert.',
+        zh: 'down GEMM 写出两行 BF16，每个选中的 expert 一行。',
+        phoneEn: 'down → c2 [2,256]',
+        phoneZh: 'down → c2 [2,256]',
+      },
+      {
+        en: 'Combine: 1 × (0.25 × expert-0 row + 0.75 × expert-1 row) → [1,256].',
+        zh: '合成：1 ×（0.25 × expert-0 行 + 0.75 × expert-1 行）→ [1,256]。',
+        phoneEn: '1×(.25E0+.75E1) → [1,256]',
+        phoneZh: '1×(.25E0+.75E1) → [1,256]',
+      },
+      {
+        en: 'StandardDispatcher.combine unwraps [1,256] hidden states for the rest of the model.',
+        zh: 'StandardDispatcher.combine 取出 [1,256] hidden states，交给模型后续部分。',
+        phoneEn: 'StandardDispatcher.combine → [1,256] hidden states',
+        phoneZh: 'StandardDispatcher.combine → [1,256] hidden states',
+      },
+    ],
+  };
   const ROADMAP: RoadmapEntry[] = [
     { id: 'payload', en: '1 PAYLOAD + MAP', zh: '1 成本 + 地图', phoneEn: '1 COST', phoneZh: '1 成本', scene: payloadScene },
     { id: 'config', en: '2 CONFIG · choose method', zh: '2 CONFIG · 选方法', phoneEn: '2 CONF', phoneZh: '2 选方法', scene: configScene },
     { id: 'create', en: '3 create_weights · allocate slots', zh: '3 create_weights · 分配槽', phoneEn: '3 MAKE', phoneZh: '3 分配', scene: createScene },
     { id: 'weight-scales', en: '4 load + process · weight scales', zh: '4 装入 + 处理 · 权重 scale', phoneEn: '4 LOAD', phoneZh: '4 权重', scene: weightProcessScene },
     { id: 'input-scales', en: '5 input scales · whole-tensor max', zh: '5 输入 scale · 全张量最大值', phoneEn: '5 MAX', phoneZh: '5 最大', scene: inputProcessScene },
-    { id: 'apply', en: '6 apply · compute', zh: '6 apply · 计算', phoneEn: '6 APPLY', phoneZh: '6 计算' },
+    { id: 'apply', en: '6 apply · compute', zh: '6 apply · 计算', phoneEn: '6 APPLY', phoneZh: '6 计算', scene: applyScene },
     { id: 'recap', en: '7 RECAP · same layer', zh: '7 回顾 · 同一层', phoneEn: '7 END', phoneZh: '7 回顾' },
   ];
   const steps = ROADMAP.flatMap((entry) => entry.scene ? [entry.scene] : []);
 
   let step = $state(0);
+  const roadmapText = (entry: RoadmapEntry) => step === 5 && entry.id === 'recap'
+    ? t('7 PLANNED · recap not linked', '7 计划 · 回顾未链接') : t(entry.en, entry.zh);
+  const roadmapPhoneText = (entry: RoadmapEntry) => step === 5 && entry.id === 'recap'
+    ? t('7 PLAN', '7 计划') : t(entry.phoneEn, entry.phoneZh);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
@@ -408,6 +479,48 @@
     { id: 'w13', at: 1, beforeShape: shape(W4AFP8_CREATE_SHAPES.w13InputScale), example: W4AFP8_INPUT_SCALE_EXAMPLES.w13 },
     { id: 'w2', at: 2, beforeShape: shape(W4AFP8_CREATE_SHAPES.w2InputScale), example: W4AFP8_INPUT_SCALE_EXAMPLES.w2 },
   ] as const;
+  const applyInputValues = $derived(phase < 1
+    ? 'input=pending'
+    : `xShape=${shape(W4AFP8_APPLY_EXAMPLE.inputShape)};topkIds=${W4AFP8_APPLY_EXAMPLE.topkIds.join(',')};topkWeights=${W4AFP8_APPLY_EXAMPLE.topkWeights.join(',')}`);
+  const APPLY_OPERATIONS = [
+    { id: 'apply-call', at: 2,
+      titleEn: 'apply → cutlass_w4a8_moe · token + routing + six tensors', titleZh: 'apply → cutlass_w4a8_moe · token + 路由 + 六份张量',
+      detailEn: '', detailZh: '',
+      phoneEn: 'apply → CUTLASS', phoneZh: 'apply → CUTLASS', extraEn: '', extraZh: '', phoneExtraEn: '', phoneExtraZh: '',
+      values: 'kernel=cutlass_w4a8_moe;tokens=1;packedWeights=2;preparedScales=4' },
+    { id: 'apply-quantize', at: 3,
+      titleEn: '1 expand: BF16 x [1,256] + [0.75] → FP8 [2,256]', titleZh: '1 展开：BF16 x [1,256] + [0.75] → FP8 [2,256]',
+      detailEn: '', detailZh: '',
+      phoneEn: '1 x2 + [.75] → FP8 [2,256]', phoneZh: '1 x2 + [.75] → FP8 [2,256]', extraEn: '', extraZh: '', phoneExtraEn: '', phoneExtraZh: '',
+      values: 'input=x[1,256]bf16;inputScale=0.75;output=gateupInput[2,256]fp8;producer=pre_reorder' },
+    { id: 'apply-gate-up', at: 4,
+      titleEn: '2 gate/up GEMM: FP8 [2,256] → BF16 c1 [2,256]', titleZh: '2 gate/up GEMM：FP8 [2,256] → BF16 c1 [2,256]',
+      detailEn: '', detailZh: '',
+      phoneEn: '2 gate/up · c1 BF16 [2,256]', phoneZh: '2 gate/up · c1 BF16 [2,256]', extraEn: '', extraZh: '', phoneExtraEn: '', phoneExtraZh: '',
+      values: 'input=gateupInput[2,256]fp8;output=c1[2,256]bf16;producer=w13' },
+    { id: 'apply-activate', at: 5,
+      titleEn: '3 SiLU(gate) × up + [0.5]: c1 [2,256] → FP8 q [2,128]', titleZh: '3 SiLU(gate) × up + [0.5]：c1 [2,256] → FP8 q [2,128]',
+      detailEn: '', detailZh: '',
+      phoneEn: '3 SiLU(gate)×up + [.5]', phoneZh: '3 SiLU(gate)×up + [.5]', extraEn: '', extraZh: '', phoneExtraEn: 'c1 → q FP8 [2,128]', phoneExtraZh: 'c1 → q FP8 [2,128]',
+      values: 'input=c1[2,256]bf16;inputScale=0.5;output=intermediateQ[2,128]fp8' },
+    { id: 'apply-down', at: 6,
+      titleEn: '4 down GEMM: FP8 q [2,128] → BF16 c2 [2,256]', titleZh: '4 down GEMM：FP8 q [2,128] → BF16 c2 [2,256]',
+      detailEn: '', detailZh: '',
+      phoneEn: '4 down · c2 BF16 [2,256]', phoneZh: '4 down · c2 BF16 [2,256]', extraEn: '', extraZh: '', phoneExtraEn: '', phoneExtraZh: '',
+      values: 'input=intermediateQ[2,128]fp8;output=c2[2,256]bf16;producer=w2' },
+    { id: 'apply-output', at: 7,
+      titleEn: '5 combine: 1 × (0.25 × E0 + 0.75 × E1)', titleZh: '5 合成：1 ×（0.25 × E0 + 0.75 × E1）',
+      detailEn: 'moe_runner_config.routed_scaling_factor=1', detailZh: 'moe_runner_config.routed_scaling_factor=1',
+      phoneEn: '5 combine · moe_runner_config', phoneZh: '5 合成 · moe_runner_config',
+      extraEn: 'BF16 c2 [2,256] → output BF16 [1,256]', extraZh: 'BF16 c2 [2,256] → 输出 BF16 [1,256]',
+      phoneExtraEn: '1×(.25E0+.75E1)', phoneExtraZh: '1×(.25E0+.75E1)',
+      values: 'input=c2[2,256]bf16;topkWeights=0.25,0.75;routedScalingFactor=1;routedScalingFactorSource=moe_runner_config;output=[1,256]bf16;consumer=StandardCombineInput' },
+  ];
+  const applyOperationValues = (operation: typeof APPLY_OPERATIONS[number]) => phase < operation.at ? 'completed=false' : `completed=true;${operation.values}`;
+  const applyXs = $derived(phone ? [8, 124] : [20, 370]);
+  const applyWidths = $derived(phone ? [108, 168] : [330, 330]);
+  const applyPanelHeight = $derived(phone ? 164 : 222);
+  const applyOperationYs = $derived(phone ? [156, 172, 188, 204, 228, 244] : [210, 234, 258, 282, 306, 330]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -667,7 +780,7 @@
         {/each}
         <g data-record="process-final" data-mech="process-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`checkpointLoaded=${phase >= 1};packedWeights=int8;preparedScales=${phase === FINAL_PHASE ? 2 : 'pending'};next=input-scales`}></g>
-      {:else}
+      {:else if step === 4}
         {#if !phone}
           <text x="360" y="52" text-anchor="middle" class="tag">{t('max = largest value across the whole input-scale tensor', 'max = 整个输入 scale 张量里的最大值')}</text>
           <text x="360" y="72" text-anchor="middle" class="tag">{t('FP32 = 32 bits per scale · output shape [1] = one value per input tensor', 'FP32 = 每 scale 32 位 · 输出形状 [1] = 每个输入张量一个值')}</text>
@@ -707,17 +820,110 @@
         {/each}
         <g data-record="input-process-final" data-mech="input-process-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`checkpointLoaded=true;packedWeights=int8;preparedScales=${phase === FINAL_PHASE ? 4 : 'pending'};next=apply`}></g>
+      {:else}
+        {#if !phone}
+          <text x="360" y="52" text-anchor="middle" class="tag">{t('GEMM = matrix multiplication · CUTLASS = the GPU library called here', 'GEMM = 矩阵乘法 · CUTLASS = 这里调用的 GPU 库')}</text>
+          <text x="360" y="72" text-anchor="middle" class="tag">{t('topk_ids chooses experts · topk_weights combines rows · SiLU(gate) × up joins the projections', 'topk_ids 选 expert · topk_weights 合成行 · SiLU(gate) × up 连接两个投影')}</text>
+          <text x="360" y="94" text-anchor="middle" class="legend">{#if phase >= 1 && phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {:else}
+          <text x="150" y="40" text-anchor="middle" class="tag">{t('GEMM = matrix multiply · CUTLASS = GPU library', 'GEMM = 矩阵乘法 · CUTLASS = GPU 库')}</text>
+          <text x="150" y="58" text-anchor="middle" class="tag">{t('SiLU(gate)×up · ids pick · weights combine', 'SiLU(gate)×up · 编号选 expert · 权重合成')}</text>
+          <text x="150" y="76" text-anchor="middle" class="legend">{#if phase >= 1 && phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+        {/if}
+
+        <rect x={phone ? 8 : 20} y={createMethodTop} width={phone ? 284 : 680} height={phone ? 28 : 48} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <g data-record="apply-context" data-state="complete" data-values="previousStep=5;preparedTensors=6">
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 10 : 18)} class="slab strong small">{t('STEP 5 · SIX PREPARED TENSORS', '第 5 步 · 六份备好的张量')}</text>
+          <text x={phone ? 18 : 30} y={createMethodTop + (phone ? 25 : 36)} class="tag">{phone
+            ? t('2 weights + 2 BF16 scales + FP32 .75,.5', '两个权重 + 两个 BF16 scale + FP32 .75,.5')
+            : t('two packed weights + two BF16 weight scales + FP32 input scales [0.75], [0.5]', '两个打包权重 + 两个 BF16 权重 scale + FP32 输入 scale [0.75]、[0.5]')}</text>
+        </g>
+
+        <rect x={applyXs[0]} y={createPanelTop} width={applyWidths[0]} height={applyPanelHeight} rx="12" fill="var(--bg)"
+          stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <g data-record="apply-input" data-mech="standard-dispatch-input" data-state={routeState(1)} data-values={applyInputValues}
+          class:current-field={phase === 1}>
+          {#if phone}
+            <text x={applyXs[0] + 10} y="136" class="tag strong">Standard</text>
+            <text x={applyXs[0] + 10} y="150" class="tag strong">DispatchOutput</text>
+          {:else}
+            <text x={applyXs[0] + 10} y={createPanelTop + 16} class="slab strong small">StandardDispatchOutput</text>
+          {/if}
+          {#if phase >= 1}
+            <g transition:fade>
+              {#if phone}
+                <text x={applyXs[0] + 10} y="166" class="tag">x BF16 {shape(W4AFP8_APPLY_EXAMPLE.inputShape)}</text>
+                <text x={applyXs[0] + 10} y="178" class="tag">x0..2=[1,0,-1]</text>
+                <text x={applyXs[0] + 10} y="190" class="tag">topk_ids=[0,1]</text>
+                <text x={applyXs[0] + 10} y="202" class="tag">weights=[.25,.75]</text>
+              {:else}
+                <text x={applyXs[0] + 10} y="210" class="mono">x: BF16 {shape(W4AFP8_APPLY_EXAMPLE.inputShape)}</text>
+                <text x={applyXs[0] + 10} y="226" class="tag">x[0..2]=[1,0,-1] · all other values 0</text>
+                <text x={applyXs[0] + 10} y="244" class="mono">topk_ids=[0,1]</text>
+                <text x={applyXs[0] + 10} y="260" class="mono">topk_weights=[0.25,0.75]</text>
+              {/if}
+            </g>
+          {:else}
+            <text x={applyXs[0] + 10} y={createPanelTop + 42} class="tag">{t('input: pending', '输入：等待')}</text>
+          {/if}
+        </g>
+        <g data-record="apply-prepared" data-state="complete" data-values="packedWeights=2;weightScales=2;inputScaleMax=0.75,0.5">
+          <text x={applyXs[0] + 10} y={phone ? 232 : 282} class="slab strong small">{phone ? t('6 TENSORS', '六份张量') : t('6 PREPARED TENSORS', '六份备好的张量')}</text>
+          {#if phone}
+            <text x={applyXs[0] + 10} y="250" class="tag">w13,w2: int8</text>
+            <text x={applyXs[0] + 10} y="264" class="tag">w scales: BF16</text>
+            <text x={applyXs[0] + 10} y="278" class="tag">in: FP32 .75,.5</text>
+          {:else}
+            <text x={applyXs[0] + 10} y="300" class="mono">w13_weight int8 [2,256,128]</text>
+            <text x={applyXs[0] + 10} y="316" class="mono">w2_weight int8 [2,256,64]</text>
+            <text x={applyXs[0] + 10} y="334" class="tag">w13/w2 weight scales: BF16, prepared</text>
+            <text x={applyXs[0] + 10} y="350" class="tag">w13/w2 input scales: FP32 [0.75], [0.5]</text>
+          {/if}
+        </g>
+
+        <rect x={applyXs[1]} y={createPanelTop} width={applyWidths[1]} height={applyPanelHeight} rx="12" fill="var(--bg)"
+          stroke={APPLY_OPERATIONS.some((operation) => operation.at === phase) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={applyXs[1] + 10} y={createPanelTop + (phone ? 12 : 16)} class="slab strong small">{t('CUTLASS PIPELINE', 'CUTLASS 计算流程')}</text>
+        {#each APPLY_OPERATIONS as operation, i}
+          <g data-record={operation.id} data-mech="cutlass-apply-operation" data-state={routeState(operation.at)}
+            data-values={applyOperationValues(operation)} class:current-field={phase === operation.at}>
+            {#if phase >= operation.at}
+              <g transition:fade>
+                <text x={applyXs[1] + 10} y={applyOperationYs[i]} class={phone ? 'tag' : 'mono strong'}>{phone ? t(operation.phoneEn, operation.phoneZh) : t(operation.titleEn, operation.titleZh)}</text>
+                {#if !phone}
+                  {#if operation.detailEn}<text x={applyXs[1] + 10} y={applyOperationYs[i] + 14} class="tag">{t(operation.detailEn, operation.detailZh)}</text>{/if}
+                  {#if operation.extraEn}<text x={applyXs[1] + 10} y={applyOperationYs[i] + (operation.detailEn ? 30 : 16)} class="tag">{t(operation.extraEn, operation.extraZh)}</text>{/if}
+                {:else if operation.phoneExtraEn}
+                  <text x={applyXs[1] + 10} y={applyOperationYs[i] + 12} class="tag">{t(operation.phoneExtraEn, operation.phoneExtraZh)}</text>
+                {/if}
+              </g>
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 7}
+          <text x={applyXs[1] + 10} y={phone ? 268 : 374} class={phone ? 'tag' : 'mono'} transition:fade>StandardCombineInput</text>
+        {/if}
+        {#if phase === FINAL_PHASE}
+          <g data-record="apply-consumer" data-mech="standard-dispatcher-combine" data-state="complete"
+            data-values="input=StandardCombineInput;consumer=StandardDispatcher.combine;result=hiddenStates" transition:fade>
+            <text x={applyXs[1] + 10} y={phone ? 280 : 390} class={phone ? 'tag' : 'mono'}>{phone ? '→ StandardDispatcher.combine' : '→ StandardDispatcher.combine → hidden states'}</text>
+          </g>
+        {/if}
+        <g data-record="apply-final" data-mech="apply-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
+          data-values={`outputShape=${shape(W4AFP8_APPLY_EXAMPLE.outputShape)};consumer=StandardDispatcher.combine;result=hiddenStates`}></g>
       {/if}
 
       {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SEVEN-STEP MAP', '七步地图')}</text>{/if}
 
-      {#each ROADMAP as entry, i}
-        {@const column = phone ? i : i % 2}
-        {@const row = phone ? 0 : Math.floor(i / 2)}
-        <g data-record={`roadmap-${entry.id}`} data-state={i <= step ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i <= step ? 'implemented' : 'planned'}`}>
-          <text x={phone ? 2 + column * 43 : 45 + column * 350} y={mapStart + (phone ? 0 : 14 + row * mapGap)} class="tag">{phone ? t(entry.phoneEn, entry.phoneZh) : t(entry.en, entry.zh)}</text>
-        </g>
-      {/each}
+      {#if !phone || step !== 5}
+        {#each ROADMAP as entry, i}
+          {@const column = phone ? i : i % 2}
+          {@const row = phone ? 0 : Math.floor(i / 2)}
+          <g data-record={`roadmap-${entry.id}`} data-state={i <= step ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i <= step ? 'implemented' : 'planned'}`}>
+            <text x={phone ? 2 + column * 43 : 45 + column * 350} y={mapStart + (phone ? 0 : 14 + row * mapGap)} class="tag">{phone ? roadmapPhoneText(entry) : roadmapText(entry)}</text>
+          </g>
+        {/each}
+      {/if}
       {#if step === 0}<g data-record="allocation-final" data-mech="final-account" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`savedBytes=${W4AFP8_TOTAL.savedBytes};savedShare=${W4AFP8_TOTAL.savedShare};ratioSource=Ch10.1,6;next=config-routing`}></g>{/if}
 
       {#if step === 0}
@@ -741,6 +947,11 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('SGLang 09cd930 · no checkpoint or GPU ran', 'SGLang 09cd930 · 未加载 checkpoint 或运行 GPU')
           : t('SGLang 09cd930 · no checkpoint, model or GPU ran', 'SGLang 09cd930 · 未运行 checkpoint、模型或 GPU')}</text>
+      {:else if step === 5}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+          ? t('constructed · SGLang 09cd930 · no GPU ran', '构造值 · SGLang 09cd930 · 未运行 GPU')
+          : t('constructed checkpoint values · standard MoE only · no checkpoint, model, kernel or GPU ran', '构造 checkpoint 值 · 只讲标准 MoE · 未读取 checkpoint、运行模型、kernel 或 GPU')}</text>
+        {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('dispatcher setup not drawn · no numeric hidden-state result', '未画 dispatcher 设置 · 没有 hidden states 数值结果')}</text>{/if}
       {:else}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone
           ? t('constructed values · no real checkpoint ran', '构造值 · 未读取真实 checkpoint')

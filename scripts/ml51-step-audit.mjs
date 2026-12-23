@@ -3,11 +3,11 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/';
 const STEP = Number(process.env.STEP || 1);
-if (![1, 2, 3, 4, 5].includes(STEP)) throw new Error('STEP must be 1, 2, 3, 4 or 5');
-const TOTAL_STEPS = 5;
+if (![1, 2, 3, 4, 5, 6].includes(STEP)) throw new Error('STEP must be 1, 2, 3, 4, 5 or 6');
+const TOTAL_STEPS = 6;
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml51-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = STEP === 5 ? 3 : STEP === 4 ? 4 : STEP === 3 ? 7 : 4;
+const FINAL_PHASE = STEP === 6 ? 8 : STEP === 5 ? 3 : STEP === 4 ? 4 : STEP === 3 ? 7 : 4;
 const EXPECTED_COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -406,6 +406,84 @@ function checkInputStep(scope, state, width) {
   }
 }
 
+function checkApplyStep(scope, state, width) {
+  const context = state.records.find((record) => record.id === 'apply-context');
+  if (context?.value !== 'previousStep=5;preparedTensors=6') fail(scope, `apply context=${context?.value}`);
+  const input = state.records.find((record) => record.id === 'apply-input');
+  const expectedInputState = state.phase < 1 ? 'waiting' : state.phase === 1 ? 'current' : 'complete';
+  const expectedInput = state.phase < 1
+    ? 'input=pending'
+    : 'xShape=[1,256];topkIds=0,1;topkWeights=0.25,0.75';
+  if (input?.state !== expectedInputState || input.value !== expectedInput) fail(scope, `apply input=${input?.state} ${input?.value}`);
+  if (input?.value.includes('routedScalingFactor')) fail(scope, 'runner config leaked into StandardDispatchOutput metadata');
+  if (input?.highlighted !== (state.phase === 1)) fail(scope, `apply input highlight=${input?.highlighted}`);
+  const prepared = state.records.find((record) => record.id === 'apply-prepared');
+  if (prepared?.value !== 'packedWeights=2;weightScales=2;inputScaleMax=0.75,0.5') fail(scope, `apply prepared=${prepared?.value}`);
+  if (width < 600) {
+    for (const required of ['Standard', 'DispatchOutput']) {
+      if (!input?.text.includes(required)) fail(scope, `input wrapper missing ${required}: ${input?.text}`);
+    }
+    for (const required of ['w13,w2: int8', 'w scales: BF16', 'in: FP32 .75,.5']) {
+      if (!prepared?.text.includes(required)) fail(scope, `phone prepared identity missing ${required}: ${prepared?.text}`);
+    }
+  } else if (!input?.text.includes('StandardDispatchOutput')) fail(scope, `input wrapper missing: ${input?.text}`);
+  if (state.phase >= 1) {
+    for (const required of [width < 600 ? 'x BF16 [1,256]' : 'x: BF16 [1,256]', 'topk_ids=[0,1]']) {
+      if (!input?.text.includes(required)) fail(scope, `apply input missing ${required}: ${input?.text}`);
+    }
+    const weightText = width < 600 ? 'weights=[.25,.75]' : 'topk_weights=[0.25,0.75]';
+    if (!input?.text.includes(weightText)) fail(scope, `apply routing weights missing: ${input?.text}`);
+  }
+
+  const operations = [
+    { id: 'apply-call', at: 2, en: 'apply → cutlass_w4a8_moe · token + routing + six tensors', zh: 'apply → cutlass_w4a8_moe · token + 路由 + 六份张量', phone: 'apply → CUTLASS', detail: '', detailZh: '', extra: '', phoneExtra: '', values: 'kernel=cutlass_w4a8_moe;tokens=1;packedWeights=2;preparedScales=4' },
+    { id: 'apply-quantize', at: 3, en: '1 expand: BF16 x [1,256] + [0.75] → FP8 [2,256]', zh: '1 展开：BF16 x [1,256] + [0.75] → FP8 [2,256]', phone: '1 x2 + [.75] → FP8 [2,256]', detail: '', detailZh: '', extra: '', phoneExtra: '', values: 'input=x[1,256]bf16;inputScale=0.75;output=gateupInput[2,256]fp8;producer=pre_reorder' },
+    { id: 'apply-gate-up', at: 4, en: '2 gate/up GEMM: FP8 [2,256] → BF16 c1 [2,256]', zh: '2 gate/up GEMM：FP8 [2,256] → BF16 c1 [2,256]', phone: '2 gate/up · c1 BF16 [2,256]', detail: '', detailZh: '', extra: '', phoneExtra: '', values: 'input=gateupInput[2,256]fp8;output=c1[2,256]bf16;producer=w13' },
+    { id: 'apply-activate', at: 5, en: '3 SiLU(gate) × up + [0.5]: c1 [2,256] → FP8 q [2,128]', zh: '3 SiLU(gate) × up + [0.5]：c1 [2,256] → FP8 q [2,128]', phone: '3 SiLU(gate)×up + [.5]', detail: '', detailZh: '', extra: '', phoneExtra: 'c1 → q FP8 [2,128]', values: 'input=c1[2,256]bf16;inputScale=0.5;output=intermediateQ[2,128]fp8' },
+    { id: 'apply-down', at: 6, en: '4 down GEMM: FP8 q [2,128] → BF16 c2 [2,256]', zh: '4 down GEMM：FP8 q [2,128] → BF16 c2 [2,256]', phone: '4 down · c2 BF16 [2,256]', detail: '', detailZh: '', extra: '', phoneExtra: '', values: 'input=intermediateQ[2,128]fp8;output=c2[2,256]bf16;producer=w2' },
+    { id: 'apply-output', at: 7, en: '5 combine: 1 × (0.25 × E0 + 0.75 × E1)', zh: '5 合成：1 ×（0.25 × E0 + 0.75 × E1）', phone: scope.startsWith('zh') ? '5 合成 · moe_runner_config' : '5 combine · moe_runner_config', detail: 'moe_runner_config.routed_scaling_factor=1', detailZh: 'moe_runner_config.routed_scaling_factor=1', extra: scope.startsWith('zh') ? 'BF16 c2 [2,256] → 输出 BF16 [1,256]' : 'BF16 c2 [2,256] → output BF16 [1,256]', phoneExtra: '1×(.25E0+.75E1)', values: 'input=c2[2,256]bf16;topkWeights=0.25,0.75;routedScalingFactor=1;routedScalingFactorSource=moe_runner_config;output=[1,256]bf16;consumer=StandardCombineInput' },
+  ];
+  for (const operation of operations) {
+    const record = state.records.find((item) => item.id === operation.id);
+    const expectedState = state.phase < operation.at ? 'waiting' : state.phase === operation.at ? 'current' : 'complete';
+    const expectedValues = state.phase < operation.at ? 'completed=false' : `completed=true;${operation.values}`;
+    if (record?.state !== expectedState || record.value !== expectedValues) fail(scope, `${operation.id}=${record?.state} ${record?.value}, expected ${expectedState} ${expectedValues}`);
+    if (record?.highlighted !== (state.phase === operation.at)) fail(scope, `${operation.id} highlight=${record?.highlighted}`);
+    if (state.phase >= operation.at) {
+      const title = width < 600 ? operation.phone : scope.startsWith('zh') ? operation.zh : operation.en;
+      if (!record?.text.includes(title)) fail(scope, `${operation.id} title missing ${title}: ${record?.text}`);
+      if (width >= 600) {
+        const detail = scope.startsWith('zh') ? operation.detailZh : operation.detail;
+        if (!record?.text.includes(detail)) fail(scope, `${operation.id} detail missing ${detail}: ${record?.text}`);
+        if (operation.extra && !record?.text.includes(operation.extra)) fail(scope, `${operation.id} shape detail missing ${operation.extra}: ${record?.text}`);
+      } else if (operation.phoneExtra && !record?.text.includes(operation.phoneExtra)) {
+        fail(scope, `${operation.id} combine arithmetic missing ${operation.phoneExtra}: ${record?.text}`);
+      }
+    }
+  }
+
+  const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
+  if (width >= 600 && (roadmap.length !== 7 || roadmap.filter((record) => record.state === 'implemented').length !== 6 || roadmap.filter((record) => record.state === 'planned').length !== 1)) {
+    fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
+  }
+  if (state.phase === FINAL_PHASE) {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    const final = state.records.find((record) => record.id === 'apply-final');
+    if (final?.state !== 'complete' || final.value !== 'outputShape=[1,256];consumer=StandardDispatcher.combine;result=hiddenStates') fail(scope, `apply handoff=${final?.state} ${final?.value}`);
+    const consumer = state.records.find((record) => record.id === 'apply-consumer');
+    if (consumer?.state !== 'complete' || consumer.value !== 'input=StandardCombineInput;consumer=StandardDispatcher.combine;result=hiddenStates') fail(scope, `apply consumer=${consumer?.state} ${consumer?.value}`);
+    for (const required of ['[2,256]', '[2,128]', '[1,256]', 'BF16', 'FP8', 'StandardCombineInput', 'StandardDispatcher.combine', 'hidden states', 'moe_runner_config']) {
+      if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+    }
+    if (width >= 600 && !state.visibleText.includes(scope.startsWith('zh') ? '7 计划 · 回顾未链接' : '7 PLANNED · recap not linked')) {
+      fail(scope, 'unlinked recap is not marked as planned');
+    }
+  }
+}
+
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
   const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
@@ -446,9 +524,13 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const el of document.querySelectorAll('[data-record="loaded-w13-weight"] text')) {
               if (el.textContent.includes('[2,256,128]')) el.textContent = el.textContent.replace('[2,256,128]', '[2,256,999]');
             }
-          } else {
+          } else if (${STEP} === 5) {
             for (const el of document.querySelectorAll('[data-record="process-w13-input-scale"] text')) {
               if (el.textContent.includes('max = 0.75')) el.textContent = el.textContent.replace('max = 0.75', 'max = 0.99');
+            }
+          } else {
+            for (const el of document.querySelectorAll('[data-record="apply-gate-up"] text')) {
+              if (el.textContent.includes('[2,256]')) el.textContent = el.textContent.replaceAll('[2,256]', '[2,999]');
             }
           }
         })()`);
@@ -470,7 +552,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         else if (STEP === 2) checkConfigStep(scope, state, width);
         else if (STEP === 3) checkCreateStep(scope, state, width);
         else if (STEP === 4) checkProcessStep(scope, state, width);
-        else checkInputStep(scope, state, width);
+        else if (STEP === 5) checkInputStep(scope, state, width);
+        else checkApplyStep(scope, state, width);
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
@@ -550,7 +633,9 @@ async function deepEntry(lang, width, height) {
           ? ['create_weights', 'w13_weight', 'w2_weight', 'w13_weight_scale_inv', 'w2_input_scale', 'torch.empty', 'torch.zeros', 'torch.ones', 'layer.py:642-655', 'loader.py:1134-1169']
           : STEP === 4
             ? ['model.load_weights', 'w13_weight_scale_inv', 'w2_weight_scale_inv', 'w13_weight', 'w2_weight', 'interleave_scales', 'loader.py:1134-1169', 'w4afp8.py:257-270']
-            : ['w13_input_scale', 'w2_input_scale', '0.75', '0.5', lang === 'zh' ? '图外推导' : 'Derived', 'w4afp8.py:271-284'];
+            : STEP === 5
+              ? ['w13_input_scale', 'w2_input_scale', '0.75', '0.5', lang === 'zh' ? '图外推导' : 'Derived', 'w4afp8.py:271-284']
+              : ['cutlass_w4a8_moe', 'topk_ids', 'topk_weights', '[2,128]', '[1,256]', 'StandardDispatchOutput', 'StandardCombineInput', 'StandardDispatcher.combine', 'w4afp8.py:302-338', 'cutlass_w4a8_moe.py:201-247', 'standard.py:298-316'];
     for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

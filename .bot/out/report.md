@@ -52,6 +52,30 @@ general reviewer 机械／内容范围 scoped GO；build、transcript、readabil
 截图 `.bot/out/omni36-step7-audit/s7-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
 本地页 `http://localhost:5137/learning-sglang/omni/ch/36-ming-omni-streaming/?step=7`（server 轮末关闭）。
 
+## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 6：`apply` 与完整标准 MoE 计算链
+
+- **起点与范围**：起点 HEAD＝`e8a678ce08`，工作树干净。只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。`w4afp8.py:302-338` 将 dispatch 的 token／top-k 与层保存的两个权重、四个 scale 交给 CUTLASS；`cutlass_w4a8_moe.py:126-182,201-265` 给出 FP8 展开、两个 GEMM、静态量化与合成。`moe_runner_config` 单独提供系数 1，`standard.py:298-316` 和 `fused_moe_triton/layer.py:1832-1846,1893-1906` 给出 `StandardCombineInput→StandardDispatcher.combine→hidden states` 的消费者链。所有输入都是构造例，只推形状、dtype 和路由，没有计算 GEMM 数值。
+- **舞台与动画**：九相依次显示六份备好张量、`StandardDispatchOutput`、apply 调用、0.75 静态量化、gate/up、0.5 的 `SiLU(gate) × up`、down、`1 ×（0.25 × E0 + 0.75 × E1）` 和 dispatcher 消费者。手机保留缩写后的张量身份、两次静态 scale、全部形状与加权算式。recap 明标 `PLANNED · not linked`，没有伪称下一步已经实现。
+- **独立复核**：同一 general reviewer 四轮指出并复核了输入量化生产者、SiLU／合成解释、完整消费者、回指、手机字段、recap 链接和 dispatch／runner 记录所有权。最终 **Step 6、Step 5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step6-audit/report-s6.json` 为 **14 entries、110 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml51-step6-negative/report-s6.json` 把 c1 形状改成 `[2,999]`，得到 **62** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **154 页**；transcript 双跑同 SHA-256 `87f646ae806bc0a121275890424ee04e413b318b0cac3909e9d2d36d1d590c0a`，**6 steps、0 flags**；Step 6 readability **0**；英文章节与中文 Step 6 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（6 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **提交**：本步组件、构造常量、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Run W4AFp8 apply through CUTLASS`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/ml51-step6-audit/s6-zh-390-direct-p5.png`、`s6-zh-390-direct-p7.png` 和 `s6-en-1440-direct-p8.png` 已生成。当前模型不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。下一单元可实现同层 recap，本批不把它写成已链接步骤。
+- **复看**：`http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=6`；检查使用本树 5124 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5124`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | 一个 token 走到两个选中的 expert，再把两份答案合成一份。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 第 5 步的两个单值 scale 加入先前四份张量，apply 用完六份且不重复准备。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.51 Step 6，演清 `apply` 从 token、六份张量到 hidden states 的标准 MoE 链。
+general reviewer 终审本步与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0。
+build 154 页，transcript 双跑同 SHA；110 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/ml51-step6-audit/s6-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
+本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=6`（server 轮末关闭）。
+
+
 ## lane k2 · 2026-12-22 · ML Systems Ch.51 Steps 4–5：权重 scale 重排与输入 scale 最大值
 
 - **起点与范围**：起点 HEAD＝`41b973995d`，工作树干净。接续已推的 Ch.51 Step 3，交付 Step 4 的加载与权重 scale 重排、Step 5 的输入 scale 全张量最大值，以及 Step 3→4→5 接缝。只改本章规划与 z2s 对照、组件、构造常量、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。

@@ -267,3 +267,66 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 ### Next
 
 Step 6 calls `apply` on the same layer. It consumes the packed weights and all four prepared scale tensors in one standard MoE computation.
+
+## Step 6 · `apply` runs the standard MoE computation
+
+> **In one line:** One token and its top-2 routing join the six prepared tensors in `cutlass_w4a8_moe`, which returns one BF16 hidden-state row in `StandardCombineInput`.
+
+### On the stage
+
+- The context strip preserves Step 5's six prepared tensors: two packed int8 weights, two BF16 weight scales and the FP32 input scales `[0.75]` and `[0.5]`. The prepared-record panel repeats their identities. The packed shapes stay `[2,256,128]` and `[2,256,64]`. Phones abbreviate the same records as `w13,w2: int8`, `w scales: BF16` and `in: FP32 .75,.5`.
+- `StandardDispatchOutput` supplies the constructed input: one BF16 token with shape `[1,256]`. Its first three values are `[1,0,-1]` and the rest are zero. `topk_ids=[0,1]` selects both local experts, and `topk_weights=[0.25,0.75]` supplies their combine weights. Ch. 29 Steps 2 and 4–6 already showed routing, expert compute and weighted combine; this fixture follows that standard path.
+- `apply` passes the token, routing and six prepared tensors to `cutlass_w4a8_moe`. First top-2 expansion and static quantization use `w13_input_scale=[0.75]` to produce the FP8 gate/up input. The remaining operations appear in call order: gate/up GEMM, `SiLU(gate) × up` with static FP8 quantization, down GEMM, and the weighted combine `1 × (0.25 × expert-0 row + 0.75 × expert-1 row)`. Separately from the dispatch record, `moe_runner_config` supplies `routed_scaling_factor=1` for this combine. CUTLASS is the GPU library that performs the matrix multiplications.
+- One token with two selected experts produces two expert rows. The gate/up input is FP8 `[2,256]`; `c1` is BF16 `[2,256]`. The intermediate `q` is FP8 `[2,128]`; `c2` is BF16 `[2,256]`. Combining the two rows produces BF16 `output [1,256]`. `StandardCombineInput` wraps that output, and `StandardDispatcher.combine` unwraps and returns its hidden states to the model's forward path. Blue marks only the operation being added. The final and reduced-motion frames retain the input wrapper, all six prepared tensors, every operation, the weighted arithmetic and this full consumer chain.
+
+### Formula and symbols
+
+$$R=M\times T=1\times2=2,\qquad K=H=256,\qquad N=I=128$$
+$$\operatorname{shape}(x)=[M,K],\quad \operatorname{shape}(gateup\_input)=[R,K]\ \mathrm{FP8}$$
+$$\operatorname{shape}(c_1)=[R,2N]\ \mathrm{BF16},\quad \operatorname{shape}(q)=[R,N]\ \mathrm{FP8}$$
+$$\operatorname{shape}(c_2)=[R,K]\ \mathrm{BF16},\quad \operatorname{shape}(output)=[M,K]\ \mathrm{BF16}$$
+$$output=1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $M$ | Tokens entering this apply call | Constructed value 1 |
+| $T$ | Selected experts per token | `topk_ids=[0,1]`, so $T=2$ |
+| $R$ | Token-expert rows before the final combine | $M\times T$ |
+| $K$ | Hidden width | Step 1's $H=256$ |
+| $N$ | Intermediate width per partition | Step 1's $I=128$, with TP 1 |
+| $x$ | BF16 input hidden states | The constructed token record |
+| $c_1$ | BF16 gate/up GEMM result | The first CUTLASS grouped GEMM |
+| $q$ | FP8 intermediate after SiLU·mul and static quantization | The operation using `w2_input_scale=[0.5]` |
+| $c_2$ | BF16 down GEMM result for each expert row | The second CUTLASS grouped GEMM |
+| $c_2^{(e)}$ | The `c2` row produced for local expert $e$ | `topk_ids=[0,1]` and the two expert rows |
+| $output$ | One combined BF16 hidden-state row | `post_reorder_for_cutlass_moe`, then `StandardCombineInput` |
+| 0.25, 0.75 | Combine weights for experts 0 and 1 | The constructed `topk_weights` |
+| 1 | `routed_scaling_factor` applied to the weighted sum | `w4afp8.py:336` |
+
+### The numbers on the stage
+
+| Stage | Shape and dtype derivation | Result |
+|---|---|---|
+| Input token | $[M,K]=[1,256]$ | BF16 `x [1,256]` |
+| Expand and statically quantize | $[R,K]=[1\times2,256]$ | BF16 `x [1,256]` plus FP32 `[0.75]` becomes FP8 `gateup_input [2,256]` |
+| Gate/up GEMM | $[R,2N]=[2,2\times128]$ | BF16 `c1 [2,256]` |
+| SiLU·mul and static quantization | $[R,N]=[2,128]$ | FP8 `q [2,128]`, using input scale `[0.5]` |
+| Down GEMM | $[R,K]=[2,256]$ | BF16 `c2 [2,256]` |
+| Combine | $1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$ | BF16 `output [1,256]` inside `StandardCombineInput`; `StandardDispatcher.combine` returns its hidden states |
+
+The first three input values make the input record concrete. The slide derives only shapes, dtypes, producers and consumers. It does not invent numeric hidden-state values that would require executing the kernels.
+
+### Source and scope
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`:
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:302-338` reads `dispatch_output.hidden_states` and `topk_output`, passes both weights and all four scales to `cutlass_w4a8_moe`, and returns `StandardCombineInput(hidden_states=output)`. The `routed_scaling_factor or 1.0` expression supplies this fixture's factor of 1.
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:44-85` defines the function and its input and output dtypes. `cutlass_w4a8_moe.py:126-182` derives `m`, `k`, `n` and `topk`, allocates the FP8 gate/up input and reorders the input.
+- `cutlass_w4a8_moe.py:201-247` allocates BF16 `c1` and `c2`, runs the two grouped GEMMs, and applies `SiLU(gate) × up` with the supplied static scale to produce FP8 `intermediate_q`. `cutlass_w4a8_moe.py:250-265` allocates `output` with `empty_like(a)` and combines the expert rows with `topk_weights` and `routed_scaling_factor`.
+- `python/sglang/srt/layers/moe/token_dispatcher/standard.py:298-316` defines the `StandardDispatchOutput` input and unwraps `StandardCombineInput` in `combine`. `python/sglang/srt/layers/moe/fused_moe_triton/layer.py:1832-1846,1893-1906` shows `run_moe_core` calling `quant_method.apply` and the dispatcher's `combine` consuming its result.
+
+**Not expanded in this deep dive:** numeric GEMM results, strides, expert offsets, problem sizes, reorder maps, the `a1_scale` or `a2_scale` null fallbacks, `apply_router_weight_on_input`, DeepEP normal and low-latency paths, other quantization formats, accuracy and performance. The supplied static scales take the non-null branches drawn here. No checkpoint, model, kernel or GPU ran.
+
+### Next
+
+`StandardDispatcher.combine` has returned the hidden states to the model's forward path. This draft links no later tutorial step.

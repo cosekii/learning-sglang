@@ -1,5 +1,19 @@
 # ML Systems 51 · A W4AFp8 layer
 
+## 2026-12-22 Step 6：`apply` 的标准 MoE 计算与完整消费者链（待协调固定复审）
+
+- **范围**：起点 HEAD＝`e8a678ce08`，工作树干净。只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`w4afp8.py:302-338` 把 `StandardDispatchOutput` 的 token／top-k 和六份层参数交给 `cutlass_w4a8_moe`。先用 `[0.75]` 展开并量化成 FP8 `[2,256]`，再经过 gate/up GEMM、`SiLU(gate) × up` 加 `[0.5]` 静态量化、down GEMM，得到 `[2,256]→[2,256]→[2,128]→[2,256]`。`moe_runner_config` 单独提供系数 1，合成 `0.25 × E0 + 0.75 × E1` 为 `[1,256]`，最后由 `StandardCombineInput→StandardDispatcher.combine` 交回 hidden states。只推形状、dtype 和路由，未计算 GEMM 数值。
+- **独立复核**：同一 general reviewer 经四轮复审，依次指出输入量化生产者、解释与完整消费者、跨视口字段、recap 链接、记录所有权等问题；全部修复后，**Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step6-audit/report-s6.json` 为 **14 entries、110 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。负控把 c1 形状改成 `[2,999]`，得到 **62** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **154 页**；transcript 双跑同 SHA-256 `87f646ae806bc0a121275890424ee04e413b318b0cac3909e9d2d36d1d590c0a`，**6 steps、0 flags**；Step 6 readability **0**；英文章节与中文 Step 6 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（6 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml51-step6-audit/s6-zh-390-direct-p5.png`、`s6-zh-390-direct-p7.png` 和 `s6-en-1440-direct-p8.png` 已生成；当前模型不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。同层 recap 仅保留为 `PLANNED · not linked`，当前六步草稿不承诺已实现后续步。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 6 | 12 | 一个 token 走到两个选中的 expert，再把两份答案合成一份。 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 12 | 第 5 步的两个单值 scale 加入先前四份张量，apply 用完六份且不重复准备。 | 24 | 0 | 0 | 0 |
+
 ## 2026-12-22 Steps 4–5：权重 scale 重排与输入 scale 最大值（待协调固定复审）
 
 - **范围**：接续已推的 Step 3，交付 Step 4 的加载与权重 scale 重排、Step 5 的输入 scale 全张量最大值，以及 Step 3→4→5 接缝。独立 reviewer 首轮指出两条机制不应挤在一步，因此把原 Step 4 拆成两步，apply 顺延为规划中的 Step 6；只改本章、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

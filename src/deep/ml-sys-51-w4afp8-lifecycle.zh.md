@@ -267,3 +267,66 @@ $$A_{13}=\max_{e,j}x_{e,j},\qquad A_2=\max_e y_e$$
 ### 接下来
 
 第 6 步在同一个层上调用 `apply`，把打包权重和四个备好的 scale 张量用于一次标准 MoE 计算。
+
+## 第 6 步 · `apply` 执行标准 MoE 计算
+
+> **一句话：** 一个 token 和它的 top-2 路由与六份备好的张量一起进入 `cutlass_w4a8_moe`，最后由 `StandardCombineInput` 带回一行 BF16 hidden states。
+
+### 图上是什么
+
+- 顶部记录保留第 5 步的六份备好张量：两个打包 int8 权重、两个 BF16 权重 scale，以及 FP32 输入 scale `[0.75]` 和 `[0.5]`。左侧的备好记录栏再列出它们的身份，打包形状仍是 `[2,256,128]` 和 `[2,256,64]`。手机把同一批记录缩写为 `w13,w2: int8`、`w scales: BF16` 和 `in: FP32 .75,.5`。
+- `StandardDispatchOutput` 提供构造输入：一个 BF16 token，形状为 `[1,256]`。它的前三个值是 `[1,0,-1]`，其余都是零。`topk_ids=[0,1]` 选中两个本地 expert，`topk_weights=[0.25,0.75]` 给出它们的合成权重。Ch. 29 Steps 2、4–6 已经讲过路由、expert 计算和加权合成，本例沿用这条标准路径。
+- `apply` 把 token、路由和六份备好的张量交给 `cutlass_w4a8_moe`。先做 top-2 展开和静态量化，使用 `w13_input_scale=[0.75]` 得到 FP8 gate/up 输入。后续操作按调用顺序出现：gate/up GEMM、`SiLU(gate) × up` 加静态 FP8 量化、down GEMM，以及加权合成 `1 ×（0.25 × expert-0 行 + 0.75 × expert-1 行）`。与 dispatch 记录分开，`moe_runner_config` 为这次合成提供 `routed_scaling_factor=1`。CUTLASS 是执行这些矩阵乘法的 GPU 库。
+- 一个 token 选中两个 expert，因此先得到两个 expert 行。gate/up 输入是 FP8 `[2,256]`，`c1` 是 BF16 `[2,256]`。中间值 `q` 是 FP8 `[2,128]`，`c2` 是 BF16 `[2,256]`。两行合成后得到 BF16 `output [1,256]`。`StandardCombineInput` 包装这次输出，`StandardDispatcher.combine` 再取出其中的 hidden states，交给模型的前向路径。蓝色每次只标一个新增操作。末相和 reduced-motion 都保留输入包装、六份备好张量、全部操作、加权算式和完整的消费者链。
+
+### 公式 + 符号表
+
+$$R=M\times T=1\times2=2,\qquad K=H=256,\qquad N=I=128$$
+$$\operatorname{shape}(x)=[M,K],\quad \operatorname{shape}(gateup\_input)=[R,K]\ \mathrm{FP8}$$
+$$\operatorname{shape}(c_1)=[R,2N]\ \mathrm{BF16},\quad \operatorname{shape}(q)=[R,N]\ \mathrm{FP8}$$
+$$\operatorname{shape}(c_2)=[R,K]\ \mathrm{BF16},\quad \operatorname{shape}(output)=[M,K]\ \mathrm{BF16}$$
+$$output=1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $M$ | 进入这次 apply 调用的 token 数 | 构造值 1 |
+| $T$ | 每个 token 选中的 expert 数 | `topk_ids=[0,1]`，所以 $T=2$ |
+| $R$ | 最后合成前的 token-expert 行数 | $M\times T$ |
+| $K$ | hidden 宽度 | 第 1 步的 $H=256$ |
+| $N$ | 每个分区的 intermediate 宽度 | 第 1 步的 $I=128$，TP 为 1 |
+| $x$ | BF16 输入 hidden states | 构造的 token 记录 |
+| $c_1$ | gate/up GEMM 的 BF16 结果 | 第一个 CUTLASS grouped GEMM |
+| $q$ | SiLU·mul 和静态量化后的 FP8 中间值 | 使用 `w2_input_scale=[0.5]` 的操作 |
+| $c_2$ | 每个 expert 行的 down GEMM BF16 结果 | 第二个 CUTLASS grouped GEMM |
+| $c_2^{(e)}$ | 本地 expert $e$ 产生的 `c2` 行 | `topk_ids=[0,1]` 和两个 expert 行 |
+| $output$ | 合成后的一行 BF16 hidden states | `post_reorder_for_cutlass_moe`，再交给 `StandardCombineInput` |
+| 0.25、0.75 | expert 0、1 的合成权重 | 构造的 `topk_weights` |
+| 1 | 加权和再乘的 `routed_scaling_factor` | `w4afp8.py:336` |
+
+### 代入图上的数
+
+| 阶段 | 形状和 dtype 推导 | 结果 |
+|---|---|---|
+| 输入 token | $[M,K]=[1,256]$ | BF16 `x [1,256]` |
+| 展开并静态量化 | $[R,K]=[1\times2,256]$ | BF16 `x [1,256]` 加 FP32 `[0.75]`，得到 FP8 `gateup_input [2,256]` |
+| gate/up GEMM | $[R,2N]=[2,2\times128]$ | BF16 `c1 [2,256]` |
+| SiLU·mul 和静态量化 | $[R,N]=[2,128]$ | FP8 `q [2,128]`，使用输入 scale `[0.5]` |
+| down GEMM | $[R,K]=[2,256]$ | BF16 `c2 [2,256]` |
+| 合成 | $1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$ | BF16 `output [1,256]` 装进 `StandardCombineInput`；`StandardDispatcher.combine` 返回其中的 hidden states |
+
+前三个输入值让输入记录保持具体。本步只推导形状、dtype、生产者和消费者，不编造必须运行 kernel 才能得到的 hidden states 数值。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:302-338` 读取 `dispatch_output.hidden_states` 和 `topk_output`，把两个权重和四个 scale 传给 `cutlass_w4a8_moe`，再返回 `StandardCombineInput(hidden_states=output)`。`routed_scaling_factor or 1.0` 给出本例的系数 1。
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:44-85` 定义函数及其输入、输出 dtype。`cutlass_w4a8_moe.py:126-182` 推导 `m`、`k`、`n` 和 `topk`，分配 FP8 gate/up 输入并重排输入。
+- `cutlass_w4a8_moe.py:201-247` 分配 BF16 `c1` 和 `c2`，执行两个 grouped GEMM，再用传入的静态 scale 对 `SiLU(gate) × up` 的结果量化，得到 FP8 `intermediate_q`。`cutlass_w4a8_moe.py:250-265` 用 `empty_like(a)` 分配 `output`，再按 `topk_weights` 和 `routed_scaling_factor` 合成 expert 行。
+- `python/sglang/srt/layers/moe/token_dispatcher/standard.py:298-316` 定义 `StandardDispatchOutput` 输入，并在 `combine` 中取出 `StandardCombineInput` 的 hidden states。`python/sglang/srt/layers/moe/fused_moe_triton/layer.py:1832-1846,1893-1906` 展示 `run_moe_core` 调用 `quant_method.apply`，再由 dispatcher 的 `combine` 消费结果。
+
+**不在本步深入展开：**GEMM 数值结果、stride、expert offset、problem size、重排映射、`a1_scale` 或 `a2_scale` 为 null 的回退、`apply_router_weight_on_input`、DeepEP normal 和 low-latency 路径、其他量化格式、精度和性能。本例传入静态 scale，所以走图上的非 null 分支。本例没有读取 checkpoint，也没有运行模型、kernel 或 GPU。
+
+### 接下来
+
+`StandardDispatcher.combine` 已把 hidden states 交回模型的前向路径。当前草稿没有链接后续教程步骤。

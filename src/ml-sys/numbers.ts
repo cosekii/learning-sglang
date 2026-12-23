@@ -3579,3 +3579,32 @@ if (W4AFP8_PROCESS_SHAPES.w13WeightScale.join(',') !== '2,2,256'
   || W4AFP8_INPUT_SCALE_EXAMPLES.w2.max !== 0.5) {
   throw new Error('W4AFp8 post-load scale processing drifted');
 }
+
+// Chapter 51 Step 6: one constructed standard-MoE apply call. Only shapes and dtypes are derived.
+const applyTokens = 1;
+const applyTopk = 2;
+const applyRows = applyTokens * applyTopk;
+export const W4AFP8_APPLY_EXAMPLE = {
+  tokens: applyTokens,
+  topk: applyTopk,
+  expertRows: applyRows,
+  xPreview: [1, 0, -1],
+  topkIds: [0, 1],
+  topkWeights: [0.25, 0.75],
+  routedScalingFactor: 1,
+  inputShape: [applyTokens, W4AFP8_H],
+  gateupInputShape: [applyRows, W4AFP8_H],
+  c1Shape: [applyRows, 2 * W4AFP8_I],
+  intermediateShape: [applyRows, W4AFP8_I],
+  c2Shape: [applyRows, W4AFP8_H],
+  outputShape: [applyTokens, W4AFP8_H],
+};
+
+if (W4AFP8_APPLY_EXAMPLE.expertRows !== 2
+  || W4AFP8_APPLY_EXAMPLE.gateupInputShape.join(',') !== '2,256'
+  || W4AFP8_APPLY_EXAMPLE.c1Shape.join(',') !== '2,256'
+  || W4AFP8_APPLY_EXAMPLE.intermediateShape.join(',') !== '2,128'
+  || W4AFP8_APPLY_EXAMPLE.c2Shape.join(',') !== '2,256'
+  || W4AFP8_APPLY_EXAMPLE.outputShape.join(',') !== '1,256') {
+  throw new Error('W4AFp8 apply shape derivation drifted');
+}
