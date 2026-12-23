@@ -64,6 +64,15 @@
     phoneTitle: 'HEADER · 2×3 GRID',
     phoneTitleZh: '图像头 · 2×3 网格',
     phases: ['input', 'suffix', 'map', 'grid', 'budget', 'question'],
+  }, {
+    scene: 'frame',
+    caption: 'Six image IDs fill the grid. The state then appends EOI, not the model.',
+    captionZh: '六个图像 ID 填满网格。随后由状态追加 EOI，不是模型生成。',
+    title: 'SIX IDS FILL GRID · STATE APPENDS EOI',
+    titleZh: '六个 ID 填满网格 · state 追加 EOI',
+    phoneTitle: '6 IDS → GRID → EOI',
+    phoneTitleZh: '6 个 ID → 网格 → EOI',
+    phases: ['input', 'result', 'fill', 'remaining', 'eoi', 'close'],
   }];
 
   let step = $state(0);
@@ -208,28 +217,28 @@
       <g opacity={show(4)}>
         <text x={W / 2} y={phone ? 318 : 424} text-anchor="middle" class="code">{phone ? `${LLADA_INTERLEAVED_GRID_TOKENS}≤${LLADA_INTERLEAVED_MAX_IMAGE_TOKENS.toLocaleString('en-US')} · ${LLADA_INTERLEAVED_GRID_TOKENS}+1≤${LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS.toLocaleString('en-US')} · +1 = state end marker` : `grid: ${LLADA_INTERLEAVED_GRID_TOKENS} ≤ ${LLADA_INTERLEAVED_MAX_IMAGE_TOKENS.toLocaleString('en-US')} · generation: ${LLADA_INTERLEAVED_GRID_TOKENS}+1 ≤ ${LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS.toLocaleString('en-US')} · +1 = state end marker`}</text>
       </g>
-      <text x={W / 2} y={phone ? 334 : 456} text-anchor="middle" class="result" opacity={show(5)}>phase = image · remaining = {LLADA_INTERLEAVED_GRID_TOKENS}{#if !phone} · {t('six cells wait for IDs', '六格等待图像 ID')}{/if}</text>
+      <text x={W / 2} y={phone ? 334 : 456} text-anchor="middle" class="result" fill={ink(5)} opacity={show(5)}>phase = image · remaining = {LLADA_INTERLEAVED_GRID_TOKENS} · {t('what ends the grid?', '网格怎样结束？')}</text>
       {/if}
 
       {#if cur.scene === 'frame'}
       <text x={phone ? 18 : 42} y={phone ? 70 : 88} class="small strong">IMAGE 1 · {t('one public result fills all six cells', '一个公开结果同时填满六格')}</text>
-      <g data-frame-result opacity={show(1)}>
-        <rect x={phone ? 16 : 46} y={phone ? 82 : 104} width={phone ? 268 : 628} height={phone ? 56 : 68} rx="8" fill="var(--accent-soft)" stroke={ink(1)} />
-        <text x={W / 2} y={phone ? 105 : 130} text-anchor="middle" class="code">{LLADA_INTERLEAVED_FRAME_IDS.slice(0, 3).join(', ')}</text>
-        <text x={W / 2} y={phone ? 125 : 154} text-anchor="middle" class="code">{LLADA_INTERLEAVED_FRAME_IDS.slice(3).join(', ')}</text>
+      <g data-frame-result data-state={phase >= 1 ? 'received' : 'pending'}>
+        <rect x={phone ? 16 : 46} y={phone ? 82 : 104} width={phone ? 268 : 628} height={phone ? 56 : 68} rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 105 : 130} text-anchor="middle" class="code">{phase >= 1 ? LLADA_INTERLEAVED_FRAME_IDS.slice(0, 3).join(', ') : 'image result = pending'}</text>
+        <text x={W / 2} y={phone ? 125 : 154} text-anchor="middle" class="code">{phase >= 1 ? LLADA_INTERLEAVED_FRAME_IDS.slice(3).join(', ') : 'IDs = ?'}</text>
       </g>
-      <g data-frame-grid>
+      <g data-frame-grid data-state={phase >= 2 ? 'filled' : 'empty'}>
         {#each LLADA_INTERLEAVED_FRAME_IDS as id, i}
-        <rect x={(phone ? 34 : 96) + (i % 3) * (phone ? 78 : 180)} y={(phone ? 154 : 202) + Math.floor(i / 3) * (phone ? 42 : 66)} width={phone ? 70 : 164} height={phone ? 34 : 54} rx="5" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+        <rect x={(phone ? 34 : 96) + (i % 3) * (phone ? 78 : 180)} y={(phone ? 154 : 202) + Math.floor(i / 3) * (phone ? 42 : 66)} width={phone ? 70 : 164} height={phone ? 34 : 54} rx="5" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
         <text x={(phone ? 69 : 178) + (i % 3) * (phone ? 78 : 180)} y={(phone ? 176 : 235) + Math.floor(i / 3) * (phone ? 42 : 66)} text-anchor="middle" class="code">{phase >= 2 ? id : '?'}</text>
         {/each}
       </g>
       <text data-frame-remaining x={W / 2} y={phone ? 250 : 360} text-anchor="middle" class="result" fill={ink(3)}>remaining = {phase >= 3 ? 0 : LLADA_INTERLEAVED_GRID_TOKENS}</text>
-      <g data-frame-eoi opacity={show(4)}>
-        <rect x={phone ? 24 : 108} y={phone ? 264 : 382} width={phone ? 252 : 504} height={phone ? 38 : 48} rx="7" fill="var(--accent-soft)" stroke={ink(4)} />
-        <text x={W / 2} y={phone ? 288 : 412} text-anchor="middle" class="result">state appends EOI = &lt;|/image|&gt; = {LLADA_INTERLEAVED_EOI_ID}</text>
+      <g data-frame-eoi data-state={phase >= 4 ? 'appended' : 'pending'}>
+        <rect x={phone ? 24 : 108} y={phone ? 264 : 382} width={phone ? 252 : 504} height={phone ? 38 : 48} rx="7" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 288 : 412} text-anchor="middle" class="result">{phase >= 4 ? `state appends EOI = <|/image|> = ${LLADA_INTERLEAVED_EOI_ID}` : 'EOI = not appended'}</text>
       </g>
-      <text x={W / 2} y={phone ? 322 : 456} text-anchor="middle" class="result" opacity={show(5)}>emit_frame = true · {t('EOI is not model output', 'EOI 不是模型输出')}</text>
+      <text x={W / 2} y={phone ? 312 : 456} text-anchor="middle" class="result" fill={ink(5)}>emit_frame = {phase >= 5 ? 'true' : 'false'}{#if phase >= 5} · {phone ? t('queued for PNG DECODE', '排队等待 PNG DECODE') : t('UMM adapter queues PNG DECODE · not caller output', 'UMM adapter 排队 PNG DECODE · 不是发给调用方')}{/if}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{t('The grid count ends the image; EOI joins the prompt afterward.', '网格数量结束图片；随后 EOI 才加入 prompt。')}</text>
       {/if}
 

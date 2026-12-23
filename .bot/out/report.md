@@ -1,3 +1,15 @@
+## lane k1 · 2026-12-23 · Omni Ch.40 Step 3：六格完成与 EOI 追加
+
+- **范围**：接续已推 Step 2，只交付 Step 3 与 Step 2→3 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：UMM fixture 的一次结果给出 ID 157184–157189，六个持续格子同时填满，`remaining=6−6=0`。state 随后向 prompt 追加 EOI 11。`emit_frame=true` 的消费者是 UMM adapter：把完成的帧排入 PNG `DECODE`，不是直接发给调用方。另一个 2＋4 fixture 不混入本轨迹。出处固定 `interleaved.py:339-405`、`umm.py:132-134,157-164` 和公开测试。
+- **复审**：首轮只剩 `emit_frame` 缺少消费者。补齐舞台、双语 deep、MDX 与源码引用后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0**。
+- **硬门与审计**：最终 `ready:false` 树上 build **160 页**；transcript **3 steps、0 flags**；readability、英中三宽 mobile、`deep-check 40`、`zh-check` 与 `git diff --check` 全过。`.bot/out/omni40-step3/audit/report.json` 为 **21 entries、73 stage states＋8 deep states、`failures=[]`**，负控 **13** 条预期失败。代表图 `.bot/out/omni40-step3/audit/s3-direct-zh-390-p5.png` 已生成；PNG 目检、真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3 | 六个 ID 填满六格，剩余数归零，state 加上结束标记，再让 adapter 排队解码。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 第 2 步留下六个空格，第 3 步用同一份六 ID 结果填满并结束这一帧。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 2：严格图像头与六格预算
 
 - **范围**：接续已推 Step 1，只交付 Step 2 与 Step 1→2 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。

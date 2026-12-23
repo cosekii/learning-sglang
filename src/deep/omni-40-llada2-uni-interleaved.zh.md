@@ -78,6 +78,50 @@ $$N=H\times W,\qquad N\leq G,\qquad N+1\leq B$$
 
 ### 接下来
 
-这是当前最后一个已实现步骤。六格已经准备好，后续步骤尚未链接。
+第 3 步用一个公开图像结果填满六格，再展示网格完成后由 state 追加结尾标记。
 
 头部解析与状态创建：`sglang_omni/models/llada2_uni/interleaved.py:109-152,241-336`。限制：`sglang_omni/models/llada2_uni/interleaved.py:24-42,287-296`。公开 tokenizer 与 fixture，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:22-48,77-114`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 3 步 · 填满网格，再追加 EOI
+
+> **一句话：**六个生成 ID 先填满网格，随后 state 追加独立的结尾标记。
+
+### 图上是什么
+
+- 图像结果记录从 `pending` 变为公开的六 ID 结果。这个 UMM fixture 一次给出全部六个 ID：157184、157185、157186、157187、157188 和 157189。本图不混用另一个 2＋4 状态机 fixture。
+- 六个持续格子同时从 `?` 变为这些 ID。随后 `remaining` 从 6 变为 0。图像阶段由网格数量结束，不是由采样得到的停止 token 结束。
+- EOI 记录从 `not appended` 变为 `state appends EOI = <|/image|> = 11`。**EOI** 是图片结束标记。网格完成后，state 把它追加到 prompt；模型没有在这次图像结果中生成它。
+- 最后 `emit_frame` 从 false 变为 true。UMM adapter 读取这个标记，把完成的帧排入 PNG `DECODE` 队列，不是把图片发给调用方。只有当前变化的记录使用蓝色。
+
+### 公式
+
+$$r_0=6,\qquad r_1=r_0-6=0$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $r_0$ | 结果到来前的剩余图像格 | 6 | 第 2 步的 $2\times3$ 头部 |
+| 6 | 这次公开图像结果给出的 ID 数 | 157184 到 157189 | UMM fixture |
+| $r_1$ | 六个 ID 到齐后的剩余格数 | 0 | $6-6$ |
+| EOI | state 追加的图片结束标记 | 公开 tokenizer 中的 ID 11 | `advance_image` |
+
+### 代入图上的数
+
+| 记录 | 之前 | 之后 |
+|---|---|---|
+| 图像结果 | `pending` | 六个 ID，157184 到 157189 |
+| 网格 | 六个 `?` | 六个填满的格子 |
+| 剩余格数 | 6 | $6-6=0$ |
+| prompt 后缀 | 头部和六个生成 ID | 头部、六个生成 ID，再到 state 追加的 EOI 11 |
+| `emit_frame` | false | true；UMM adapter 把这帧排入 PNG `DECODE`，不是交给调用方 |
+
+EOI 不占六个生成网格之一，它随后进入保留的 prompt。第 2 步的 `6+1` 预算正是计入这个额外位置。
+
+### 实现边界 · 图外
+
+另一个公开状态机测试先返回两个 ID，再返回四个。本步只使用 UMM fixture 的一次六 ID 结果。图像 offset 还原、SigVQ、sampler 和 VAE 解码留在第 39 章。
+
+### 接下来
+
+这是当前最后一个已实现步骤。完成的帧已经准备好，后续步骤尚未链接。
+
+图像累积、网格完成与 EOI 追加：`sglang_omni/models/llada2_uni/interleaved.py:339-405`。标记消费者：`sglang_omni/models/llada2_uni/umm.py:132-134,157-164`。公开六 ID UMM fixture，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。用于界定范围的分批 fixture：`tests/unit_test/llada2_uni/test_interleaved.py:77-115`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

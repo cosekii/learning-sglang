@@ -78,6 +78,50 @@ A text result without terminal BOI closes the answer instead of opening an image
 
 ### Next
 
-This is the current last implemented step. The six cells are ready, but no later step is linked yet.
+Step 3 fills those six cells from one public image result, then shows the state appending the end-of-image marker after the grid is complete.
 
 Header parsing and state creation: `sglang_omni/models/llada2_uni/interleaved.py:109-152,241-336`. Limits: `sglang_omni/models/llada2_uni/interleaved.py:24-42,287-296`. Public tokenizer and fixture, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:22-48,77-114`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 3 · Complete the grid, then append EOI
+
+> **In one line:** Six generated IDs fill the grid before the state appends a separate end-of-image marker.
+
+### On the stage
+
+- The image-result record changes from `pending` to the public six-ID result. This UMM fixture supplies all six IDs in one result: 157184, 157185, 157186, 157187, 157188 and 157189. The separate 2+4 state-machine fixture is not mixed into this picture.
+- Six persistent grid cells change from `?` to those IDs together. `remaining` then changes from 6 to 0. The grid count, not a sampled stop token, ends the image phase.
+- The EOI record changes from `not appended` to `state appends EOI = <|/image|> = 11`. **EOI** is the end-of-image marker. The state appends it to the prompt after the grid completes; the model did not emit it as part of this image result.
+- Finally `emit_frame` changes from false to true. The UMM adapter reads that flag and queues the completed frame for PNG `DECODE`. This is not emission to the caller. Only the record changing in the current phase is blue.
+
+### Formula
+
+$$r_0=6,\qquad r_1=r_0-6=0$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $r_0$ | Remaining image cells before the result | 6 | Step 2's $2\times3$ header |
+| 6 | IDs delivered by this public image result | 157184 through 157189 | UMM fixture |
+| $r_1$ | Remaining cells after all six arrive | 0 | $6-6$ |
+| EOI | State-appended end-of-image marker | ID 11 in the public tokenizer | `advance_image` |
+
+### The numbers on the stage
+
+| Record | Before | After |
+|---|---|---|
+| Image result | `pending` | Six IDs, 157184 through 157189 |
+| Grid | Six `?` cells | Six filled cells |
+| Remaining | 6 | $6-6=0$ |
+| Prompt suffix | Header and six generated IDs | Header, six generated IDs, then state-appended EOI 11 |
+| `emit_frame` | false | true; the UMM adapter queues this frame for PNG `DECODE`, not for the caller |
+
+EOI does not occupy one of the six generated grid cells. It enters the retained prompt afterward. Step 2's `6+1` budget accounts for that additional position.
+
+### Implementation boundary · not drawn
+
+Another public state-machine test returns two IDs and then four. This step deliberately uses the UMM fixture's single six-ID result instead. Image-offset removal, SigVQ, sampling and VAE decoding stay in Ch. 39.
+
+### Next
+
+This is the current last implemented step. The completed frame is ready, but no later step is linked yet.
+
+Image accumulation, grid completion and EOI append: `sglang_omni/models/llada2_uni/interleaved.py:339-405`. Flag consumer: `sglang_omni/models/llada2_uni/umm.py:132-134,157-164`. Public six-ID UMM fixture, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. Separate partial-result fixture used only to verify the scope boundary: `tests/unit_test/llada2_uni/test_interleaved.py:77-115`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
