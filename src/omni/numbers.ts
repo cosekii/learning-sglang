@@ -2574,3 +2574,19 @@ if (MING_FAKE_PCM_BYTES_PER_CHUNK !== 1024 || MING_FAKE_WAV_BYTES_PER_CHUNK !== 
   || MING_PCM_BYTES_PER_SAMPLE * 8 !== 16) {
   throw new Error('Each 512-sample fixture chunk must encode as 1024 PCM16 bytes plus a 44-byte WAV header');
 }
+
+// Step 7: the paired historical row at concurrency four removes streaming's timing advantage.
+export const MING_C4_STREAM_FIRST_S = 1.269;
+export const MING_C4_NONSTREAM_FULL_S = 1.260;
+export const MING_C4_STREAM_QPS = 1.368;
+export const MING_C4_NONSTREAM_QPS = 2.990;
+export const MING_C4_FIRST_DELAY_S = MING_C4_STREAM_FIRST_S - MING_C4_NONSTREAM_FULL_S;
+export const MING_C4_THROUGHPUT_COST_PERCENT = (
+  MING_C4_NONSTREAM_QPS - MING_C4_STREAM_QPS
+) / MING_C4_NONSTREAM_QPS * 100;
+export const MING_C4_BENCHMARK_TIME_SCALE_S = 1.4;
+export const MING_C4_BENCHMARK_QPS_SCALE = 3;
+if (MING_C4_FIRST_DELAY_S.toFixed(3) !== '0.009'
+  || MING_C4_THROUGHPUT_COST_PERCENT.toFixed(2) !== '54.25') {
+  throw new Error('The historical c=4 row must give 0.009 s later and 54.25% lower throughput');
+}

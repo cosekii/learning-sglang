@@ -245,3 +245,45 @@ The SSE stream ends with an empty-delta `finish_reason` event and `[DONE]` after
 Step 7 returns to the historical measurements at c=4. The first-audio advantage disappears, while the throughput difference remains.
 
 Sources: `sglang_omni/client/client.py:391-470,739-770,975-1078`; `sglang_omni/client/audio.py:240-280,416-424,498-500,659-673`; `sglang_omni/serve/openai_api.py:1297-1442`; `docs/cookbook/ming_omni.md:362-432,538-545`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 7 · At c=4, streaming is later and still has lower throughput
+
+> **In one line:** The historical c=4 pair puts streaming's first chunk 0.009 s later and its throughput 54.25% lower.
+
+### On the stage
+
+- **c=4** means four requests at a time. This is a new historical measurement row, not a timing measurement of fixture request R.
+- The Step 1 recall retains the c=1 result: streaming's first chunk arrived 0.273 s earlier. The new c=4 time bars share a `0–1.4 s` scale. Streaming's first SSE audio chunk is 1.269 s; the non-streaming complete response is 1.260 s.
+- The subtraction changes direction: `1.269−1.260=0.009 s later` for streaming. First chunk and complete response remain different milestones, and neither measures speaker onset.
+- The throughput bars share a `0–3 completed requests/s` scale. Streaming completes 1.368 requests/s and non-streaming completes 2.990 requests/s. The final frame keeps the 54.25% throughput reduction and the caller's decoded-PCM join from Step 6.
+
+### Formula
+
+$$\Delta t=t_{\text{stream}}-t_{\text{full}},\qquad c_q=\frac{q_{\text{full}}-q_{\text{stream}}}{q_{\text{full}}}\times100\%$$
+
+| Symbol | What it is | Value | Source |
+|---|---|---:|---|
+| $t_{\text{stream}}$ | Streaming first SSE audio chunk at c=4 | 1.269 s | Historical paired row |
+| $t_{\text{full}}$ | Complete non-streaming response at c=4 | 1.260 s | Same row |
+| $\Delta t$ | Streaming delay relative to that full response | 0.009 s | Subtraction |
+| $q_{\text{stream}}$ | Streaming completed throughput at c=4 | 1.368 requests/s | Same row |
+| $q_{\text{full}}$ | Non-streaming completed throughput at c=4 | 2.990 requests/s | Same row |
+| $c_q$ | Throughput reduction relative to non-streaming | 54.25% | Division, rounded |
+
+### The numbers on the stage
+
+| Comparison | Substitution | Result |
+|---|---|---:|
+| Step 1 recall at c=1 | $0.509-0.236$ | 0.273 s earlier |
+| Streaming delay at c=4 | $1.269-1.260$ | 0.009 s later |
+| Lower throughput at c=4 | $(2.990-1.368)\div2.990\times100\%$ | 54.25% |
+
+### Measurement boundary · not a rerun
+
+The cookbook calls streaming a low-concurrency user-experience path and places the timing crossover around c≈4. These are directional H100-class PR/local-patch measurements with DB30 and matched settings. The source reports neither run count nor spread, and this chapter does not rerun them. The c=4 row does not establish an exact production crossover or speaker-onset latency.
+
+### Next
+
+This is the book's final step. Use the two rows to choose streaming when earlier first audio at low concurrency matters more than aggregate throughput. The caller still decodes each WAV and joins its PCM samples.
+
+Sources: `docs/cookbook/ming_omni.md:461-517`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
