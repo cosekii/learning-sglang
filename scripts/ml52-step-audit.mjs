@@ -7,6 +7,7 @@ const TOTAL_STEPS = Number(process.env.TOTAL || 1);
 if (STEP < 1 || STEP > 6) throw new Error('STEP must be 1 through 6');
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml52-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
+const NEGATIVE_RECORD = { 1: 'route-handoff', 2: 'offset-intervals', 3: 'packed-input', 4: 'problem-sizes-2', 5: 'matrix-starts', 6: 'combine-consumer' };
 const EXPECTED_COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -17,7 +18,7 @@ const fail = (scope, message) => failures.push(`${scope}: ${message}`);
 
 const EXPECTED = {
   1: { values: ['next=expert_offsets', 'counts=2,2', 'offsets=0,2,4', 'E0Rows=0,1', 'E1Rows=2,3'], en: ['E0: 2 routes', 'E1: 2 routes', 'expert_offsets'], zh: ['E0: 2 routes', 'E1: 2 routes', 'expert_offsets'], deep: ['topk_ids', 'R=T×S', 'cutlass_prepare_moe_input.cuh:17-47'] },
-  2: { values: ['offsets=[0,2,4]'], en: ['expert_offsets = [0,2,4]', 'E0 owns rows [0,2)', 'E1 owns rows [2,4)'], zh: ['expert_offsets = [0,2,4]', 'E0 拥有行 [0,2)', 'E1 拥有行 [2,4)'], deep: ['expert_offsets', 'offset_0=0', 'compute_expert_offsets'] },
+  2: { values: ['offsets=[0,2,4]'], en: ['expert_offsets = [0,2,4]', 'E0 owns rows [0,2)', 'E1 owns rows [2,4)'], zh: ['expert_offsets = [0,2,4]', 'E0 拥有行 [0,2)', 'E1 拥有行 [2,4)'], deep: ['expert_offsets', '[0,2)', 'cutlass_prepare_moe_input.cuh:48-66'] },
   3: { values: ['packedRoutes=0,3,1,2'], en: ['c_map = [0,2,3,1]', 'gateup_input: FP8 [4,256]'], zh: ['c_map = [0,2,3,1]', 'gateup_input: FP8 [4,256]'], deep: ['c_map', 'atomicAdd', 'complete_route_maps'] },
   4: { values: ['rows=[[256,2,128],[256,2,128]]'], en: ['[[256,2,256],[256,2,256]]', '[[256,2,128],[256,2,128]]'], zh: ['[[256,2,256],[256,2,256]]', '[[256,2,128],[256,2,128]]'], deep: ['problem_sizes1', 'problem_sizes2', 'transpose_problem_sizes=True'] },
   5: { values: ['activation=A+offset×inputWidth'], en: ['a_strides1 = b_strides1', 'A start(e)', 'D start(e)'], zh: ['a_strides1 = b_strides1', 'A start(e)', 'D start(e)'], deep: ['a_strides1', 'w4a8_get_group_starts.cuh', 'not byte strides'] },
@@ -145,10 +146,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       const current = await page.evaluate(stateExpression);
       if (!current) throw new Error('stage missing');
       finalPhase = current.finalPhase;
-      if (NEGATIVE && current.phase === finalPhase) {
-        await page.evaluate(`(() => { const el=document.querySelector('[data-mech][data-at="${finalPhase}"]'); if (el) el.setAttribute('data-values','broken'); })()`);
-      }
+      if (!seen.has(current.phase)) await sleep(350);
       const state = await page.evaluate(stateExpression);
+      if (NEGATIVE && state.phase === finalPhase) {
+        const record = state.mechanism.find((item) => item.id === NEGATIVE_RECORD[STEP]);
+        if (record) record.value = 'broken';
+      }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);
         states.push(state);

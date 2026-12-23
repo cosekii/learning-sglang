@@ -1,5 +1,20 @@
 # ML Systems 52 · Grouped GEMM metadata
 
+## 2026-12-22 Step 2：`expert_offsets` 划出两段行区间（待协调固定复审）
+
+- **范围**：接续已推 Step 1（`ad125af44c`），只交付 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`offset[0]=0`，`offset[1]=0+2=2`，`offset[2]=2+2=4`。半开区间含起点、不含终点，所以 E0 拥有 `[0,2)` 的第 0、1 行，E1 拥有 `[2,4)` 的第 2、3 行。末相单独总结 `expert_offsets=[0,2,4]`，不提前显示 `starts` 或 `c_map`。来源固定 `cutlass_prepare_moe_input.cuh:48-66`；`cutlass_w4a8_moe.py:201-248` 的 GEMM 起点消费者只在 deep 和出处中说明。
+- **独立复核**：general reviewer 首轮 **NO-GO：Step 2 为 9/12、21/24**，指出桌面 `starts` 无来源、footer 提前讲 `c_map`、末相同时改两条记录且没有高亮；接缝通过。拆分末相并删去提前内容后，第二轮为 **11/12、23/24**，只剩手机 footer 与负控竞态。统一 footer 并把负控改为捕获状态突变后，同一 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step2-audit/report-s2.json` 为 **14 entries、62 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml52-step2-negative/report-s2.json` 篡改 offsets 记录后在全部 **14 entries** 得到 **14** 条预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript 双跑同 SHA-256 `c82840ed98fa693bc66258cab321d25099013e11fea3130b8224f3affe13c007`，**2 steps、0 flags**；Step 2 readability **0**；英文章节与中文 Step 2 三宽 mobile 均 **no layout breaks**；`deep-check 52` 通过；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step2-audit/s2-en-1440-direct-p3.png`、`s2-zh-390-direct-p4.png` 和 `s2-deep-zh-390.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的 `c_map` 与打包输入。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 2 | 12 | 从 0 开始，先加 E0 的两条得到 2，再加 E1 的两条得到 4；E0 用第 0、1 行，E1 用第 2、3 行。 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 12 | 第 1 步的两个计数，在第 2 步变成两个 expert 各自的行区间。 | 24 | 0 | 0 | 0 |
+
+
 ## 2026-12-22 Step 1：两个 token 的四条 route 与计数交棒（待协调固定复审）
 
 - **范围**：起点 HEAD＝`4eb78aeb58`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。扩展规划到 Chapter 52，只交付 Step 1、Step 1→2 接缝与全书接线；不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

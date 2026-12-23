@@ -52,13 +52,14 @@
       titleZh: 'EXPERT OFFSETS · 相邻两个数标出起点和终点',
       phoneTitle: 'COUNTS → ROW INTERVALS',
       phoneTitleZh: '计数 → 行区间',
-      definition: 'expert_offsets = cumulative route counts · expert e owns [offset[e], offset[e+1])',
-      definitionZh: 'expert_offsets = route 计数的前缀和 · expert e 拥有 [offset[e], offset[e+1])',
+      definition: 'expert_offsets = cumulative counts · each interval includes its start and excludes its end',
+      definitionZh: 'expert_offsets = 累计计数 · 每个区间含起点、不含终点',
       actions: [
         act('Step 1 leaves two routes for each expert.', '第 1 步留下每个 expert 两条 route。', 'E0=2 · E1=2', 'E0=2 · E1=2'),
         act('The first offset is always zero.', '第一个 offset 总是 0。', 'offset[0]=0', 'offset[0]=0'),
         act('Add E0’s two routes: expert 0 owns rows [0,2).', '加上 E0 的两条：expert 0 拥有 [0,2)。', '0+2=2 · E0 rows [0,2)', '0+2=2 · E0 行 [0,2)'),
         act('Add E1’s two routes: expert 1 owns rows [2,4).', '加上 E1 的两条：expert 1 拥有 [2,4)。', '2+2=4 · E1 rows [2,4)', '2+2=4 · E1 行 [2,4)'),
+        act('The full offsets are ready. Next: c_map places each route.', '完整 offset 已备好。下一步：c_map 放置每条 route。', 'offsets ready · Next: c_map', 'offset 备好 · 下一步：c_map'),
       ],
     },
     {
@@ -143,7 +144,7 @@
     { id: 'strides', en: '5 STRIDES · locate', zh: '5 STRIDE · 定位', phoneEn: '5 STR', phoneZh: '5 布局' },
     { id: 'combine', en: '6 OUTPUT · restore', zh: '6 OUTPUT · 还原', phoneEn: '6 OUT', phoneZh: '6 输出' },
   ];
-  const steps = SCENES.slice(0, 1);
+  const steps = SCENES.slice(0, 2);
 
   let step = $state(0);
   $effect(() => {
@@ -202,10 +203,10 @@
     const route = G.packedRows[row];
     return `row ${row}: r${route.id} · token ${route.token} → E${route.expert}`;
   };
-  const mapStart = $derived(phone ? 278 : 438);
+  const mapStart = $derived(phone ? 282 : 438);
   const PHONE_DEFINITIONS: Record<Id, [string, string]> = {
     routes: ['route = one expert choice · choice 0 = first, 1 = second', 'route = 一次 expert 选择 · choice 0 = 第一个，1 = 第二个'],
-    offsets: ['expert e owns [offset[e], offset[e+1])', 'expert e 拥有 [offset[e], offset[e+1])'],
+    offsets: ['expert_offsets = cumulative counts · start in, end out', 'expert_offsets = 累计计数 · 含起点，不含终点'],
     map: ['c_map[route] = row · constructed, not guaranteed', 'c_map[route] = 行 · 构造顺序，不保证'],
     problems: ['[output, routes, reduction] · int32 [E,3]', '[输出, route 数, 归约] · int32 [E,3]'],
     strides: ['stride = CUTLASS layout record · not bytes or .stride()', 'stride = CUTLASS 布局记录 · 不是字节或 .stride()'],
@@ -278,7 +279,7 @@
           {/if}
         </g>
       {:else if cur.id === 'offsets'}
-        <text x={W / 2} y="99" text-anchor="middle" class="mono">counts = {list(G.counts)} · {t('packed capacity = 4 rows', '打包容量 = 4 行')}</text>
+        <text x={W / 2} y={phone ? 90 : 99} text-anchor="middle" class="mono">{phone ? `counts=${list(G.counts)} · 4 rows` : `counts = ${list(G.counts)} · ${t('packed capacity = 4 rows', '打包容量 = 4 行')}`}</text>
         {#each [0, 1, 2] as offset}
           {@const at = offset + 1}
           {@const y = phone ? 96 + offset * 46 : 126 + offset * 82}
@@ -297,8 +298,10 @@
             {/if}
           </g>
         {/each}
-        <g data-mech="offset-intervals" data-record="offset-intervals" data-at="3" data-state={stateAt(3)} data-values={valuesAt(3, `offsets=${list(G.offsets)};E0=[0,2);E1=[2,4)`)}>
-          <text x={W / 2} y={phone ? 250 : 386} text-anchor="middle" class="mono">{#if phase >= 3}expert_offsets = {list(G.offsets)} · starts = {list(G.starts)}{/if}</text>
+        <g data-mech="offset-intervals" data-record="offset-intervals" data-at="4" data-state={stateAt(4)} data-values={valuesAt(4, `offsets=${list(G.offsets)};E0=[0,2);E1=[2,4)`)} class:current-field={currentAt(4)}>
+          {#if phase >= 4}
+            <text x={W / 2} y={phone ? 248 : 386} text-anchor="middle" class="mono"><tspan fill="var(--accent)">■ </tspan>expert_offsets = {list(G.offsets)}</text>
+          {/if}
         </g>
       {:else if cur.id === 'map'}
         <text x={W / 2} y="98" text-anchor="middle" class="mono">expert_offsets = {list(G.offsets)}</text>
@@ -321,12 +324,12 @@
         {/each}
         <g data-mech="packed-input" data-record="packed-input" data-at="4" data-state={stateAt(4)}
           data-values={valuesAt(4, `cMap=${list(G.cMap)};packedRoutes=${G.packedRouteIds.join(',')};shape=[4,256]`)} class:current-field={currentAt(4)}>
-          <rect x={phone ? 8 : 20} y={phone ? 234 : 354} width={phone ? 284 : 680} height={phone ? 26 : 54} rx="9" fill="var(--bg)" stroke={currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
+          <rect x={phone ? 8 : 20} y={phone ? 230 : 354} width={phone ? 284 : 680} height={phone ? 26 : 54} rx="9" fill="var(--bg)" stroke={currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
           {#if phase >= 4}
-            <text x={W / 2} y={phone ? 252 : 377} text-anchor="middle" class="mono">c_map = {list(G.cMap)} · gateup_input: FP8 [4,256]</text>
+            <text x={W / 2} y={phone ? 248 : 377} text-anchor="middle" class="mono">c_map = {list(G.cMap)} · gateup_input: FP8 [4,256]</text>
             {#if !phone}<text x={W / 2} y="396" text-anchor="middle" class="tag">rows: r0, r3, r1, r2 · E0, E0, E1, E1</text>{/if}
           {:else}
-            <text x={W / 2} y={phone ? 252 : 386} text-anchor="middle" class="tag">{t('packed input: pending', '打包输入：等待')}</text>
+            <text x={W / 2} y={phone ? 248 : 386} text-anchor="middle" class="tag">{t('packed input: pending', '打包输入：等待')}</text>
           {/if}
         </g>
       {:else if cur.id === 'problems'}
@@ -438,13 +441,13 @@
         {/each}
         <g data-mech="combine-consumer" data-record="combine-consumer" data-at="4" data-state={stateAt(4)}
           data-values={valuesAt(4, 'outputFirst=2,3;outputShape=[2,256];consumer=StandardDispatcher.combine;result=modelForward')} class:current-field={currentAt(4)}>
-          <rect x={phone ? 8 : 20} y={phone ? 250 : 378} width={phone ? 284 : 680} height={phone ? 18 : 42} rx="7" fill="var(--bg)" stroke={currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
+          <rect x={phone ? 8 : 20} y={phone ? 244 : 378} width={phone ? 284 : 680} height={phone ? 18 : 42} rx="7" fill="var(--bg)" stroke={currentAt(4) ? 'var(--accent)' : 'var(--line)'} />
           {#if phase >= 4}
-            <text x={W / 2} y={phone ? 260 : 405} text-anchor="middle" class={phone ? 'tag' : 'mono'}>{phone
+            <text x={W / 2} y={phone ? 250 : 405} text-anchor="middle" class={phone ? 'tag' : 'mono'}>{phone
               ? 'StandardDispatcher.combine → BF16 [2,256]'
               : 'StandardDispatcher.combine → BF16 [2,256], first values [2,3] → model forward'}</text>
           {:else}
-            <text x={W / 2} y={phone ? 260 : 405} text-anchor="middle" class="tag">{t('consumer: pending', '消费者：等待')}</text>
+            <text x={W / 2} y={phone ? 250 : 405} text-anchor="middle" class="tag">{t('consumer: pending', '消费者：等待')}</text>
           {/if}
         </g>
       {/if}
@@ -462,14 +465,20 @@
 
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{cur.id === 'routes'
         ? t('new constructed example · no kernel or GPU ran', '新的构造例 · 未运行 kernel 或 GPU')
-        : t('constructed standard-CUDA example · c_map order is valid, not guaranteed · no kernel or GPU ran', '构造的标准 CUDA 例 · c_map 顺序可行但不保证 · 未运行 kernel 或 GPU')}</text>{/if}
+        : cur.id === 'offsets'
+          ? t('constructed example · no kernel or GPU ran', '构造例 · 未运行 kernel 或 GPU')
+          : t('constructed standard-CUDA example · c_map order is valid, not guaranteed · no kernel or GPU ran', '构造的标准 CUDA 例 · c_map 顺序可行但不保证 · 未运行 kernel 或 GPU')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? cur.id === 'routes'
           ? t('new constructed example · no GPU ran', '新的构造例 · 未运行 GPU')
-          : t('constructed std-CUDA · order not guaranteed · no GPU ran', '构造标准 CUDA · 顺序不保证 · 未运行 GPU')
+          : cur.id === 'offsets'
+            ? t('constructed example · no GPU ran', '构造例 · 未运行 GPU')
+            : t('constructed std-CUDA · order not guaranteed · no GPU ran', '构造标准 CUDA · 顺序不保证 · 未运行 GPU')
         : cur.id === 'routes'
           ? t('SGLang 09cd930 · standard CUDA scope comes later', 'SGLang 09cd930 · 后续才展开标准 CUDA 路径')
-          : t('SGLang 09cd930 · DeepEP, CUTLASS tile scheduling and performance not covered', 'SGLang 09cd930 · 不展开 DeepEP、CUTLASS tile 调度或性能')}</text>
+          : cur.id === 'offsets'
+            ? t('SGLang 09cd930 · constructed example only', 'SGLang 09cd930 · 仅构造例')
+            : t('SGLang 09cd930 · DeepEP, CUTLASS tile scheduling and performance not covered', 'SGLang 09cd930 · 不展开 DeepEP、CUTLASS tile 调度或性能')}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}

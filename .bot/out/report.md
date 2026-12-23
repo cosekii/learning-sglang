@@ -20,6 +20,36 @@ build 155 页，transcript 双跑同 SHA；49 舞台状态、8 抽屉状态与�
 截图 `.bot/out/omni37-step6-audit/s6-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
 本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=6`（server 轮末关闭）。
 
+## lane k2 · 2026-12-22 · ML Systems Ch.52 Step 2：expert_offsets 划出两段行区间
+
+- **范围**：接续已推 Step 1（`ad125af44c`），只交付 Step 2 与 Step 1→2 接缝，章保持 `ready:false`。不改其他章、其他书或 `.bot/memory/`；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`offset[0]=0`、`offset[1]=0+2=2`、`offset[2]=2+2=4`。E0 拥有 `[0,2)` 的第 0、1 行，E1 拥有 `[2,4)` 的第 2、3 行；区间含起点、不含终点。末相单独总结完整 offsets，不提前显示 starts 或 c_map。固定 `cutlass_prepare_moe_input.cuh:48-66`。
+- **独立复核**：general reviewer 首轮 **9/12、21/24**，第二轮 **11/12、23/24**；删除提前内容、拆分末相并统一手机 footer 后，终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0**。真实儿童冷读未运行。
+- **审计与硬门**：`.bot/out/ml52-step2-audit/report-s2.json` 为 **14 entries、62 stage states（含 2 reduced）＋8 deep states、`failures=[]`**；负控全部 **14 entries** 各得到一条预期失败。build **156 页**；transcript 双跑同 SHA-256 `c82840ed98fa693bc66258cab321d25099013e11fea3130b8224f3affe13c007`，**2 steps、0 flags**；readability、英中三宽 mobile、deep-check、zh-check、build 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step2-audit/s2-zh-390-direct-p4.png` 已生成；当前模型和 reviewer 不能读取 PNG，未目检。真实儿童冷读、真实模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的 `c_map`。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=2`（server 轮末关闭）。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | 从 0 开始，先加 E0 的两条得到 2，再加 E1 的两条得到 4；E0 用第 0、1 行，E1 用第 2、3 行。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 第 1 步的两个计数，在第 2 步变成两个 expert 各自的行区间。 | 12 | 24 | 0 | 0 | 0 |
+
+## lane k2 · 2026-12-22 · ML Systems Ch.52 Step 1：四条 route 与 expert_offsets 交棒
+
+- **起点与范围**：起点 HEAD＝`4eb78aeb58`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。扩展 ML 规划到 Ch.52，只交付 Step 1、Step 1→2 接缝和接线，章保持 `ready:false`。不改其他章、其他书或 `.bot/memory/`；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新构造例 `topk_ids=[[0,1],[1,0]]` 产生四条 route，原顺序 `E0,E1,E1,E0` 未按 expert 分组，各有两条。收尾明确 `[2,2] → expert_offsets=[0,2,4]`，算式为 `0+2=2`、`2+2=4`，E0 用第 0–1 行，E1 用第 2–3 行。固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`，只讲标准 CUDA 路径，未执行 kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 1 **8/12、16/24**，第二轮 **11/12、22/24**；逐项修复措辞、目的、术语、图外内容、planned 标记、颜色、逐卡动画和交棒后，终审 **Step 1 与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step1-audit/report-s1.json` 为 **10 entries、58 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。负控同版本得到 **40** 条预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript 双跑同 SHA-256 `d66a3d31ce8e6009d60b0a8ca0ed0b907959de1626d2cd751ea37b2e8b59bfe7`，**1 step、0 flags**；readability **0**；英中三宽 mobile、deep-check、zh-check 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step1-audit/s1-zh-390-direct-p6.png` 已生成；当前模型和 reviewer 不能读取 PNG，未目检。真实儿童冷读、真实模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 2 的 `expert_offsets`。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=1`（server 轮末关闭）。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 1 | 两个 token 各选两个 expert，共有四条 route；原来没分组，每个 expert 各两条。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 两个 expert 各有两条，所以 E0 放第 0、1 行，E1 放第 2、3 行。 | 12 | 24 | 0 | 0 | 0 |
+
+
 ## lane k1 · 2026-12-22 · 双语视口措辞跟进
 
 - Step 5 deep 改为：英文手机缩短收尾问题，中文手机保留与桌面相同的问题。Step 4 deep 明确两种语言的手机都缩短 `g1` 路径。只改双语 deep 和记录，组件、评分、transcript 与 `ready:false` 不变；协调 finding 新增／关闭 **0／0**。

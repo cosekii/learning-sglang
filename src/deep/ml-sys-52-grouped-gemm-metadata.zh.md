@@ -49,3 +49,49 @@ $$R=T\times S,\qquad i=t\times S+s,\qquad c_e=\sum_{i=0}^{R-1}\mathbf{1}[\texttt
 ### 接下来
 
 第 2 步沿用同一组计数，展示 `expert_offsets=[0,2,4]` 怎样划出两段打包行区间：E0 拥有 `[0,2)`，E1 拥有 `[2,4)`。
+
+## 第 2 步 · 累计计数变成打包行区间
+
+> **一句话：** 从 0 开始，逐个加上 expert 的 route 数，就得到它的第一行和最后一行之后的位置。
+
+### 图上是什么
+
+- 第 1 步留下 `counts=[2,2]` 和四个打包行槽。新的记录是 `expert_offsets`，也就是累计的 route 数。它描述行位置，不是 token 的值。
+- 三张 offset 卡依次出现。`offset[0]=0` 标出打包缓冲区的起点。`offset[1]=0+2=2` 是 E0 区间的终点，所以 E0 拥有 `[0,2)`，即第 0、1 行。`offset[2]=2+2=4` 是 E1 区间的终点，所以 E1 拥有 `[2,4)`，即第 2、3 行。
+- 区间写法含起点、不含终点，所以 `[0,2)` 有两行，不是三行。单独的末相保留 `expert_offsets=[0,2,4]`，并给总结加蓝色标记。在此之前，蓝色一次只标一个 offset。reduced-motion 保留三张卡和同一末行。
+
+### 公式 + 符号表
+
+$$o_0=0,\qquad o_{e+1}=o_e+c_e,\qquad \texttt{rows}_e=[o_e,o_{e+1})$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $o_e$ | expert $e$ 的第一行 | 图上的 `expert_offsets[e]` |
+| $c_e$ | 分给 expert $e$ 的 route 数 | 第 1 步的计数，都为 2 |
+| $\texttt{rows}_e$ | expert $e$ 拥有的半开区间 | 两张区间卡 |
+| $[a,b)$ | 包含 $a$，不包含 $b$ | 图上的白话规则 |
+
+### 代入图上的数
+
+| 卡片 | 代入 | 得到的区间 |
+|---|---|---|
+| `offset[0]` | 初值 $o_0=0$ | 打包行从 0 开始 |
+| `offset[1]` | $o_1=0+2=2$ | E0 拥有 `[0,2)`：第 0、1 行 |
+| `offset[2]` | $o_2=2+2=4$ | E1 拥有 `[2,4)`：第 2、3 行 |
+
+最后的 offset 是有效 route 总数 $2+2=4$。两次 GEMM 后续只接收起点 `expert_offsets[:-1]=[0,2]`；这里先点名消费者，第 5 步再使用。
+
+### 出处与边界
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`：
+
+- `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:48-66` 先把 offset 设为 0，再累加每个 expert 的计数，保存前缀和。
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` 把 `expert_offsets[:-1]` 交给两次 GEMM，把 `expert_offsets[-1:]` 交给中间量化。
+
+**图外推导 · 未画出：**若某个 expert 的 $c_e=0$，它得到空区间 $[o_e,o_e)$，没有行。前缀循环支持这种情况；本例的两个 expert 都不是空的。
+
+**不在本步深入展开：**route 获取顺序、problem size、stride、指针计算、post-reorder、DeepEP、tile 调度和性能。本例没有运行模型、checkpoint、kernel 或 GPU。
+
+### 接下来
+
+第 3 步使用这些区间和一个可行的构造游标顺序，形成 `c_map=[0,2,3,1]`。它不保证原子游标在运行时总产生同样的 expert 内顺序。

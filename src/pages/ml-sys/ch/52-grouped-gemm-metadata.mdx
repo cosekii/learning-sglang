@@ -17,6 +17,8 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 
 Step 1 uses `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132` and `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47,106-149`. `topk_ids=[[0,1],[1,0]]` has four `(token, choice)` routes. Route `i` belongs to token `i // 2`; the four routes choose experts `0,1,1,0`, so each expert has two routes. The counts reserve rows for the next step: `[2,2]` becomes `expert_offsets=[0,2,4]` through `0+2=2` and `2+2=4`, assigning rows 0–1 to E0 and rows 2–3 to E1. No route packing, matrix multiplication, model, kernel or GPU ran for this example.
 
+Step 2 uses `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:48-66`. The offsets begin at zero and accumulate the two counts: `offset[0]=0`, `offset[1]=0+2=2`, and `offset[2]=2+2=4`. Each half-open interval includes its start and excludes its end. Thus E0 owns rows `[0,2)` and E1 owns rows `[2,4)`. `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` later passes the starts `expert_offsets[:-1]=[0,2]` to both GEMMs. No empty expert appears in this example.
+
 The six-step map next covers `expert_offsets`, `c_map`, both `problem_sizes` tensors, strides and post-reorder. Later steps are not claimed as implemented until their scenes and deep-dive sections are present. DeepEP, CUTLASS tile scheduling, numerical accuracy and performance stay outside this chapter.
 
 Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). Its quantization formats and model-selection material stays with Learning SGLang Chapter 22 and ML Systems Chapter 51; this chapter covers only grouped-GEMM metadata.
@@ -29,6 +31,8 @@ Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precisi
 实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。本例是新的构造例，与第 51 章的单 token 例子分开。它固定两个 token、top-k 为 2、两个本地 expert、hidden size 为 256、intermediate size 为 128，只讲标准 CUDA 路径。
 
 第 1 步使用 `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132` 和 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47,106-149`。`topk_ids=[[0,1],[1,0]]` 包含四条 `(token, choice)` route。编号为 `i` 的 route 属于 token `i // 2`；四条 route 依次选择 expert `0,1,1,0`，所以每个 expert 有两条。这些计数决定下一步预留的行：`[2,2]` 经过 `0+2=2` 和 `2+2=4` 变成 `expert_offsets=[0,2,4]`，E0 用第 0–1 行，E1 用第 2–3 行。这里没有执行打包、矩阵乘法、模型、kernel 或 GPU。
+
+第 2 步使用 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:48-66`。offset 从 0 开始累加两条计数：`offset[0]=0`、`offset[1]=0+2=2`、`offset[2]=2+2=4`。半开区间含起点、不含终点，所以 E0 拥有 `[0,2)`，E1 拥有 `[2,4)`。`python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:201-248` 随后把起点 `expert_offsets[:-1]=[0,2]` 交给两次 GEMM。本例没有空 expert。
 
 六步地图接下来依次展开 `expert_offsets`、`c_map`、两个 `problem_sizes` 张量、stride 和 post-reorder。只有场景和深入讲解都实现后，才把后续步骤算作已制作。DeepEP、CUTLASS tile 调度、数值精度和性能不在本章范围内。
 
