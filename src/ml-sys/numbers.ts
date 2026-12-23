@@ -3707,3 +3707,20 @@ if (BNB_CHECKPOINT_CONFIG.quantMethod !== 'bitsandbytes'
   || !BNB_CHECKPOINT_CONFIG.loadIn4bit || BNB_CHECKPOINT_CONFIG.loadIn8bit) {
   throw new Error('BitsAndBytes checkpoint config drifted');
 }
+
+// Chapter 53 Step 3: a constructed 8 × 8 layer using the checkpoint's BF16 parameter type.
+export const BNB_SLOT_INPUT_SIZE = 8;
+export const BNB_SLOT_OUTPUT_SIZE = 8;
+export const BNB_SLOT_PARAMS_DTYPE = 'bfloat16';
+export const BNB_SLOT_PARAMS_BITS = 16;
+export const BNB_SLOT_UINT8_BITS = 8;
+export const BNB_SLOT_QUANT_RATIO = BNB_SLOT_PARAMS_BITS / BNB_SLOT_UINT8_BITS;
+export const BNB_SLOT_TOTAL_SIZE = BNB_SLOT_INPUT_SIZE * BNB_SLOT_OUTPUT_SIZE;
+export const BNB_SLOT_ROWS = BNB_SLOT_TOTAL_SIZE / BNB_SLOT_QUANT_RATIO;
+export const BNB_SLOT_BYTES = BNB_SLOT_ROWS;
+
+if (BNB_SLOT_QUANT_RATIO !== 2 || BNB_SLOT_TOTAL_SIZE !== 64
+  || BNB_SLOT_TOTAL_SIZE % BNB_SLOT_QUANT_RATIO !== 0
+  || BNB_SLOT_ROWS !== 32 || BNB_SLOT_BYTES !== 32) {
+  throw new Error('BitsAndBytes uint8 slot example drifted');
+}

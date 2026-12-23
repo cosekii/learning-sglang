@@ -1,5 +1,6 @@
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 5：输出 ID 变成放大 ID 格
 
+
 - **范围**：只交付 Step 5 与 Step 4→5 接缝，不改其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
 - **机制与来源**：新例使用公开 stub 码 `[1,2]` 和构造输出 ID 157,185、157,186。减去 offset 157,184 得到 1、2，组成 1×2 网格；最近邻放大得到 2×4 ID 格和公开断言的 `[1,1,2,2,1,1,2,2]`。默认 32×32 ID 格变成 64×64，共 4,096 个 ID 位置。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
 - **复核**：reviewer 首轮指出新例身份、ID 与特征混用、手机定义缺失、中文漏译和面板碰撞；随后要求收窄为一个空间网格概念并增加手机间距。SigVQ 留到第 6 步后，终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0**。
@@ -36,6 +37,27 @@
 |---|---|---:|---:|---:|---:|---:|
 | Step 3 | 模型先填三个有把握的格子，再填两个、一个，三轮就填完，不用第四轮。 | 12 | 24 | 0 | 0 | 0 |
 | Step 2→3 | 第 2 步给每格预测码，第 3 步按 confidence 和配额决定哪些码真正写回。 | 12 | 24 | 0 | 0 | 0 |
+
+## lane k2 · 2026-12-23 · ML Systems Ch.53 Step 3：BF16 的 uint8 空槽大小
+
+- **起点与范围**：起点 HEAD＝`aaa38b47ba`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 2，只交付 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造的 8 × 8 BF16 层使用 `quant_ratio=16÷8=2`、`total_size=8×8=64`；`64 % 2 = 0`，所以分配 `[64÷2,1]=[32,1]` 个空 uint8 格，共 32 字节。`pack_factor=quant_ratio=2`，`qweight` 注册为 `layer.weight`，此时已分配但未初始化，没有装入 checkpoint 数值。小形状明确标为教学构造，不是 Phi-4-mini 的尺寸。来源为固定 SGLang `09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `bitsandbytes.py:183-189,226-251,263-270`、`layers/linear.py:245-279` 与 checkpoint 的 `torch_dtype="bfloat16"`。未运行模型、checkpoint、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 3 与接缝均 **10/12、20/24，scoped NO-GO**，指出分配术语、中文未译、手机缺 `64÷2=32` 和 deep 图外声明；第二轮均 **11/12、22/24**，只剩手机缺比例白话。逐项修复后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step3-audit/report-s3.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**；最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。Step 1／2 回归分别 **42／68 stage states、`failures=[]`**。负控得到 **340** 条预期失败，覆盖 pending 泄漏、蓝底蓝字、错误槽大小、缺失除法与比例白话、注册、交棒、路线图和 reduced-motion loops。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript 双跑同 SHA-256 `5f19e7073e02daba149d10b190e083b6d6d93e9f24c331db60290c94a3dacb37`，**3 steps、0 flags**；Step 3 readability **0**；英文章节与中文 Step 3 三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step3-audit/s3-direct-en-1440-p5.png`、`s3-direct-zh-390-p5.png`、`s3-previous-zh-390-p5.png` 和 `s3-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的量化元数据与数值还原。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=3`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3 | 程序数出 64 个权重位置，除以 2，先留出 32 个空的一字节格，保存的数值还没到。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 第 2 步选好 4-bit 路，第 3 步造出这条路需要的空槽，里面还没有保存的权重。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.53 Step 3，用构造的 8 × 8 BF16 层把 64 个逻辑位置算成 `[32,1]` 的 32 个空 uint8 字节，再注册为 `layer.weight`。
+reviewer 首轮术语／中文／手机／deep 问题和第二轮手机比例白话均已修，终审本步与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0。
+build 159 页，transcript 双跑同 SHA；68 舞台状态、8 抽屉状态与目标硬门全过，Step 1／2 回归全过，负控 340 条预期失败。
+截图 `.bot/out/ml53-step3-audit/s3-direct-zh-390-p5.png`；PNG 目检、真实儿童冷读和真实 checkpoint／kernel／GPU 未运行。
+本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=3`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 2：一次前向给六格各选一个码
 

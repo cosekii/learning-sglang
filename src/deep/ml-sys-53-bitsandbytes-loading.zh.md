@@ -6,7 +6,7 @@
 
 - 本步对照文章报告的两个运行时 GPU 显存数值，分别来自 `Phi-4-mini-instruct` 和它的 BNB 4-bit checkpoint。未量化模型没有使用 4-bit 量化。BNB 是 BitsAndBytes 的缩写，也是这个 checkpoint 对应的量化库。BNB 量化的 linear 权重使用 4 bit，第 10 章第 1 步已经介绍这个单位。这个 checkpoint 没有量化所有权重：`lm_head`、`multi_modal_projector`、`merger` 和 `modality_projection` 都列在跳过模块里。这些 GB 不是 checkpoint 文件大小。
 - 两根柱子都从 0 开始，共用 0–8 GB 尺。橙色表示文章报告的 GPU 显存。先出现 `PHI-4-MINI-INSTRUCT` 的 7.27 GB，再出现 `PHI-4-MINI-INSTRUCT-BNB-4BIT` 的 2.86 GB。蓝色只标当前新增的记录。
-- 节省卡计算 `7.27−2.86=4.41 GB` 和 `4.41÷7.27≈61%`。它先回答本章开头的成本问题，再进入加载机制。同一尺的说明一直保留，最后只新增一条交棒：「下一步：创建权重槽之前先选择 BNB。」地图把第 3–6 步标为待做。
+- 节省卡计算 `7.27−2.86=4.41 GB` 和 `4.41÷7.27≈61%`。它先回答本章开头的成本问题，再进入加载机制。同一尺的说明一直保留，最后只新增一条交棒：「下一步：创建权重槽之前先选择 BNB。」地图把第 4–6 步标为待做。
 - 手机保留同一个模型、数值、起点、尺和算式，把六步地图收成一条「下一步／待做」摘要。reduced-motion 不逐相揭示，直接显示完整柱子和节省卡，也不显示 loops 徽标。本步没有出现吞吐、延迟或准确率结论。
 
 ### 公式 + 符号表
@@ -103,4 +103,59 @@ $$B(b)=\begin{cases}\texttt{8-bit 分配分支},&b=\texttt{true}\\\texttt{4-bit 
 
 ### 接下来
 
-第 3 步打开空的 4-bit 分配分支，展示 `params_dtype` 怎样决定 uint8 空槽的大小；这里不打包或装入 BF16 数值。它的场景和深入讲解尚未制作，仍在规划中。
+第 3 步打开空的 4-bit 分配分支，展示 `params_dtype` 怎样决定 uint8 空槽的大小。一个构造的 8 × 8 BF16 层会得到 32 个空 uint8 字节，本步不装入 checkpoint 数值。
+
+## 第 3 步 · BF16 算出 32 个空 uint8 字节
+
+> **一句话：** 构造的 8 × 8 BF16 层在 4-bit 分支里把 64 个逻辑权重位置除以 2，注册一个 `[32,1]` 的空 uint8 槽。
+
+### 图上是什么
+
+- 开头卡接着第 2 步的 `load_in_8bit=false`，进入 `create_qweight_for_4bit()`。这层是构造教学例：`input_size_per_partition=8`、`sum(output_partition_sizes)=8`、`params_dtype=torch.bfloat16`。8 × 8 不是 Phi-4-mini 的尺寸。BF16 与固定 checkpoint 的 `torch_dtype` 相同，小形状只用来手算。
+- `params_dtype` 是模型的参数类型。BF16 有 16 bit。uint8 格是一个无符号 8-bit 格，占一个字节。这两个名字都不表示空槽里已经装着 16-bit 数值。比例卡计算 `quant_ratio = 16÷8 = 2`，并把它叫作这次 BF16 分配的除数。`pack_factor` 保存同一个除数。
+- 位置卡计算 `total_size = input_size_per_partition × sum(output_partition_sizes) = 8×8 = 64`。这里数的是逻辑权重位置，不是已经装入的数值，也不是字节。对齐检查计算 `64 % 2 = 0`，除法没有剩余，不用编造补格就能分配。
+- 末尾卡创建 `qweight = torch.empty(64÷2, 1, dtype=torch.uint8)`，形状是 `[32,1]`，共 32 个空字节。图上写出 `pack_factor=quant_ratio=2`，再把 `qweight` 注册为 `layer.weight`，让这层能用这个名字找到参数。这里的「空」是已分配但未初始化，不是填零。checkpoint 数值还没有装入。下一步需要量化元数据，才能解释存进来的字节并还原数值。
+- 蓝色只标正在新增的记录。末相保留 4-bit 分支、比例、逻辑数量、整除、空槽和注册结果。手机同时保留 `64 % 2 = 0` 和 `64 ÷ 2 = 32`，把比例说明缩成「= 空槽的除数」和「`pack_factor` 保存除数」，用箭头表示注册后的名字，并保留 `pack_factor=quant_ratio=2`。reduced-motion 直接显示完整链，不显示 loops 徽标。
+
+### 公式 + 符号表
+
+$$r=\frac{\operatorname{bits}(d)}{\operatorname{bits}(\texttt{uint8})}$$
+
+$$N=I\times\sum_j O_j,\qquad N\bmod r=0$$
+
+$$q=\operatorname{empty}\left(\frac{N}{r},1,\texttt{uint8}\right),\qquad \operatorname{bytes}(q)=\frac{N}{r}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $d$ | `params_dtype`，模型的参数类型 | 构造输入中的 BF16；checkpoint 也声明 `torch_dtype="bfloat16"` |
+| $r$ | `quant_ratio`，随后保存为 `pack_factor` | `calculate_quant_ratio(params_dtype)` |
+| $I$ | `input_size_per_partition` | 构造层中的 8 |
+| $O_j$ | `output_partition_sizes` 的一项 | 本例只有一项 8 |
+| $N$ | `total_size`，逻辑权重位置数 | $I\times\sum_jO_j$ |
+| $q$ | 空的 `qweight` 参数 | `torch.empty(N/r, 1, dtype=torch.uint8)` |
+
+每个 uint8 格占一个字节，所以格数就是字节数。比例来自固定实现；本步不把它换成适用于所有 `params_dtype` 的通用结论。
+
+### 代入图上的数
+
+| 记录 | 代入 | 结果 |
+|---|---|---|
+| 打包比例 | $16\div8$ | $r=2$ |
+| 逻辑位置 | $8\times8$ | $N=64$ |
+| 对齐检查 | $64\bmod2$ | 剩余 0 |
+| 空槽行数 | $64\div2$ | 32 |
+| 空槽存储 | $32\times1$ 个 uint8 格 × 1 字节 | 32 字节 |
+| 注册参数 | `pack_factor=quant_ratio=2` | `qweight → layer.weight`，仍为空 |
+
+### 出处与边界
+
+- 固定实现 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/layers/quantization/bitsandbytes.py:183-189` 定义 `calculate_quant_ratio`：浮点类型读取 `torch.finfo(dtype).bits`，再除以 `torch.iinfo(torch.uint8).bits`。
+- `bitsandbytes.py:226-251` 计算 `total_size`，拒绝非零余数，用 `dtype=torch.uint8` 分配 `[total_size//quant_ratio,1]`，并设置 `pack_factor`。`bitsandbytes.py:263-270` 选择这个 4-bit 分支并注册 `layer.weight`。只在实现里、没有画在台上：同一次分配还设置 `use_bitsandbytes_4bit=true`。
+- `layers/linear.py:245-279` 把 `params_dtype` 写为参数的数据类型，并传给选中的方法。固定 checkpoint 顶层的 `torch_dtype` 是 `bfloat16`；本步只是把构造层固定为同一种类型，不展开模型构造时的所有 dtype 选项。
+- 8 × 8 形状和 64 个位置是构造例，不是 Phi-4-mini 的尺寸或显存测量。32 字节只描述这个例子的空 `qweight`，不等于第 1 步的 2.86 GB 运行时总量。
+
+**不在本步深入展开：**NF4、double quant、真实 checkpoint 字节、量化元数据、反量化、shard offset、matmul、跳过层路由、含多个输出尺寸的融合层、其他 `params_dtype`、tensor parallelism、吞吐、延迟和准确率。本例没有运行模型、checkpoint、kernel 或 GPU。
+
+### 接下来
+
+第 4 步读取与打包 checkpoint 权重关联的量化元数据，展示后续操作怎样利用它还原数值；本步的空槽自己不能还原任何数值。

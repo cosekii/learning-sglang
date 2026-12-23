@@ -6,7 +6,7 @@
 
 - This step compares two article-reported runtime GPU-memory values for `Phi-4-mini-instruct`. The original model has no 4-bit quantization. The other model uses BNB, short for BitsAndBytes, the quantization library associated with this checkpoint. BNB-quantized linear weights use 4 bits, a unit introduced in Ch. 10 Step 1. The checkpoint does not quantize every weight: `lm_head`, `multi_modal_projector`, `merger` and `modality_projection` are listed as skip modules. These GB values are not checkpoint file sizes.
 - Both bars start at zero and use the same 0–8 GB scale. Orange marks article-reported GPU memory. The `PHI-4-MINI-INSTRUCT` bar appears first with 7.27 GB, then the `PHI-4-MINI-INSTRUCT-BNB-4BIT` bar appears with 2.86 GB. Blue marks only the record being added.
-- The saving card computes `7.27−2.86=4.41 GB` and `4.41÷7.27≈61%`. It answers the chapter's opening cost question before naming any loading mechanism. The scale statement stays visible when the single closing handoff appears: `Next: choose BNB before creating weight slots.` The map marks Steps 3–6 as planned.
+- The saving card computes `7.27−2.86=4.41 GB` and `4.41÷7.27≈61%`. It answers the chapter's opening cost question before naming any loading mechanism. The scale statement stays visible when the single closing handoff appears: `Next: choose BNB before creating weight slots.` The map marks Steps 4–6 as planned.
 - Phones preserve the same model, values, origin, scale and arithmetic. They collapse the six-entry map into a next/planned summary. Reduced motion shows the completed bars and saving card without the reveals or a loop badge. No throughput, latency or accuracy claim appears on this slide.
 
 ### Formula and symbols
@@ -103,4 +103,59 @@ The `load_in_4bit=true` field describes this checkpoint, but the shown `create_w
 
 ### Next
 
-Step 3 opens the empty 4-bit allocation branch and shows how `params_dtype` determines the uint8 slot size. It does not pack or load BF16 values there. It remains planned until its scene and deep-dive section are present.
+Step 3 opens the empty 4-bit allocation branch and shows how `params_dtype` determines the uint8 slot size. A constructed 8 × 8 BF16 layer produces 32 empty uint8 cells. No checkpoint values load in that step.
+
+## Step 3 · BF16 sizing produces 32 empty uint8 cells
+
+> **In one line:** For a constructed 8 × 8 BF16 layer, the 4-bit branch divides 64 logical weight positions by 2 and registers a `[32,1]` empty uint8 slot.
+
+### On the stage
+
+- The opening card continues Step 2's `load_in_8bit=false` route into `create_qweight_for_4bit()`. The layer is a constructed teaching example with `input_size_per_partition=8`, `sum(output_partition_sizes)=8`, and `params_dtype=torch.bfloat16`. Its 8 × 8 dimensions are not Phi-4-mini dimensions. BF16 matches the pinned checkpoint's `torch_dtype`, but the small shape is only for hand arithmetic.
+- `params_dtype` means the model's parameter type. BF16 has 16 bits. A uint8 cell is an unsigned 8-bit cell and occupies one byte. Neither term means that this empty slot already contains 16-bit values. The ratio card computes `quant_ratio = 16÷8 = 2` and calls it the divisor for this BF16 allocation. `pack_factor` saves that same divisor.
+- The position card computes `total_size = input_size_per_partition × sum(output_partition_sizes) = 8×8 = 64`. These are logical weight positions, not loaded values or bytes. The alignment check computes `64 % 2 = 0`, so division leaves nothing over and allocation can proceed without inventing padding.
+- The closing card creates `qweight = torch.empty(64÷2, 1, dtype=torch.uint8)`, giving shape `[32,1]` and 32 empty bytes. It shows `pack_factor=quant_ratio=2` and registers `qweight` under the name `layer.weight`, so the layer can find the parameter by that name. Here empty means allocated but uninitialized, not zero-filled. No checkpoint numbers have loaded. The next step needs quantization metadata to interpret stored bytes and restore values.
+- Blue marks only the record being added. The final state preserves the 4-bit branch, ratio, logical count, exact division, empty slot and registration. Phones keep both `64 % 2 = 0` and `64 ÷ 2 = 32`, shorten the ratio glosses to `= slot divisor` and `pack_factor saves it`, use an arrow for the registration name, and preserve `pack_factor=quant_ratio=2`. Reduced motion shows this completed chain directly, without a loop badge.
+
+### Formula and symbols
+
+$$r=\frac{\operatorname{bits}(d)}{\operatorname{bits}(\texttt{uint8})}$$
+
+$$N=I\times\sum_j O_j,\qquad N\bmod r=0$$
+
+$$q=\operatorname{empty}\left(\frac{N}{r},1,\texttt{uint8}\right),\qquad \operatorname{bytes}(q)=\frac{N}{r}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $d$ | `params_dtype`, the model parameter type | Constructed BF16 input; the checkpoint also declares `torch_dtype="bfloat16"` |
+| $r$ | `quant_ratio`, later saved as `pack_factor` | `calculate_quant_ratio(params_dtype)` |
+| $I$ | `input_size_per_partition` | 8 in the constructed layer |
+| $O_j$ | One entry in `output_partition_sizes` | The example has one entry, 8 |
+| $N$ | `total_size`, the number of logical weight positions | $I\times\sum_jO_j$ |
+| $q$ | Empty `qweight` parameter | `torch.empty(N/r, 1, dtype=torch.uint8)` |
+
+The byte count follows because each uint8 cell occupies one byte. The ratio comes from the pinned implementation; this slide does not replace it with a universal claim about every possible `params_dtype`.
+
+### The numbers on the stage
+
+| Record | Substitution | Result |
+|---|---|---|
+| Packing ratio | $16\div8$ | $r=2$ |
+| Logical positions | $8\times8$ | $N=64$ |
+| Alignment | $64\bmod2$ | 0 left over |
+| Empty slot rows | $64\div2$ | 32 |
+| Empty storage | $32\times1$ uint8 cells × 1 byte | 32 bytes |
+| Registered parameter | `pack_factor=quant_ratio=2` | `qweight → layer.weight`, still empty |
+
+### Source and scope
+
+- `python/sglang/srt/layers/quantization/bitsandbytes.py:183-189` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` defines `calculate_quant_ratio`: floating-point types use `torch.finfo(dtype).bits`, divided by `torch.iinfo(torch.uint8).bits`.
+- `bitsandbytes.py:226-251` computes `total_size`, rejects a nonzero remainder, allocates `[total_size//quant_ratio,1]` with `dtype=torch.uint8`, and sets `pack_factor`. `bitsandbytes.py:263-270` selects this 4-bit branch and registers `layer.weight`. Implementation-only, not drawn on this stage: the same allocation also sets `use_bitsandbytes_4bit=true`.
+- `layers/linear.py:245-279` documents `params_dtype` as the parameter data type and passes it into the selected method. The pinned checkpoint's top-level `torch_dtype` is `bfloat16`; this step deliberately fixes the constructed layer to the same type rather than deriving all model-construction options.
+- The 8 × 8 shape and its 64 positions are a constructed example. They are not dimensions or memory measurements from Phi-4-mini. The 32 bytes describe only this example's empty `qweight`, not the 2.86 GB runtime total from Step 1.
+
+**Not expanded in this deep dive:** NF4, double quantization, actual checkpoint bytes, quantization metadata, dequantization, shard offsets, matmul, skipped-layer routing, fused layers with multiple output sizes, other `params_dtype` values, tensor parallelism, throughput, latency and accuracy. No model, checkpoint, kernel or GPU ran.
+
+### Next
+
+Step 4 reads the quantization metadata associated with the packed checkpoint weight. It shows how that metadata lets a later operation restore values; the empty slot from this step does not restore anything by itself.

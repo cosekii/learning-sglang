@@ -5,10 +5,11 @@ const STEP = Number(process.env.STEP || 1);
 const BASE = process.env.BASE || 'http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml53-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const COUNTER = `0${STEP} / 02`;
+const TOTAL = 3;
+const COUNTER = `0${STEP} / 0${TOTAL}`;
 const PAGE = `${BASE}?step=${STEP}`;
 mkdirSync(OUT, { recursive: true });
-const browser = await launch({ port: 0 });
+let browser = await launch({ port: 0 });
 const failures = [];
 const stageEntries = [];
 const deepEntries = [];
@@ -19,7 +20,7 @@ const EXPECTED = STEP === 1 ? {
   zh: ['BitsAndBytes', 'PHI-4-MINI-INSTRUCT', 'PHI-4-MINI-INSTRUCT-BNB-4BIT', 'lm_head', '7.27 GB', '2.86 GB', '4.41', '61%', '下一步：创建权重槽之前先选择 BNB'],
   deep: ['unsloth.md:67-76', '454.375', 'Orange', 'lm_head', 'not a local measurement'],
   deepZh: ['unsloth.md:67-76', '454.375', '橙色', 'lm_head', '不当作本地测量'],
-} : {
+} : STEP === 2 ? {
   values: ['quantMethod=bitsandbytes', 'loadIn4bit=true', 'loadIn8bit=false', 'configClass=BitsAndBytesConfig',
     'method=BitsAndBytesLinearMethod', 'consumer=create_weights', 'branch=else', 'slot=4bit', 'slotState=empty'],
   en: ['quant_method = "bitsandbytes"', 'load_in_4bit = true', 'load_in_8bit = false', 'BitsAndBytesConfig',
@@ -28,6 +29,20 @@ const EXPECTED = STEP === 1 ? {
     'BitsAndBytesLinearMethod', 'create_weights', 'else', '空的 4-bit 槽'],
   deep: ['config.json:32-50', 'tests only load_in_8bit', 'Config-class selection', 'empty 4-bit slot', 'Not expanded in this deep dive'],
   deepZh: ['config.json:32-50', '只检查 load_in_8bit', 'config 类选择', '空的 4-bit 槽', '不在本步深入展开'],
+} : {
+  values: ['branch=create_qweight_for_4bit', 'inputSize=8', 'outputSizes=8', 'paramsDtype=bfloat16',
+    'paramsBits=16', 'uint8Bits=8', 'quantRatio=2', 'totalSize=64', 'remainder=0', 'shape=32,1',
+    'dtype=uint8', 'emptyBytes=32', 'packFactor=2', 'registered=weight', 'next=metadata'],
+  en: ['load_in_8bit=false', 'create_qweight_for_4bit', 'params_dtype', '16 bits', 'uint8 = 8 bits',
+    'quant_ratio = 16 ÷ 8 = 2', '8 × 8 = 64', '64 % 2 = 0', '64 ÷ 2 = 32', '[32,1]', '32 empty bytes',
+    'pack_factor=quant_ratio=2', 'layer.weight', 'Next: quantization metadata'],
+  zh: ['load_in_8bit=false', 'create_qweight_for_4bit', 'params_dtype', '16 bit', 'uint8 = 8 bits',
+    'quant_ratio = 16 ÷ 8 = 2', '8 × 8 = 64', '64 % 2 = 0', '64 ÷ 2 = 32', '[32,1]', '32 个空字节',
+    'pack_factor=quant_ratio=2', 'layer.weight', '下一步：量化元数据'],
+  deep: ['constructed teaching example', '64 % 2 = 0', '32 empty bytes', 'not dimensions or memory measurements',
+    'bitsandbytes.py:226-251', 'Not expanded in this deep dive'],
+  deepZh: ['构造教学例', '64 % 2 = 0', '32 个空字节', '不是 Phi-4-mini 的尺寸或显存测量',
+    'bitsandbytes.py:226-251', '不在本步深入展开'],
 };
 
 async function waitFor(page, expression, timeout = 20000) {
@@ -118,6 +133,11 @@ function checkState(scope, state, lang, width) {
   if (state.reducedMotion && state.loopVisible) fail(scope, 'reduced motion shows a loop badge');
   if (!state.reducedMotion && !state.loopVisible) fail(scope, 'animated entry has no loop badge');
   if (width < 600 && (state.controlsBottom > 845 || state.counterBottom > 845)) fail(scope, `controls below viewport: ${state.controlsBottom}/${state.counterBottom}`);
+  if (STEP === 3 && lang === 'zh') {
+    for (const text of ['model parameter type', 'pack_factor records this ratio', 'input × output total', 'positions', 'exactly · aligned', 'alignment: pending']) {
+      if (state.visibleText.includes(text)) fail(scope, `untranslated Chinese stage text ${text}`);
+    }
+  }
   for (const record of state.mechanism) {
     const expected = state.phase < record.at ? 'waiting' : state.phase === record.at && state.phase < state.finalPhase ? 'current' : 'complete';
     if (record.state !== expected) fail(scope, `${record.id} phase ${state.phase} state=${record.state}, expected ${expected}`);
@@ -126,7 +146,7 @@ function checkState(scope, state, lang, width) {
     if (record.highlighted && !record.text) fail(scope, `${record.id} phase ${state.phase} has no settled visible text`);
     if (state.phase < record.at && record.value !== 'pending') fail(scope, `${record.id} phase ${state.phase} leaked future values`);
     if (state.phase >= record.at && record.value === 'pending') fail(scope, `${record.id} phase ${state.phase} kept pending values`);
-    if (['memory-saving', 'config-input', 'config-method', 'config-handoff'].includes(record.kind)
+    if (['memory-saving', 'config-input', 'config-method', 'config-handoff', 'slot-input', 'empty-slot'].includes(record.kind)
       && record.highlighted && record.rectFill === state.accentPaint) fail(scope, `${record.id} has accent text on an accent background`);
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
@@ -135,14 +155,16 @@ function checkState(scope, state, lang, width) {
     for (const required of EXPECTED.values) if (!state.mechanism.some((record) => record.value?.includes(required))) fail(scope, `missing final value ${required}`);
     for (const required of EXPECTED[lang]) if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
     if (width >= 600) {
-      for (const [id, expected] of [['roadmap-1', 'implemented'], ['roadmap-2', 'implemented'], ['roadmap-3', 'planned'], ['roadmap-6', 'planned']]) {
+      for (const [id, expected] of [['roadmap-1', 'implemented'], ['roadmap-2', 'implemented'], ['roadmap-3', 'implemented'], ['roadmap-4', 'planned'], ['roadmap-6', 'planned']]) {
         const actual = state.roadmap.find((record) => record.id === id)?.state;
         if (actual !== expected) fail(scope, `${id} state=${actual}, expected ${expected}`);
       }
     } else {
       const summary = STEP === 1
-        ? (lang === 'zh' ? '地图 · 下一步：配置 · 3–6 待做' : 'MAP · NEXT: CONFIG · 3–6 PLANNED')
-        : (lang === 'zh' ? '地图 · 下一步：打包 · 3–6 待做' : 'MAP · NEXT: PACK · 3–6 PLANNED');
+        ? (lang === 'zh' ? '地图 · 下一步：配置 · 4–6 待做' : 'MAP · NEXT: CONFIG · 4–6 PLANNED')
+        : STEP === 2
+          ? (lang === 'zh' ? '地图 · 下一步：打包 · 4–6 待做' : 'MAP · NEXT: PACK · 4–6 PLANNED')
+          : (lang === 'zh' ? '地图 · 下一步：元数据 · 4–6 待做' : 'MAP · NEXT: METADATA · 4–6 PLANNED');
       if (!state.visibleText.includes(summary)) fail(scope, `missing phone roadmap summary ${summary}`);
     }
     if (STEP === 1) {
@@ -162,13 +184,36 @@ function checkState(scope, state, lang, width) {
           if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
         }
       }
-    } else {
+    } else if (STEP === 2) {
       if (!state.mechanism.find((record) => record.id === 'config-handoff')?.hasSummaryMarker) fail(scope, 'config handoff has no accent marker');
       const handoffText = lang === 'zh' ? '下一步：先建空的 4-bit 槽，再装入 checkpoint 数值。' : 'Next: an empty 4-bit slot, before checkpoint values load.';
       const handoffCount = state.visibleText.split(handoffText).length - 1;
       if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
       if (lang === 'zh') {
         for (const text of ['普通', '不在第 1 步跳过名单里', '下一步：先建空的 4-bit 槽']) {
+          if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+        }
+      }
+    } else {
+      if (!state.mechanism.find((record) => record.id === 'empty-slot')?.hasSummaryMarker) fail(scope, 'empty slot has no accent marker');
+      const handoffText = width < 600
+        ? (lang === 'zh' ? '下一步：量化元数据' : 'Next: quantization metadata')
+        : (lang === 'zh' ? '下一步：量化元数据告诉后续步骤怎样还原数值。' : 'Next: quantization metadata tells later steps how to restore values.');
+      const handoffCount = state.visibleText.split(handoffText).length - 1;
+      if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
+      const registration = width < 600
+        ? 'qweight → layer.weight'
+        : (lang === 'zh' ? 'qweight 注册为 layer.weight' : 'qweight registered as layer.weight');
+      if (!state.visibleText.includes(registration)) fail(scope, `missing registration ${registration}`);
+      const ratioGloss = width < 600
+        ? (lang === 'zh' ? '= 空槽的除数' : '= slot divisor')
+        : (lang === 'zh' ? 'quant_ratio = 这次 BF16 分配的除数' : 'quant_ratio = divisor for this BF16 allocation');
+      const packGloss = width < 600
+        ? (lang === 'zh' ? 'pack_factor 保存除数' : 'pack_factor saves it')
+        : (lang === 'zh' ? 'pack_factor 保存这个除数' : 'pack_factor saves that divisor');
+      for (const text of [ratioGloss, packGloss]) if (!state.visibleText.includes(text)) fail(scope, `missing allocation gloss ${text}`);
+      if (lang === 'zh') {
+        for (const text of ['构造教学形状', '没有剩余', '个空字节', '下一步：量化元数据']) {
           if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
         }
       }
@@ -190,7 +235,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
     await page.goto(entry === 'direct' ? PAGE : `${BASE}?step=${STEP - 1}`);
     if (entry === 'previous') {
-      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 2}' && document.querySelector('.counter')?.textContent.includes('0${STEP - 1} / 02')`);
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 2}' && document.querySelector('.counter')?.textContent.includes('0${STEP - 1} / 0${TOTAL}')`);
       await sleep(500);
       await page.press('ArrowRight');
     }
@@ -253,8 +298,39 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (state.reducedMotion) state.loopVisible = true;
         state.visibleText = state.visibleText.replaceAll('BitsAndBytesLinearMethod', 'WrongMethod')
           .replace('empty 4-bit slot', 'empty 8-bit slot').replace('空的 4-bit 槽', '空的 8-bit 槽').replace('普通', 'wrong')
-          .replace('3–6 PLANNED', '3–6 READY').replace('3–6 待做', '3–6 已做');
+          .replace('4–6 PLANNED', '4–6 READY').replace('4–6 待做', '4–6 已做');
         state.visibleText += lang === 'zh' ? ' 下一步：先建空的 4-bit 槽，再装入 checkpoint 数值。' : ' Next: an empty 4-bit slot, before checkpoint values load.';
+      }
+      if (NEGATIVE && STEP === 3 && state.phase === 1) {
+        const ratio = state.mechanism.find((item) => item.id === 'quant-ratio');
+        if (ratio) ratio.value = 'pending';
+      }
+      if (NEGATIVE && STEP === 3 && state.phase === 4) {
+        const slot = state.mechanism.find((item) => item.id === 'empty-slot');
+        if (slot) slot.rectFill = state.accentPaint;
+      }
+      if (NEGATIVE && STEP === 3 && state.phase === finalPhase) {
+        for (const id of ['slot-input', 'quant-ratio', 'logical-size', 'slot-alignment', 'empty-slot']) {
+          const record = state.mechanism.find((item) => item.id === id);
+          if (record) record.value = 'broken';
+        }
+        const slot = state.mechanism.find((item) => item.id === 'empty-slot');
+        if (slot) slot.hasSummaryMarker = false;
+        const roadmap = state.roadmap.find((item) => item.id === 'roadmap-3');
+        if (roadmap) roadmap.state = 'planned';
+        if (state.reducedMotion) state.loopVisible = true;
+        state.visibleText = state.visibleText.replaceAll('[32,1]', '[64,1]')
+          .replace('32 empty bytes', '64 empty bytes').replace('32 个空字节', '64 个空字节')
+          .replaceAll('64 ÷ 2 = 32', '64 ÷ 2 = 64')
+          .replaceAll('quant_ratio = divisor for this BF16 allocation', 'quant_ratio = universal 4-bit rule')
+          .replaceAll('quant_ratio = 这次 BF16 分配的除数', 'wrong')
+          .replaceAll('= slot divisor', '= universal rule').replaceAll('= 空槽的除数', '= wrong')
+          .replaceAll('pack_factor saves it', 'pack_factor hides it').replaceAll('pack_factor saves that divisor', 'pack_factor hides that divisor')
+          .replaceAll('pack_factor 保存除数', 'wrong').replaceAll('pack_factor 保存这个除数', 'wrong')
+          .replaceAll('qweight registered as layer.weight', 'missing registration')
+          .replaceAll('qweight 注册为 layer.weight', 'missing registration').replaceAll('qweight → layer.weight', 'missing registration')
+          .replace('没有剩余', 'wrong').replace('4–6 PLANNED', '4–6 READY').replace('4–6 待做', '4–6 已做');
+        state.visibleText += lang === 'zh' ? ' 下一步：量化元数据告诉后续步骤怎样还原数值。' : ' Next: quantization metadata tells later steps how to restore values.';
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);
@@ -340,11 +416,13 @@ try {
     { lang: 'en', width: 1440, height: 900, reduced: true }, { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
   for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
-  if (STEP === 2) {
+  if (STEP >= 2) {
     for (const config of configs.filter((item) => !item.reduced && (item.width === 1440 || (item.lang === 'zh' && item.width === 390)))) {
       await stageEntry(config.lang, config.width, config.height, false, 'previous');
     }
   }
+  await browser.close();
+  browser = await launch({ port: 0 });
   for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -352,7 +430,7 @@ try {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  base: BASE, capturedAt: new Date().toISOString(), step: STEP, totalSteps: 2,
+  base: BASE, capturedAt: new Date().toISOString(), step: STEP, totalSteps: TOTAL,
   stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,

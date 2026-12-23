@@ -1,5 +1,20 @@
 # ML Systems 53 · Run a BitsAndBytes checkpoint
 
+## 2026-12-23 Step 3：BF16 的 uint8 空槽大小（待协调固定复审）
+
+- **范围**：起点 HEAD＝`aaa38b47ba`，工作树干净，接续已推 Step 2。本单元只交付 Ch.53 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造的 8 × 8 BF16 层使用 `quant_ratio=16÷8=2`、`total_size=8×8=64`；`64 % 2 = 0`，所以分配 `[64÷2,1]=[32,1]` 个空 uint8 格，共 32 字节。`pack_factor=quant_ratio=2`，`qweight` 注册为 `layer.weight`，此时已分配但未初始化，没有装入 checkpoint 数值。小形状明确标为教学构造，不是 Phi-4-mini 的尺寸。来源为固定 `bitsandbytes.py:183-189,226-251,263-270`、`layers/linear.py:245-279` 与 checkpoint 的 `torch_dtype="bfloat16"`。未运行模型、checkpoint、kernel 或 GPU。
+- **独立复核**：general reviewer 首轮 Step 3 与接缝均 **10/12、20/24，scoped NO-GO**，指出分配术语、中文未译、手机缺 `64÷2=32` 和 deep 图外声明。第二轮均 **11/12、22/24**，只剩手机缺比例白话。逐项修复后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step3-audit/report-s3.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 6 相、reduced-motion 和双语四宽抽屉。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。Step 1／2 回归分别 **42／68 stage states、`failures=[]`**。`.bot/out/ml53-step3-negative/report-s3.json` 得到 **340** 条预期失败，覆盖 pending 泄漏、蓝底蓝字、错误槽大小、缺失除法与比例白话、注册、交棒、路线图和 reduced-motion loops。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript 双跑同 SHA-256 `5f19e7073e02daba149d10b190e083b6d6d93e9f24c331db60290c94a3dacb37`，**3 steps、0 flags**；Step 3 readability **0**；英文章节与中文 Step 3 三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step3-audit/s3-direct-en-1440-p5.png`、`s3-direct-zh-390-p5.png`、`s3-previous-zh-390-p5.png` 和 `s3-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的量化元数据与数值还原。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=3`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 3 | 12 | 程序数出 64 个权重位置，除以 2，先留出 32 个空的一字节格，保存的数值还没到。 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 12 | 第 2 步选好 4-bit 路，第 3 步造出这条路需要的空槽，里面还没有保存的权重。 | 24 | 0 | 0 | 0 |
+
 ## 2026-12-23 Step 2：配置选择 BNB 与 4-bit 分配分支（待协调固定复审）
 
 - **范围**：起点 HEAD＝`f40696ec0a`，工作树干净，接续已推 Step 1。本单元只交付 Ch.53 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
