@@ -339,6 +339,7 @@
   });
   let phone = $state(false);
   let reduceMotion = $state(false);
+  const motion = (ms: number) => reduceMotion ? 0 : ms;
   onMount(() => {
     const query = window.matchMedia('(max-width: 600px)');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -388,6 +389,7 @@
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
   const shown = (i: number) => cur.compare || i <= phase;
+  const isCurrentCard = (i: number) => step === 7 ? (phase <= 1 ? i === 0 : phase === i + 1) : phase === i;
   const resultFor = (i: number) => {
     if (step === 6 && i === 0) return t(phase >= 4 ? 'P+A+O → server' : 'P → server', phase >= 4 ? 'P+A+O → server' : 'P → server');
     if (step === 8 && i === 1) {
@@ -410,7 +412,7 @@
   {@const cw = Math.min(18, (w - gap * (items.length - 1)) / items.length)}
   {@const sx = x + (w - (cw * items.length + gap * (items.length - 1))) / 2}
   {#each items as item, j (j)}
-    <g data-cell={item.label} data-tone={item.tone} in:fly={{ y: -5, duration: 300, delay: j * 25 }} out:fade={{ duration: 120 }}>
+    <g data-cell={item.label} data-tone={item.tone} in:fly={{ y: -5, duration: motion(300), delay: motion(j * 25) }} out:fade={{ duration: motion(120) }}>
       <rect x={sx + j * (cw + gap)} {y} width={cw} height="18" rx="3" fill={fill(item.tone)} stroke={stroke(item.tone)} stroke-dasharray={item.dashed ? '3 2' : '0'} />
       {#if cw >= 11 && item.label}<text x={sx + j * (cw + gap) + cw / 2} y={y + 13} text-anchor="middle" class="celltext">{item.label}</text>{/if}
     </g>
@@ -418,7 +420,7 @@
 {/snippet}
 
 {#snippet tensorRows(x: number, y: number, w: number, count: number, tone: Tone, pitch = 12, height = 8)}
-  <g in:fly={{ y: -6, duration: 350 }} out:fade={{ duration: 120 }}>
+  <g in:fly={{ y: -6, duration: motion(350) }} out:fade={{ duration: motion(120) }}>
     {#each Array(count) as _, j}
       <rect data-row={j} {x} y={y + j * pitch} width={w} {height} rx="3" fill={fill(tone)} stroke={stroke(tone)} />
     {/each}
@@ -426,14 +428,14 @@
 {/snippet}
 
 {#snippet statusPill(x: number, y: number, w: number, label: string, tone: Tone)}
-  <g data-status={label} in:fly={{ y: -6, duration: 350 }} out:fade={{ duration: 120 }}>
+  <g data-status={label} in:fly={{ y: -6, duration: motion(350) }} out:fade={{ duration: motion(120) }}>
     <rect {x} {y} width={w} height="26" rx="7" fill={fill(tone)} stroke={stroke(tone)} stroke-width="2" />
     <text x={x + w / 2} y={y + 18} text-anchor="middle" class="small strong">{label}</text>
   </g>
 {/snippet}
 
 {#snippet imageIcon(x: number, y: number, label: string)}
-  <g data-image={label} in:fly={{ y: -6, duration: 350 }} out:fade={{ duration: 120 }}>
+  <g data-image={label} in:fly={{ y: -6, duration: motion(350) }} out:fade={{ duration: motion(120) }}>
     <rect {x} {y} width="44" height="28" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
     <circle cx={x + 12} cy={y + 9} r="3" fill="var(--gen)" />
     <path d={`M${x + 5} ${y + 23} L${x + 17} ${y + 13} L${x + 25} ${y + 19} L${x + 32} ${y + 14} L${x + 39} ${y + 23}`} fill="none" stroke="var(--gen)" stroke-width="2" />
@@ -477,7 +479,7 @@
       {@render imageIcon(x + w / 2 + 9, y + 58, 'O')}
     {:else if i === 2 && phase >= 2}
       {#each ['D0', 'D1'] as label, j}
-        <g data-bundle={label} in:fly={{ y: -6, duration: 350, delay: j * 100 }} out:fade={{ duration: 120 }}>
+        <g data-bundle={label} in:fly={{ y: -6, duration: motion(350), delay: motion(j * 100) }} out:fade={{ duration: motion(120) }}>
           <rect x={x + w / 2 - 55 + j * 62} y={y + 62} width="48" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={x + w / 2 - 31 + j * 62} y={y + 81} text-anchor="middle" class="celltext">{label}</text>
         </g>
@@ -564,23 +566,23 @@
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if !phone && step === 3}
-        {#if phase >= 1}<path data-fork="rollout" d="M135 105 V84 H360 V105" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
-        {#if phase >= 2}<path data-fork="training" d="M135 105 V84 H585 V105" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
+        {#if phase >= 1}<path data-fork="rollout" d="M135 105 V84 H360 V105" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade={{ duration: motion(300) }} />{/if}
+        {#if phase >= 2}<path data-fork="training" d="M135 105 V84 H585 V105" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade={{ duration: motion(300) }} />{/if}
       {/if}
       {#if !phone && step === 6 && phase >= 4}
-        <path data-return="next-call" d="M627 105 V86 H103 V105" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />
-        <text x="360" y="76" text-anchor="middle" class="small" transition:fade>{t('ToolAgentLoop adds mask 0', 'ToolAgentLoop 加 mask 0')}</text>
+        <path data-return="next-call" d="M627 105 V86 H103 V105" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade={{ duration: motion(300) }} />
+        <text x="360" y="76" text-anchor="middle" class="small" transition:fade={{ duration: motion(300) }}>{t('ToolAgentLoop adds mask 0', 'ToolAgentLoop 加 mask 0')}</text>
       {/if}
       {#if phone}
         {#if step === 3}
-          {#if phase >= 1}<path data-fork="rollout" d="M150 200 V212" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
-          {#if phase >= 2}<path data-fork="training" d="M275 140 H288 V352 H275" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
+          {#if phase >= 1}<path data-fork="rollout" d="M150 200 V212" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade={{ duration: motion(300) }} />{/if}
+          {#if phase >= 2}<path data-fork="training" d="M275 140 H288 V352 H275" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade={{ duration: motion(300) }} />{/if}
         {/if}
-        {#if step === 6 && phase >= 4}<path data-return="next-call" d="M25 548 H10 V140 H25" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
+        {#if step === 6 && phase >= 4}<path data-return="next-call" d="M25 548 H10 V140 H25" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade={{ duration: motion(300) }} />{/if}
         {#each mobileNodes as node, i}
           {@const y = mobileStart + i * mobileStride}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
-            <rect x="25" y={y} width="250" height={step === 8 ? 78 : 120} rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
+            <rect x="25" y={y} width="250" height={step === 8 ? 78 : 120} rx="11" fill={fill(node.tone)} stroke={isCurrentCard(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={isCurrentCard(i) ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x="150" y={y + (step === 8 ? 13 : 20)} text-anchor="middle" class={node.title === 'RESPONSE ATTENTION MASK' || step === 8 ? 'tiny strong' : 'small strong'}>{step === 8 && i === 1 ? t('SLICE → TRAINING', '切片 → 训练') : t(node.title, node.titleZh)}</text>
             <text x="150" y={y + (step === 8 ? 31 : 43)} text-anchor="middle" class="result">{resultFor(i)}</text>
             {@render mechanism(i, 25, y, 250)}
@@ -595,7 +597,7 @@
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
-            <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
+            <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={isCurrentCard(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={isCurrentCard(i) ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x={x + w / 2} y="129" text-anchor="middle" class={node.title === 'RESPONSE ATTENTION MASK' ? 'tiny strong' : 'small strong'}>{t(node.title, node.titleZh)}</text>
             <text x={x + w / 2} y={step === 8 ? 150 : 155} text-anchor="middle" class="result">{resultFor(i)}</text>
             {@render mechanism(i, x, 105, w)}

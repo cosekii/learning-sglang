@@ -87,6 +87,9 @@ export async function launch({ port, width = 1440, height = 900 }) {
         await send('Input.dispatchKeyEvent', { type: 'keyDown', ...def }, sessionId);
         await send('Input.dispatchKeyEvent', { type: 'keyUp', ...def }, sessionId);
       },
+      async setReducedMotion(value) {
+        await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: value ? 'reduce' : 'no-preference' }] }, sessionId);
+      },
       async evaluate(expression) {
         const { result } = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId);
         if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);

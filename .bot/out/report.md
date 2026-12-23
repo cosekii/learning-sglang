@@ -24,6 +24,27 @@ build 155 页，transcript 双跑同 SHA；79＋79 舞台状态、16 抽屉状�
 截图 `.bot/out/omni37-audit/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
 本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=5`（server 轮末关闭）。
 
+## lane k2 · 2026-12-22 · ML Systems Ch.13 Step 8：reduced-motion 与当前高亮
+
+- **起点与范围**：起点 HEAD＝`a15b896e32`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。逐项核对 17 条 k2 未勾记录后，旧教程问题只剩 `review.md:4862` 的 reduced-motion 项，其他为已修或历史评分记录。只改本章组件、共享浏览器探测方法、定向审计、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **根因与修复**：`motion(ms)` 在 reduced-motion 下把所有 Svelte fly／fade 的 duration 和 delay 都设为 0，覆盖 token、tensor、status、image、bundle 和路径。初审另发现 Step 8 红框先于变化对象移动，且末相 `red = current` 没有对象；现改为 phase 0–1 留卡 0、phase 2 到卡 1、phase 3 留卡 2，其他步不变。浏览器库新增 `setReducedMotion`，用真实 CDP 媒体切换验证初次进入、切换、恢复和再次切换。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO：11/12、23/24，内容洞 0、最终显示洞 1、中间显示洞 1**；修复高亮后，同一 reviewer 终审 **Step 8 与 Step 7→8 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：修复前 `.bot/out/ml13-reduced-motion-before-r2/report.json` 在初次桌面／手机和两次实时 reduced 下都有正时长动画。最终 `.bot/out/ml13-reduced-motion-audit/report.json` 共 **14 entries、`failures=[]`**：英中 phase 0–3 红框为 `0→0→1→2`，格数为 `[19,0,0]→[24,0,0]→[24,12,0]→[24,12,12]`；初次 reduced、两次实时 reduced 后舞台正时长动画均为 0，正常恢复仍有动画。`EXPECT_BROKEN=1` 负控得到 **4** 条预期失败并以 1 退出。
+- **硬门**：build **155 页**；transcript 双跑同 SHA-256 `4926d8253a895f68fb275bf20333c8d4e308f628fdcb09ada70ed2f26767f09f`，**9 steps、0 flags**；Step 8 readability **0**；英文章节与中文 Step 8 三宽 mobile 均 **no layout breaks**；`deep-check 13` **ok（9 steps）**；`zh-check` **all clear**；`git diff --check` 通过。一次组合 mobile 命令在 120 秒超时，英文与中文分别重跑均通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml13-reduced-motion-audit/s8-zh-390-reduced.png`、`s8-en-1440-toggle-before.png` 和 `s8-en-1440-toggle-after.png` 已生成。当前模型不能读取 PNG，reviewer 也未做 PNG 目检；不声称视觉通过，呈现结论来自实际 DOM、相位、颜色和动画探针。真实儿童冷读、真实训练／rollout／VLM／GPU、辅助技术和全站回归未运行。旧八步协调 verdict 不覆盖新增的 Step 9，本轮不记九章整体 GO。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:5125/learning-sglang/ml-sys/ch/13-multi-turn-agent-rl/?step=8`；检查使用本树 5125 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5125`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 8 | S2 有 7 个真实 token，所以右边补 5 个空格；两种 mask 都把这 5 格设为 0。 | 12 | 24 | 0 | 0 | 0 |
+| Step 7→8 | 第 7 步把不同长度的响应排好，第 8 步补空位并生成两种 mask。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Ch.13 Step 8 的 reduced-motion 和当前高亮。
+general reviewer 初审两处显示洞已修，终审本步与 Step 7→8 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；14 个审计状态和目标硬门全过。
+截图 `.bot/out/ml13-reduced-motion-audit/s8-zh-390-reduced.png`；PNG 目检、真实儿童冷读和真实训练／GPU 未执行。
+本地页 `http://localhost:5125/learning-sglang/ml-sys/ch/13-multi-turn-agent-rl/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 4 跟进：限定不重编码范围并补 feedback 白话
 
 - **发现与修正**：`Nothing is encoded again` 错把后续新 patch 也包括进去；生产 `run_diffusion` 每次都会为新生成的 patch 计算 feedback（`core.py:1504`）。双语 caption 改为 **The saved patch is not encoded again**／**保存的 patch 不会再编码**，双语 deep 一句话同步限定范围。首个舞台规则补 **feedback = saved numbers**／**feedback = 保存的数字行**，桌面和手机一致。

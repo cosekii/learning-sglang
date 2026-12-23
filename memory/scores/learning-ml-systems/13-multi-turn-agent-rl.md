@@ -1,8 +1,22 @@
 # 第 13 章评分卡 · 协调基线与本轮返工证据
 
+## 2026-12-22 Step 8 reduced-motion 与当前高亮跟进（待协调固定复审）
+
+- **范围**：起点 HEAD＝`a15b896e32`，工作树干净。只修 `.bot/memory/review.md:4862` 的 reduced-motion 未决项和复审发现的同步高亮问题，不改其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**。
+- **修复**：`motion(ms)` 在 reduced-motion 下把所有 Svelte fly／fade 的 duration 和 delay 都设为 0。Step 8 的红框在 phase 0–1 留在接收 padding 的卡 0，phase 2 移到 response mask 卡 1，phase 3 留在 attention mask 卡 2；其他步映射不变。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO：11/12、23/24，内容洞 0、最终显示洞 1、中间显示洞 1**，指出红框提前离开变化对象且末相没有红色对象。修复后，同一 reviewer 终审 **Step 8 与 Step 7→8 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml13-reduced-motion-audit/report.json` 共 **14 entries、`failures=[]`**。英中两种视口的 phase 0–3 红框依次为卡 `0→0→1→2`，格数为 `[19,0,0]→[24,0,0]→[24,12,0]→[24,12,12]`；初次 reduced、两次实时切换 reduced 后，舞台正时长动画均为 0。`EXPECT_BROKEN=1` 负控得到 **4** 条预期失败并以 1 退出。
+- **硬门**：build **155 页**；transcript 双跑同 SHA-256 `4926d8253a895f68fb275bf20333c8d4e308f628fdcb09ada70ed2f26767f09f`，**9 steps、0 flags**；Step 8 readability **0**；英文章节与中文 Step 8 三宽 mobile 均通过；`deep-check 13` **ok（9 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml13-reduced-motion-audit/s8-zh-390-reduced.png` 已生成。当前模型不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位和动画探针。真实儿童冷读、真实训练／rollout／VLM／GPU、辅助技术和全站回归未运行。旧八步协调 verdict 不覆盖后来新增的 Step 9，本跟进不记九章整体 GO。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 8 | 12 | S2 有 7 个真实 token，所以右边补 5 个空格；两种 mask 都把这 5 格设为 0。 | 24 | 0 | 0 | 0 |
+| Step 7→8 | 12 | 第 7 步把不同长度的响应排好，第 8 步补空位并生成两种 mask。 | 24 | 0 | 0 | 0 |
+
 日期：2026-11-27。
 
-## 最新协调基线
+## 2026-11-27 协调基线（历史记录）
 
 固定 `0ad6a13` 的协调结论仍为 **NO-GO**：R1–R5 **80/80**、原十个非视觉项 **158/160**、机制 R6 **16/16**、静态原 #4/#5 **32/32**、原十二项 **190/192**。ML-52／53 已关闭；ML-63 使第 8 步原 #11 扣 1，ML-64 使原 #9 再扣 1，未决内容洞 **2**。本章不记 `complete-under-EVAL`。
 
