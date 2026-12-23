@@ -195,11 +195,11 @@ function checkState(scope, state, lang, width, height, targetPhase) {
     if (state.controlsBottom > height + 1 || state.counterBottom > height + 1 || state.controlsRight > width + 1 || state.counterRight > width + 1) {
       fail(scope, `phone controls/counter bounds ${JSON.stringify({ controlsBottom: state.controlsBottom, counterBottom: state.counterBottom, controlsRight: state.controlsRight, counterRight: state.counterRight, width, height })}`);
     }
-    if (state.firstRowWidth > width - 24 + 1) fail(scope, `first control row ${state.firstRowWidth}>${width - 24}`);
+    if (state.firstRowWidth > width - 24) fail(scope, `first control row ${state.firstRowWidth}>${width - 24}`);
     if (state.captionTop < state.svgBottom - 1) fail(scope, `phone vertical overlap ${JSON.stringify({ svgBottom: state.svgBottom, captionTop: state.captionTop })}`);
   }
   if (phase === FINAL_PHASE) {
-    const required = { 1: ['4,102', '512', lang === 'zh' ? '哪些 checkpoint' : 'Which checkpoints'] }[STEP];
+    const required = { 1: ['4,102', '512', lang === 'zh' ? '哪些模型版本' : 'Which model versions'] }[STEP];
     for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
   }
   return JSON.stringify(actual);

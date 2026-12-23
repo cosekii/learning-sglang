@@ -287,6 +287,6 @@ The cookbook calls streaming a low-concurrency user-experience path and places t
 
 ### Next
 
-This is the book's final step. Use the two rows to choose streaming when earlier first audio at low concurrency matters more than aggregate throughput. The caller still decodes each WAV and joins its PCM samples.
+This is the chapter's final step, and it closes the Ming-Omni part. Use the two rows to choose streaming when earlier first audio at low concurrency matters more than aggregate throughput. The caller still decodes each WAV and joins its PCM samples.
 
 Sources: `docs/cookbook/ming_omni.md:461-517`. Pinned to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

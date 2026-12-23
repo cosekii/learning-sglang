@@ -96,14 +96,14 @@
 
       {#if cur.scene === 'budget'}
       <rect data-budget-swatch x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={activeBudgetRow >= 0 ? 1 : 0} />
-      <text data-budget-legend-label x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{activeBudgetRow >= 0 ? t('BLUE = evaluating this row', '蓝框 = 正在计算这一行') : t(phone ? 'PUBLIC CAP FIXTURE · direct inputs' : 'PUBLIC CAP FIXTURE · direct target-token inputs', phone ? '公开预算 fixture · 直接输入' : '公开预算 fixture · 直接输入目标 token 数')}</text>
+      <text data-budget-legend-label x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{activeBudgetRow >= 0 ? t('BLUE = evaluating this row', '蓝框 = 正在计算这一行') : t(phone ? 'PUBLIC EXAMPLE · direct inputs' : 'PUBLIC EXAMPLE · direct target-token inputs', phone ? '公开例子 · 直接输入' : '公开例子 · 直接输入目标 token 数')}</text>
       <g data-budget-rule>
         <rect x={phone ? 18 : 30} y={phone ? 50 : 76} width={phone ? 264 : 660} height={phone ? 78 : 118} rx="8" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 28 : 42} y={phone ? 65 : 98} class="result">cap = min(request, 6T + 10)</text>
-        <text x={phone ? 28 : 42} y={phone ? 80 : 121} class="code">T = {t('target text tokens', '目标文本 token 数')} · default={VOXCPM_DEFAULT_MAX_NEW_TOKENS.toLocaleString('en-US')}</text>
-        <text x={phone ? 28 : 42} y={phone ? 95 : 143} class="code">T=682 · 5,000−4,102={VOXCPM_MOTIVATION_EXTRA_PATCHES}</text>
-        <text x={phone ? 28 : 42} y={phone ? 110 : 165} class="small">{t('1 patch = numbers from one model step', '1 个 patch = 一步模型写下的数字')}</text>
-        <text x={phone ? 28 : 42} y={phone ? 123 : 185} class="small">{t('The sound decoder turns them into sound', '声音解码器把这些数字变成声音')}</text>
+        <text x={phone ? 28 : 42} y={phone ? 79 : 116} class="code">T = {t('target text tokens', '目标文本 token 数')}</text>
+        <text x={phone ? 28 : 42} y={phone ? 93 : 134} class="code">request default = {VOXCPM_DEFAULT_MAX_NEW_TOKENS.toLocaleString('en-US')} patches</text>
+        <text x={phone ? 28 : 42} y={phone ? 107 : 152} class="code">T=682 · 5,000→4,102 · {VOXCPM_MOTIVATION_EXTRA_PATCHES} {t('not generated', '个不生成')}</text>
+        <text x={phone ? 28 : 42} y={phone ? 121 : 170} class="small">{t('1 step → patch numbers → decoder → sound', '一步模型 → patch 数字 → 声音解码器 → 声音')}</text>
       </g>
 
       {#each VOXCPM_CAP_FIXTURES as fixture, i}
@@ -115,7 +115,7 @@
         </g>
       {/each}
 
-      <text x={W / 2} y={phone ? 288 : 444} text-anchor="middle" class="result" opacity={budgetQuestion ? 1 : 0}>{t(phone ? 'Which checkpoints decode' : 'Which checkpoints decode these patches into sound?', phone ? '哪些 checkpoint 把这些' : '哪些 checkpoint 把这些 patch 解码成声音？')}</text>
+      <text x={W / 2} y={phone ? 288 : 444} text-anchor="middle" class="result" opacity={budgetQuestion ? 1 : 0}>{t(phone ? 'Which model versions decode' : 'Which model versions decode these patches into sound?', phone ? '哪些模型版本把这些' : '哪些模型版本把这些 patch 解码成声音？')}</text>
       {#if phone}<text x={W / 2} y="303" text-anchor="middle" class="result" opacity={budgetQuestion ? 1 : 0}>{t('these patches into sound?', 'patch 解码成声音？')}</text>{/if}
       <text x={W / 2} y={phone ? 319 : H - 26} text-anchor="middle" class="footnote">{t(phone ? 'patch ≠ text token · patch ≠ one PCM sample' : 'one acoustic patch is not a text token or one PCM sample', phone ? 'patch ≠ 文本 token · patch ≠ 单个 PCM 采样' : '一个 acoustic patch 不是文本 token 或单个 PCM 采样')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('patch duration is not fixed', 'patch 的时长不固定')}</text>
@@ -140,5 +140,6 @@
     .code { font-size: 10px; }
     .footnote { font-size: 11px; }
     :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 3); }
+    :global(.viz > .controls .buttons) { max-width: calc(100% - 1px); }
   }
 </style>

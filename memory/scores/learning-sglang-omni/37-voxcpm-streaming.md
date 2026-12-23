@@ -4,6 +4,8 @@
 
 Scope: Step 1 and the Ch.36 Step 7→Ch.37 Step 1 handoff. The chapter remains `ready:false`. These are author and independent-reviewer scores, not a coordinator verdict.
 
+2026-12-22 correction review: the reader rejected the earlier wording and source alignment. The revision separates `T` from the request default, describes only the 898-patch truncation, replaces unexplained `fixture` and `checkpoint` on the opening stage, splits budget sources from patch-shape sources, cites `audio_vae.py:682,792`, and narrows Ch.36's closing to its chapter and part. A fresh independent reviewer returned **scoped GO at 12/12 and 24/24 with zero holes of all three types**. The regenerated transcript and strict phone control widths **335.0125 / 365.0125 / 405.0125 px** pass; the audit still has **13 entries, 156 stage states, eight deep entries and `failures=[]`**.
+
 | Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Intermediate-display holes | Date |
 |---|---|---:|---:|---:|---:|---:|---|
 | 1 | One model step writes bundles of numbers. Two limits cap how many bundles it can write, and the smaller limit wins. | 12 | 24 | 0 | 0 | 0 | 2026-12-22 |

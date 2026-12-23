@@ -1,3 +1,9 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 1：易读性与出处修订
+
+- **逐项修正**：`T` 与 `request default = 4,096` 分行；898 只写 5,000 截到 4,102 后不生成的 patch，不再写 positions 或成本；开场改用 `PUBLIC EXAMPLE` 和「模型版本」，去掉未解释的 fixture／checkpoint；预算与 tokenizer 出处同 patch 形状出处分开，AudioVAE 补 `audio_vae.py:682,792`；Ch.36 双语 deep 改为收束本章和 Ming-Omni 部分，不再称全书最后一步。
+- **复核与硬门**：general reviewer 终审本修订 **scoped GO：12/12、24/24，三类洞均 0**。重新生成 transcript；build 155 页、readability、deep-check、英中三宽 mobile、zh-check 和 `git diff --check` 全过。审计 **13 entries、156 stage states＋8 deep states、`failures=[]`**；严格首行宽度门实测 **335.0125／365.0125／405.0125**，分别小于 **336／366／406**。临时 ready 和 transcript 索引均已恢复，章保持 `ready:false`。
+- **证据边界**：代表图 `.bot/out/omni37-audit/s1-zh-390-direct-final.png` 已更新，当前模型和 reviewer 不能读取 PNG，未目检。真实儿童冷读、公开 Python 测试、真实模型／GPU／音频、辅助技术和全站回归未运行。下一步新增 Step 2，不改本修订范围。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 1：acoustic patch 两层预算
 
 - **起点与范围**：起点 HEAD＝`0db63200e8`，工作树干净。direction 没有 k1 新指派；开放 P0／P1 均已有已推材料或坐标待协调迁移，保持原样。按 SOUL 扩展 Omni 规划到 Ch.37，只交付 Step 1 与 Ch.36→37 接缝，章保持 `ready:false`。未改其他章、其他书或 `.bot/memory/`，协调 finding 新增／关闭 **0／0**。
