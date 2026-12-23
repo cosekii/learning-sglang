@@ -34,9 +34,11 @@
     DRAMA3_CONTEXT_LENGTH,
     DRAMA3_MAX_NEW_FRAMES,
     DRAMA3_GENERATION_ROWS,
+    DRAMA3_STREAM_EVENTS,
+    DRAMA3_STREAM_SCHEDULE,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'speakers' | 'reference' | 'layout' | 'budget';
+  type Scene = 'opening' | 'speakers' | 'reference' | 'layout' | 'budget' | 'windows';
   type Step = {
     scene: Scene;
     caption: string;
@@ -95,6 +97,15 @@
     phoneTitle: 'CONTEXT + 2,048 CAP',
     phoneTitleZh: 'context＋2,048 上限',
     phases: ['rule', 'a-input', 'a-result', 'b-input', 'b-result', 'c-input', 'c-result', 'd-input', 'd-result', 'question'],
+  }, {
+    scene: 'windows',
+    caption: 'Frames 1–4 go to the vocoder separately. Later frames wait for complete 10, 12, 32, then 64-frame windows.',
+    captionZh: '前 4 帧逐个交给 vocoder。后续帧凑满 10、12、32、64 帧窗口再交付。',
+    title: 'FIRST FRAMES STREAM · LATER WINDOWS WAIT',
+    titleZh: '前 4 帧逐帧交付 · 后续窗口等待',
+    phoneTitle: 'FIRST 4 · WINDOWS',
+    phoneTitleZh: '前 4 帧 · 后续完整窗口',
+    phases: ['rule', ...DRAMA3_STREAM_EVENTS.map((event) => `generated-${event.generated}`), 'close'],
   }];
 
   let step = $state(0);
@@ -142,7 +153,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 480 : 500);
+  const H = $derived(phone ? (cur.scene === 'windows' ? 320 : 480) : 500);
   const weightWidth = (gb: number) => (phone ? 190 : 400) * gb / DRAMA3_WEIGHT_BAR_SCALE_GB;
   const stageNotes = [
     { en: 'prepare text + references', zh: '准备文本和参考声音' },
@@ -155,7 +166,14 @@
     reference: { en: 'BLUE = new · constructed clip, public limits', zh: '蓝色 = 本相新内容 · 构造声音例，公开限制' },
     layout: { en: 'BLUE = new · constructed two-codebook rows', zh: '蓝色 = 本相新内容 · 构造两码本行' },
     budget: { en: 'BLUE = new · constructed sizes, public rules', zh: '蓝色 = 本相新内容 · 构造数值，公开规则' },
+    windows: { en: 'BLUE = current · constructed counts', zh: '蓝色 = 本相记录 · 构造帧数' },
   } as const;
+  const streamRows = [
+    { size: 10, waitingEvent: 4, sentEvent: 5 },
+    { size: 12, waitingEvent: 6, sentEvent: 7 },
+    { size: 32, waitingEvent: null, sentEvent: 8 },
+    { size: 64, waitingEvent: null, sentEvent: 9 },
+  ] as const;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -327,6 +345,44 @@
       {/each}
       <text data-budget-question x={W / 2} y={phone ? 408 : 442} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0} style={phase === 9 ? 'fill: var(--accent); transition: opacity 400ms' : 'transition: opacity 400ms'}>{t('Next: when can early frames reach the vocoder?', '下一问：早期帧何时能交给 vocoder？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed inputs · no generation run' : 'constructed inputs · explicit requests must also fit both limits', phone ? '构造输入 · 未运行生成' : '构造输入 · 显式请求也必须同时满足两个上限')}</text>
+      {:else if cur.scene === 'windows'}
+      <g data-stream-rule>
+        <rect x={phone ? 18 : 42} y={phone ? 50 : 70} width={phone ? 264 : 636} height={phone ? 48 : 56} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 70 : 94} text-anchor="middle" class="code">{t(phone ? 'delivery = new frames → vocoder inbox' : 'one stream delivery = new frames → vocoder inbox', phone ? '交付 = 新帧 → vocoder 收件' : '一次流式交付 = 新帧 → vocoder 收件')}</text>
+        <text x={W / 2} y={phone ? 90 : 116} text-anchor="middle" class="code">{t('default sizes', '默认帧数')}: {DRAMA3_STREAM_SCHEDULE.join(' · ')} {t('frames', '帧')}</text>
+      </g>
+
+      <g data-stream-row="first" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 350ms">
+        <rect x={phone ? 18 : 42} y={phone ? 106 : 138} width={phone ? 264 : 636} height={phone ? 58 : 64} rx="7" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 28 : 54} y={phone ? 122 : 158} class="small strong">FIRST 4</text>
+        <text x={phone ? 92 : 130} y={phone ? 122 : 158} class="tiny">{t('one frame per message', '每帧一条消息')}</text>
+        {#each DRAMA3_STREAM_EVENTS.slice(0, 4) as event, i}
+          {@const active = phase === i + 1}
+          <text data-stream-frame={event.generated} data-delivered={event.delivered} x={phone ? (i % 2 === 0 ? 28 : 158) : 270 + i * 95} y={phone ? 142 + Math.floor(i / 2) * 18 : 180} class="result" opacity={phase >= i + 1 ? 1 : 0} fill={active ? 'var(--accent)' : 'var(--fg)'} style="transition: opacity 350ms">{event.generated} → vocoder</text>
+        {/each}
+      </g>
+
+      {#each streamRows as row, i}
+        {@const revealEvent = row.waitingEvent ?? row.sentEvent}
+        {@const sent = phase >= row.sentEvent + 1}
+        {@const active = phase === revealEvent + 1 || phase === row.sentEvent + 1}
+        {@const event = sent ? DRAMA3_STREAM_EVENTS[row.sentEvent] : DRAMA3_STREAM_EVENTS[revealEvent]}
+        {@const earlierWait = row.waitingEvent === null ? null : DRAMA3_STREAM_EVENTS[row.waitingEvent]}
+        {@const x = phone ? 18 + (i % 2) * 136 : 42}
+        {@const y = phone ? 172 + Math.floor(i / 2) * 50 : 212 + i * 60}
+        <g data-stream-row={row.size} data-stream-state={sent ? 'sent' : 'waiting'} data-generated={event.generated} data-streamed={event.streamed} data-waiting={event.waiting} data-delivered={event.delivered} opacity={phase >= revealEvent + 1 ? 1 : 0} style="transition: opacity 350ms">
+          <rect x={x} y={y} width={phone ? 128 : 636} height={phone ? 44 : 52} rx="7" fill="var(--bg)" stroke={active ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? x + 8 : 54} y={y + (phone ? 16 : 19)} class="small strong">{phone ? (sent ? `+${row.size} ${t('FRAMES', '帧')}` : t(`AT ${event.generated}`, `生成 ${event.generated}`)) : `+${row.size} ${t('FRAMES', '帧')}`}</text>
+          {#if !phone}<text x="54" y={y + 40} class="tiny">{sent ? earlierWait ? t(`complete after ${earlierWait.waiting} waited at ${earlierWait.generated}`, `此前等待 ${earlierWait.waiting} 帧后凑满`) : t('complete window', '完整窗口') : t('incomplete window', '窗口未凑满')}</text>{/if}
+          {#if sent}
+            <text data-stream-delivery={row.size} x={phone ? x + 8 : 230} y={phone ? y + 34 : y + 32} class="result" fill={active ? 'var(--accent)' : 'var(--fg)'}>{phone ? earlierWait ? t(`${event.firstDelivered}–${event.streamed} · ${earlierWait.waiting} waited`, `${event.firstDelivered}–${event.streamed} · 等待 ${earlierWait.waiting} 帧`) : `${event.firstDelivered}–${event.streamed} → vocoder` : t(`frames ${event.firstDelivered}–${event.streamed} → vocoder · ${event.delivered} new frames`, `${event.firstDelivered}–${event.streamed} → vocoder · 新增 ${event.delivered} 帧`)}</text>
+          {:else}
+            <text data-stream-wait={row.size} x={phone ? x + 8 : 230} y={phone ? y + 34 : y + 32} class="result" fill="var(--accent)">{phone ? t(`${event.streamed} sent · ${event.waiting} wait`, `交付 ${event.streamed} · 等待 ${event.waiting}`) : t(`${event.generated} generated · ${event.streamed} sent · ${event.waiting} wait`, `已生成 ${event.generated} · 已交付 ${event.streamed} · 等待 ${event.waiting}`)}</text>
+          {/if}
+        </g>
+      {/each}
+      <text data-chapter-close x={W / 2} y={phone ? 292 : 466} text-anchor="middle" class="result" opacity={phase >= finalPhase ? 1 : 0} fill={phase === finalPhase ? 'var(--accent)' : 'var(--fg)'} style="transition: opacity 350ms">{t(phone ? 'CHAPTER CLOSES · first 4, then full windows' : 'CHAPTER CLOSES · first 4 separately, then full windows', phone ? '本章收尾 · 前 4 帧，后续完整窗口' : '本章收尾 · 前 4 帧逐条交付，后续窗口凑满再交付')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'handoff only · decode/final flush not drawn' : 'stream handoff only · vocoder decode and final flush are not drawn', phone ? '只画交付；解码与最终排空不展开' : '只画流式交付；vocoder 解码与最终排空不展开')}</text>
       {/if}
     </svg>
   </div>

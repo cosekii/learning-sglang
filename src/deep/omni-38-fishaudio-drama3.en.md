@@ -199,6 +199,63 @@ The implementation also rejects a request with fewer than two prompt rows, a pro
 
 ### Next
 
-Step 6 follows those allowed frames into the default 4, 10, 12, 32, then 64-frame streaming windows.
+Step 6 follows those allowed frames into four individual deliveries, then the default 10, 12, 32 and 64-frame streaming windows.
 
 Defaults: `sglang_omni/models/fishaudio_drama3/config.py:20-25,72-75`. Remaining-context and explicit-request validation: `sglang_omni/models/fishaudio_drama3/request_builders.py:118-221`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 6 · First frames separately, later complete windows
+
+> **In one line:** The streamer delivers frames 1–4 separately, then holds partial windows until 10, 12, 32 or 64 new frames are complete.
+
+### On the stage
+
+- This is a **constructed stream-count example**, not generated model output. A stream delivery carries new audio frames to the vocoder's input. It does not say when the vocoder decodes those frames or returns sound.
+- The public defaults are a first stride of 4, follow-up strides of 10, 12 and 32, then 64 for every later window. `Drama3FrameStreamer` has a special branch for the first four sampled frames: counts 1, 2, 3 and 4 each produce a one-frame delivery. The four blue `frame → vocoder` records appear one at a time.
+- Above four frames, the complete-window helper takes over. At 10 generated frames, only the first 4 have streamed, so 6 wait. At 14, frames 5–14 form the next 10-frame delivery. At 22, only 14 have streamed, so 8 wait. At 26, frames 15–26 form a 12-frame delivery.
+- The last two rows complete frames 27–58 as 32 frames and frames 59–122 as 64 frames. The final phase keeps all five rows and the earlier 6- and 8-frame waits, then closes the chapter. Blue marks the record that changes in each phase; reduced motion keeps the complete final state, including both waits.
+
+### Formula
+
+$$C(G)=\max\{e\in\{0,4,14,26,58,122,186,\ldots\}:e\leq G\}$$
+$$E(G)=\begin{cases}0, & G=0,\\G, & 1\leq G\leq4,\\C(G), & G>4.\end{cases}$$
+$$D=\max(0,E(G)-S),\qquad W=G-E(G)$$
+
+**Boundary · not drawn:** with zero sampled frames, $S=0$, so $E(0)=D=W=0$ and the streamer sends no message.
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $G$ | Sampled frames available to the streamer | 1, 2, 3, 4, 10, 14, 22, 26, 58, 122 | Constructed counts |
+| $C(G)$ | Largest complete-window end not beyond $G$; zero keeps the set nonempty | 4 at $G=10$; 14 at $G=22$ | `frames_in_complete_windows` |
+| $E(G)$ | Frame end eligible for stream delivery | $G$ through 4; complete ends afterward | `Drama3FrameStreamer` |
+| $S$ | Frames already streamed before this event | 0, 1, 2, 3, 4, 14, 26 or 58 as the rows advance | `streamed_frame_count` |
+| $D$ | New frames delivered by this event | Four separate 1s, then 0, 10, 0, 12, 32, 64 | $E(G)-S$, with no output at zero |
+| $W$ | Generated frames still waiting | 6 at $G=10$; 8 at $G=22$ | $G-E(G)$ |
+
+### The numbers on the stage
+
+| $G$ | $E(G)$ | $W$ | New delivery |
+|---:|---:|---:|---|
+| 1 | 1 | 0 | Frame 1 |
+| 2 | 2 | 0 | Frame 2 |
+| 3 | 3 | 0 | Frame 3 |
+| 4 | 4 | 0 | Frame 4 |
+| 10 | 4 | 6 | None |
+| 14 | 14 | 0 | Frames 5–14, 10 frames |
+| 22 | 14 | 8 | None |
+| 26 | 26 | 0 | Frames 15–26, 12 frames |
+| 58 | 58 | 0 | Frames 27–58, 32 frames |
+| 122 | 122 | 0 | Frames 59–122, 64 frames |
+
+After 122, the same helper adds 64-frame windows: 186, 250, and so on. At 185 it still permits only 122; at 186 it permits 186.
+
+### Implementation boundary · not drawn
+
+These rules run only for a request with `stream=true`. A non-streaming request waits for its final payload. An **EOS row** is the model's end-of-speech marker; when it is the latest row, this streamer emits no further message. Those branches, final payload delivery, vocoder decode batching, overlap, crossfade and final flushing are not expanded here. The stage follows messages to the vocoder, not decoded audio timing.
+
+The public integration test walks 200 frames through the streamer and vocoder, then checks complete decoded ends and streamed counts. It was read but not run; the constructed states above come directly from the pinned branches and helper.
+
+### Next
+
+This is the last planned step of the Drama 3 chapter and part. `src/omni/chapters.ts` has no following chapter. The closing line preserves the first-four exception and the later complete-window rule without adding a new question.
+
+Defaults: `sglang_omni/models/fishaudio_drama3/config.py:26-28,99-105`. First-four branch and delivery: `sglang_omni/models/fishaudio_drama3/request_builders.py:281-341`. Complete ends: `sglang_omni/models/fishaudio_drama3/stream_windows.py:99-115`. Public integration test, read not run: `tests/unit_test/fishaudio_drama3/test_vocoder.py:1384-1432`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

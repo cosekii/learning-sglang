@@ -27,6 +27,8 @@ Step 4 constructs two codebooks to make the row layout visible. Text IDs 7 and 8
 
 Step 5 evaluates constructed sizes with the public generation rules. The context holds 16,384 rows and the default generation cap is 2,048 frames. An unset request with 100 prompt rows selects 2,048; an explicit 50 selects 50; an explicit 3,000 is rejected above the cap; an unset request with 16,000 prompt rows selects the remaining 384. These checks differ from the 8,192-row prompt cap and do not run generation (`sglang_omni/models/fishaudio_drama3/config.py:20-25,72-75`; `sglang_omni/models/fishaudio_drama3/request_builders.py:118-221`).
 
+Step 6 follows `Drama3FrameStreamer`, not just its complete-window helper. With streaming enabled and no EOS row, sampled counts 1–4 take a special branch that delivers each new frame to the vocoder. Above four, only complete ends pass: at 10 generated frames, 4 have streamed and 6 wait; at 14, frames 5–14 pass; at 22, 8 wait; at 26, 12 more pass. The following 32- and 64-frame windows complete at 58 and 122, and later windows repeat 64. Vocoder decoding and final flushing are outside this step (`sglang_omni/models/fishaudio_drama3/config.py:26-28,99-105`; `sglang_omni/models/fishaudio_drama3/request_builders.py:281-341`; `sglang_omni/models/fishaudio_drama3/stream_windows.py:99-115`; public integration test read not run: `tests/unit_test/fishaudio_drama3/test_vocoder.py:1384-1432`).
+
 Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 
 </details>
@@ -47,6 +49,8 @@ Code references pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
 第 4 步构造两个码本来展示行布局。文字 ID 7 和 8 分别变成 `[7,0,0]` 和 `[8,0,0]`。参考 c0 为 `[11,12]`，c1 为 `[21,22]`，构造的 `semantic_begin` 为 100。声音行因此变成 `[111,11,21]` 和 `[112,12,22]`。公开构造器使用相同的变换：分别 tokenize、给文字行补零、转置声音码。这里的 ID 是玩具值，不是模型输出（`sglang_omni/models/fishaudio_drama3/prompt.py:151-177`；`tests/unit_test/fishaudio_drama3/test_prompt.py:223-243`）。
 
 第 5 步用公开生成规则计算构造数值。context 共 16,384 行，默认生成上限为 2,048 帧。100 行 prompt 且请求未设置时选择 2,048；显式请求 50 时选择 50；显式请求 3,000 超过上限而被拒绝；16,000 行 prompt 且请求未设置时选择剩余的 384。这些检查与 8,192 行 prompt 上限不同，也不实际运行生成（`sglang_omni/models/fishaudio_drama3/config.py:20-25,72-75`；`sglang_omni/models/fishaudio_drama3/request_builders.py:118-221`）。
+
+第 6 步跟随 `Drama3FrameStreamer`，不只看完整窗口辅助函数。开启流式且最新行不是 EOS 时，采样数 1–4 走特殊分支，把每个新帧分别交给 vocoder。超过 4 帧后只交付完整终点：生成 10 帧时已交付 4 帧、6 帧等待；生成 14 帧时交付第 5–14 帧；生成 22 帧时有 8 帧等待；生成 26 帧时再交付 12 帧。随后的 32、64 帧窗口分别在 58、122 帧完成，之后重复 64 帧窗口。vocoder 解码和最终排空不在本步展开（`sglang_omni/models/fishaudio_drama3/config.py:26-28,99-105`；`sglang_omni/models/fishaudio_drama3/request_builders.py:281-341`；`sglang_omni/models/fishaudio_drama3/stream_windows.py:99-115`；公开集成测试只读未跑：`tests/unit_test/fishaudio_drama3/test_vocoder.py:1384-1432`）。
 
 代码出处固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
 

@@ -2842,3 +2842,40 @@ export const DRAMA3_GENERATION_ROWS = [
 if (DRAMA3_GENERATION_ROWS.map((row) => row.rejected ? 'HTTP 400' : String(row.selected)).join(',') !== '2048,50,HTTP 400,384') {
   throw new Error('Drama 3 generation rows must select 2048, 50, HTTP 400 and 384');
 }
+
+// Step 6: the streamer sends the first four frames separately, then waits for complete windows.
+export const DRAMA3_STREAM_FIRST_STRIDE = 4;
+export const DRAMA3_STREAM_FOLLOWUP_STRIDE = 64;
+export const DRAMA3_STREAM_RAMP = [DRAMA3_STREAM_FIRST_STRIDE, 10, 12, 32] as const;
+export const DRAMA3_STREAM_SCHEDULE = [...DRAMA3_STREAM_RAMP, DRAMA3_STREAM_FOLLOWUP_STRIDE] as const;
+export const DRAMA3_STREAM_EVENT_COUNTS = [1, 2, 3, 4, 10, 14, 22, 26, 58, 122] as const;
+const drama3CompleteWindowEnd = (frameCount: number) => {
+  let windowEnd = 0;
+  for (const stride of DRAMA3_STREAM_RAMP) {
+    if (windowEnd + stride > frameCount) return windowEnd;
+    windowEnd += stride;
+  }
+  return windowEnd + Math.floor((frameCount - windowEnd) / DRAMA3_STREAM_FOLLOWUP_STRIDE) * DRAMA3_STREAM_FOLLOWUP_STRIDE;
+};
+const drama3StreamedEnd = (frameCount: number) => frameCount <= DRAMA3_STREAM_FIRST_STRIDE
+  ? frameCount
+  : drama3CompleteWindowEnd(frameCount);
+export const DRAMA3_STREAM_EVENTS = DRAMA3_STREAM_EVENT_COUNTS.map((generated, index) => {
+  const streamed = drama3StreamedEnd(generated);
+  const previousStreamed = index === 0 ? 0 : drama3StreamedEnd(DRAMA3_STREAM_EVENT_COUNTS[index - 1]);
+  return {
+    generated,
+    streamed,
+    waiting: generated - streamed,
+    delivered: streamed - previousStreamed,
+    firstDelivered: previousStreamed + 1,
+  };
+});
+const drama3StreamSignature = DRAMA3_STREAM_EVENTS.map((event) => [
+  event.generated, event.delivered, event.streamed, event.waiting,
+].join(':')).join('|');
+if (drama3StreamSignature !== '1:1:1:0|2:1:2:0|3:1:3:0|4:1:4:0|10:0:4:6|14:10:14:0|22:0:14:8|26:12:26:0|58:32:58:0|122:64:122:0'
+  || drama3CompleteWindowEnd(185) !== 122
+  || drama3CompleteWindowEnd(186) !== 186) {
+  throw new Error('Drama 3 must stream frames 1–4 separately, wait for partial later windows, and repeat 64-frame windows');
+}

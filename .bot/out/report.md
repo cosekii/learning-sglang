@@ -19,6 +19,27 @@ build 157 页，transcript 双跑同 SHA；98 舞台状态、8 抽屉状态与�
 截图 `.bot/out/ml52-step6-audit/s6-direct-zh-390-p7.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
 本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=6`（server 轮末关闭）。
 
+## lane k1 · 2026-12-23 · Omni Ch.38 Step 6：前 4 帧与后续完整窗口
+
+- **起点与范围**：起点 HEAD＝`126b76ccac`，工作树干净。direction 没有新的 k1 指派；旧 P0／P1 已有已推材料或等待协调迁移，保持原样。最新回归只有 `(exit 127)` 基础设施失败。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝，并同步纠正本章 roster／plan 的完整窗口表述；不改其他章、其他书或 `.bot/memory/`。Ch.38 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。类型「新书收尾」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。`Drama3FrameStreamer` 对前 4 帧逐条交付；超过 4 帧后只交付完整终点。构造状态依次展示四次单帧交付、10 帧生成时等待 6 帧、14 帧时交付 10 帧、22 帧生成时等待 8 帧，以及 26、58、122 帧时的 12、32、64 帧交付。末相和 reduced-motion 均保留两次等待。公式另代入图外 `G=0,S=0 ⇒ E=D=W=0`。出处为 `config.py:26-28,99-105`、`request_builders.py:281-341`、`stream_windows.py:99-115`；公开集成测试 `test_vocoder.py:1384-1432` 只读未跑。
+- **独立复核**：general reviewer 首轮为 **11/12、20/24**，指出等待卡误标 complete、末相丢失等待、公式缺零输入和 Step 5 Next 接缝错误。逐项修正并排除采集器 `\s` 转义与相位等待 artifact 后，同一 reviewer 终审 **Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/drama3-step6/audit/report.json` 为 **13 entries、134 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 12 相、reduced-motion 和双语四宽抽屉。最低可见字 **10.760254 CSS px**，手机 controls 最大底边 **839.5625 < 844**。
+- **硬门**：最终 `ready:false` 树上 build **157 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `1311a09bd5cdc3f0b63fd686aef1d4029c99657ed17b1481d7e5437670770476`；Step 6 readability **0**；英文章节与中文 Step 6 三宽 mobile 均通过；`deep-check 38` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/drama3-step6/audit/s6-en-1440-direct-p5.png`、`s6-en-1440-direct-p11.png`、`s6-zh-390-direct-p11.png` 和 `s6-deep-zh-390.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实服务器／模型／GPU／音频、辅助技术和全站回归未运行。本章与本部分规划收尾，roster 无下一章。
+- **复看**：`http://localhost:5138/learning-sglang/omni/ch/38-fishaudio-drama3/?step=6`；检查使用本树 5138 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | 前四个声音帧一个一个交给 vocoder，后面的帧凑满 10、12、32、64 个再交付。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 第 5 步问早期帧何时交付，第 6 步先给前 4 帧，再用两次等待和后续完整窗口回答。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.38 Step 6，分开前 4 帧逐条交付和后续完整窗口。
+reviewer 首轮四项内容问题已修，终审本步与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0。
+build 157 页，transcript 双跑同 SHA；134 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/drama3-step6/audit/s6-zh-390-direct-p11.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5138/learning-sglang/omni/ch/38-fishaudio-drama3/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 5：stride 与矩阵起点
 
 - **起点与范围**：起点 HEAD＝`c3788a8514`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
