@@ -6,7 +6,7 @@
 
 - 本步对照文章报告的两个运行时 GPU 显存数值，分别来自 `Phi-4-mini-instruct` 和它的 BNB 4-bit checkpoint。未量化模型没有使用 4-bit 量化。BNB 是 BitsAndBytes 的缩写，也是这个 checkpoint 对应的量化库。BNB 量化的 linear 权重使用 4 bit，第 10 章第 1 步已经介绍这个单位。这个 checkpoint 没有量化所有权重：`lm_head`、`multi_modal_projector`、`merger` 和 `modality_projection` 都列在跳过模块里。这些 GB 不是 checkpoint 文件大小。
 - 两根柱子都从 0 开始，共用 0–8 GB 尺。橙色表示文章报告的 GPU 显存。先出现 `PHI-4-MINI-INSTRUCT` 的 7.27 GB，再出现 `PHI-4-MINI-INSTRUCT-BNB-4BIT` 的 2.86 GB。蓝色只标当前新增的记录。
-- 节省卡计算 `7.27−2.86=4.41 GB` 和 `4.41÷7.27≈61%`。它先回答本章开头的成本问题，再进入加载机制。同一尺的说明一直保留，最后只新增一条交棒：「下一步：创建权重槽之前先选择 BNB。」地图把第 4–6 步标为待做。
+- 节省卡计算 `7.27−2.86=4.41 GB` 和 `4.41÷7.27≈61%`。它先回答本章开头的成本问题，再进入加载机制。同一尺的说明一直保留，最后只新增一条交棒：「下一步：创建权重槽之前先选择 BNB。」地图把第 6 步标为待做。
 - 手机保留同一个模型、数值、起点、尺和算式，把六步地图收成一条「下一步／待做」摘要。reduced-motion 不逐相揭示，直接显示完整柱子和节省卡，也不显示 loops 徽标。本步没有出现吞吐、延迟或准确率结论。
 
 ### 公式 + 符号表
@@ -169,8 +169,8 @@ $$q=\operatorname{empty}\left(\frac{N}{r},1,\texttt{uint8}\right),\qquad \operat
 - 这个构造例接着第 3 步的单个 `down_proj` 分片：`QuantState.shape=[8,8]`，所以逻辑张量有 64 个位置，打包的 uint8 `qweight` 形状是 `[32,1]`。图上只选 64 个逻辑码中的 0 和 15 两个，其余 62 个码和完整输出张量都不画。
 - 六条 checkpoint 记录共用 `down_proj` 前缀：`.weight`、`.weight.absmax`、`.weight.quant_map`、`.weight.nested_absmax`、`.weight.nested_quant_map` 和 `.weight.quant_state.bitsandbytes__nf4`。它们是 checkpoint 权重文件里的张量条目，不一定是六个独立文件。所有存储值都是为反序列化演算构造的输入，不是量化器输出，也不是 Phi-4-mini 的数值。
 - `.weight.absmax=[127]` 存的是整块共用乘数的码，不是浮点乘数 127。`.weight.quant_map` 是 NF4 查值表，也就是一张 16 行的 4-bit 表：码 0 对应 −1，码 15 对应 +1。`.weight.nested_quant_map[127]=0` 是第二次查值，`.weight.nested_absmax=[1]` 是这张表的乘数，`nested_offset=2` 随后再加上。序列化的 NF4 标记给出 `quant_type="nf4"`、`dtype="bfloat16"`、`nested_dtype="float32"`、`shape=[8,8]`、`blocksize=64` 和外层码组大小 `nested_blocksize=256`。
-- 顺序不能倒。`QuantState.from_dict` 只读取五条元数据记录，不包括 `.weight`。接着，`model.load_weights` 把打包的 `.weight` 装入第 3 步的空 `qweight`。然后加载器才把解开的 `QuantState` 挂到 `qweight.bnb_quant_state`。随后的反量化计算再读取这份状态：先还原乘数 `0×1+2=2`，再查两个 NF4 值，算出 `−1×2=−2` 和 `+1×2=+2`。反量化是用码和元数据重建近似的浮点权重。加载器装入或挂载时不做这次还原。
-- 蓝色只标正在新增的记录。手机缩短共用前缀和部分字段名，把三个加载事件压成两行，并把 NF4 查值与乘式合到一行；六条记录、三个加载事件、必需的 dtype 字段、乘数算式、16 行 NF4 表、两个乘式和下一步使用方都保留。reduced-motion 直接显示完整链，不显示 loops 徽标。末尾说明 `matmul_4bit` 用还原的权重乘输入，并把 shard offset 留给第 5 步；本步没有运行完整张量反量化或 matmul。
+- 顺序不能倒。`QuantState.from_dict` 只读取五条元数据记录，不包括 `.weight`。接着，`model.load_weights` 把打包的 `.weight` 装入第 3 步的空 `qweight`。然后加载器才把按分片编号的字典 `{0: QuantState}` 挂到 `qweight.bnb_quant_state`。随后的反量化计算从字典里读取 `quant_states[0]`：先还原乘数 `0×1+2=2`，再查两个 NF4 值，算出 `−1×2=−2` 和 `+1×2=+2`。反量化是用码和元数据重建近似的浮点权重。加载器装入或挂载时不做这次还原。
+- 蓝色只标正在新增的记录。手机缩短共用前缀和部分字段名，把三个加载事件压成两行，并把 NF4 查值与乘式合到一行；六条记录、三个加载事件、必需的 dtype 字段、乘数算式、16 行 NF4 表、两个乘式和下一步使用方都保留。reduced-motion 直接显示完整链，不显示 loops 徽标。末尾保留打包权重和 `{0: QuantState}`。第 5 步为 `apply_bnb_4bit` 推出需要的 `bnb_shard_offsets`，由它切分打包权重，再调用 `matmul_4bit`；本步没有运行完整张量反量化或 matmul。
 
 ### 公式 + 符号表
 
@@ -183,7 +183,7 @@ $$\widehat{w}_c=M_{\mathrm{quant\_map}}[c]\times s$$
 | 符号 | 含义 | 从哪来 |
 |---|---|---|
 | $M$ | 五条序列化元数据记录，包括打包的 `quant_state.bitsandbytes__nf4`，不包括 `.weight` | 本步构造的存储字段和序列化标记 |
-| $S$ | 解开的 `QuantState`，随后挂到 `qweight.bnb_quant_state` | 加载器的 `QuantState.from_dict` |
+| $S$ | 解开的 `QuantState`，随后作为第 0 项放进 `qweight.bnb_quant_state = {0: QuantState}` | 加载器的 `QuantState.from_dict` |
 | $a$ | 存下来的外层乘数码 | `.weight.absmax=[127]` |
 | $n$ | 嵌套乘数的倍率 | `.weight.nested_absmax=[1]` |
 | $o$ | 读取嵌套码后加上的偏移 | 序列化 NF4 状态中的 `nested_offset=2` |
@@ -211,7 +211,7 @@ $$\widehat{w}_c=M_{\mathrm{quant\_map}}[c]\times s$$
 ### 出处与边界
 
 - `Awesome/sglang/quantization/unsloth.md:30-57` 介绍六种后缀，并说明元数据用于重建数值。固定实现给出本步采用的更准确含义：它们是 checkpoint 张量条目；double quant 会把外层乘数也存成码；`nested_quant_map` 是第二层查值表，不是块到乘数的索引；NF4 状态还带有形状和块信息。
-- 固定实现 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `model_loader/loader.py:2749-3218` 定义 `BitsAndBytesModelLoader`。`loader.py:2972-3014` 收集 4-bit 元数据并重建 `QuantState`；`:3121-3125` 装入打包的 `.weight`；`:3178` 在这个生产者之后挂好状态。本例只有一个分片。`:3109-3115` 会拒绝预量化的 tensor parallel，这里不展开。
+- 固定实现 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `model_loader/loader.py:2749-3218` 定义 `BitsAndBytesModelLoader`。`loader.py:2972-3014` 收集 4-bit 元数据并重建 `QuantState`；`:3121-3125` 装入打包的 `.weight`；`:3139-3178` 把状态放在数值分片索引 0 上，再在这个生产者之后挂好字典。本例只有一个分片。`:3109-3115` 会拒绝预量化的 tensor parallel，这里不展开。
 - 在 `bitsandbytes-foundation/bitsandbytes@4bca84499ad194d6c37e77dfcf99201b81dc6981` 中，`functional.py:607-655` 把 checkpoint 字段映射进 `QuantState`，`:634-654` 把 `nested_offset` 映射为外层 `offset`。`functional.py:1116-1137` 先反量化外层 absmax 码并加上这个偏移，再还原 4-bit 权重。
 - `functional.py:349-401` 构造排序后的动态 8-bit 查值表，索引 127 是 0。`functional.py:885-901,944-947` 定义 NF4 的端点：码 0 是 −1，码 15 是 +1。`csrc/kernels.cu:116-167` 也给出使用方的这两个结果。
 - 这些字段是为精确手算构造的反序列化输入，不是 `quantize_4bit` 的输出；本例不展示量化器怎样生成它们。固定 checkpoint 声明 `bnb_4bit_quant_type="nf4"` 和 `bnb_4bit_use_double_quant=true`，意思是整块的乘数自己也使用一份查值表。
@@ -221,3 +221,69 @@ $$\widehat{w}_c=M_{\mathrm{quant\_map}}[c]\times s$$
 ### 接下来
 
 第 5 步从 `QuantState.shape` 和 `pack_factor` 推出 `bnb_shard_offsets`，再跟随打包切片及其状态进入 `matmul_4bit`，由它用还原的权重乘输入。这条使用方路径在 `layers/quantization/bitsandbytes.py:363-419`。
+
+## 第 5 步 · offset 找到分片，一次构造矩阵乘法得到 2
+
+> **一句话：**加载器的 offset 选出 32 个打包行，执行路径选出八列输出，构造的 BF16 输入得到 2 和七个 0。
+
+### 图上是什么
+
+- 本步接着第 4 步的单个 `down_proj` 分片：`QuantState.shape=[8,8]`、`pack_factor=2`、打包 uint8 `qweight` 的形状是 `[32,1]`，`qweight.bnb_quant_state={0: QuantState}`。offset 是数组里标记切片起止的位置数。加载器计算 `8×8÷2=32` 个打包 uint8 行，构造 `bnb_shard_offsets=[0,32]`。这些数字数的是打包行，不是逻辑输出列。
+- 图上展示 `apply_bnb_4bit` 选出 `qweight[0:32]`，把 `[32,1]` 的打包切片转置成 `[1,32]`，连同 `quant_states[0]` 交给 `matmul_4bit`。BF16 输出工作区是 `[1,8]`。另一个方向，`QuantState.shape[0]=8` 决定输出宽度。结果写入 `out[:,0:8]`，`current_index` 从 0 前进到 8。图上的 `0:8` 是输出列范围，不是另一份存下来的 offset 张量。
+- 构造输入是 `x=[1,2,0,0,0,0,0,0]`，已经是 BF16，形状为 `[1,8]`，没有 bias。图上用两个直白动作说明 `matmul_4bit`：先还原逻辑权重，再乘输入。下面的出处说明这个构造宽度对应的实际通用路径。本步不声称每次 4-bit 调用都会生成完整权重张量。
+- 第 4 步只演算了两个选中的值。本步为了算出完整输出，新增一组构造位置：码 0 放在 `W[0,0]`，码 15 放在 `W[0,1]`，其余 62 个位置都放码 7。NF4 码 7 对应 0。沿用整块的乘数 2，第 0 行变成 `[-2,2,0,0,0,0,0,0]`，其他行全是 0。于是 `y0=1×(−2)+2×2=2`，其余七个输出都是 0。结果 `[2,0,0,0,0,0,0,0]` 以 BF16 写入 `out[:,0:8]`。
+- 蓝色只标正在新增的记录。手机保留两种切片位置、挂好的状态字典、`matmul_4bit`、先还原再相乘的顺序、全部构造输入、乘式和输出，用省略号收起连续的 0。reduced-motion 直接显示完整链，不显示 loops 徽标。末尾交给第 6 步的 `llm_int8_skip_modules`。这些数值是构造的源码级演算，不是模型、checkpoint、量化器、kernel 或 GPU 的输出。
+
+### 公式 + 符号表
+
+对分片 $i$，加载器和执行循环使用两套独立的位置：
+
+$$n_i=\frac{\prod(S_i)}{r},\qquad b_0=0,\qquad b_{i+1}=b_i+n_i$$
+
+$$O_i=S_i[0],\qquad c_0=0,\qquad c_{i+1}=c_i+O_i$$
+
+$$\operatorname{dequantize\_4bit}(B)=W^{T},\qquad y=\operatorname{linear}\left(x,\operatorname{dequantize\_4bit}(B)^{T}\right)=xW^{T}$$
+
+$$y_j=\sum_k x_kW_{j,k}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $S_i$ | 分片 $i$ 的 `QuantState.shape` | 第 4 步的 `[8,8]`；本步只有 $i=0$ |
+| $r$ | `pack_factor` | 第 3 步的 BF16 对 uint8 比例 2 |
+| $n_i$ | 分片 $i$ 占用的打包 uint8 行数 | $\prod(S_i)/r$ |
+| $b_i$ | 打包行位置里的 `bnb_shard_offsets` 边界 | 加载器写出的 0 和累计和 |
+| $O_i$ | 分片 $i$ 提供的逻辑输出宽度 | $S_i[0]$，这里是 8 |
+| $c_i$ | 执行循环里 `current_index` 的教学记号，数输出列 | 从 0 开始累加前面的输出宽度；不是存下来的 checkpoint 张量 |
+| $B$ | 交给 `matmul_4bit` 的单行打包 uint8 输入 | 第 4 步的 `[32,1]` 分片经过 SGLang 的 `.t()`，变成 `[1,32]` |
+| $x$ | 构造的 BF16 输入行 | 图上的 `[1,2,0,0,0,0,0,0]` |
+| $W$ | 原始方向下的逻辑 BF16 权重矩阵 | 构造的 NF4 码和第 4 步的乘数 |
+| $y$ | 构造的输出行 | $xW^T$，再写入 `out[:,0:8]` |
+
+三种方向要分开。SGLang 的打包 `.t()` 产生单行 $B$。因为 $B$ 只有一行，`dequantize_4bit(B)` 返回 $W^T$。`MatMul4Bit` 在调用 `F.linear` 前再做一次 `.t()`，所以第二个参数是 $W$。`F.linear(x,W)` 计算的是 $xW^T$。
+
+### 代入图上的数
+
+| 记录 | 代入 | 结果 |
+|---|---|---:|
+| 打包行数 | $8\times8\div2$ | 32 |
+| 打包行 offset | $b_0=0$，$b_1=0+32$ | `bnb_shard_offsets=[0,32]` |
+| 交给 `matmul_4bit` 的打包切片 | `[32,1]` 再做 `.t()` | uint8 `[1,32]` |
+| 输出切片 | $O_0=8$，$c_0=0$，$c_1=0+8$ | `out[:,0:8]`，`current_index: 0→8` |
+| 构造的第 0 行 | 码 0、15，接着六个码 7；乘数 2 | `[-2,2,0,0,0,0,0,0]` |
+| 第一个输出 | $1\times(-2)+2\times2$ | 2 |
+| 完整输出 | 第一个乘式和七个全零行 | BF16 `[2,0,0,0,0,0,0,0]` |
+
+只有第 0 行权重有非零值，所以其余七个输出在这个构造输入下都是 0。本例不加 bias。
+
+### 出处与边界
+
+- 固定实现 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/model_loader/loader.py:3174-3191` 用 `math.prod(quant_state.shape)//pack_ratio` 计算每个分片的打包行数，在前面加 0，再累计成 `bnb_shard_offsets`。这个单分片例子只代入这条规则，不另起融合层例子。
+- `layers/quantization/bitsandbytes.py:272-281` 选择 4-bit 执行方法。`:363-395` 把激活转成 BF16，分配 BF16 输出，调用 `apply_bnb_4bit`，需要时还原输入 dtype，最后再处理可选 bias。`:398-419` 用 `bnb_shard_offsets` 切打包行，转置每个打包切片，调用 `matmul_4bit`，再把各分片结果写进 `current_index` 跟踪的输出列。
+- 在 `bitsandbytes-foundation/bitsandbytes@4bca84499ad194d6c37e77dfcf99201b81dc6981` 中，`autograd/_functions.py:301-333,372-393` 让这个 8 宽、没有按 64 对齐的例子走 `MatMul4Bit`。该路径调用 `dequantize_4bit`，再调用 `torch.nn.functional.linear`。`functional.py:885-901` 给出 NF4 码 7 对应的 0 和第 4 步的两个端点。`functional.py:1071-1141` 按状态中的 dtype 重建逻辑权重。
+- 码的位置、输入和输出都是为了精确手算构造的例子，不是 Phi-4-mini 的数值，也不是实际 kernel 的测量结果。一个分片足以展示两套位置，但不展示融合的 gate/up 分量。
+
+**不在本步深入展开：**融合多分片例、打包 nibble 布局、GEMV 执行、MoE 反量化、超过二维的输入、非 BF16 激活的类型转换、bias 加法、tensor parallelism、跳过层路由、吞吐、延迟和准确率。固定加载器会拒绝预量化 BNB 的 tensor parallelism，不能把它和这里的融合分量 offset 混为一谈。本例没有运行模型、checkpoint、量化器、kernel 或 GPU。
+
+### 接下来
+
+第 6 步跟随 `llm_int8_skip_modules` 进入 `is_layer_skipped_bnb`。按点分开的完整名称匹配和前缀匹配会让指定层选择 `UnquantizedLinearMethod`，普通层继续走第 2–5 步的 BNB 路径。

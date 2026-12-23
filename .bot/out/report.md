@@ -20,6 +20,27 @@
 | Step 8 | 测试解码器不管输入是 6.5 还是 99，都给出同样三个颜色数；它们变成小例图的一个像素，默认图片按尺寸公式交给调用方。 | 12 | 24 | 0 | 0 | 0 |
 | Step 7→8 | 第 7 步留下 `z2=7`，第 8 步先算出 6.5，再沿 stub VAE 把数值变成图片。 | 12 | 24 | 0 | 0 | 0 |
 
+## lane k2 · 2026-12-23 · ML Systems Ch.53 Step 5：分片 offset 与一次 4-bit 执行
+
+- **起点与范围**：起点 HEAD＝`8382e84909`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝、必要的 Step 4 容器／消费者纠正、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.53 保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：同一单分片 `down_proj` 保留 `QuantState.shape=[8,8]`、`pack_factor=2`、uint8 `qweight [32,1]` 和 `qweight.bnb_quant_state={0: QuantState}`。加载器由 `8×8÷2=32` 推出 `bnb_shard_offsets=[0,32]`；`apply_bnb_4bit` 消费 offset，转置打包切片并读取 `quant_states[0]`，`shape[0]=8` 与 `current_index` 另行选择 `out[:,0:8]`。构造 BF16 输入 `[1,2,0,0,0,0,0,0]` 无 bias，`8 % 64 ≠ 0` 的通用 `MatMul4Bit` 路径先 `dequantize_4bit` 再做 `F.linear`。两次转置在双语 deep 中展开为 `dequantize_4bit(B)=Wᵀ`、`F.linear(x,W)=xWᵀ`。新增构造补全把码 0、15 放在 `W[0,0]`、`W[0,1]`，其余 62 个位置用码 7→0，得到第 0 行 `[-2,2,0,0,0,0,0,0]` 和输出 `[2,0,0,0,0,0,0,0]`。这些是构造演算，不是模型、checkpoint、量化器、kernel 或 GPU 的结果。来源固定 SGLang `09cd93015a...` 的 `loader.py:3139-3191`、`bitsandbytes.py:272-281,363-419`，以及 BitsAndBytes `4bca84499a...` 的 `autograd/_functions.py:301-333,372-393`、`functional.py:885-901,1071-1141`。
+- **独立复核**：general reviewer 首轮指出 caption 位置混用、直接 QuantState 身份、提前 ready、转置不清、概念过载和 deep 图外声明，判 Step 5 **6/12、18/24**。第二轮收窄到 offset 消费者、图外 GEMV 行和手机对象身份，Step 5 **12/12、22/24**。逐项修复后，同一 reviewer 终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml53-step5-audit/report-s5.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。Step 4 回归 `.bot/out/ml53-step4-audit/report-s4.json` 同为 **13 entries、101 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml53-step5-negative/report-s5.json` 得到 **644** 条预期失败，覆盖 offset 提前泄漏、缺失状态／输出、错误 roadmap、缺失末相标记和 reduced-motion loops。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript **5 steps、0 flags**，双跑同 SHA-256 `f86f8d345203945f70b58b2021938cf784f1dab65fd08b46c62514cf46335515`；Step 5 readability **0**；英文章节与中文 Step 5 三宽 mobile、`deep-check 53`、`zh-check` 和 `git diff --check` 全过。初次 transcript 误用默认 4321，改用本树 5126 后通过；这不是教程失败。
+- **证据边界与剩余**：代表图 `.bot/out/ml53-step5-audit/s5-direct-en-1440-p8.png`、`s5-direct-zh-390-p8.png`、`s5-previous-zh-390-p8.png` 和 `s5-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位与几何探针。真实儿童冷读、真实模型／checkpoint／量化器／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 6 的 `llm_int8_skip_modules` 与 `UnquantizedLinearMethod`。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=5`；检查使用本树 5126 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5 | offset 找到 32 个打包字节，另一套位置找到八列输出；输入乘 −2 和 +2，得到 2 和七个 0。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步挂好按分片编号的状态，第 5 步先补 offset，再由 apply 切权重并完成乘法。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.53 Step 5，用 `bnb_shard_offsets=[0,32]` 和独立输出列串起打包切片、`quant_states[0]` 与 4-bit apply。
+reviewer 三轮修复位置、容器、转置、概念负载和手机记录，终审本步与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0。
+build 159 页，transcript 双跑同 SHA；本步与 Step 4 回归均 101 舞台状态、8 抽屉状态全过，负控 644 条预期失败。
+截图 `.bot/out/ml53-step5-audit/s5-direct-zh-390-p8.png`；PNG 目检、真实儿童冷读和真实 checkpoint／量化器／kernel／GPU 未运行。
+本地页 `http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 7：特征引导的 49 次 sampler 更新
 
 - **范围**：接续已推 Step 6，只交付 Step 7 与 Step 6→7 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

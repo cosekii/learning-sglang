@@ -3755,3 +3755,48 @@ if (BNB_METADATA_EXAMPLE.shape.join(',') !== '8,8' || BNB_METADATA_EXAMPLE.quant
   || BNB_METADATA_EXAMPLE.restoredValues.join(',') !== '-2,2') {
   throw new Error('BitsAndBytes metadata example drifted');
 }
+
+// Chapter 53 Step 5: a complete constructed apply example, not a kernel result.
+const bnbApplyCodes = Array(BNB_SLOT_TOTAL_SIZE).fill(7);
+bnbApplyCodes[0] = BNB_METADATA_STORED.nf4Codes[0];
+bnbApplyCodes[1] = BNB_METADATA_STORED.nf4Codes[1];
+const bnbApplyLookup = new Map([
+  [BNB_METADATA_STORED.nf4Codes[0], BNB_METADATA_STORED.nf4Values[0]],
+  [7, 0],
+  [BNB_METADATA_STORED.nf4Codes[1], BNB_METADATA_STORED.nf4Values[1]],
+]);
+const bnbApplyWeights = bnbApplyCodes.map((code) => {
+  const value = bnbApplyLookup.get(code);
+  if (value === undefined) throw new Error(`Missing constructed NF4 code ${code}`);
+  return value * BNB_METADATA_RESTORED_SCALE;
+});
+const bnbApplyInput = [1, 2, 0, 0, 0, 0, 0, 0];
+const bnbApplyOutput = Array.from({ length: BNB_SLOT_OUTPUT_SIZE }, (_, row) =>
+  bnbApplyInput.reduce((sum, input, column) => sum + input * bnbApplyWeights[row * BNB_SLOT_INPUT_SIZE + column], 0));
+const bnbApplyPackedRows = BNB_METADATA_EXAMPLE.shape.reduce((product, size) => product * size, 1) / BNB_SLOT_QUANT_RATIO;
+
+export const BNB_APPLY_EXAMPLE = {
+  input: bnbApplyInput,
+  codes: bnbApplyCodes,
+  zeroCode: 7,
+  weights: bnbApplyWeights,
+  output: bnbApplyOutput,
+  packedRows: bnbApplyPackedRows,
+  shardOffsets: [0, bnbApplyPackedRows],
+  outputSize: BNB_METADATA_EXAMPLE.shape[0],
+  outputStart: 0,
+  outputEnd: BNB_METADATA_EXAMPLE.shape[0],
+  blockSize: BNB_METADATA_EXAMPLE.blockSize,
+  inputDtype: 'bfloat16',
+  outputDtype: 'bfloat16',
+  bias: false,
+};
+
+if (BNB_APPLY_EXAMPLE.packedRows !== 32 || BNB_APPLY_EXAMPLE.shardOffsets.join(',') !== '0,32'
+  || BNB_APPLY_EXAMPLE.outputSize !== 8 || BNB_APPLY_EXAMPLE.input.length !== 8
+  || BNB_APPLY_EXAMPLE.input.length % BNB_APPLY_EXAMPLE.blockSize === 0
+  || BNB_APPLY_EXAMPLE.weights.slice(0, 8).join(',') !== '-2,2,0,0,0,0,0,0'
+  || BNB_APPLY_EXAMPLE.weights.slice(8).some((value) => value !== 0)
+  || BNB_APPLY_EXAMPLE.output.join(',') !== '2,0,0,0,0,0,0,0') {
+  throw new Error('BitsAndBytes apply example drifted');
+}

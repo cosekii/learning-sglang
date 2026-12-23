@@ -5,7 +5,7 @@ const STEP = Number(process.env.STEP || 1);
 const BASE = process.env.BASE || 'http://localhost:5126/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml53-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const TOTAL = 4;
+const TOTAL = 5;
 const COUNTER = `0${STEP} / 0${TOTAL}`;
 const PAGE = `${BASE}?step=${STEP}`;
 mkdirSync(OUT, { recursive: true });
@@ -43,22 +43,41 @@ const EXPECTED = STEP === 1 ? {
     'bitsandbytes.py:226-251', 'Not expanded in this deep dive'],
   deepZh: ['构造的单分片 down_proj 教学例', '64 % 2 = 0', '32 个空字节', '不是 Phi-4-mini 的尺寸或显存测量',
     'bitsandbytes.py:226-251', '不在本步深入展开'],
-} : {
+} : STEP === 4 ? {
   values: ['shape=8,8', 'quantType=nf4', 'dtype=bfloat16', 'nestedDtype=float32', 'absmaxCode=127',
     'nestedMapValue=0', 'nestedAbsmax=1', 'nestedOffset=2', 'blockSize=64', 'nestedBlockSize=256',
     'nf4Codes=0,15', 'builder=QuantState.from_dict', 'input=five-metadata', 'producer=model.load_weights',
     'source=.weight', 'destination=qweight', 'before=empty', 'after=packed', 'attached=qweight.bnb_quant_state',
-    'after=packed-weight-load', 'restoredScale=2', 'nf4Values=-1,1', 'restoredValues=-2,2', 'lookupRows=16',
-    'selectedCodes=2-of-64', 'consumer=matmul_4bit', 'next=shard-offsets', 'operation=input-times-restored-weights',
+    'container={0:QuantState}', 'entry0=QuantState', 'after=packed-weight-load', 'restoredScale=2', 'nf4Values=-1,1', 'restoredValues=-2,2', 'lookupRows=16',
+    'selectedCodes=2-of-64', 'consumer=apply_bnb_4bit', 'downstream=matmul_4bit', 'next=derive-shard-offsets', 'requiredOffsets=missing', 'operation=input-times-restored-weights',
     'quantizerOutput=false'],
-  en: ['QuantState', 'qweight.bnb_quant_state', 'NF4', '−1', '+1', '−2', '+2', 'matmul_4bit', 'constructed'],
-  zh: ['QuantState', 'qweight.bnb_quant_state', 'NF4', '−1', '+1', '−2', '+2', 'matmul_4bit', '构造', '元数据'],
+  en: ['QuantState', 'qweight.bnb_quant_state = {0: QuantState}', 'NF4', '−1', '+1', '−2', '+2', 'constructed'],
+  zh: ['QuantState', 'qweight.bnb_quant_state = {0: QuantState}', 'NF4', '−1', '+1', '−2', '+2', '构造', '元数据'],
   deep: ['synthetic deserialization inputs', '0×1+2=2', 'other 62 codes', 'QuantState.from_dict',
     'only the five metadata entries', 'five serialized metadata entries', 'model.load_weights', 'quant_type="nf4"', 'nested_dtype="float32"',
     'loader.py:2972-3014', 'functional.py:1116-1137', 'not output from quantize_4bit'],
   deepZh: ['反序列化演算构造的输入', '0×1+2=2', '其余 62 个码', 'QuantState.from_dict',
     '只读取五条元数据记录', '五条序列化元数据记录', 'model.load_weights', 'quant_type="nf4"', 'nested_dtype="float32"',
     'loader.py:2972-3014', 'functional.py:1116-1137', '不是 quantize_4bit 的输出'],
+} : {
+  values: ['shape=8,8', 'packFactor=2', 'qweightShape=32,1', 'quantStates={0:QuantState}',
+    'producer=loader', 'packedRows=32', 'bnbShardOffsets=0,32', 'units=uint8-rows',
+    'consumer=apply_bnb_4bit', 'slice=qweight[0:32]', 'before=32,1', 'after=1,32', 'transpose=true',
+    'quantState=quant_states[0]', 'outputSize=8', 'outputColumns=0:8', 'currentIndex=0->8',
+    'workspace=BF16[1,8]', 'distinctSpace=output-columns', 'x=1,2,0,0,0,0,0,0',
+    'bfXDtype=bfloat16', 'bias=false', 'operations=restore-logical-weights,multiply-input',
+    'producer=matmul_4bit', 'sourcePath=MatMul4Bit', 'gemv=false', 'code00=0', 'code01=15',
+    'zeroCode=7', 'otherCodes=62', 'weight00=-2', 'weight01=2', 'otherWeights=0',
+    'row0=-2,2,0,0,0,0,0,0', 'formula=x@W.T', 'y0=2', 'otherOutputs=0',
+    'output=2,0,0,0,0,0,0,0', 'destination=out[:,0:8]', 'kernelRan=false', 'next=llm_int8_skip_modules'],
+  en: ['quant_states[0]', 'out[:,0:8]', 'restore logical weights', 'y0', 'no bias'],
+  zh: ['quant_states[0]', 'out[:,0:8]', '还原逻辑权重', 'y0', '无 bias'],
+  deep: ['qweight.bnb_quant_state={0: QuantState}', 'quant_states[0]', 'not another stored offset tensor',
+    'dequantize_4bit(B) returns', 'MatMul4Bit', 'code 7 maps to zero', 'not output from a model',
+    'loader.py:3174-3191', ':398-419', 'Not expanded in this deep dive'],
+  deepZh: ['qweight.bnb_quant_state={0: QuantState}', 'quant_states[0]', '不是另一份存下来的 offset 张量',
+    'dequantize_4bit(B) 返回', 'MatMul4Bit', 'NF4 码 7 对应 0', '不是模型、checkpoint、量化器、kernel 或 GPU 的输出',
+    'loader.py:3174-3191', ':398-419', '不在本步深入展开'],
 };
 
 async function waitFor(page, expression, timeout = 20000) {
@@ -170,7 +189,7 @@ function checkState(scope, state, lang, width) {
     if (record.highlighted && !record.text) fail(scope, `${record.id} phase ${state.phase} has no settled visible text`);
     if (state.phase < record.at && record.value !== 'pending') fail(scope, `${record.id} phase ${state.phase} leaked future values`);
     if (state.phase >= record.at && record.value === 'pending') fail(scope, `${record.id} phase ${state.phase} kept pending values`);
-    if (['memory-saving', 'config-input', 'config-method', 'config-handoff', 'slot-input', 'empty-slot', 'metadata-input', 'metadata-handoff'].includes(record.kind)
+    if (['memory-saving', 'config-input', 'config-method', 'config-handoff', 'slot-input', 'empty-slot', 'metadata-input', 'metadata-handoff', 'apply-handoff'].includes(record.kind)
       && record.highlighted && record.rectFill === state.accentPaint) fail(scope, `${record.id} has accent text on an accent background`);
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
@@ -179,18 +198,21 @@ function checkState(scope, state, lang, width) {
     for (const required of EXPECTED.values) if (!state.mechanism.some((record) => record.value?.includes(required))) fail(scope, `missing final value ${required}`);
     for (const required of EXPECTED[lang]) if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
     if (width >= 600) {
-      for (const [id, expected] of [['roadmap-1', 'implemented'], ['roadmap-2', 'implemented'], ['roadmap-3', 'implemented'], ['roadmap-4', 'implemented'], ['roadmap-5', 'planned'], ['roadmap-6', 'planned']]) {
-        const actual = state.roadmap.find((record) => record.id === id)?.state;
-        if (actual !== expected) fail(scope, `${id} state=${actual}, expected ${expected}`);
+      for (let i = 1; i <= 6; i++) {
+        const expected = i <= TOTAL ? 'implemented' : 'planned';
+        const actual = state.roadmap.find((record) => record.id === `roadmap-${i}`)?.state;
+        if (actual !== expected) fail(scope, `roadmap-${i} state=${actual}, expected ${expected}`);
       }
     } else {
       const summary = STEP === 1
-        ? (lang === 'zh' ? '地图 · 下一步：配置 · 5–6 待做' : 'MAP · NEXT: CONFIG · 5–6 PLANNED')
+        ? (lang === 'zh' ? '地图 · 下一步：配置 · 6 待做' : 'MAP · NEXT: CONFIG · 6 PLANNED')
         : STEP === 2
-          ? (lang === 'zh' ? '地图 · 下一步：打包 · 5–6 待做' : 'MAP · NEXT: PACK · 5–6 PLANNED')
-          : STEP === 3
-            ? (lang === 'zh' ? '地图 · 下一步：元数据 · 5–6 待做' : 'MAP · NEXT: METADATA · 5–6 PLANNED')
-            : (lang === 'zh' ? '地图 · 下一步：执行 · 5–6 待做' : 'MAP · NEXT: APPLY · 5–6 PLANNED');
+          ? (lang === 'zh' ? '地图 · 下一步：打包 · 6 待做' : 'MAP · NEXT: PACK · 6 PLANNED')
+        : STEP === 3
+          ? (lang === 'zh' ? '地图 · 下一步：元数据 · 6 待做' : 'MAP · NEXT: METADATA · 6 PLANNED')
+          : STEP === 4
+            ? (lang === 'zh' ? '地图 · 下一步：执行 · 6 待做' : 'MAP · NEXT: APPLY · 6 PLANNED')
+            : (lang === 'zh' ? '地图 · 下一步：跳过 · 6 待做' : 'MAP · NEXT: SKIP · 6 PLANNED');
       if (!state.visibleText.includes(summary)) fail(scope, `missing phone roadmap summary ${summary}`);
     }
     if (STEP === 1) {
@@ -244,11 +266,11 @@ function checkState(scope, state, lang, width) {
           if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
         }
       }
-    } else {
+    } else if (STEP === 4) {
       if (!state.mechanism.find((record) => record.id === 'metadata-handoff')?.hasSummaryMarker) fail(scope, 'metadata handoff has no accent marker');
       const handoffText = width < 600
-        ? (lang === 'zh' ? '下一步：matmul_4bit = 输入 × 还原权重 · offset' : 'Next: matmul_4bit = input × restored weights · offsets')
-        : (lang === 'zh' ? '下一步：matmul_4bit 用还原的权重乘输入，offset 选择切片。' : 'Next: matmul_4bit multiplies input by restored weights; offsets choose slices.');
+        ? (lang === 'zh' ? '下一步：推导 bnb_shard_offsets → apply_bnb_4bit' : 'Next: derive bnb_shard_offsets → apply_bnb_4bit')
+        : (lang === 'zh' ? '下一步：为 apply_bnb_4bit 推导 bnb_shard_offsets。' : 'Next: derive bnb_shard_offsets for apply_bnb_4bit.');
       const handoffCount = state.visibleText.split(handoffText).length - 1;
       if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
       const order = state.mechanism.map((record) => record.id).join(',');
@@ -259,13 +281,13 @@ function checkState(scope, state, lang, width) {
           ? ['构造字段 · 不是量化器输出', 'down_proj.weight + 5 份元数据 · 2/64 码', '.absmax [127] = 乘数码',
             '.nested_absmax [1] = 第二张表的乘数', '.nested_quant_map[127]=0 = 第二张查值表',
             '.quant_state__nf4 · 64/块 · 256/外层码组', 'offset 2 = 后加 · dtype=bf16 · nested_dtype=fp32',
-            '1–3 · from_dict → model.load_weights(.weight)', '→ 把 QuantState 挂到 qweight.bnb_quant_state',
+            '1–3 · from_dict → model.load_weights(.weight)', '→ qweight.bnb_quant_state = {0: QuantState}',
             '4 · 乘数 = 0×1+2 = 2', 'NF4（16 行）：0→−1×2=−2 · 15→+1×2=+2']
           : ['constructed fields · not quantizer output', 'down_proj.weight + 5 metadata · 2/64 codes',
             '.absmax [127] = multiplier code', '.nested_absmax [1] = second multiplier',
             '.nested_quant_map[127]=0 = second table', '.quant_state__nf4 · 64/block · 256/outer group',
             'offset 2 = add · dtype=bf16 · nested_dtype=fp32', '1–3 · from_dict → model.load_weights(.weight)',
-            '→ attach QuantState to qweight.bnb_quant_state', '4 · multiplier = 0×1+2 = 2',
+            '→ qweight.bnb_quant_state = {0: QuantState}', '4 · multiplier = 0×1+2 = 2',
             'NF4(16 rows): 0→−1×2=−2 · 15→+1×2=+2'])
         : (lang === 'zh'
           ? ['构造的存储字段，不是量化器输出', '64 个码中的两个', '.weight.absmax = [127]', '← 乘数码',
@@ -274,7 +296,7 @@ function checkState(scope, state, lang, width) {
             'nested_offset=2 = 随后加上的值', 'nested_blocksize=256 = 外层码的组大小',
             'quant_type=nf4 · dtype=bfloat16 · nested_dtype=float32',
             '1 · QuantState.from_dict = 解开 5 条元数据', '2 · model.load_weights：.weight → 空 qweight',
-            '3 · 挂好 QuantState → qweight.bnb_quant_state', '0 × 1 + 2 = 共用乘数 2',
+            '3 · qweight.bnb_quant_state = {0: QuantState}', '0 × 1 + 2 = 共用乘数 2',
             '5 · NF4 = 16 行 4-bit 查值表', 'code 0 → −1 · code 15 → +1', '−1 × 2 = −2 · +1 × 2 = +2',
             '其余 62 个码未画', '没有运行整个张量的 kernel']
           : ['constructed stored fields, not quantizer output', 'two of 64 codes shown', '.weight.absmax = [127]',
@@ -283,10 +305,54 @@ function checkState(scope, state, lang, width) {
             '.weight.quant_state.bitsandbytes__nf4', 'nested_offset=2 = value added afterward',
             'nested_blocksize=256 = outer-code group size', 'quant_type=nf4 · dtype=bfloat16 · nested_dtype=float32',
             '1 · QuantState.from_dict = unpack 5 metadata', '2 · model.load_weights: .weight → empty qweight',
-            '3 · attach QuantState → qweight.bnb_quant_state', '0 × 1 + 2 = shared multiplier 2',
+            '3 · qweight.bnb_quant_state = {0: QuantState}', '0 × 1 + 2 = shared multiplier 2',
             '5 · NF4 = 16-ROW 4-BIT LOOKUP TABLE', 'code 0 → −1 · code 15 → +1', '−1 × 2 = −2 · +1 × 2 = +2',
             'other 62 codes not drawn', 'not a full-tensor kernel run']);
       for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing metadata stage text ${text}`);
+    } else {
+      if (!state.mechanism.find((record) => record.id === 'apply-handoff')?.hasSummaryMarker) fail(scope, 'apply handoff has no accent marker');
+      const handoffText = width < 600
+        ? (lang === 'zh' ? '无 bias · 下一步：跳过名单' : 'no bias · next: skip list')
+        : (lang === 'zh' ? '下一步：llm_int8_skip_modules 让指定层保持未量化。' : 'Next: llm_int8_skip_modules keeps named layers unquantized.');
+      const handoffCount = state.visibleText.split(handoffText).length - 1;
+      if (handoffCount !== 1) fail(scope, `handoff occurrences=${handoffCount}, expected 1`);
+      const order = state.mechanism.map((record) => record.id).join(',');
+      const expectedOrder = 'apply-input,apply-offsets,apply-slice,apply-output-slice,apply-input-cast,apply-path,apply-weights,apply-product,apply-handoff';
+      if (order !== expectedOrder) fail(scope, `apply order=${order}, expected ${expectedOrder}`);
+      const required = width < 600
+        ? (lang === 'zh'
+          ? ['shape [8,8] · pack=2 · qweight [32,1]', '{0: QuantState} 已挂好', '8×8÷2=32 → offsets [0,32]',
+            'qweight[0:32].t()=[1,32]', '→ matmul_4bit(..., quant_states[0])', 'shape[0]=8 → out[:,0:8] · BF16 [1,8]',
+            'x=[1,2,0,…] · BF16 [1,8] · 无 bias', '还原逻辑权重 → 相乘',
+            '码 0,15 在 W00,W01 · 其余 62 个：7→0', 'y0=1×−2+2×+2=2 · 其余 7 个 = 0',
+            'out=[2,0,…] · BF16 · 无 bias · 下一步：跳过名单']
+          : ['shape [8,8] · pack=2 · qweight [32,1]', '{0: QuantState} attached', '8×8÷2=32 → offsets [0,32]',
+            'qweight[0:32].t()=[1,32]', '→ matmul_4bit(..., quant_states[0])', 'shape[0]=8 → out[:,0:8] · BF16 [1,8]',
+            'x=[1,2,0,…] · BF16 [1,8] · no bias', 'restore logical weights → multiply',
+            'codes 0,15 at W00,W01 · other 62: 7→0', 'y0=1×−2+2×+2=2 · other 7 = 0',
+            'out=[2,0,…] · BF16 · no bias · next: skip list'])
+        : (lang === 'zh'
+          ? ['QuantState.shape = [8,8] · pack_factor = 2', '第 4 步：打包 qweight [32,1] + {0: QuantState}',
+            '打包行 = 8 × 8 ÷ 2 = 32', 'bnb_shard_offsets = [0,32]',
+            'qweight[0:32] = uint8 [32,1]', '.t() → [1,32] → matmul_4bit(..., quant_states[0])',
+            '输出宽度 = QuantState.shape[0] = 8', 'out[:,0:8] · current_index 0→8',
+            'BF16 [1,8] · offset 数打包行，不是输出列', 'x = [1,2,0,0,0,0,0,0]',
+            'bf_x: BF16 [1,8] · 无 bias · 构造', '还原逻辑权重 → 乘输入',
+            '构造补全：码 0、15 放在 W[0,0]、W[0,1]', '其余 62 个码 = 7 → 0 · 乘数 2 来自第 4 步',
+            'W row 0 = [-2,2,0,0,0,0,0,0]', 'y0 = 1×−2 + 2×+2 = 2 · 其余 7 个 = 0',
+            'y = [2,0,0,0,0,0,0,0] · BF16', 'apply_bnb_4bit: out[:,0:8] = [2,0,0,0,0,0,0,0]',
+            'BF16 [1,8] · 无 bias · 构造演算，不是实际 kernel 结果']
+          : ['QuantState.shape = [8,8] · pack_factor = 2', 'Step 4: packed qweight [32,1] + {0: QuantState}',
+            'packed rows = 8 × 8 ÷ 2 = 32', 'bnb_shard_offsets = [0,32]',
+            'qweight[0:32] = uint8 [32,1]', '.t() → [1,32] → matmul_4bit(..., quant_states[0])',
+            'output width = QuantState.shape[0] = 8', 'out[:,0:8] · current_index 0→8',
+            'BF16 [1,8] · offsets count packed rows, not output columns', 'x = [1,2,0,0,0,0,0,0]',
+            'bf_x: BF16 [1,8] · no bias · constructed', 'restore logical weights → multiply input',
+            'Constructed completion: codes 0,15 sit at W[0,0],W[0,1]', 'Other 62 codes = 7 → 0 · multiplier 2 from Step 4',
+            'W row 0 = [-2,2,0,0,0,0,0,0]', 'y0 = 1×−2 + 2×+2 = 2 · other 7 = 0',
+            'y = [2,0,0,0,0,0,0,0] · BF16', 'apply_bnb_4bit: out[:,0:8] = [2,0,0,0,0,0,0,0]',
+            'BF16 [1,8] · no bias · constructed arithmetic, not a kernel run']);
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing apply stage text ${text}`);
     }
   }
 }
@@ -318,11 +384,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       finalPhase = current.finalPhase;
       if (!seen.has(current.phase)) await sleep(350);
       let state = await page.evaluate(stateExpression);
-      if (!seen.has(state.phase) && state.phase > 0 && state.phase < finalPhase) {
+      if (!seen.has(state.phase) && state.phase > 0) {
         const settlingPhase = state.phase;
         await waitFor(page, `(() => {
           const records = [...document.querySelectorAll('[data-mech][data-at="${settlingPhase}"]')];
-          return records.length > 0 && records.every((record) => {
+          return records.every((record) => {
             const animated = record.querySelector(':scope > g');
             return !!record.textContent.trim() && (!animated || +getComputedStyle(animated).opacity >= 0.95);
           });
@@ -440,6 +506,31 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           .replaceAll('下一步：matmul_4bit = 输入 × 还原权重 · offset', 'missing')
           .replace('5–6 PLANNED', '4–6 READY').replace('5–6 待做', '4–6 已做');
         if (lang === 'zh') state.visibleText += ' pending';
+      }
+      if (NEGATIVE && STEP === 5 && state.phase === 1) {
+        const offsets = state.mechanism.find((item) => item.id === 'apply-offsets');
+        if (offsets) offsets.value = 'pending';
+      }
+      if (NEGATIVE && STEP === 5 && state.phase === 8) {
+        const handoff = state.mechanism.find((item) => item.id === 'apply-handoff');
+        if (handoff) handoff.rectFill = state.accentPaint;
+      }
+      if (NEGATIVE && STEP === 5 && state.phase === finalPhase) {
+        for (const id of ['apply-input', 'apply-offsets', 'apply-slice', 'apply-output-slice', 'apply-input-cast', 'apply-path', 'apply-weights', 'apply-product', 'apply-handoff']) {
+          const record = state.mechanism.find((item) => item.id === id);
+          if (record) record.value = 'broken';
+        }
+        const handoff = state.mechanism.find((item) => item.id === 'apply-handoff');
+        if (handoff) handoff.hasSummaryMarker = false;
+        const roadmap = state.roadmap.find((item) => item.id === 'roadmap-5');
+        if (roadmap) roadmap.state = 'planned';
+        if (state.reducedMotion) state.loopVisible = true;
+        state.visibleText = state.visibleText.replaceAll('quant_states[0]', 'missing-state')
+          .replaceAll('restore logical weights', 'missing').replaceAll('还原逻辑权重', 'missing')
+          .replaceAll('y0', 'missing').replaceAll('no bias', 'missing').replaceAll('无 bias', 'missing')
+          .replaceAll('Next: llm_int8_skip_modules keeps named layers unquantized.', 'missing')
+          .replaceAll('下一步：llm_int8_skip_modules 让指定层保持未量化。', 'missing')
+          .replaceAll('no bias · next: skip list', 'missing').replaceAll('无 bias · 下一步：跳过名单', 'missing');
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);

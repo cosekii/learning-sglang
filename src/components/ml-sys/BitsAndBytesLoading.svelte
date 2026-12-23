@@ -24,6 +24,7 @@
     BNB_SLOT_ROWS as SLOT_ROWS,
     BNB_SLOT_BYTES as SLOT_BYTES,
     BNB_METADATA_EXAMPLE as META,
+    BNB_APPLY_EXAMPLE as APPLY,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -57,18 +58,30 @@
     { en: 'Read the constructed fields for one down_proj weight.', zh: '读取一个 down_proj 权重的构造字段。', phoneEn: 'read constructed down_proj fields', phoneZh: '读取 down_proj 构造字段' },
     { en: 'from_dict unpacks only the five metadata entries.', zh: 'from_dict 只解开五条元数据记录。', phoneEn: 'from_dict: five metadata entries', phoneZh: 'from_dict：五条元数据' },
     { en: 'model.load_weights fills Step 3’s empty qweight with .weight.', zh: 'model.load_weights 把 .weight 装入第 3 步的空 qweight。', phoneEn: '.weight → empty qweight [32,1]', phoneZh: '.weight → 空 qweight [32,1]' },
-    { en: 'The loader attaches unpacked QuantState to the packed qweight.', zh: '加载器把解开的 QuantState 挂到打包的 qweight 上。', phoneEn: 'attach QuantState → packed qweight', phoneZh: 'QuantState → 打包 qweight' },
+    { en: 'The loader attaches {0: QuantState} to the packed qweight.', zh: '加载器把 {0: QuantState} 挂到打包的 qweight 上。', phoneEn: 'attach {0: QuantState} → qweight', phoneZh: '{0: QuantState} → qweight' },
     { en: `The later computation restores block multiplier ${META.restoredScale}.`, zh: `随后的计算还原整块的乘数 ${META.restoredScale}。`, phoneEn: `later: block multiplier = ${META.restoredScale}`, phoneZh: `随后：整块的乘数 = ${META.restoredScale}` },
     { en: `The NF4 map reads code 0 as ${signed(META.nf4Values[0])} and code 15 as ${signed(META.nf4Values[1])}.`, zh: `NF4 表把码 0 读成 ${signed(META.nf4Values[0])}，把码 15 读成 ${signed(META.nf4Values[1])}。`, phoneEn: `NF4: code 0 → ${signed(META.nf4Values[0])} · code 15 → ${signed(META.nf4Values[1])}`, phoneZh: `NF4：码 0 → ${signed(META.nf4Values[0])} · 码 15 → ${signed(META.nf4Values[1])}` },
     { en: `Multiplier ${META.restoredScale} restores the two selected weights to ${signed(META.restoredValues[0])} and ${signed(META.restoredValues[1])}.`, zh: `乘数 ${META.restoredScale} 把两个选中的权重还原为 ${signed(META.restoredValues[0])} 和 ${signed(META.restoredValues[1])}。`, phoneEn: `values: ${signed(META.nf4Values[0])}×${META.restoredScale}=${signed(META.restoredValues[0])} · ${signed(META.nf4Values[1])}×${META.restoredScale}=${signed(META.restoredValues[1])}`, phoneZh: `权重：${signed(META.nf4Values[0])}×${META.restoredScale}=${signed(META.restoredValues[0])} · ${signed(META.nf4Values[1])}×${META.restoredScale}=${signed(META.restoredValues[1])}` },
-    { en: 'The packed weight and its metadata are ready for 4-bit apply.', zh: '打包权重和元数据已备好，等待 4-bit 执行。', phoneEn: 'qweight + metadata ready', phoneZh: '权重和元数据已备好' },
-    { en: 'The packed weight and its metadata are ready for 4-bit apply.', zh: '打包权重和元数据已备好，等待 4-bit 执行。', phoneEn: 'qweight + metadata ready', phoneZh: '权重和元数据已备好' },
+    { en: 'The state is attached; next derive offsets required for 4-bit apply.', zh: '状态已挂好；下一步推导 4-bit 执行需要的 offset。', phoneEn: 'state attached · next: offsets', phoneZh: '状态已挂好 · 下一步：offset' },
+    { en: 'The state is attached; next derive offsets required for 4-bit apply.', zh: '状态已挂好；下一步推导 4-bit 执行需要的 offset。', phoneEn: 'state attached · next: offsets', phoneZh: '状态已挂好 · 下一步：offset' },
+  ];
+  const applyActions = [
+    { en: 'Step 4 supplies shape [8,8], pack_factor 2 and packed qweight [32,1].', zh: '第 4 步给出形状 [8,8]、pack_factor 2 和打包 qweight [32,1]。', phoneEn: 'shape [8,8] · pack=2 · qweight [32,1]', phoneZh: '形状 [8,8] · pack=2 · qweight [32,1]' },
+    { en: 'The loader derives 32 packed rows and bnb_shard_offsets [0,32].', zh: '加载器算出 32 个打包行和 bnb_shard_offsets [0,32]。', phoneEn: '8×8÷2=32 → offsets [0,32]', phoneZh: '8×8÷2=32 → offset [0,32]' },
+    { en: 'apply_bnb_4bit transposes the selected packed slice for matmul_4bit.', zh: 'apply_bnb_4bit 转置选中的打包切片，再交给 matmul_4bit。', phoneEn: 'qweight[0:32].t() → uint8 [1,32]', phoneZh: 'qweight[0:32].t() → uint8 [1,32]' },
+    { en: 'QuantState.shape[0]=8 selects output columns 0:8.', zh: 'QuantState.shape[0]=8 选出输出列 0:8。', phoneEn: 'shape[0]=8 → out[:,0:8] · index 0→8', phoneZh: 'shape[0]=8 → out[:,0:8] · 索引 0→8' },
+    { en: 'A constructed BF16 input has values 1, 2, then six zeros.', zh: '构造的 BF16 输入是 1、2，后面六个 0。', phoneEn: 'x=[1,2,0,…] · BF16 [1,8] · no bias', phoneZh: 'x=[1,2,0,…] · BF16 [1,8] · 无 bias' },
+    { en: 'matmul_4bit restores the logical weights, then multiplies the input.', zh: 'matmul_4bit 先还原逻辑权重，再乘输入。', phoneEn: 'restore logical weights → multiply', phoneZh: '还原逻辑权重 → 相乘' },
+    { en: 'Other codes become zero, leaving weights −2 and +2 in row 0.', zh: '其他码都还原成 0，第 0 行只留下权重 −2 和 +2。', phoneEn: 'codes 0,15 at W00,W01 · other 62: 7→0', phoneZh: '码 0,15 在 W00,W01 · 其余 62 个：7→0' },
+    { en: 'The dot product is 1×−2 + 2×+2 = 2; other outputs are zero.', zh: '点积是 1×−2 + 2×+2 = 2；其他输出都是 0。', phoneEn: 'y0=1×−2+2×+2=2 · other 7 = 0', phoneZh: 'y0=1×−2+2×+2=2 · 其余 7 个 = 0' },
+    { en: 'The constructed apply is complete; the skip list comes next.', zh: '构造的执行已完成；下一步看跳过名单。', phoneEn: 'constructed apply complete · next: Step 6', phoneZh: '构造执行完成 · 下一步：第 6 步' },
   ];
   const steps = [
     { caption: 'The BNB 4-bit model reports 2.86 GB of GPU memory, not 7.27 GB.', captionZh: 'BNB 的 4-bit 模型占 2.86 GB 显存，未量化模型占 7.27 GB。' },
     { caption: 'Config selects BNB; with 8-bit off, the next slot uses the 4-bit branch.', captionZh: '配置选择 BNB；8-bit 关闭，所以权重槽走 4-bit 分支。' },
     { caption: 'BF16 gives ratio 2, so 64 logical positions reserve 32 empty uint8 cells.', captionZh: 'BF16 与 uint8 的比例是 2。64 个位置需要 32 个空字节。' },
     { caption: `Metadata restores multiplier ${META.restoredScale}. NF4 codes 0 and 15 become weights ${signed(META.restoredValues[0])} and ${signed(META.restoredValues[1])}.`, captionZh: `元数据先还原整块的乘数 ${META.restoredScale}。两个 NF4 码再变成权重 ${signed(META.restoredValues[0])} 和 ${signed(META.restoredValues[1])}。` },
+    { caption: 'Packed offsets select rows; shape selects output columns. One constructed matmul returns 2, then seven zeros.', captionZh: '打包 offset 选行，shape 选输出列。构造的矩阵乘法得到 2 和七个 0。' },
   ];
   const ROADMAP = [
     { en: '1 COST · memory', zh: '1 成本 · 显存', phoneEn: '1 COST', phoneZh: '1 成本' },
@@ -103,7 +116,7 @@
   const motion = (ms: number) => reduceMotion ? 0 : ms;
 
   const PHASE_MS = 1600, REST_MS = 5000;
-  const sceneActions = $derived(step === 0 ? costActions : step === 1 ? configActions : step === 2 ? slotActions : metadataActions);
+  const sceneActions = $derived(step === 0 ? costActions : step === 1 ? configActions : step === 2 ? slotActions : step === 3 ? metadataActions : applyActions);
   const FINAL_PHASE = $derived(sceneActions.length - 1);
   const caption = $derived(steps[step].caption);
   const captionZh = $derived(steps[step].captionZh);
@@ -195,7 +208,7 @@
 
       {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: CONFIG', '六步地图 · 下一步：配置')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: CONFIG · 5–6 PLANNED', '地图 · 下一步：配置 · 5–6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: CONFIG · 6 PLANNED', '地图 · 下一步：配置 · 6 待做')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -297,7 +310,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: PACKED SLOTS', '六步地图 · 下一步：打包槽')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: PACK · 5–6 PLANNED', '地图 · 下一步：打包 · 5–6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: PACK · 6 PLANNED', '地图 · 下一步：打包 · 6 待做')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -411,7 +424,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: METADATA', '六步地图 · 下一步：元数据')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: METADATA · 5–6 PLANNED', '地图 · 下一步：元数据 · 5–6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: METADATA · 6 PLANNED', '地图 · 下一步：元数据 · 6 待做')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -424,7 +437,7 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('constructed shape + pinned source · no GPU ran', '构造形状和固定源码 · 未运行 GPU')
         : t('Constructed 8 × 8 shape + pinned SGLang source · no model, checkpoint, kernel or GPU ran', '构造 8 × 8 形状和固定 SGLang 源码 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 3}
       <text x={W / 2} y={phone ? 26 : 25} text-anchor="middle" class="boxtitle">{phone ? t('METADATA', '元数据') : t('METADATA · READ THE PACKED WEIGHTS', '元数据 · 读懂打包权重')}</text>
       <text x={W / 2} y={phone ? 42 : 47} text-anchor="middle" class="tag">{phone
         ? t('metadata = records that explain packed weights', '元数据 = 解释打包权重的记录')
@@ -495,15 +508,15 @@
         {/if}
       </g>
       <g data-mech="metadata-attached" data-record="metadata-attached" data-at="3" data-state={stateAt(3)}
-        data-values={valuesAt(3, 'attached=qweight.bnb_quant_state;state=unpacked-metadata;after=packed-weight-load')}
+        data-values={valuesAt(3, 'attached=qweight.bnb_quant_state;container={0:QuantState};entry0=QuantState;after=packed-weight-load')}
         class:current-field={currentAt(3)}>
         {#if phase >= 3}
           <g transition:fade={{ duration: motion(300) }}>
             {#if phone}
               <text x="14" y="195" class="tag">{t('1–3 · from_dict → model.load_weights(.weight)', '1–3 · from_dict → model.load_weights(.weight)')}</text>
-              <text x="14" y="211" class="tag strong">{t('→ attach QuantState to qweight.bnb_quant_state', '→ 把 QuantState 挂到 qweight.bnb_quant_state')}</text>
+              <text x="14" y="211" class="tag strong">{t('→ qweight.bnb_quant_state = {0: QuantState}', '→ qweight.bnb_quant_state = {0: QuantState}')}</text>
             {:else}
-              <text x="380" y="188" class="mono strong">{t('3 · attach QuantState → qweight.bnb_quant_state', '3 · 挂好 QuantState → qweight.bnb_quant_state')}</text>
+              <text x="380" y="188" class="mono strong">{t('3 · qweight.bnb_quant_state = {0: QuantState}', '3 · qweight.bnb_quant_state = {0: QuantState}')}</text>
             {/if}
           </g>
         {:else if !phone || phase === 2}
@@ -559,16 +572,16 @@
       </g>
 
       <g data-mech="metadata-handoff" data-record="metadata-handoff" data-at="7" data-state={stateAt(7)}
-        data-values={valuesAt(7, 'consumer=matmul_4bit;next=shard-offsets;packedWeight=qweight;quantState=attached;operation=input-times-restored-weights')}
+        data-values={valuesAt(7, 'consumer=apply_bnb_4bit;downstream=matmul_4bit;next=derive-shard-offsets;packedWeight=qweight;quantStates={0:QuantState};requiredOffsets=missing;operation=input-times-restored-weights')}
         class:current-field={currentAt(7)} class="meta-record">
         {#if !phone}<rect x="20" y="382" width="680" height="76" rx="10" fill="var(--bg)" stroke={currentAt(7) ? 'var(--accent)' : 'var(--line)'} />{/if}
         {#if phase >= 7}
           <g transition:fade={{ duration: motion(300) }}>
             {#if phone}
-              <text x={W / 2} y="266" text-anchor="middle" class="tag strong"><tspan fill="var(--accent)" data-summary-marker="metadata-handoff">■ </tspan>{t('Next: matmul_4bit = input × restored weights · offsets', '下一步：matmul_4bit = 输入 × 还原权重 · offset')}</text>
+              <text x={W / 2} y="266" text-anchor="middle" class="tag strong"><tspan fill="var(--accent)" data-summary-marker="metadata-handoff">■ </tspan>{t('Next: derive bnb_shard_offsets → apply_bnb_4bit', '下一步：推导 bnb_shard_offsets → apply_bnb_4bit')}</text>
             {:else}
-              <text x={W / 2} y="402" text-anchor="middle" class="mono">{t('packed qweight + attached QuantState are ready', '打包的 qweight 和挂好的 QuantState 已备好')}</text>
-              <text x={W / 2} y="426" text-anchor="middle" class="slab strong small"><tspan fill="var(--accent)" data-summary-marker="metadata-handoff">■ </tspan>{t('Next: matmul_4bit multiplies input by restored weights; offsets choose slices.', '下一步：matmul_4bit 用还原的权重乘输入，offset 选择切片。')}</text>
+              <text x={W / 2} y="402" text-anchor="middle" class="mono">{t('packed qweight + {0: QuantState} attached', '打包 qweight + {0: QuantState} 已挂好')}</text>
+              <text x={W / 2} y="426" text-anchor="middle" class="slab strong small"><tspan fill="var(--accent)" data-summary-marker="metadata-handoff">■ </tspan>{t('Next: derive bnb_shard_offsets for apply_bnb_4bit.', '下一步：为 apply_bnb_4bit 推导 bnb_shard_offsets。')}</text>
               <text x={W / 2} y="446" text-anchor="middle" class="tag">{t('The arithmetic shows two selected values, not a full-tensor kernel run.', '这里只演算两个选中的值，没有运行整个张量的 kernel。')}</text>
             {/if}
           </g>
@@ -579,7 +592,7 @@
 
       {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: APPLY', '六步地图 · 下一步：执行')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: APPLY · 5–6 PLANNED', '地图 · 下一步：执行 · 5–6 待做')}</text>
+        <text x={W / 2} y="280" text-anchor="middle" class="tag">{t('MAP · NEXT: APPLY · 6 PLANNED', '地图 · 下一步：执行 · 6 待做')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 2}
@@ -592,6 +605,186 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('constructed metadata · no GPU ran', '构造元数据 · 未运行 GPU')
         : t('Constructed metadata arithmetic + pinned sources · no model, checkpoint, quantizer, kernel or GPU ran', '构造的元数据演算和固定源码 · 未运行模型、checkpoint、量化器、kernel 或 GPU')}</text>
+      {:else}
+      <text x={W / 2} y={phone ? 26 : 25} text-anchor="middle" class="boxtitle">{phone ? t('APPLY · 4-BIT', '执行 · 4-bit') : t('APPLY · TWO SLICES, ONE CONSTRUCTED MATMUL', '执行 · 两个切片，一次构造矩阵乘法')}</text>
+      <text x={W / 2} y={phone ? 42 : 47} text-anchor="middle" class="tag">{phone
+        ? t('offset = a slice boundary in an array', 'offset = 数组里切片起止的位置数')
+        : t('offset = a boundary number inside one stored array · packed rows and output columns are different spaces', 'offset = 数组里标记切片起止的位置数 · 打包行和输出列是两种位置')}</text>
+      <text x={W / 2} y={phone ? 56 : 66} text-anchor="middle" class="tag">{phone
+        ? t('constructed arithmetic · blue = new record', '构造演算 · 蓝色 = 新记录')
+        : t('constructed input and NF4 completion, not a real checkpoint or kernel result · blue = record being added', '构造输入和 NF4 补全例，不是实际 checkpoint 或 kernel 结果 · 蓝色 = 正在新增的记录')}</text>
+      <text x={W / 2} y={phone ? 72 : 88} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+
+      <rect x={phone ? 8 : 20} y={phone ? 82 : 104} width={phone ? 284 : 320} height={phone ? 92 : 250} rx="10" fill="var(--bg)"
+        stroke={currentAt(0) || currentAt(1) || currentAt(2) || currentAt(3) ? 'var(--accent)' : 'var(--line)'} />
+      {#if !phone}<text x="30" y="120" class="slab strong small">{t('1 · LOCATE THE PACKED SHARD', '1 · 找到打包分片')}</text>{/if}
+      <g data-mech="apply-input" data-record="apply-input" data-at="0" data-state={stateAt(0)}
+        data-values={valuesAt(0, `shape=${META.shape.join(',')};packFactor=${SLOT_RATIO};qweightShape=${SLOT_ROWS},1;quantStates={0:QuantState};shard=0;constructed=true`)}
+        class:current-field={currentAt(0)}>
+        {#if phone}
+          <text x="14" y="94" class="tag">shape [{META.shape.join(',')}] · pack={SLOT_RATIO} · qweight [{SLOT_ROWS},1]</text>
+          <text x="14" y="108" class="tag">{t('{0: QuantState} attached', '{0: QuantState} 已挂好')}</text>
+        {:else}
+          <text x="30" y="144" class="mono">QuantState.shape = [{META.shape.join(',')}] · pack_factor = {SLOT_RATIO}</text>
+          <text x="30" y="166" class="tag">{t('Step 4: packed qweight [32,1] + {0: QuantState}', '第 4 步：打包 qweight [32,1] + {0: QuantState}')}</text>
+        {/if}
+      </g>
+      <g data-mech="apply-offsets" data-record="apply-offsets" data-at="1" data-state={stateAt(1)}
+        data-values={valuesAt(1, `producer=loader;formula=prod(shape)/packFactor;packedRows=${APPLY.packedRows};bnbShardOffsets=${APPLY.shardOffsets.join(',')};units=uint8-rows`)}
+        class:current-field={currentAt(1)}>
+        {#if phase >= 1}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="122" class="tag strong">8×8÷{SLOT_RATIO}={APPLY.packedRows} → offsets [{APPLY.shardOffsets.join(',')}]</text>
+            {:else}
+              <text x="30" y="194" class="mono">{t('packed rows', '打包行')} = 8 × 8 ÷ {SLOT_RATIO} = {APPLY.packedRows}</text>
+              <text x="30" y="216" class="mono strong">bnb_shard_offsets = [{APPLY.shardOffsets.join(',')}]</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="30" y="204" class="tag">{t('packed offsets: pending', '打包 offset：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="apply-slice" data-record="apply-slice" data-at="2" data-state={stateAt(2)}
+        data-values={valuesAt(2, `consumer=apply_bnb_4bit;slice=qweight[0:${APPLY.packedRows}];before=${APPLY.packedRows},1;after=1,${APPLY.packedRows};transpose=true;dtype=uint8;quantState=quant_states[0]`)}
+        class:current-field={currentAt(2)}>
+        {#if phase >= 2}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="136" class="tag">qweight[0:{APPLY.packedRows}].t()=[1,{APPLY.packedRows}]</text>
+              <text x="14" y="150" class="tag">→ matmul_4bit(..., quant_states[0])</text>
+            {:else}
+              <text x="30" y="244" class="mono">qweight[0:{APPLY.packedRows}] = uint8 [{APPLY.packedRows},1]</text>
+              <text x="30" y="266" class="mono strong">.t() → [1,{APPLY.packedRows}] → matmul_4bit(..., quant_states[0])</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="30" y="254" class="tag">{t('packed slice: pending', '打包切片：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="apply-output-slice" data-record="apply-output-slice" data-at="3" data-state={stateAt(3)}
+        data-values={valuesAt(3, `outputSize=${APPLY.outputSize};outputColumns=${APPLY.outputStart}:${APPLY.outputEnd};currentIndex=${APPLY.outputStart}->${APPLY.outputEnd};workspace=BF16[1,${APPLY.outputSize}];distinctSpace=output-columns`)}
+        class:current-field={currentAt(3)}>
+        {#if phase >= 3}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="164" class="tag strong">shape[0]={APPLY.outputSize} → out[:,0:{APPLY.outputEnd}] · BF16 [1,8]</text>
+            {:else}
+              <text x="30" y="294" class="mono">{t('output width', '输出宽度')} = QuantState.shape[0] = {APPLY.outputSize}</text>
+              <text x="30" y="316" class="mono strong">out[:,0:{APPLY.outputEnd}] · current_index 0→{APPLY.outputEnd}</text>
+              <text x="30" y="338" class="tag">BF16 [1,8] · {t('offsets count packed rows, not output columns', 'offset 数打包行，不是输出列')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="30" y="306" class="tag">{t('output columns: pending', '输出列：等待')}</text>
+        {/if}
+      </g>
+
+      <rect x={phone ? 8 : 370} y={phone ? 180 : 104} width={phone ? 284 : 330} height={phone ? 76 : 250} rx="10" fill="var(--bg)"
+        stroke={currentAt(4) || currentAt(5) || currentAt(6) || currentAt(7) ? 'var(--accent)' : 'var(--line)'} />
+      <text x={phone ? 14 : 380} y={phone ? 192 : 120} class={phone ? 'tag strong' : 'slab strong small'}>{phone
+        ? t('2 · constructed BF16 input [1,8]', '2 · 构造的 BF16 输入 [1,8]')
+        : t('2 · MULTIPLY ONE CONSTRUCTED INPUT', '2 · 乘一个构造输入')}</text>
+      <g data-mech="apply-input-cast" data-record="apply-input-cast" data-at="4" data-state={stateAt(4)}
+        data-values={valuesAt(4, `x=${APPLY.input.join(',')};bfXShape=1,${APPLY.input.length};bfXDtype=${APPLY.inputDtype};bias=${APPLY.bias};constructed=true`)}
+        class:current-field={currentAt(4)}>
+        {#if phase >= 4}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="206" class="tag">x=[1,2,0,…] · BF16 [1,8] · {t('no bias', '无 bias')}</text>
+            {:else}
+              <text x="380" y="144" class="mono">x = [{APPLY.input.join(',')}]</text>
+              <text x="380" y="166" class="tag">bf_x: BF16 [1,{APPLY.input.length}] · {t('no bias · constructed', '无 bias · 构造')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="380" y="154" class="tag">{t('input: pending', '输入：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="apply-path" data-record="apply-path" data-at="5" data-state={stateAt(5)}
+        data-values={valuesAt(5, `operations=restore-logical-weights,multiply-input;producer=matmul_4bit;sourcePath=MatMul4Bit;gemv=false`)}
+        class:current-field={currentAt(5)}>
+        {#if phase >= 5}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="220" class="tag">{t('restore logical weights → multiply', '还原逻辑权重 → 相乘')}</text>
+            {:else}
+              <text x="380" y="196" class="mono">matmul_4bit</text>
+              <text x="380" y="218" class="mono strong">{t('restore logical weights → multiply input', '还原逻辑权重 → 乘输入')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="380" y="206" class="tag">{t('matmul path: pending', '矩阵乘法路径：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="apply-weights" data-record="apply-weights" data-at="6" data-state={stateAt(6)}
+        data-values={valuesAt(6, `code00=${APPLY.codes[0]};code01=${APPLY.codes[1]};zeroCode=${APPLY.zeroCode};otherCodes=62;weight00=${APPLY.weights[0]};weight01=${APPLY.weights[1]};otherWeights=0;row0=${APPLY.weights.slice(0, 8).join(',')}`)}
+        class:current-field={currentAt(6)}>
+        {#if phase >= 6}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="234" class="tag">{t(`codes ${APPLY.codes[0]},${APPLY.codes[1]} at W00,W01 · other 62: ${APPLY.zeroCode}→0`, `码 ${APPLY.codes[0]},${APPLY.codes[1]} 在 W00,W01 · 其余 62 个：${APPLY.zeroCode}→0`)}</text>
+            {:else}
+              <text x="380" y="244" class="tag">{t(`Constructed completion: codes 0,15 sit at W[0,0],W[0,1]`, `构造补全：码 0、15 放在 W[0,0]、W[0,1]`)}</text>
+              <text x="380" y="266" class="tag">{t(`Other 62 codes = ${APPLY.zeroCode} → 0 · multiplier ${META.restoredScale} from Step 4`, `其余 62 个码 = ${APPLY.zeroCode} → 0 · 乘数 ${META.restoredScale} 来自第 4 步`)}</text>
+              <text x="380" y="288" class="mono">W row 0 = [{APPLY.weights.slice(0, 8).join(',')}] · {t('other rows = 0', '其他行 = 0')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="380" y="256" class="tag">{t('logical weights: pending', '逻辑权重：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="apply-product" data-record="apply-product" data-at="7" data-state={stateAt(7)}
+        data-values={valuesAt(7, `formula=x@W.T;y0=${APPLY.output[0]};otherOutputs=0;output=${APPLY.output.join(',')};outputDtype=${APPLY.outputDtype}`)}
+        class:current-field={currentAt(7)}>
+        {#if phase >= 7}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x="14" y="248" class="tag strong">y0=1×−2+2×+2={APPLY.output[0]} · {t('other 7 = 0', '其余 7 个 = 0')}</text>
+            {:else}
+              <text x="380" y="316" class="mono strong">y0 = 1×−2 + 2×+2 = {APPLY.output[0]} · {t('other 7 = 0', '其余 7 个 = 0')}</text>
+              <text x="380" y="338" class="mono">y = [{APPLY.output.join(',')}] · BF16</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x="380" y="326" class="tag">{t('output: pending', '输出：等待')}</text>
+        {/if}
+      </g>
+
+      <g data-mech="apply-handoff" data-record="apply-handoff" data-at="8" data-state={stateAt(8)}
+        data-values={valuesAt(8, `producer=apply_bnb_4bit;destination=out[:,0:${APPLY.outputEnd}];output=${APPLY.output.join(',')};dtype=${APPLY.outputDtype};bias=${APPLY.bias};kernelRan=false;next=llm_int8_skip_modules`)}
+        class:current-field={currentAt(8)} class="apply-record">
+        {#if !phone}<rect x="20" y="382" width="680" height="76" rx="10" fill="var(--bg)" stroke={currentAt(8) ? 'var(--accent)' : 'var(--line)'} />{/if}
+        {#if phase >= 8}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x={W / 2} y="268" text-anchor="middle" class="tag strong"><tspan fill="var(--accent)" data-summary-marker="apply-handoff">■ </tspan>out=[2,0,…] · BF16 · {t('no bias · next: skip list', '无 bias · 下一步：跳过名单')}</text>
+            {:else}
+              <text x={W / 2} y="402" text-anchor="middle" class="mono">apply_bnb_4bit: out[:,0:{APPLY.outputEnd}] = [{APPLY.output.join(',')}]</text>
+              <text x={W / 2} y="424" text-anchor="middle" class="tag">BF16 [1,{APPLY.outputSize}] · {t('no bias · constructed arithmetic, not a kernel run', '无 bias · 构造演算，不是实际 kernel 结果')}</text>
+              <text x={W / 2} y="446" text-anchor="middle" class="slab strong small"><tspan fill="var(--accent)" data-summary-marker="apply-handoff">■ </tspan>{t('Next: llm_int8_skip_modules keeps named layers unquantized.', '下一步：llm_int8_skip_modules 让指定层保持未量化。')}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x={W / 2} y="424" text-anchor="middle" class="tag">{t('apply result: pending', '执行结果：等待')}</text>
+        {/if}
+      </g>
+
+      {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="boxtitle">{t('SIX-STEP MAP · NEXT: SKIPPED LAYERS', '六步地图 · 下一步：跳过层')}</text>{/if}
+      {#if phone}
+        <text x={W / 2} y="282" text-anchor="middle" class="tag">{t('MAP · NEXT: SKIP · 6 PLANNED', '地图 · 下一步：跳过 · 6 待做')}</text>
+      {:else}
+        {#each ROADMAP as entry, i}
+          {@const column = i % 2}
+          {@const row = Math.floor(i / 2)}
+          <g data-record={`roadmap-${i + 1}`} data-state={i < steps.length ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i < steps.length ? 'implemented' : 'planned'}`}>
+            <text x={45 + column * 350} y={482 + row * 16} class="tag">{`${t(entry.en, entry.zh)}${i >= steps.length ? t(' · planned', ' · 待做') : ''}`}</text>
+          </g>
+        {/each}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+        ? t('constructed apply arithmetic · no GPU ran', '构造执行演算 · 未运行 GPU')
+        : t('Constructed apply arithmetic + pinned sources · no model, checkpoint, quantizer, kernel or GPU ran', '构造的执行演算和固定源码 · 未运行模型、checkpoint、量化器、kernel 或 GPU')}</text>
       {/if}
     </svg>
   </div>
@@ -601,7 +794,7 @@
 
 <style>
   .current-field > rect, .current-field text { stroke: var(--accent); fill: var(--accent); }
-  .current-field[data-mech="memory-saving"] > rect, .current-field.config-record > rect, .current-field.slot-record > rect, .current-field.meta-record > rect { fill: var(--bg); }
+  .current-field[data-mech="memory-saving"] > rect, .current-field.config-record > rect, .current-field.slot-record > rect, .current-field.meta-record > rect, .current-field.apply-record > rect { fill: var(--bg); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }

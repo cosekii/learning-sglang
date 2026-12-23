@@ -6,7 +6,7 @@
 
 - This step compares two article-reported runtime GPU-memory values for `Phi-4-mini-instruct`. The original model has no 4-bit quantization. The other model uses BNB, short for BitsAndBytes, the quantization library associated with this checkpoint. BNB-quantized linear weights use 4 bits, a unit introduced in Ch. 10 Step 1. The checkpoint does not quantize every weight: `lm_head`, `multi_modal_projector`, `merger` and `modality_projection` are listed as skip modules. These GB values are not checkpoint file sizes.
 - Both bars start at zero and use the same 0–8 GB scale. Orange marks article-reported GPU memory. The `PHI-4-MINI-INSTRUCT` bar appears first with 7.27 GB, then the `PHI-4-MINI-INSTRUCT-BNB-4BIT` bar appears with 2.86 GB. Blue marks only the record being added.
-- The saving card computes `7.27−2.86=4.41 GB` and `4.41÷7.27≈61%`. It answers the chapter's opening cost question before naming any loading mechanism. The scale statement stays visible when the single closing handoff appears: `Next: choose BNB before creating weight slots.` The map marks Steps 4–6 as planned.
+- The saving card computes `7.27−2.86=4.41 GB` and `4.41÷7.27≈61%`. It answers the chapter's opening cost question before naming any loading mechanism. The scale statement stays visible when the single closing handoff appears: `Next: choose BNB before creating weight slots.` The map marks Step 6 as planned.
 - Phones preserve the same model, values, origin, scale and arithmetic. They collapse the six-entry map into a next/planned summary. Reduced motion shows the completed bars and saving card without the reveals or a loop badge. No throughput, latency or accuracy claim appears on this slide.
 
 ### Formula and symbols
@@ -169,8 +169,8 @@ Step 4 reads the quantization metadata associated with the packed checkpoint wei
 - This constructed example continues Step 3's one-shard `down_proj`: `QuantState.shape=[8,8]`, so the logical tensor has 64 positions and the packed uint8 `qweight` has shape `[32,1]`. The stage selects only two of the 64 logical codes, 0 and 15. The other 62 codes and the full output tensor are not drawn.
 - Six checkpoint entries share the `down_proj` prefix: `.weight`, `.weight.absmax`, `.weight.quant_map`, `.weight.nested_absmax`, `.weight.nested_quant_map`, and `.weight.quant_state.bitsandbytes__nf4`. They are tensor entries inside checkpoint weight files, not necessarily six separate files. All stored values are synthetic deserialization inputs, not quantizer output or values from Phi-4-mini.
 - `.weight.absmax=[127]` stores a code for the shared block multiplier, not the floating multiplier 127. `.weight.quant_map` is the NF4 codebook, a 16-row 4-bit lookup table: code 0 maps to −1 and code 15 to +1. `.weight.nested_quant_map[127]=0` is the second lookup, `.weight.nested_absmax=[1]` is that table's multiplier, and `nested_offset=2` is added afterward. The serialized NF4 marker supplies `quant_type="nf4"`, `dtype="bfloat16"`, `nested_dtype="float32"`, `shape=[8,8]`, `blocksize=64`, and `nested_blocksize=256`, the outer-code group size.
-- Order matters. `QuantState.from_dict` reads only the five metadata entries, excluding `.weight`. Next, `model.load_weights` fills Step 3's empty `qweight` with the packed `.weight` record. Only then does the loader attach the unpacked `QuantState` to `qweight.bnb_quant_state`. A later dequantization computation reads that state: it restores block multiplier `0×1+2=2`, reads the two NF4 values, and computes `−1×2=−2` and `+1×2=+2`. Dequantization means using codes and metadata to reconstruct approximate floating-point weights. The loader does not perform this restoration while loading or attaching.
-- Blue marks only the record being added. Phones shorten the shared prefix and some field names, compress the three loading events into two lines, and combine the NF4 lookups with their products. They keep all six entries, the three loading events, required dtype fields, multiplier arithmetic, 16-row NF4 table, two products and next consumer. Reduced motion shows the complete chain directly with no loop badge. The final handoff says that `matmul_4bit` multiplies input by restored weights and leaves shard offsets for Step 5. No full-tensor dequantization or matmul runs here.
+- Order matters. `QuantState.from_dict` reads only the five metadata entries, excluding `.weight`. Next, `model.load_weights` fills Step 3's empty `qweight` with the packed `.weight` record. Only then does the loader attach the shard-indexed dictionary `{0: QuantState}` to `qweight.bnb_quant_state`. A later dequantization computation reads `quant_states[0]` from that dictionary: it restores block multiplier `0×1+2=2`, reads the two NF4 values, and computes `−1×2=−2` and `+1×2=+2`. Dequantization means using codes and metadata to reconstruct approximate floating-point weights. The loader does not perform this restoration while loading or attaching.
+- Blue marks only the record being added. Phones shorten the shared prefix and some field names, compress the three loading events into two lines, and combine the NF4 lookups with their products. They keep all six entries, the three loading events, required dtype fields, multiplier arithmetic, 16-row NF4 table, two products and next consumer. Reduced motion shows the complete chain directly with no loop badge. The final handoff keeps the packed weight and `{0: QuantState}` attached. Step 5 derives the required `bnb_shard_offsets` for `apply_bnb_4bit`, which slices the packed weight before calling `matmul_4bit`. No full-tensor dequantization or matmul runs here.
 
 ### Formula and symbols
 
@@ -183,7 +183,7 @@ $$\widehat{w}_c=M_{\mathrm{quant\_map}}[c]\times s$$
 | Symbol | What it means | From where |
 |---|---|---|
 | $M$ | The five serialized metadata entries, including packed `quant_state.bitsandbytes__nf4`; excludes `.weight` | This step's synthetic stored fields and serialized marker |
-| $S$ | Unpacked `QuantState`, later attached to `qweight.bnb_quant_state` | `QuantState.from_dict` in the loader |
+| $S$ | Unpacked `QuantState`, later stored as entry 0 in `qweight.bnb_quant_state = {0: QuantState}` | `QuantState.from_dict` in the loader |
 | $a$ | Stored outer-scale code | `.weight.absmax=[127]` |
 | $n$ | Nested scale multiplier | `.weight.nested_absmax=[1]` |
 | $o$ | Offset added after reading the nested code | `nested_offset=2` in the serialized NF4 state |
@@ -211,7 +211,7 @@ These two products restore only the selected values. They do not show the other 
 ### Source and scope
 
 - `Awesome/sglang/quantization/unsloth.md:30-57` introduces the six suffixes and says that metadata supports reconstruction. The pinned implementation gives the more precise reading used here: these are checkpoint tensor entries; double quantization stores outer-scale codes; `nested_quant_map` is a second codebook, not a block-to-scale index; and the NF4 state also carries shape and block information.
-- `model_loader/loader.py:2749-3218` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` defines `BitsAndBytesModelLoader`. `loader.py:2972-3014` gathers the 4-bit metadata and reconstructs `QuantState`; `:3121-3125` loads the packed `.weight`; `:3178` attaches the state after that producer. This example uses one shard. Pre-quantized tensor parallelism is rejected at `:3109-3115` and is not expanded.
+- `model_loader/loader.py:2749-3218` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` defines `BitsAndBytesModelLoader`. `loader.py:2972-3014` gathers the 4-bit metadata and reconstructs `QuantState`; `:3121-3125` loads the packed `.weight`; `:3139-3178` places that state at numeric shard index 0 and attaches the resulting dictionary after the packed-weight producer. This example uses one shard. Pre-quantized tensor parallelism is rejected at `:3109-3115` and is not expanded.
 - In `bitsandbytes-foundation/bitsandbytes@4bca84499ad194d6c37e77dfcf99201b81dc6981`, `functional.py:607-655` maps checkpoint fields into `QuantState`; `:634-654` maps `nested_offset` to the outer `offset`. `functional.py:1116-1137` dequantizes the outer absmax codes and adds that offset before restoring 4-bit weights.
 - `functional.py:349-401` constructs the sorted dynamic 8-bit map with zero at index 127. `functional.py:885-901,944-947` defines NF4 endpoints −1 at code 0 and +1 at code 15. `csrc/kernels.cu:116-167` independently shows those two consumer results.
 - The fields are a hand-constructed deserialization example chosen for exact arithmetic. They are not output from `quantize_4bit`, and this example does not demonstrate how a quantizer would produce them. The pinned checkpoint declares `bnb_4bit_quant_type="nf4"` and `bnb_4bit_use_double_quant=true`, meaning that the block multiplier itself also uses a codebook.
@@ -221,3 +221,69 @@ These two products restore only the selected values. They do not show the other 
 ### Next
 
 Step 5 derives `bnb_shard_offsets` from `QuantState.shape` and `pack_factor`, then follows the packed slice and its state into `matmul_4bit`, which multiplies input by restored weights. `layers/quantization/bitsandbytes.py:363-419` contains that consumer path.
+
+## Step 5 · Offsets locate the shard, and one constructed matmul returns 2
+
+> **In one line:** The loader's offsets select 32 packed rows, the apply path selects eight output columns, and a constructed BF16 input produces 2 followed by seven zeros.
+
+### On the stage
+
+- This step keeps Step 4's one-shard `down_proj`, with `QuantState.shape=[8,8]`, `pack_factor=2`, packed uint8 `qweight` shape `[32,1]`, and `qweight.bnb_quant_state={0: QuantState}`. An offset is a boundary number inside one stored array. The loader computes `8×8÷2=32` packed uint8 rows and constructs `bnb_shard_offsets=[0,32]`. These numbers count packed rows, not logical output columns.
+- The stage shows `apply_bnb_4bit` selecting `qweight[0:32]`, transposing that `[32,1]` packed slice to `[1,32]`, and passing it with `quant_states[0]` to `matmul_4bit`. The BF16 output workspace is `[1,8]`. Independently, `QuantState.shape[0]=8` sets the output width. The destination is `out[:,0:8]`, and `current_index` advances from 0 to 8. The stage uses `0:8` for that output-column range; it is not another stored offset tensor.
+- The constructed input is `x=[1,2,0,0,0,0,0,0]`, already BF16 with shape `[1,8]`, and bias is absent. The stage uses two plain operations for `matmul_4bit`: restore the logical weights, then multiply the input. The source section below identifies the exact general path used for this constructed width. The slide does not claim that every 4-bit call materializes a full weight tensor.
+- Step 4 showed only two selected values. To make one complete hand-computed output, this step newly assigns code 0 to `W[0,0]`, code 15 to `W[0,1]`, and code 7 to the other 62 positions. NF4 code 7 maps to zero. With the same block multiplier 2, row 0 becomes `[-2,2,0,0,0,0,0,0]`, and every other row is zero. Then `y0=1×(−2)+2×2=2`; the other seven outputs are zero. The result `[2,0,0,0,0,0,0,0]` fills `out[:,0:8]` as BF16.
+- Blue marks only the record being added. Phones preserve the two slice spaces, the attached state dictionary, `matmul_4bit`, the restore-then-multiply chain, all constructed inputs, the product and the output, using ellipses for repeated zeros. Reduced motion shows the complete chain directly with no loop badge. The final handoff introduces Step 6's `llm_int8_skip_modules`. These values are constructed source-level arithmetic, not output from a model, checkpoint, quantizer, kernel or GPU.
+
+### Formula and symbols
+
+For shard $i$, the loader and apply loop use two independent coordinates:
+
+$$n_i=\frac{\prod(S_i)}{r},\qquad b_0=0,\qquad b_{i+1}=b_i+n_i$$
+
+$$O_i=S_i[0],\qquad c_0=0,\qquad c_{i+1}=c_i+O_i$$
+
+$$\operatorname{dequantize\_4bit}(B)=W^{T},\qquad y=\operatorname{linear}\left(x,\operatorname{dequantize\_4bit}(B)^{T}\right)=xW^{T}$$
+
+$$y_j=\sum_k x_kW_{j,k}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $S_i$ | `QuantState.shape` for shard $i$ | Step 4's `[8,8]`; this slide has only $i=0$ |
+| $r$ | `pack_factor` | Step 3's BF16-to-uint8 ratio, 2 |
+| $n_i$ | Packed uint8 rows occupied by shard $i$ | $\prod(S_i)/r$ |
+| $b_i$ | `bnb_shard_offsets` boundary in packed-row space | Loader's zero and cumulative sum |
+| $O_i$ | Logical output width contributed by shard $i$ | $S_i[0]$, here 8 |
+| $c_i$ | Teaching shorthand for the apply loop's `current_index` in output-column space | Zero plus preceding output widths; not a stored checkpoint tensor |
+| $B$ | One-row packed uint8 input passed to `matmul_4bit` | Step 4's `[32,1]` shard after SGLang's `.t()`, giving `[1,32]` |
+| $x$ | Constructed BF16 input row | `[1,2,0,0,0,0,0,0]` on the stage |
+| $W$ | Logical BF16 weight matrix in its original orientation | Constructed NF4 codes and Step 4's multiplier |
+| $y$ | Constructed output row | $xW^T$, copied into `out[:,0:8]` |
+
+Three orientations must stay separate. SGLang's packed `.t()` produces one-row $B$. Because $B$ has one row, `dequantize_4bit(B)` returns $W^T$. `MatMul4Bit` then applies another `.t()` before calling `F.linear`, so the second argument is $W$. `F.linear(x,W)` computes $xW^T$.
+
+### The numbers on the stage
+
+| Record | Substitution | Result |
+|---|---|---:|
+| Packed rows | $8\times8\div2$ | 32 |
+| Packed-row offsets | $b_0=0$, $b_1=0+32$ | `bnb_shard_offsets=[0,32]` |
+| Packed slice for `matmul_4bit` | `[32,1]` followed by `.t()` | uint8 `[1,32]` |
+| Output slice | $O_0=8$, $c_0=0$, $c_1=0+8$ | `out[:,0:8]`, `current_index: 0→8` |
+| Constructed row 0 | Codes 0, 15, then six copies of code 7; multiplier 2 | `[-2,2,0,0,0,0,0,0]` |
+| First output | $1\times(-2)+2\times2$ | 2 |
+| Complete output | The first product and seven zero rows | `[2,0,0,0,0,0,0,0]` in BF16 |
+
+Only the first weight row has nonzero values. The other seven output values are therefore zero for this constructed input. No bias is added.
+
+### Source and scope
+
+- `python/sglang/srt/model_loader/loader.py:3174-3191` in `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` computes each packed row count as `math.prod(quant_state.shape)//pack_ratio`, prefixes it with zero, and forms cumulative `bnb_shard_offsets`. The one-shard example evaluates that rule without introducing a fused-layer example.
+- `layers/quantization/bitsandbytes.py:272-281` selects the 4-bit apply method. `:363-395` casts activations to BF16, allocates the BF16 output, calls `apply_bnb_4bit`, restores the original dtype when needed, and adds optional bias afterward. `:398-419` slices packed rows with `bnb_shard_offsets`, transposes each packed slice, calls `matmul_4bit`, and copies each shard result into the output columns tracked by `current_index`.
+- In `bitsandbytes-foundation/bitsandbytes@4bca84499ad194d6c37e77dfcf99201b81dc6981`, `autograd/_functions.py:301-333,372-393` selects `MatMul4Bit` for this 8-wide, non-64-aligned example. That path calls `dequantize_4bit` and then `torch.nn.functional.linear`. `functional.py:885-901` supplies NF4 code 7 as zero and the two endpoints used in Step 4. `functional.py:1071-1141` reconstructs the logical weights with the state's dtype.
+- The code assignments, input and output are a constructed example chosen for exact arithmetic. They are not values from Phi-4-mini or measurements from an executed kernel. A single shard is sufficient to demonstrate both coordinate spaces; it does not demonstrate fused gate/up components.
+
+**Not expanded in this deep dive:** fused multi-shard examples, packed nibble layout, GEMV execution, MoE dequantization, inputs with more than two dimensions, non-BF16 activation casts, bias addition, tensor parallelism, skipped-layer routing, throughput, latency and accuracy. Pre-quantized BNB tensor parallelism is rejected by the pinned loader and is not relabelled as these fused-component offsets. No model, checkpoint, quantizer, kernel or GPU ran.
+
+### Next
+
+Step 6 follows `llm_int8_skip_modules` into `is_layer_skipped_bnb`. Exact dot-separated component matches and prefix matches select `UnquantizedLinearMethod` for named layers while ordinary layers keep the BNB path from Steps 2–5.
