@@ -132,7 +132,7 @@ $$M(r)=\begin{cases}\text{isolated}, & r=\mathrm{None},\\\text{continuation}, & 
 - 请求 C 的保存行随后同时有两份记录：`patch = g1` 和 `feedback F = [1, 2, 3, 4]`。
 - 第 2 次计算把保存的 feedback 交给**模型部分 1**。输入正好是 `[1, 2, 3, 4]`。图上的测试说明写着，这一部分原样返回输入，不重新编码。
 - 第二张面板明确标为 **VoxCPM2 TEST**。部分 2 的输入是 `F + 3 × F = [4, 8, 12, 16]`。一直显示的脚注说明，生产 V2 的融合由学习得到，不是固定 4 倍。
-- 保存的 patch 还有第二种用途。桌面显示 `保存的 patch g1 → 下一个 patch 的输入 → g2`，手机缩短为 `g1 → 下一个 patch 的输入 → g2`。两种布局里的 `g2` 都只是新的构造身份，不是模型算出的数值。
+- 保存的 patch 还有第二种用途。桌面显示 `保存的 patch g1 → 下一个 patch 的输入 → g2`；两种语言的手机都缩短为 `g1 → 下一个 patch 的输入 → g2`。两种布局里的 `g2` 都只是新的构造身份，不是模型算出的数值。
 - 末相保留 patch、独立的 feedback 赋值、保存行、两个模型部分的输入和下一个 patch 的路径，再问这个循环何时可以停止。
 
 ### 公式 + 符号表
@@ -186,7 +186,7 @@ feedback 的产生和下一次复用：`sglang_omni/models/voxcpm_common/core.py
 - F 的 stop flag 是 0，`max_new_tokens = 1`。模型门一栏写 `flag=0 ✗`，而 $0>0$ 本身也为假。硬上限 $1≥1$ 为真，所以 F 用 ID 2 停止。
 - 反事实 D′ 只把 D 的 `max_new_tokens` 从 10 改成 2。此时 $1>0$ 为真，$2≥2$ 也为真，但结果仍是 `ONE STOP · id 2`，不是两次停止事件。
 - 两种布局都展示消费者。桌面写 `runner → schedule_batch.output_ids`，手机缩写为 `runner → output_ids`。ID 101 让生成继续，ID 2 是配置好的 stop token，会结束请求。手机把双真结果写成 `one 2`，使用同一映射。
-- 完整桌面表格最后问解码器在 patch 之间记住什么；手机缩短问题。padding-row 分支标明未展开。
+- 完整桌面表格最后问解码器在 patch 之间记住什么。中文手机保留与桌面相同的问题，只有英文手机才缩短问题。padding-row 分支标明未展开。
 
 ### 公式 + 符号表
 

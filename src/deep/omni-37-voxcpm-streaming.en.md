@@ -132,7 +132,7 @@ Mode selection: `sglang_omni/models/voxcpm_common/request_builders.py:21-86`; `t
 - Request C's saved row then contains both records: `patch = g1` and `feedback F = [1, 2, 3, 4]`.
 - Pass 2 gives that saved feedback to **model part 1**. Its input is exactly `[1, 2, 3, 4]`; the visible test note says that this part returns the input and does not re-encode it.
 - The second panel is explicitly labelled **VoxCPM2 TEST**. Its part-2 input is `F + 3 × F = [4, 8, 12, 16]`. A persistent footnote says that production V2 fusion is learned rather than a fixed factor four.
-- The saved patch has a second use. Desktop shows `saved patch g1 → next-patch input → g2`; phones shorten this to `g1 → next-patch input → g2`. In both layouts, `g2` is a new constructed identity, not a generated numeric result.
+- The saved patch has a second use. Desktop shows `saved patch g1 → next-patch input → g2`; on phones, both languages use the shorter path `g1 → next-patch input → g2`. In both layouts, `g2` is a new constructed identity, not a generated numeric result.
 - The final frame retains the patch, independent feedback assignment, saved row, both model-part inputs and the next-patch path, then asks when the loop may stop.
 
 ### Formula
@@ -186,7 +186,7 @@ Feedback production and next-pass reuse: `sglang_omni/models/voxcpm_common/core.
 - F turns the stop flag off and uses `max_new_tokens = 1`. Its model-gate cell says `flag=0 ✗`; the arithmetic $0>0$ is false too. The limit gives $1≥1$ true, so F stops with ID 2.
 - Counterfactual D′ changes only D's `max_new_tokens` from 10 to 2. Now $1>0$ is true and $2≥2$ is also true. The result is `ONE STOP · id 2`, not two stop events.
 - Both layouts show the consumer. Desktop reads `runner → schedule_batch.output_ids`; phones abbreviate this to `runner → output_ids`. ID 101 leaves generation running, while ID 2 is the configured stop token that finishes the request. Phones write the both-true result as `one 2` under the same mapping.
-- The completed desktop table asks what the decoder remembers between patches; phones shorten the question to `What does the decoder keep?`. The padding-row branch is marked as not drawn.
+- The completed desktop table asks what the decoder remembers between patches. English phones shorten the question to `What does the decoder keep?`; Chinese phones keep the same full question as desktop. The padding-row branch is marked as not drawn.
 
 ### Formula
 

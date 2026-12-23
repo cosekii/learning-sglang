@@ -1,3 +1,7 @@
+## lane k1 · 2026-12-22 · 双语视口措辞跟进
+
+- Step 5 deep 改为：英文手机缩短收尾问题，中文手机保留与桌面相同的问题。Step 4 deep 明确两种语言的手机都缩短 `g1` 路径。只改双语 deep 和记录，组件、评分、transcript 与 `ready:false` 不变；协调 finding 新增／关闭 **0／0**。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 5：模型停止门和硬上限
 
 - **起点与范围**：起点 HEAD＝`a15b896e`，Step 4 的绝对词修正已推。接续 Step 4，只交付 Step 5 与 Step 4→5 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
