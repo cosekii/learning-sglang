@@ -2725,3 +2725,32 @@ if (VOXCPM_V1_DEFAULT_RETAINED_PATCHES !== 2 || VOXCPM_V2_DEFAULT_PREFIX_PATCHES
   || VOXCPM_HISTORY_ROWS.map((row) => row.v2.saved.join(',')).join('|') !== '0,1|1,2|2,3') {
   throw new Error('The toy decoder must show V1 reference eviction and V2 generated history after zero warm-up');
 }
+
+// Step 7: public runner values, composed side by side, and the separate full-causal decode fixture.
+export const VOXCPM_DECODE_DEFAULT_PATCH_COUNT = 1;
+export const VOXCPM_DECODE_TEST_OVERRIDE_PATCH_COUNT = 3;
+export const VOXCPM_SCHEDULE_PATCHES = [1, 2, 3, 4] as const;
+export const VOXCPM_SCHEDULE_ROWS = VOXCPM_SCHEDULE_PATCHES.map((value, index) => ({
+  id: `g${index + 1}`,
+  value,
+  defaultEmit: [value],
+  overrideHold: index < 2 ? VOXCPM_SCHEDULE_PATCHES.slice(0, index + 1) : [],
+  overrideEmit: index === 2 ? VOXCPM_SCHEDULE_PATCHES.slice(0, 3) : index === 3 ? [value] : null,
+  overrideStop: index === 3,
+}));
+if (VOXCPM_SCHEDULE_ROWS.map((row) => row.defaultEmit.join(',')).join('|') !== '1|2|3|4'
+  || VOXCPM_SCHEDULE_ROWS.map((row) => row.overrideHold.join(',')).join('|') !== '1|1,2||'
+  || VOXCPM_SCHEDULE_ROWS.map((row) => row.overrideEmit?.join(',') ?? 'none').join('|') !== 'none|none|1,2,3|4'
+  || VOXCPM_SCHEDULE_ROWS.map((row) => row.overrideStop).join(',') !== 'false,false,false,true') {
+  throw new Error('The public schedule must emit every patch by default, group three under the test override, and flush on stop');
+}
+
+export const VOXCPM_STREAM_WHOLE_EXAMPLE = {
+  input: [1, 2, 3, 4, 5],
+  chunks: [[1, 2], [3, 4, 5]],
+  output: [1, 2, 3, 4, 5].map((value, index, input) => value + (index ? input[index - 1] : 0) + (index > 1 ? input[index - 2] : 0)),
+} as const;
+if (VOXCPM_STREAM_WHOLE_EXAMPLE.chunks.flat().join(',') !== VOXCPM_STREAM_WHOLE_EXAMPLE.input.join(',')
+  || VOXCPM_STREAM_WHOLE_EXAMPLE.output.join(',') !== '1,3,6,9,12') {
+  throw new Error('The public TinyDecoder fixture must join [1,2] and [3,4,5] into [1,3,6,9,12]');
+}

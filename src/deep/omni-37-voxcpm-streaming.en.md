@@ -271,7 +271,7 @@ $$H_0=[10,20],\qquad Z_0=[0,0],\qquad g_n=n\quad(n=1,2,3)$$
 
 For real V1, the default `streaming_prefix_len` is three patches and the default patch size is two latent frames. The retained history is therefore $(3-1)\times2=4$ latent frames, not the toy's two numbers. Each decode appends one new patch, decodes the complete window and keeps only the new patch's decoded audio. The last retained frames become the next window's history.
 
-For V2, the request builder's default prefix can prepare three reference patches, but the `zero_context` policy ignores that initial VAE context. A causal layer reads earlier values rather than future values. Each causal convolution or transposed convolution starts with its own zero state and then saves generated intermediate state for the next call. V2 does not use one raw-latent FIFO like the toy layer. Reference features still condition the LM prompt; zero-context applies only to VAE initialization.
+For V2, `DEFAULT_V2_PREFIX_PATCHES = 4`, so the request builder can prepare up to three initial context patches (`prefix - 1`). The `zero_context` policy ignores that initial VAE context. A causal layer reads earlier values rather than future values. Each causal convolution or transposed convolution starts with its own zero state and then saves generated intermediate state for the next call. V2 does not use one raw-latent FIFO like the toy layer. Reference features still condition the LM prompt; zero-context applies only to VAE initialization.
 
 The separate `generated_latents` record retains generated patches outside this bounded VAE window. Request release clears decoder state, but this step leaves that lifecycle and the CUDA arena to the later release step. Public tests cover bounded-window updates, zero reference warm-up, generated-history reuse, request isolation and release. The displayed three-cell example is constructed for this slide, not a copied test result. Public Python tests were read but not run.
 
@@ -280,3 +280,66 @@ The separate `generated_latents` record retains generated patches outside this b
 Step 7 uses the public three-patch decode tests to separate the default patch-by-patch schedule from a test override that decodes every three patches, then checks streamed output against whole-utterance decoding.
 
 Decoder policies and updates: `sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`; `sglang_omni/models/voxcpm_common/engine_builder.py:243-257`. Reference-context construction and default prefixes: `sglang_omni/models/voxcpm_common/engine_io.py:315-377,497-501`; `sglang_omni/models/voxcpm_common/payload_types.py:13-14`. Default patch sizes: `sglang_omni/models/voxcpm_common/core.py:1201-1205`. Public history tests: `tests/unit_test/voxcpm/test_runtime.py:828-850,853-979,1038-1106,1109-1131`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 7 · Default decode calls, a three-patch override and whole output
+
+> **In one line:** The default emits each new patch, a test override decodes after three patches or at a stop, and a separate public test checks joined chunks against whole causal decoding.
+
+### On the stage
+
+- The stage uses **public float32 test values**, meaning decimal test values rather than PCM16 audio samples, and says that no model ran. The producer still creates one patch per model step. Two public tests sit side by side as a constructed teaching composition; no single public test runs this exact comparison.
+- **Default:** `vae_decode_patch_count = 1`. Calls $g_1$ through $g_4$ emit `[1]`, `[2]`, `[3]` and `[4]` immediately. The public default test uses `streaming_prefix_len = 4`, so the first three messages prove that decoder-history length is not playback buffering. Its fourth call has no stop flag.
+- **Test override:** the public fixture directly assigns `runner.vae_decode_patch_count = 3`. After $g_1$, the pending row is `[1]`; after $g_2$, it is `[1,2]`. The visible `no emit` cells follow from the flush condition. The test reads its first message only after call 3, so it does not separately assert an empty outbox after calls 1 and 2. Call 3 emits `[1,2,3]` and clears the pending row. Call 4 adds stop and flushes `[4]`. The test asserts exact float32 stream bytes for both messages, stored audio chunks `[[1,2,3],[4]]`, saved latents `[1,2,3,4]`, `stop_step = 3` and `finish_kind = "stop"`.
+- The blue border and `NEW` label reveal one default or override row at a time. Earlier rows stay visible. The override is not the production default and does not make the producer generate three patches in one step. A footnote also says that a grouped V1 call still walks its bounded window patch by patch.
+- A separate panel uses `test_streaming_vae_chunks_match_full_causal_decode`. Whole decoding reads `[1,2,3,4,5]`. Streaming reads `[1,2]`, then `[3,4,5]`, and joins the outputs. Both visible results are `[1,3,6,9,12]`. The public test uses `torch.testing.assert_close`, a numeric closeness check with default tolerances. This is a small all-ones TinyDecoder comparison, not a general PCM16 or real-waveform equality guarantee. The final question defines **PCM16** as 16-bit audio samples and **WAV** as an audio file, then asks how chunks become those outputs and when decoder state is released.
+
+### Formula
+
+$$D_{\mathrm{default}}=1,\qquad D_{\mathrm{override}}=3$$
+$$\mathrm{flush}_n\iff |Q_n|\geq D\ \lor\ \mathrm{stopped}_n\ \lor\ \mathrm{atLimit}_n$$
+$$y_0=x_0,\qquad y_1=x_0+x_1,\qquad y_n=x_{n-2}+x_{n-1}+x_n\quad(n=2,3,4)$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $D$ | `vae_decode_patch_count`, the patches required before a scheduled decode | Default 1; direct test override 3 | Runner default and public fixture assignment |
+| $Q_n$ | Pending patches before the flush decision for call $n$ | `[1]`, then `[1,2]`; cleared after calls 3 and 4 | `pending_vae_latents` |
+| $\mathrm{stopped}_n$ | Whether this call requests a model stop | True only for override call 4 | Public stop input |
+| $\mathrm{atLimit}_n$ | Whether this call reaches `max_new_tokens` | False in the displayed override; stop flushes instead | Flush rule |
+| $x_n$ | One scalar latent input in the separate TinyDecoder test | $1,2,3,4,5$ | Public `torch.arange(1,6)` |
+| $y_n$ | One output value from the public all-ones three-tap decoder | $1,3,6,9,12$ | Current value plus the previous two values, padding missing history with zeros |
+
+### The numbers on the stage
+
+| Default call | Stream output |
+|---|---|
+| $g_1$ | `[1]` |
+| $g_2$ | `[2]` |
+| $g_3$ | `[3]` |
+| $g_4$ | `[4]` |
+
+| Override call | Pending before decode → after | Stream output | Why it decodes |
+|---|---|---|---|
+| $g_1$ | `[1] → [1]` | None inferred from the rule | $1<3$, no stop or limit |
+| $g_2$ | `[1,2] → [1,2]` | None inferred from the rule | $2<3$, no stop or limit |
+| $g_3$ | `[1,2,3] → []` | `[1,2,3]` | Pending count reaches 3 |
+| $g_4$ | `[4] → []` | `[4]` | Stop flushes the partial group |
+
+| Position $n$ | Current $x_n$ | Previous two inputs | Output $y_n$ |
+|---:|---:|---:|---:|
+| 0 | 1 | 0, 0 | $1+0+0=1$ |
+| 1 | 2 | 0, 1 | $2+0+1=3$ |
+| 2 | 3 | 1, 2 | $3+1+2=6$ |
+| 3 | 4 | 2, 3 | $4+2+3=9$ |
+| 4 | 5 | 3, 4 | $5+3+4=12$ |
+
+### Implementation boundary · not drawn
+
+The runner reads `SGLANG_VOXCPM_VAE_DECODE_EVERY` with default `1`. The three-patch public test instead assigns `3` directly and calls the buffered collector. A count above 1 selects the buffered path and disables the CUDA async-graph route. Each successful grouped decode clears only `pending_vae_latents`; the separate `generated_latents` list keeps every produced patch. Stop and length-limit conditions both flush a partial group. The stage demonstrates stop, not the length-limit branch.
+
+V1's `window` policy splits a grouped input into patches, decodes each bounded window and keeps only each patch's new audio. V2's `zero_context` policy updates per-layer generated state. Neither policy makes `streaming_prefix_len` a playback buffer. The whole-output panel is the public full-causal TinyDecoder check, not the result adapter's offline whole-utterance trimming path. That adapter, its prefix trimming, CUDA arena comparisons and production non-streaming defaults are outside this step. The cookbook warns that incremental decoding can change the waveform. The displayed float32 payloads are not PCM16 samples. Public Python tests were read but not run.
+
+### Planned follow-up · no Step 8 yet
+
+The chapter has not yet written Step 8. A later step will follow the caller's raw PCM16 or WAV delivery and the release of the request's decoder state.
+
+Schedule selection and flush behavior: `sglang_omni/models/voxcpm_common/model_runner.py:51-55,71-73,463-476,769-805,807-910`. Default immediate-emission test: `tests/unit_test/voxcpm/test_runtime.py:1469-1500`. Three-patch override and stop flush: `tests/unit_test/voxcpm/test_runtime.py:1554-1615`. Streamed-versus-whole check: `tests/unit_test/voxcpm/test_runtime.py:1134-1146`; TinyDecoder at `tests/unit_test/voxcpm/test_runtime.py:817-825`. Decoder policies: `sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`. Waveform and PCM boundaries: `docs/cookbook/voxcpm.md:50-54`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.

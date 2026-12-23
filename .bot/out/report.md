@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-23 · Omni Ch.37 Step 7：默认逐 patch、三个一批与整段输出
+
+- **起点与范围**：起点 HEAD＝`19c37cd1e4`，Step 6 已接受，工作树干净。只交付 Step 7 与 Step 6→7 接缝，并把 Step 6 的 V2 前缀改为「prefix 4、最多三个 context patch」；不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：默认 `vae_decode_patch_count=1` 立即发出 `[1]`、`[2]`、`[3]`、`[4]`，不等待 prefix 4。公开测试直接 override 为 3，先保存 `[1]`、`[1,2]`，再发出 `[1,2,3]`，stop 排空 `[4]`。前两次无输出由排空规则推出，不冒充测试逐次断言。另一个全因果 TinyDecoder 测试把 `[1,2]` 和 `[3,4,5]` 拼成 `[1,3,6,9,12]`，通过默认容差的 `torch.testing.assert_close` 与整段解码核对。V1 分组内部仍逐 patch 解码；float32 不是 PCM16，真实波形可能不同。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`，公开 Python 测试只读未跑。
+- **独立复核**：首轮 reviewer 为 **Step 7 NO-GO：11/12、21/24，3 个内容洞、0 显示洞**，指出 float32／assert_close／PCM16／WAV 未解释、pending 列混用前后时点和 Step 8 尚不存在；接缝与 Step 6 前缀修订首轮即 GO。补齐白话定义、统一 pending before→after、标明后续计划尚未写成第 8 步后，同一 reviewer 终审 **Step 7 与 Step 6→7 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni37-step7-audit/report.json` 为 **64 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 11 相、中文桌面 previous phase 1／10、reduced-motion 和双语四宽抽屉。所有可见 SVG 文字均 ≥10 CSS px，手机 controls 底边均 ≤844 px。负控把分组输出 `[1,2,3]` 改为 `[1,2,4]`，在 phase 6–10 与 reduced 状态得到 **6** 条预期失败；这些是同一断言在不同状态中的检查，不是六个独立断言。
+- **修复过程**：首轮实跑发现手机 producer 行越界，缩短后归零。reviewer 要求的白话、pending 时点和后续计划修正已同步到舞台、双语 deep 和 transcript；数字模块自检也固定三抽头算式 `[1,3,6,9,12]`，不把错误的两项求和带入页面。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript **7 steps、0 flags**，双跑同 SHA-256 `dd7293537b9773b114ca32527f80581b593ea68a1e53ae7e6570d4823906e169`；readability **0**；英文章节与中文 Step 7 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-step7-audit/s7-en-1440-direct-p6.png`、`s7-en-1440-direct-p8.png`、`s7-zh-390-direct-p10.png` 和 `s7-deep-zh-390.png` 已生成；当前模型与 reviewer 不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。PCM16／WAV 交付和请求状态释放仍为后续计划，尚未写成第 8 步。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=7`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 7 | 解码器通常逐个处理 patch；一个测试攒到三个，测试分块拼起来和整段解码一样。 | 12 | 24 | 0 | 0 | 0 |
+| Step 6→7 | 第 6 步问 patch 逐个还是分组解码，第 7 步用默认 1、override 3 和 stop 排空回答。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.37 Step 7，演清默认逐 patch、测试三个一批和整段输出核对。
+reviewer 首轮三组问题已修，终审本步与 Step 6→7 均 scoped GO：12/12、24/24，三类洞均 0。
+build 156 页，transcript 双跑同 SHA；64 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni37-step7-audit/s7-zh-390-direct-p10.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 6：V1 窗口与 V2 生成历史
 
 - **起点与范围**：起点 HEAD＝`4eb78aeb58`，工作树干净。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。

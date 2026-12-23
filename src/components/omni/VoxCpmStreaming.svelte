@@ -7,14 +7,15 @@
   import type { Deep } from '../../deep';
   import {
     VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_CONTINUE_TOKEN_ID, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
+    VOXCPM_DECODE_DEFAULT_PATCH_COUNT, VOXCPM_DECODE_TEST_OVERRIDE_PATCH_COUNT,
     VOXCPM_FEEDBACK_EXAMPLE, VOXCPM_FEEDBACK_V2_TEST_RESIDUAL, VOXCPM_HISTORY_ROWS, VOXCPM_HISTORY_TOY,
     VOXCPM_MODEL_VERSIONS, VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
     VOXCPM_REFERENCE_DISPLAY_COMBINED, VOXCPM_REFERENCE_DISPLAY_TEXT, VOXCPM_REFERENCE_EXAMPLE,
-    VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES, VOXCPM_STOP_ROWS, VOXCPM_STOP_TOKEN_ID,
-    VOXCPM_V1_DEFAULT_RETAINED_PATCHES,
+    VOXCPM_ROUTE_EXAMPLE, VOXCPM_SCHEDULE_ROWS, VOXCPM_SHARED_STAGES, VOXCPM_STOP_ROWS, VOXCPM_STOP_TOKEN_ID,
+    VOXCPM_STREAM_WHOLE_EXAMPLE, VOXCPM_V1_DEFAULT_RETAINED_PATCHES,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping' | 'history';
+  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping' | 'history' | 'schedule';
   type Step = {
     scene: Scene;
     caption: string;
@@ -82,6 +83,15 @@
     phoneTitle: 'DECODER HISTORY',
     phoneTitleZh: '解码器历史',
     phases: ['setup', 'v1-g1', 'v2-g1', 'v1-g2', 'v2-g2', 'v1-g3', 'v2-g3', 'question'],
+  }, {
+    scene: 'schedule',
+    caption: 'The default decodes each patch, while a test override waits for three. This test\'s streamed chunks match whole decoding.',
+    captionZh: '默认逐 patch 解码，测试 override 三个一批。本例流式拼接与整段相同。',
+    title: 'WHEN THE DECODER RUNS',
+    titleZh: '解码器何时运行',
+    phoneTitle: 'DECODE SCHEDULE',
+    phoneTitleZh: '解码日程',
+    phases: ['rules', 'default-g1', 'override-g1', 'default-g2', 'override-g2', 'default-g3', 'override-g3', 'default-g4', 'override-g4', 'whole-input', 'whole-output'],
   }];
 
   let step = $state(0);
@@ -160,6 +170,13 @@
   const historyV1Active = $derived(cur.scene === 'history' && [1, 3, 5].includes(phase) ? (phase - 1) / 2 : -1);
   const historyV2Active = $derived(cur.scene === 'history' && [2, 4, 6].includes(phase) ? phase / 2 - 1 : -1);
   const historyQuestion = $derived(cur.scene === 'history' && phase >= 7);
+  const scheduleDefaultRows = $derived(cur.scene === 'schedule' ? phase >= 7 ? 4 : phase >= 5 ? 3 : phase >= 3 ? 2 : phase >= 1 ? 1 : 0 : 0);
+  const scheduleOverrideRows = $derived(cur.scene === 'schedule' ? phase >= 8 ? 4 : phase >= 6 ? 3 : phase >= 4 ? 2 : phase >= 2 ? 1 : 0 : 0);
+  const scheduleDefaultActive = $derived(cur.scene === 'schedule' && [1, 3, 5, 7].includes(phase) ? (phase - 1) / 2 : -1);
+  const scheduleOverrideActive = $derived(cur.scene === 'schedule' && [2, 4, 6, 8].includes(phase) ? phase / 2 - 1 : -1);
+  const scheduleWholeInput = $derived(cur.scene === 'schedule' && phase >= 9);
+  const scheduleWholeOutput = $derived(cur.scene === 'schedule' && phase >= 10);
+  const scheduleQuestion = $derived(cur.scene === 'schedule' && phase >= 10);
   type StopRow = (typeof VOXCPM_STOP_ROWS)[number];
   const stopGateLabel = (row: StopRow) => row.stopFlag === 0 ? 'flag=0 ✗' : `${row.i}>${row.minLen} ${row.modelStop ? '✓' : '✗'}`;
   const stopLimitLabel = (row: StopRow) => `${row.stepCount}≥${row.maxNewTokens} ${row.reachedLimit ? '✓' : '✗'}`;
@@ -184,7 +201,11 @@
       data-stop-visible-rows={stopVisibleRows} data-stop-question={stopQuestion ? 1 : 0}
       data-history-v1-rows={historyV1Rows} data-history-v2-rows={historyV2Rows}
       data-history-v1-active={historyV1Active} data-history-v2-active={historyV2Active}
-      data-history-question={historyQuestion ? 1 : 0}>
+      data-history-question={historyQuestion ? 1 : 0}
+      data-schedule-default-rows={scheduleDefaultRows} data-schedule-override-rows={scheduleOverrideRows}
+      data-schedule-default-active={scheduleDefaultActive} data-schedule-override-active={scheduleOverrideActive}
+      data-schedule-whole-input={scheduleWholeInput ? 1 : 0} data-schedule-whole-output={scheduleWholeOutput ? 1 : 0}
+      data-schedule-question={scheduleQuestion ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -526,6 +547,83 @@
         <text data-history-question-label x={W / 2} y="444" text-anchor="middle" class="result" opacity={historyQuestion ? 1 : 0}>{t('Do patches decode one by one, or in groups?', 'patch 是逐个解码，还是分组解码？')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('V2 skips reference patches only at VAE start · prompt reference stays · real V2 keeps per-layer states', 'V2 只在 VAE 开头跳过参考 patch · prompt 参考仍在 · 真实 V2 按层保存状态')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('toy sum only · equal final 6s do not compare real V1 and V2 outputs', '仅玩具求和 · 最后都为 6 不代表真实 V1 与 V2 输出相同')}</text>
+      {/if}
+      {/if}
+
+      {#if cur.scene === 'schedule'}
+      <text x={phone ? 18 : 30} y={phone ? 34 : 50} class="small strong">{t(phone ? 'PUBLIC TESTS · float32 = decimals · no model run' : 'PUBLIC TESTS · float32 = decimal test values · no model run', phone ? '公开测试 · float32 = 小数 · 未运行模型' : '公开测试 · float32 = 小数测试值 · 未运行模型')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 48 : 68} class="code">{t(phone ? '1 patch per step · 2 public tests' : 'producer: one patch per model step · two tests composed side by side', phone ? '每步 1 个 patch · 2 个公开测试' : '生产者：每步模型生成一个 patch · 两个公开测试并排对照')}</text>
+
+      {#if phone}
+        <rect x="18" y="52" width="264" height="80" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="66" class="result">DEFAULT · every={VOXCPM_DECODE_DEFAULT_PATCH_COUNT} · {t('emit', '发出')}</text>
+        {#each VOXCPM_SCHEDULE_ROWS as row, i}
+          <g data-schedule-default-row={i} data-emit={row.defaultEmit.join(',')} opacity={scheduleDefaultRows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="22" y={70 + i * 15} width="256" height="15" rx="3" fill={scheduleDefaultActive === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={scheduleDefaultActive === i ? 'var(--accent)' : 'none'} />
+            <text x="28" y={81 + i * 15} class="code">{row.id} → [{row.defaultEmit.join(',')}]</text>
+            {#if scheduleDefaultActive === i}<text x="270" y={81 + i * 15} text-anchor="end" class="small strong">{t('new', '新')}</text>{/if}
+          </g>
+        {/each}
+
+        <rect x="18" y="136" width="264" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="150" class="result">TEST OVERRIDE · every={VOXCPM_DECODE_TEST_OVERRIDE_PATCH_COUNT}</text>
+        {#each VOXCPM_SCHEDULE_ROWS as row, i}
+          <g data-schedule-override-row={i} data-hold={row.overrideHold.join(',')} data-emit={row.overrideEmit?.join(',') ?? 'none'} data-stop={row.overrideStop ? 1 : 0} opacity={scheduleOverrideRows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="22" y={154 + i * 15} width="256" height="15" rx="3" fill={scheduleOverrideActive === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={scheduleOverrideActive === i ? 'var(--accent)' : 'none'} />
+            <text x="28" y={165 + i * 15} class="code">{row.id}{row.overrideStop ? ' + stop' : ''}: {row.overrideEmit ? `${row.overrideStop ? 'flush' : 'emit'} [${row.overrideEmit.join(',')}]` : `hold [${row.overrideHold.join(',')}] · no emit`}</text>
+            {#if scheduleOverrideActive === i}<text x="270" y={165 + i * 15} text-anchor="end" class="small strong">{t('new', '新')}</text>{/if}
+          </g>
+        {/each}
+
+        <rect x="18" y="230" width="264" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <g data-schedule-whole-inputs opacity={scheduleWholeInput ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="242" class="code">whole [{VOXCPM_STREAM_WHOLE_EXAMPLE.input.join(',')}]</text>
+          <text x="28" y="255" class="code">chunks [{VOXCPM_STREAM_WHOLE_EXAMPLE.chunks[0].join(',')}] + [{VOXCPM_STREAM_WHOLE_EXAMPLE.chunks[1].join(',')}]</text>
+        </g>
+        <g data-schedule-whole-result opacity={scheduleWholeOutput ? 1 : 0} style="transition: opacity 350ms">
+          <text x="28" y="269" class="result">both → [{VOXCPM_STREAM_WHOLE_EXAMPLE.output.join(',')}]</text>
+          <text x="28" y="283" class="code">assert_close = {t('numbers close', '数值接近')} · {t('fixture only', '仅限本例')}</text>
+        </g>
+        <text data-schedule-question-label x={W / 2} y="298" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('PCM16 = 16-bit samples · WAV = audio file', 'PCM16 = 16 位音频采样 · WAV = 音频文件')}</text>
+        <text x={W / 2} y="312" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('When is state released?', '状态何时释放？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('V1 walks patches · float32 ≠ PCM16 · waveform can differ', 'V1 逐 patch 解码 · float32 ≠ PCM16 · 波形可能不同')}</text>
+      {:else}
+        <rect x="30" y="82" width="320" height="190" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="50" y="104" class="result">DEFAULT · decode every={VOXCPM_DECODE_DEFAULT_PATCH_COUNT}</text>
+        <text x="50" y="122" class="code">{t('one stream message per patch', '每个 patch 发一条流式消息')}</text>
+        {#each VOXCPM_SCHEDULE_ROWS as row, i}
+          <g data-schedule-default-row={i} data-emit={row.defaultEmit.join(',')} opacity={scheduleDefaultRows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="42" y={132 + i * 32} width="296" height="28" rx="5" fill={scheduleDefaultActive === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={scheduleDefaultActive === i ? 'var(--accent)' : 'var(--line)'} />
+            <text x="50" y={151 + i * 32} class="code">{row.id} → {t('emit', '发出')} [{row.defaultEmit.join(',')}]</text>
+            {#if scheduleDefaultActive === i}<text x="320" y={151 + i * 32} text-anchor="end" class="small strong">{t('NEW', '新')}</text>{/if}
+          </g>
+        {/each}
+
+        <rect x="370" y="82" width="320" height="190" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="390" y="104" class="result">TEST OVERRIDE · every={VOXCPM_DECODE_TEST_OVERRIDE_PATCH_COUNT}</text>
+        <text x="390" y="122" class="code">{t('buffer until 3, or flush at stop', '攒到 3 个，或停止时排空')}</text>
+        {#each VOXCPM_SCHEDULE_ROWS as row, i}
+          <g data-schedule-override-row={i} data-hold={row.overrideHold.join(',')} data-emit={row.overrideEmit?.join(',') ?? 'none'} data-stop={row.overrideStop ? 1 : 0} opacity={scheduleOverrideRows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="382" y={132 + i * 32} width="296" height="28" rx="5" fill={scheduleOverrideActive === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={scheduleOverrideActive === i ? 'var(--accent)' : 'var(--line)'} />
+            <text x="390" y={151 + i * 32} class="code">{row.id}{row.overrideStop ? ' + stop' : ''} → {row.overrideEmit ? `${row.overrideStop ? 'flush' : 'emit'} [${row.overrideEmit.join(',')}]` : `hold [${row.overrideHold.join(',')}] · no emit`}</text>
+            {#if scheduleOverrideActive === i}<text x="660" y={151 + i * 32} text-anchor="end" class="small strong">{t('NEW', '新')}</text>{/if}
+          </g>
+        {/each}
+
+        <rect x="30" y="288" width="660" height="126" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="42" y="310" class="small strong">{t('SEPARATE PUBLIC TEST · streamed chunks vs whole decoding', '另一个公开测试 · 流式分块与整段解码')}</text>
+        <g data-schedule-whole-inputs opacity={scheduleWholeInput ? 1 : 0} style="transition: opacity 350ms">
+          <text x="42" y="336" class="code">whole input [{VOXCPM_STREAM_WHOLE_EXAMPLE.input.join(',')}]</text>
+          <text x="380" y="336" class="code">stream [{VOXCPM_STREAM_WHOLE_EXAMPLE.chunks[0].join(',')}] + [{VOXCPM_STREAM_WHOLE_EXAMPLE.chunks[1].join(',')}]</text>
+        </g>
+        <g data-schedule-whole-result opacity={scheduleWholeOutput ? 1 : 0} style="transition: opacity 350ms">
+          <text x="42" y="366" class="result">whole → [{VOXCPM_STREAM_WHOLE_EXAMPLE.output.join(',')}]</text>
+          <text x="380" y="366" class="result">joined → [{VOXCPM_STREAM_WHOLE_EXAMPLE.output.join(',')}]</text>
+          <text x={W / 2} y="394" text-anchor="middle" class="code">torch.testing.assert_close = {t('numeric closeness check', '数值接近检查')} · {t('this fixture only', '仅限本测试例')}</text>
+        </g>
+        <text data-schedule-question-label x={W / 2} y="440" text-anchor="middle" class="result" opacity={scheduleQuestion ? 1 : 0}>{t('How do chunks become PCM16 (16-bit samples) or a WAV audio file? When is state released?', '这些块怎样变成 PCM16（16 位音频采样）或 WAV 音频文件？状态何时释放？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('V1 grouped calls still walk patch by patch · test override ≠ production default', 'V1 分组调用仍逐 patch 解码 · 测试 override ≠ 生产默认')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('float32 test values, not PCM16 · incremental decoding can change real waveforms', 'float32 测试值，不是 PCM16 · 增量解码可能改变真实波形')}</text>
       {/if}
       {/if}
     </svg>

@@ -271,7 +271,7 @@ $$H_0=[10,20],\qquad Z_0=[0,0],\qquad g_n=n\quad(n=1,2,3)$$
 
 真实 V1 的默认 `streaming_prefix_len` 是三个 patch，默认 patch size 是两个 latent frame。因此保留历史是 $(3-1)\times2=4$ 个 latent frame，不是玩具里的两个数。每次解码接上一个新 patch，解码整个窗口，只保留新 patch 对应的声音。窗口最后保留的 frame 成为下一次的历史。
 
-V2 的 request builder 默认可以准备三个参考 patch，但 `zero_context` 策略会忽略这份初始 VAE context。因果层只读前面的值，不读后面的值。每个因果卷积或转置卷积先使用自己的零状态，再保存生成的中间状态供下一次调用。V2 并不像玩具层那样只用一个 raw-latent 队列。参考特征仍然进入 LM prompt；zero-context 只作用于 VAE 初始化。
+V2 的 `DEFAULT_V2_PREFIX_PATCHES = 4`，所以 request builder 最多准备三个初始 context patch（`prefix - 1`）。`zero_context` 策略会忽略这份初始 VAE context。因果层只读前面的值，不读后面的值。每个因果卷积或转置卷积先使用自己的零状态，再保存生成的中间状态供下一次调用。V2 并不像玩具层那样只用一个 raw-latent 队列。参考特征仍然进入 LM prompt；zero-context 只作用于 VAE 初始化。
 
 独立的 `generated_latents` 记录在有界 VAE 窗口之外保存生成 patch。请求释放会清除解码器状态，本步把这部分生命周期和 CUDA arena 留给后面的释放步骤。公开测试覆盖有界窗口更新、零参考预热、生成历史复用、请求隔离和释放。图上的三格例子是为本步构造的，不是复制的测试结果。公开 Python 测试只读未跑。
 
@@ -280,3 +280,66 @@ V2 的 request builder 默认可以准备三个参考 patch，但 `zero_context`
 第 7 步用公开的三 patch 解码测试，分开默认的逐 patch 日程和测试 override 的每三个 patch 解码，再核对流式输出与整段解码。
 
 解码策略和更新：`sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`；`sglang_omni/models/voxcpm_common/engine_builder.py:243-257`。参考 context 构造和默认前缀：`sglang_omni/models/voxcpm_common/engine_io.py:315-377,497-501`；`sglang_omni/models/voxcpm_common/payload_types.py:13-14`。默认 patch size：`sglang_omni/models/voxcpm_common/core.py:1201-1205`。公开历史测试：`tests/unit_test/voxcpm/test_runtime.py:828-850,853-979,1038-1106,1109-1131`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 7 步 · 默认解码、三个 patch 的 override 与整段输出
+
+> **一句话：** 默认每个新 patch 都发出，测试 override 攒到三个或停止时解码，另一个公开测试核对分块拼接与整段解码。
+
+### 图上是什么
+
+- 图上使用**公开的 float32 测试值**，也就是小数测试值，不是 PCM16 音频采样，并注明没有运行模型。生产者仍然每步模型生成一个 patch。两个公开测试并排组成教学对照，没有一个公开测试运行这张完整的比较表。
+- **默认路径**：`vae_decode_patch_count = 1`。$g_1$ 到 $g_4$ 分别立即发出 `[1]`、`[2]`、`[3]`、`[4]`。公开默认测试使用 `streaming_prefix_len = 4`，前三条消息证明解码历史长度不是播放缓冲。它的第四次调用没有 stop flag。
+- **测试 override**：公开 fixture 直接设置 `runner.vae_decode_patch_count = 3`。$g_1$ 后待解码行是 `[1]`，$g_2$ 后是 `[1,2]`。图上的 `no emit` 由排空条件推出；测试只在第 3 次调用后读取第一条消息，没有分别断言前两次调用后的 outbox 为空。第 3 次发出 `[1,2,3]` 并清空待解码行。第 4 次带 stop，排空 `[4]`。测试精确断言两条消息的 float32 字节、保存的声音块 `[[1,2,3],[4]]`、保存的 latent `[1,2,3,4]`、`stop_step = 3` 和 `finish_kind = "stop"`。
+- 蓝框和 `NEW`／`新` 每次揭示一行默认或 override 记录，旧行保留。override 不是生产默认，也不表示生产者一步生成三个 patch。脚注还说明，V1 分组调用仍按有界窗口逐 patch 解码。
+- 下面的面板使用 `test_streaming_vae_chunks_match_full_causal_decode`。整段解码读取 `[1,2,3,4,5]`。流式先读 `[1,2]`，再读 `[3,4,5]`，然后拼接输出。图上两个结果都是 `[1,3,6,9,12]`。公开测试使用 `torch.testing.assert_close`，也就是带默认容差的数值接近检查。这只是全 1 权重 TinyDecoder 的小例子，不保证真实 PCM16 或波形始终相同。最后把 **PCM16** 解释为 16 位音频采样，把 **WAV** 解释为音频文件，再问这些块怎样变成这些输出，以及解码器状态何时释放。
+
+### 公式 + 符号表
+
+$$D_{\mathrm{default}}=1,\qquad D_{\mathrm{override}}=3$$
+$$\mathrm{flush}_n\iff |Q_n|\geq D\ \lor\ \mathrm{stopped}_n\ \lor\ \mathrm{atLimit}_n$$
+$$y_0=x_0,\qquad y_1=x_0+x_1,\qquad y_n=x_{n-2}+x_{n-1}+x_n\quad(n=2,3,4)$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $D$ | `vae_decode_patch_count`，一次日程解码需要的 patch 数 | 默认 1；测试直接 override 为 3 | runner 默认值和公开 fixture 赋值 |
+| $Q_n$ | 第 $n$ 次排空判断前的待解码 patch | 先 `[1]`，再 `[1,2]`；第 3、4 次后清空 | `pending_vae_latents` |
+| $\mathrm{stopped}_n$ | 本次调用是否请求模型停止 | 仅 override 第 4 次为真 | 公开 stop 输入 |
+| $\mathrm{atLimit}_n$ | 本次调用是否达到 `max_new_tokens` | 图上的 override 为假，由 stop 排空 | 排空规则 |
+| $x_n$ | 另一个 TinyDecoder 测试中的一个 latent 输入值 | $1,2,3,4,5$ | 公开 `torch.arange(1,6)` |
+| $y_n$ | 公开全 1 权重三抽头解码器的一个输出值 | $1,3,6,9,12$ | 当前值加前两个值，缺失的历史补零 |
+
+### 代入图上的数
+
+| 默认调用 | 流式输出 |
+|---|---|
+| $g_1$ | `[1]` |
+| $g_2$ | `[2]` |
+| $g_3$ | `[3]` |
+| $g_4$ | `[4]` |
+
+| override 调用 | 解码前 → 解码后待处理 | 流式输出 | 为什么解码 |
+|---|---|---|---|
+| $g_1$ | `[1] → [1]` | 由规则推出无输出 | $1<3$，没有 stop 或上限 |
+| $g_2$ | `[1,2] → [1,2]` | 由规则推出无输出 | $2<3$，没有 stop 或上限 |
+| $g_3$ | `[1,2,3] → []` | `[1,2,3]` | 待处理数达到 3 |
+| $g_4$ | `[4] → []` | `[4]` | stop 排空不足三个的一组 |
+
+| 位置 $n$ | 当前 $x_n$ | 前两个输入 | 输出 $y_n$ |
+|---:|---:|---:|---:|
+| 0 | 1 | 0, 0 | $1+0+0=1$ |
+| 1 | 2 | 0, 1 | $2+0+1=3$ |
+| 2 | 3 | 1, 2 | $3+1+2=6$ |
+| 3 | 4 | 2, 3 | $4+2+3=9$ |
+| 4 | 5 | 3, 4 | $5+3+4=12$ |
+
+### 实现边界 · 图外说明
+
+runner 读取 `SGLANG_VOXCPM_VAE_DECODE_EVERY`，默认是 `1`。三个 patch 的公开测试直接赋值 `3`，再调用 buffered collector。大于 1 会选择 buffered 路径，并禁用 CUDA async-graph 路径。分组解码成功后只清空 `pending_vae_latents`；独立的 `generated_latents` 列表仍保留每个生成 patch。stop 和达到长度上限都会排空不足一组的剩余 patch。图上展示 stop，不展开长度上限分支。
+
+V1 的 `window` 策略把分组输入拆成 patch，逐个解码有界窗口，只保留每个 patch 的新声音。V2 的 `zero_context` 策略更新逐层生成状态。两种策略都不把 `streaming_prefix_len` 当成播放缓冲。整段输出面板是公开的全因果 TinyDecoder 检查，不是 result adapter 的离线整段裁剪路径。该 adapter、前缀裁剪、CUDA arena 对照和生产非流式默认值不在本步展开。cookbook 提醒增量解码可能改变波形。图上的 float32 payload 不是 PCM16 采样。公开 Python 测试只读未跑。
+
+### 后续计划 · 尚未写成第 8 步
+
+本章还没有写出第 8 步。后续会跟随调用方接收 raw PCM16 或 WAV，以及该请求的解码器状态释放。
+
+日程选择与排空：`sglang_omni/models/voxcpm_common/model_runner.py:51-55,71-73,463-476,769-805,807-910`。默认立即发出测试：`tests/unit_test/voxcpm/test_runtime.py:1469-1500`。三个 patch 的 override 与 stop 排空：`tests/unit_test/voxcpm/test_runtime.py:1554-1615`。流式与整段核对：`tests/unit_test/voxcpm/test_runtime.py:1134-1146`；TinyDecoder 见 `tests/unit_test/voxcpm/test_runtime.py:817-825`。解码策略：`sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`。波形和 PCM 边界：`docs/cookbook/voxcpm.md:50-54`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
