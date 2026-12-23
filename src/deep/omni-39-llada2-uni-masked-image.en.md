@@ -177,3 +177,46 @@ The preprocessor creates the second row only when `cfg_scale>1`. It left-pads th
 Step 5 removes the image-vocabulary offset from the output IDs and restores the semantic grid.
 
 CFG construction and defaults: `sglang_omni/models/llada2_uni/components/preprocessor.py:52,73-95,504-522,712-728`. Guidance and synchronized commits: `sglang_omni/models/llada2_uni/low_confidence_cfg.py:60-76,84-108,113-145,162-239`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+## Step 5 · Output IDs become an upsampled ID grid
+
+> **In one line:** Subtracting the image offset restores two VQ codes, and nearest-neighbour 2× upsampling repeats their IDs into a larger grid.
+
+### On the stage
+
+- This is a new example built from the public stub decoder test. Its codes are `[1,2]`; the displayed output IDs 157,185 and 157,186 are constructed by adding the image offset. They are not measured model outputs.
+- Each persistent record subtracts `image_token_offset = 157184`: $157185-157184=1$ and $157186-157184=2$. The same two records then move into a 1×2 code grid. The implementation requires exactly $h\times w$ codes; this example has $1\times2=2$.
+- Nearest-neighbour upsampling doubles both spatial dimensions. Each code becomes a 2×2 block with the same value. The 1×2 grid therefore becomes a 2×4 **upsampled ID grid**, flattened in row-major order as `[1,1,2,2,1,1,2,2]`. These eight integers are still IDs; the public test records them as `observed.ids`. Desktop also prints the flattened list; phones show the same eight IDs in grid order without a separate flattened-list line.
+- The default request follows the same spatial layout: its 32×32 code grid becomes a 64×64 upsampled ID grid with $64\times64=4096$ ID positions. This step stays with that one spatial-grid transformation. Step 6 separately introduces SigVQ's ID-to-feature mapping and the sampler that consumes the features. The fixed 2× nearest upsample is separate from the output-size multiplier in Step 7.
+- The final frame retains the original IDs, both subtractions, the restored code grid, all eight upsampled values and the default ID-position count.
+
+### Formula
+
+$$c_i=o_i-O,\qquad U_{2r,2c}=U_{2r+1,2c}=U_{2r,2c+1}=U_{2r+1,2c+1}=V_{r,c}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $O$ | Image-vocabulary offset | 157,184 | `image_token_offset` |
+| $o_i$ | Constructed output ID | 157,185 or 157,186 | $O+1$ or $O+2$ |
+| $c_i$ | Restored VQ code | 1 or 2 | Public stub fixture |
+| $V$ | 1×2 code grid | `[[1,2]]` | Public stub fixture |
+| $U$ | 2×4 nearest-upsampled ID grid | `[[1,1,2,2],[1,1,2,2]]` | Public stub assertion |
+| $r,c$ | Row and column indices in the original grid | $r=0$, $c=0$ or 1 | Grid coordinates |
+
+The decoder accepts integer VQ codes from 0 through 16,383 and requires exactly $h\times w$ of them. Values below the offset never reach this grid; values above the VQ range are rejected by the decoder.
+
+### The numbers on the stage
+
+| Computation | Result |
+|---|---|
+| $157185-157184$ | 1 |
+| $157186-157184$ | 2 |
+| $1\times2$ IDs | Exact fit; no missing or extra code |
+| 1×2 grid, 2× in each direction | 2×4 grid, eight values |
+| Default $32\times32$ grid, 2× in each direction | $64\times64=4096$ ID positions |
+
+### Next
+
+Step 6 introduces SigVQ's ID-to-feature mapping, then follows the separate sampler that updates continuous latents.
+
+Offset removal and exact count: `sglang_omni/models/llada2_uni/merge.py:23-58`. VQ range, reshape and nearest upsampling: `sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,250-255,306-336`. Public stub pipeline: `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.

@@ -23,9 +23,13 @@
     LLADA_CFG_SCALE,
     LLADA_CFG_GUIDED_LOGIT,
     LLADA_CFG_KEEP,
+    LLADA_PUBLIC_TOY_CODES,
+    LLADA_PUBLIC_OUTPUT_IDS,
+    LLADA_UPSAMPLED_FLAT,
+    LLADA_UPSAMPLED_ID_COUNT,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg';
+  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid';
   type Step = {
     scene: Scene;
     caption: string;
@@ -75,6 +79,15 @@
     phoneTitle: '2 ROWS · 1 DECISION',
     phoneTitleZh: '两行 · 一次选择',
     phases: ['inputs', 'guidance', 'commit', 'question'],
+  }, {
+    scene: 'grid',
+    caption: 'Two IDs become a 1×2 code grid. Nearest upsampling repeats each cell four times.',
+    captionZh: '两个 ID 变成 1×2 码格。最近邻放大把每格复制成四格。',
+    title: 'OUTPUT IDs → CODE GRID → 2× ID GRID',
+    titleZh: '输出 ID → 码格 → 2× ID 格',
+    phoneTitle: 'IDs → 1×2 → 2×4',
+    phoneTitleZh: 'ID → 1×2 → 2×4',
+    phases: ['output-ids', 'subtract', 'reshape', 'upsample', 'question'],
   }];
 
   let step = $state(0);
@@ -122,7 +135,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' ? 320 : 280) : 500);
+  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' ? 320 : 280) : 500);
   const gridLines = Array.from({ length: 33 }, (_, i) => i);
   const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
   const committed = (code: number) => phase >= 2 && LLADA_SELECTION_ROUNDS.slice(0, phase - 1).some((round) => round.includes(code));
@@ -142,7 +155,7 @@
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       {#if (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' ? 'BLUE = committed cells' : 'BLUE = committed cells', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' ? '蓝色 = 已提交码的格子' : '蓝色 = 已提交码的格子')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : '蓝色 = 当前变化 · token 预算在移动')}</text>
       {/if}
 
       {#if cur.scene === 'opening'}
@@ -315,6 +328,54 @@
       <text data-cfg-shared x={W / 2} y={phone ? 272 : 426} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{t('same predictions + same commits = no grid drift', '相同预测＋相同提交 = 两个网格不分叉')}</text>
       <text data-cfg-question x={W / 2} y={phone ? 302 : 456} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} fill="var(--fg)">{t('Next: how do output IDs become a grid?', '下一问：输出 ID 怎样变回网格？')}</text>
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('new constructed example · R1 commits come from Step 3', '新的构造例 · 第 1 轮提交来自第 3 步')}</text>{/if}
+      {:else if cur.scene === 'grid'}
+      <g data-grid-scope>
+        <text x={W / 2} y={phone ? 64 : 78} text-anchor="middle" class="code">{t(phone ? 'NEW EXAMPLE · public stub codes' : 'NEW CONSTRUCTED EXAMPLE · public stub codes [1,2]', phone ? '新构造例 · 公开 stub 码' : '新构造例 · 公开 stub 码 [1,2]')}</text>
+        <text x={W / 2} y={phone ? 82 : 100} text-anchor="middle" class="tiny">image_token_offset = 157184</text>
+      </g>
+      <g data-output-panel>
+        <rect x={phone ? 18 : 42} y={phone ? 84 : 104} width={phone ? 264 : 190} height={phone ? 52 : 100} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 150 : 137} y={phone ? 98 : 126} text-anchor="middle" class="tiny">OUTPUT IDs</text>
+      </g>
+      <g data-vq-panel opacity={phase >= 2 ? 1 : 0}>
+        <rect x={phone ? 18 : 300} y={phone ? 168 : 104} width={phone ? 126 : 170} height={phone ? 54 : 100} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 81 : 385} y={phone ? 182 : 126} text-anchor="middle" class="tiny">1×2 {t('CODE GRID', '码格')}</text>
+      </g>
+      <g data-offset-arithmetic opacity={phase >= 1 ? 1 : 0}>
+        <text x={phone ? 28 : 42} y={phone ? 152 : 226} class="code">157185−157184=1</text>
+        <text x={phone ? 164 : 254} y={phone ? 152 : 226} class="code">157186−157184=2</text>
+        <!-- phone formulas stay above the two grids -->      </g>
+      {#each LLADA_PUBLIC_TOY_CODES as code, i}
+        {@const x = phone ? (phase >= 2 ? 28 + i * 58 : 68 + i * 96) : (phase >= 2 ? 318 + i * 76 : 60 + i * 90)}
+        {@const y = phone ? (phase >= 2 ? 188 : 104) : 140}
+        <g data-vq-record={i} data-state={phase >= 1 ? 'code' : 'output-id'} transform={`translate(${x} ${y})`} style="transition: none">
+          <rect width={phone ? (phase >= 2 ? 52 : 80) : (phase >= 2 ? 68 : 80)} height={phone ? 28 : 40} rx="5" fill={phase < 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase < 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? (phase >= 2 ? 26 : 40) : (phase >= 2 ? 34 : 40)} y={phone ? 19 : 27} text-anchor="middle" class="code" fill={phase < 3 ? 'var(--accent)' : 'var(--fg)'}>{phase >= 1 ? code : LLADA_PUBLIC_OUTPUT_IDS[i]}</text>
+        </g>
+      {/each}
+      <g data-upsample-panel opacity={phase >= 3 ? 1 : 0}>
+        <rect x={phone ? 156 : 492} y={phone ? 168 : 104} width={phone ? 126 : 186} height={phone ? 80 : 190} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 219 : 585} y={phone ? 182 : 126} text-anchor="middle" class="tiny">2× {t('UPSAMPLED IDs', '放大后的 ID')}</text>
+        {#each LLADA_UPSAMPLED_FLAT as code, i}
+          {@const x = phone ? 164 + (i % 4) * 27 : 500 + (i % 4) * 42}
+          {@const y = phone ? 190 + Math.floor(i / 4) * 26 : 140 + Math.floor(i / 4) * 42}
+          <g data-upsample-cell={i}>
+            <rect x={x} y={y} width={phone ? 24 : 38} height={phone ? 22 : 38} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + (phone ? 12 : 19)} y={y + (phone ? 16 : 26)} text-anchor="middle" class="code" fill="var(--accent)">{code}</text>
+          </g>
+        {/each}
+        {#if !phone}
+          <text x="585" y="248" text-anchor="middle" class="code">[{LLADA_UPSAMPLED_FLAT.join(',')}]</text>
+          <text x="585" y="274" text-anchor="middle" class="tiny">{t('nearest: repeat each cell 2×2', '最近邻：每格复制成 2×2')}</text>
+        {/if}
+      </g>
+      <g data-default-feature-grid opacity={phase >= 3 ? 1 : 0}>
+        <rect x={phone ? 18 : 42} y={phone ? 256 : 320} width={phone ? 264 : 636} height={phone ? 32 : 72} rx="6" fill="var(--bg)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 270 : 348} text-anchor="middle" class="result">32×32 IDs → 64×64 IDs</text>
+        <text x={W / 2} y={phone ? 284 : 376} text-anchor="middle" class="tiny">64×64 = {LLADA_UPSAMPLED_ID_COUNT.toLocaleString('en-US')} {t('ID positions', 'ID 位置')}</text>
+      </g>
+      <text data-grid-question x={W / 2} y={phone ? 314 : 442} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0} fill="var(--fg)">{t('Next: what reads these upsampled IDs?', '下一问：谁来读取这些放大后的 ID？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('public stub codes [1,2] · output IDs are constructed', '公开 stub 码 [1,2] · 输出 ID 为构造值')}</text>{/if}
       {/if}
     </svg>
   </div>

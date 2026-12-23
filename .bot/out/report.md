@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 5：输出 ID 变成放大 ID 格
+
+- **范围**：只交付 Step 5 与 Step 4→5 接缝，不改其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新例使用公开 stub 码 `[1,2]` 和构造输出 ID 157,185、157,186。减去 offset 157,184 得到 1、2，组成 1×2 网格；最近邻放大得到 2×4 ID 格和公开断言的 `[1,1,2,2,1,1,2,2]`。默认 32×32 ID 格变成 64×64，共 4,096 个 ID 位置。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+- **复核**：reviewer 首轮指出新例身份、ID 与特征混用、手机定义缺失、中文漏译和面板碰撞；随后要求收窄为一个空间网格概念并增加手机间距。SigVQ 留到第 6 步后，终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0**。
+- **硬门**：build **159 页**；transcript **5 steps、0 flags**；readability **0**；英中三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。英中 DOM 矩阵无交叠，最低字 **10 CSS px**，手机 controls 最大底边 **839.5625 < 844**，末问与卡片净间距至少 **15.44 CSS px**。
+- **证据边界**：代表图 `.bot/out/llada39-step5/s5-en-early.png` 与 `s5-zh-390-final.png` 已生成；当前模型不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 6 的 SigVQ 与第二个 sampler。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5 | 两个 ID 先变成 1 和 2，再各自复制成四格，变成两行四列。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步提交预测后，第 5 步另起新例，把输出 ID 还原成空间 ID 格。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 4：两行分数共享一次提交
 
 - **范围**：只交付 Step 4 与 Step 3→4 接缝，不改其他章或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复。协调 finding 新增／关闭 **0／0**。

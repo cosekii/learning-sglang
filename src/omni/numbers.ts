@@ -2941,3 +2941,20 @@ export const LLADA_CFG_KEEP = LLADA_SELECTION_ROUNDS[0];
 if (LLADA_CFG_GUIDED_LOGIT !== 9 || LLADA_CFG_RESCALE !== 0 || LLADA_CFG_KEEP.join(',') !== '0,1,2') {
   throw new Error('LLaDA Step 4 must derive guided logit 9 and share the same three-cell keep set');
 }
+
+// Step 5 uses the public stub decoder's codes [1,2] and constructs their output IDs.
+export const LLADA_PUBLIC_TOY_CODES = [1, 2] as const;
+export const LLADA_PUBLIC_OUTPUT_IDS = LLADA_PUBLIC_TOY_CODES.map((code) => LLADA_IMAGE_TOKEN_OFFSET + code);
+export const LLADA_UPSAMPLE_FACTOR = 2;
+export const LLADA_UPSAMPLED_ROWS = Array.from({ length: LLADA_UPSAMPLE_FACTOR }, () =>
+  LLADA_PUBLIC_TOY_CODES.flatMap((code) => Array.from({ length: LLADA_UPSAMPLE_FACTOR }, () => code)));
+export const LLADA_UPSAMPLED_FLAT = LLADA_UPSAMPLED_ROWS.flat();
+export const LLADA_VQ_VOCAB_SIZE = 16384;
+export const LLADA_SIGVQ_GRID_WIDTH = LLADA_GRID_WIDTH * LLADA_UPSAMPLE_FACTOR;
+export const LLADA_SIGVQ_GRID_HEIGHT = LLADA_GRID_HEIGHT * LLADA_UPSAMPLE_FACTOR;
+export const LLADA_UPSAMPLED_ID_COUNT = LLADA_SIGVQ_GRID_WIDTH * LLADA_SIGVQ_GRID_HEIGHT;
+if (LLADA_PUBLIC_OUTPUT_IDS.join(',') !== '157185,157186'
+  || LLADA_UPSAMPLED_FLAT.join(',') !== '1,1,2,2,1,1,2,2'
+  || LLADA_SIGVQ_GRID_WIDTH !== 64 || LLADA_SIGVQ_GRID_HEIGHT !== 64 || LLADA_UPSAMPLED_ID_COUNT !== 4096) {
+  throw new Error('LLaDA Step 5 must restore codes [1,2], upsample to eight values and derive 4,096 default ID positions');
+}
