@@ -1,5 +1,11 @@
 # ML Systems 52 · Grouped GEMM metadata
 
+## 2026-12-23 Step 4 中文层返修：恢复 R11
+
+- `991311dbb0` 的中文舞台残留三处英文说明，原 12/12、24/24 满分撤回。三处现均通过 `t()` 翻译，H/I、problem_sizes、gate/up、route、数字和公式保持原样。previous 入口的相位闪现也已通过先重置 phase 修复。
+- reviewer 重查中文桌面和 390 px direct／previous 后，R11＝2/2，Step 4 与 Step 3→4 恢复 **scoped GO：12/12、24/24，三类洞均 0**。最终审计 **14 entries、62 stage states（含 2 reduced）＋8 deep states、failures=[]**，负控 **59** 条预期失败。build、transcript、readability、英中三宽 mobile、deep-check、zh-check 与 `git diff --check` 全过；章保持 `ready:false`。本节取代下方旧满分结论，旧段保留过程证据。
+
+
 ## 2026-12-23 Step 4：两组 `problem_sizes` 描述两次 GEMM（待协调固定复审）
 
 - **范围**：起点 HEAD＝`54ba2dc5af`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

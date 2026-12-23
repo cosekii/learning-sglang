@@ -126,6 +126,12 @@ function checkState(scope, state, lang, width) {
     for (const required of EXPECTED[STEP][lang]) {
       if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
     }
+    if (STEP === 4 && lang === 'zh') {
+      const required = width < 600
+        ? ['H=256 个值进 gate/up', 'counts=[2,2] · 每个 expert 一行', 'problem_sizes2 · down → H 个输出']
+        : ['H = 256 个值进 gate/up', 'problem_sizes2 · down → H 个输出'];
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing Chinese stage text ${text}`);
+    }
     if (STEP === 3 && !state.mechanism.find((record) => record.id === 'packed-input')?.hasSummaryMarker) {
       fail(scope, 'packed-input final summary has no accent marker');
     }
@@ -181,6 +187,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (active) active.rectFill = state.accentPaint;
         const sizes = state.mechanism.find((item) => item.id === 'problem-sizes-2');
         if (sizes) sizes.hasSummaryMarker = false;
+        state.visibleText = state.visibleText.replace('H = 256 个值进 gate/up', 'H = 256 values into gate/up').replace('H=256 个值进 gate/up', 'H=256 into gate/up');
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);

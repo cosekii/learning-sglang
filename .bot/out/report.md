@@ -1,3 +1,11 @@
+## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 4 中文层返修
+
+- **计分校正**：`991311dbb0` 的中文舞台仍把 H/I 输入、手机每 expert 一行和 down 输出写成英文，违反 `docs/decisions.md` 的说明性文字翻译规则。该版的 12/12、24/24 满分因此撤回，旧 section 只保留过程记录，以本节为当前评分。
+- **修复**：三处标签改用 `t()`。中文桌面显示 `H = 256 个值进 gate/up · I = 128 个值进 down`，中文手机另显示 `counts=[2,2] · 每个 expert 一行`，两种视口的 down 都显示 `problem_sizes2 · down → H 个输出`。H、I、problem_sizes、gate/up、route、数字和公式不变；`gate/up → gate + up` 都是已定义名称，保留英文。
+- **附带实跑修复**：新增中文断言后，审计在 previous 中文桌面 phase 0 抓到旧相内容与 pending 交叠。`onchange` 现在先重置 phase 再换步，避免上一步的 phase 在新场景短暂生效。
+- **复核与硬门**：同一 reviewer 重查中文桌面和 390 px direct／previous 终相，R11＝2/2，Step 4 与 Step 3→4 均恢复 **scoped GO：12/12、24/24，三类洞均 0**。审计新增中文标签断言和英文替换负控，最终 **14 entries、62 stage states（含 2 reduced）＋8 deep states、failures=[]**；负控共 **59** 条预期失败，其中 52 条原检查、7 条中文替换检查。build **156 页**，transcript 双跑均为 **4 steps、0 flags** 且 SHA-256 同为 `ffe907b0627bc44ccc91f7453e1ef8fecde431e3dfdbf9d7a1031f884b0b9e0f`（英文舞台文本未变），readability、英中三宽 mobile、deep-check、zh-check 和 `git diff --check` 全过。章保持 `ready:false`，索引恢复零 diff。
+- **边界**：PNG 未目检；真实儿童冷读、真实 kernel／GPU 和全站回归未运行。下一单元为 Step 5 的 stride 与矩阵起点。
+
 ## lane k2 · 2026-12-23 · ML Systems Ch.52 Step 4：两组 problem_sizes 描述两次 GEMM
 
 - **起点与范围**：起点 HEAD＝`54ba2dc5af`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。

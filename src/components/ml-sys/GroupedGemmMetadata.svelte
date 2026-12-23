@@ -340,10 +340,10 @@
         </g>
       {:else if cur.id === 'problems'}
         <text x={W / 2} y={phone ? 90 : 98} text-anchor="middle" class="mono">{phone
-          ? 'H=256 into gate/up · I=128 into down'
-          : 'H = 256 values into gate/up · I = 128 values into down · counts = [2,2]'}</text>
+          ? t('H=256 into gate/up · I=128 into down', 'H=256 个值进 gate/up · I=128 个值进 down')
+          : t('H = 256 values into gate/up · I = 128 values into down · counts = [2,2]', 'H = 256 个值进 gate/up · I = 128 个值进 down · counts = [2,2]')}</text>
         {#if phone}
-          <text x={W / 2} y="104" text-anchor="middle" class="mono">counts=[2,2] · one row per expert</text>
+          <text x={W / 2} y="104" text-anchor="middle" class="mono">{t('counts=[2,2] · one row per expert', 'counts=[2,2] · 每个 expert 一行')}</text>
         {:else}
           <text x={W / 2} y="124" text-anchor="middle" class="tag">[{t('outputs per route', '每条 route 的输出数')}, {t('routes', 'route 数')}, {t('products added per output', '每个输出累加的乘积数')}]</text>
         {/if}
@@ -357,7 +357,7 @@
             <rect x={phone ? 8 : 20} y={y} width={phone ? 284 : 680} height={phone ? 60 : 98} rx="10" fill="var(--bg)" stroke={currentAt(ruleAt) || currentAt(valuesAtPhase) ? 'var(--accent)' : 'var(--line)'} />
             {#if phase >= ruleAt}
               <g transition:fade={{ duration: motion(260) }}>
-                <text x={phone ? 18 : 32} y={y + (phone ? 15 : 23)} class="slab strong small">{gemm === 1 ? 'problem_sizes1 · gate/up → gate + up' : 'problem_sizes2 · down → H outputs'}</text>
+                <text x={phone ? 18 : 32} y={y + (phone ? 15 : 23)} class="slab strong small">{gemm === 1 ? 'problem_sizes1 · gate/up → gate + up' : t('problem_sizes2 · down → H outputs', 'problem_sizes2 · down → H 个输出')}</text>
                 <text x={phone ? 18 : 32} y={y + (phone ? 32 : 46)} class="mono">{gemm === 1
                   ? phone ? '[2I,routes,H] · 128+128=256' : '[2I, routes, H] · I gate + I up = 2 × 128 = 256'
                   : '[H, routes, I]'}</text>
@@ -500,7 +500,7 @@
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
-    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => { phase = 0; step = s; }} {prev} {next} />
 </figure>
 
 <style>
