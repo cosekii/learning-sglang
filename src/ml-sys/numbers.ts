@@ -3859,3 +3859,55 @@ if (UNSLOTH_DYNAMIC_EXTRA_GB !== 0.31 || UNSLOTH_DYNAMIC_SAVED_GB !== 4.10
   || UNSLOTH_DYNAMIC_EXTRA_SKIP_MODULES.some((name) => !name.endsWith('.mlp'))) {
   throw new Error('Unsloth dynamic memory or skip-list example drifted');
 }
+
+// Chapter 54 Step 2: a constructed prejoined gate_up tensor for source-level offset arithmetic.
+const gateUpOutputSizes = [4, 4];
+const gateUpInputSize = 4;
+const gateUpOutputSize = gateUpOutputSizes.reduce((sum, size) => sum + size, 0);
+const gateUpPackFactor = BNB_SLOT_QUANT_RATIO;
+const gateUpLogicalValues = gateUpOutputSize * gateUpInputSize;
+const gateUpPackedRows = gateUpLogicalValues / gateUpPackFactor;
+let gateUpLogicalOffset = 0;
+const gateUpSlices = gateUpOutputSizes.map((logicalSize, index) => {
+  const logicalOffset = gateUpLogicalOffset;
+  gateUpLogicalOffset += logicalSize;
+  return {
+    id: index === 0 ? 'gate' : 'up',
+    logicalOffset,
+    logicalSize,
+    packedOffset: logicalOffset * gateUpPackedRows / gateUpOutputSize,
+    packedSize: logicalSize * gateUpPackedRows / gateUpOutputSize,
+  };
+});
+
+export const UNSLOTH_GATE_UP_EXAMPLE = {
+  shape: [gateUpOutputSize, gateUpInputSize],
+  outputSizes: gateUpOutputSizes,
+  outputSize: gateUpOutputSize,
+  inputSize: gateUpInputSize,
+  packFactor: gateUpPackFactor,
+  logicalValues: gateUpLogicalValues,
+  packedRows: gateUpPackedRows,
+  packedRowsPerLogicalRow: gateUpPackedRows / gateUpOutputSize,
+  quantStateCount: 1,
+  bnbShardOffsets: [0, gateUpPackedRows],
+  slices: gateUpSlices,
+  oldSlices: gateUpSlices.map((slice) => ({
+    ...slice,
+    packedOffset: slice.logicalOffset,
+    packedSize: slice.logicalSize,
+  })),
+};
+
+if (UNSLOTH_GATE_UP_EXAMPLE.shape.join(',') !== '8,4'
+  || UNSLOTH_GATE_UP_EXAMPLE.logicalValues !== 32
+  || UNSLOTH_GATE_UP_EXAMPLE.packedRows !== 16
+  || UNSLOTH_GATE_UP_EXAMPLE.packedRowsPerLogicalRow !== 2
+  || UNSLOTH_GATE_UP_EXAMPLE.slices.map((slice) => `${slice.id}:${slice.packedOffset}:${slice.packedSize}`).join(',')
+    !== 'gate:0:8,up:8:8'
+  || UNSLOTH_GATE_UP_EXAMPLE.oldSlices.map((slice) => `${slice.id}:${slice.packedOffset}:${slice.packedSize}`).join(',')
+    !== 'gate:0:4,up:4:4'
+  || UNSLOTH_GATE_UP_EXAMPLE.oldSlices[1].packedOffset >= UNSLOTH_GATE_UP_EXAMPLE.slices[0].packedSize
+  || UNSLOTH_GATE_UP_EXAMPLE.bnbShardOffsets.join(',') !== '0,16') {
+  throw new Error('Unsloth prejoined gate_up offset example drifted');
+}

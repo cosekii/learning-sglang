@@ -7,7 +7,7 @@
 - Three orange bars compare article-reported runtime GPU memory for the same Phi-4-mini family: the original checkpoint uses 7.27 GB, BNB 4-bit uses 2.86 GB, and dynamic BNB uses 3.17 GB. All three bars start at zero and share one 0–8 GB scale. Orange means an article-reported GPU-memory value; blue marks only the record being added. These GB values are not checkpoint file sizes.
 - The comparison card computes `3.17−2.86=0.31 GB` more than BNB and `7.27−3.17=4.10 GB` less than the original, or about 56% less. Dynamic BNB therefore sits between the two checkpoints compared in Ch. 53.
 - Dynamic BNB means that this checkpoint leaves selected layers unquantized. Unquantized layers keep ordinary-precision weights, as Ch. 53 Step 6 showed. An MLP is a matrix block that transforms each token. The dynamic checkpoint's `llm_int8_skip_modules` retains the four earlier names and adds `model.layers.1.mlp`, `model.layers.3.mlp` and `model.layers.30.mlp`, giving seven names. Those three added MLPs stay unquantized; other linear layers use BNB.
-- The closing handoff defines `gate_up`: the gate and up matrices are already stored together in one checkpoint tensor. It explicitly marks the offsets question as planned Step 2, which is not implemented yet. This step does not derive those offsets.
+- The closing handoff defines `gate_up`: the gate and up matrices are already stored together in one checkpoint tensor. It points to Step 2's packed-row offset calculation; this step does not derive those offsets.
 - Phones preserve the same three memory records and arithmetic. They abbreviate the three model names, keep all four baseline skip identities on two lines, and write the three added prefixes as `model.layers.{1,3,30}.mlp`. The layer identities, seven-name count and `other linear layers → BNB` scope do not change. Reduced motion shows the completed records directly with no loop badge.
 
 ### Formula and symbols
@@ -53,4 +53,63 @@ The skip-list count is `4+3=7` names. The memory differences come only from the 
 
 ### Next
 
-Planned Step 2 will follow Phi-4-mini's pre-concatenated `gate_up` tensor into the loader. It asks how shard sizes and offsets should be counted when the gate and up matrices already arrive together, using the article and `sgl-project/sglang#4982` as sources. That step is not implemented yet.
+Step 2 follows Phi-4-mini's pre-concatenated `gate_up` tensor into the loader. A constructed `[8,4]` example shows why the gate and up destinations need packed-row slices `[0:8]` and `[8:16]`, not the old logical-row slices `[0:4]` and `[4:8]`. The same slide also evaluates the one-state `bnb_shard_offsets=[0,16]` and its single apply call.
+
+## Step 2 · Prejoined gate_up needs packed-row slices
+
+> **In one line:** The constructed gate and up destinations need eight packed rows each, so the loader reads `[0:8]` and `[8:16]`.
+
+### On the stage
+
+- One constructed checkpoint tensor joins gate `[4,4]` and up `[4,4]` into `gate_up [8,4]`. Its 32 logical values use the BF16-to-uint8 `pack_factor=2` derived in Ch. 53 Step 3, giving `32÷2=16` packed rows. Desktop writes `qweight [16,1]`; phones use the shorter `8×4÷2=16 rows`. One `QuantState [8,4]` covers the whole prejoined tensor. Ch. 53 Step 5's cumulative rule therefore gives `num_elements=[8×4÷2=16]` and `bnb_shard_offsets=[0,16]`. Desktop shows both names; phones abbreviate them as `offsets [0,16]`.
+- The upper comparison replays the pre-#4982 source rule. It uses each logical output offset and size as though it were a packed-row coordinate. Call 1 copies source `gate[0:4]` into `qweight[0:4]`. Call 2 copies source `gate[4:8]` into `qweight[4:8]`, because that source range still belongs to gate. After both calls, gate's eight source rows occupy `qweight[0:8]`; up's own eight rows remain uninitialized at `up[8:16]`, shown as `EMPTY`. Red marks the wrong old slices throughout the animation, including while the outer panel turns blue for the current record. This is a source-level replay, not an executed failure.
+- The current rule computes `16 packed rows ÷ 8 logical output rows = 2` packed rows per logical output row. Gate uses logical offset 0 and size 4, so its packed offset is `0×2=0` and packed size is `4×2=8`: `[0:8]`. Up uses logical offset 4 and the same size, giving `4×2=8` and `4×2=8`: `[8:16]`. Blue marks each newly derived record.
+- The final card separates the two offset uses. The loading copy selects gate rows `[0:8]` and up rows `[8:16]`. Later, the single `QuantState` makes `apply_bnb_4bit` consume `qweight[0:16]` once. `QuantState.shape[0]=8` sets the output width, producing `out[:,0:8]`. The Llama MLP then sends that result through `SiluAndMul` and `down_proj`. The loader does not split the QuantState into two.
+- Both comparisons draw the same 16 row IDs on the same scale. Phones preserve the constructed identity, old source-to-destination copies, `EMPTY`, conversion arithmetic, corrected slices and the `SiluAndMul → down_proj` consumer. Reduced motion shows the completed records directly with no loop badge. Desktop lists all five roadmap entries and marks Steps 1 and 2 implemented and Step 3 planned. Phones replace those entries with the shorter `NEXT: IMAGE → NUMBERS` summary.
+
+### Formula and symbols
+
+For one prejoined tensor, let $Q$ be its packed-row count and $T$ its logical output width. For logical output offset $o$ and size $s$:
+
+$$q_o=\frac{oQ}{T},\qquad q_s=\frac{sQ}{T},\qquad Q=\frac{8\times4}{2}=16,\qquad T=8$$
+
+The separate cumulative offset used by the later apply loop is:
+
+$$n=\frac{\prod([8,4])}{2}=16,\qquad b=[0,n]=[0,16]$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $Q$ | `quantized_total`, the parameter's packed-row count | $32\div2=16$ |
+| $T$ | `total`, the logical output width | $4+4=8$ |
+| $o$ | One destination's logical output offset | Gate 0; up 4 |
+| $s$ | One destination's logical output size | Both are 4 |
+| $q_o$ | Packed-row offset passed to the loading slice | $oQ/T$ |
+| $q_s$ | Packed-row size passed to the loading slice | $sQ/T$ |
+| $n$ | Packed rows described by the single QuantState | $\prod([8,4])\div2=16$ |
+| $b$ | `bnb_shard_offsets` used by the apply loop | Zero followed by $n$ |
+
+### The numbers on the stage
+
+| Record | Substitution | Result |
+|---|---|---:|
+| Packed input | $8\times4\div2$ | 16 uint8 rows |
+| Single-state offsets | $b_0=0$, $b_1=0+16$ | `bnb_shard_offsets=[0,16]` |
+| Conversion ratio | $Q/T=16\div8$ | 2 packed rows per logical row |
+| Old call 1 | Source `gate[0:4]`, logical offset 0 and size 4 | Copies into `qweight[0:4]` |
+| Old call 2 | Source `gate[4:8]`, logical offset 4 and size 4 | Copies into `qweight[4:8]`; `up[8:16]` stays `EMPTY` |
+| Current gate | $q_o=0\times16\div8$, $q_s=4\times16\div8$ | `[0:8]` |
+| Current up | $q_o=4\times16\div8$, $q_s=4\times16\div8$ | `[8:16]` |
+| Apply consumer | One state, `qweight[0:16]`, `QuantState.shape[0]=8` | One matmul, `out[:,0:8] → SiluAndMul → down_proj` |
+
+### Source and scope
+
+- `Awesome/sglang/quantization/unsloth.md:57-67`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, says Phi-4-mini stores gate and up already concatenated and points to `sgl-project/sglang#4982`.
+- PR #4982, merged as `8f783c1943af25e5bbccff628ba4385579b044e1`, adds the BNB conversion inside `MergedColumnParallelLinear.weight_loader`'s fused-in-checkpoint path. Its parent `90faf9018eb2088d4beeb3d6821799125a07e14a` lacks that conversion and supplies the old-rule replay.
+- The pinned current `python/sglang/srt/layers/linear.py:166-178` computes `quantized_offset=orig_offset×quantized_total÷total` and `quantized_size=orig_size×quantized_total÷total`. `:749-805` applies those values to the fused checkpoint slices. `model_loader/loader.py:3180-3191` derives `num_elements` and cumulative `bnb_shard_offsets`; `layers/quantization/bitsandbytes.py:398-419` performs one apply iteration per attached QuantState. `models/llama.py:92-94` sends the resulting `gate_up` through `SiluAndMul` and `down_proj`.
+- The `[8,4]` tensor, two `[4,4]` destinations, row IDs and results are a constructed source-level example chosen so the old and current rules differ. No model, checkpoint, quantizer, kernel or GPU ran. Pre-quantized BNB tensor parallelism remains outside this example and is rejected by the pinned loader.
+
+**Not expanded in this deep dive:** the separate-name mapping fix in PR #4982, separate gate/up QuantStates, QKV packing, Gemma-3 and SigLIP, throughput, latency, MMLU and actual checkpoint dimensions or values.
+
+### Next
+
+Step 3 leaves this text-only Phi-4-mini example and follows Gemma-3's image inputs into the reported throughput, latency and accuracy records. It will name the vision tower before using those numbers; that scene is not implemented yet.

@@ -13,6 +13,29 @@
 | Step 5 | 第一张图片还在解码，第二张图片排队，文字 72 和 75 先留在 adapter 里。 | 12 | 24 | 0 | 0 | 0 |
 | Step 4→5 | 第 4 步派出 PNG 1 和下一次 THINK；第 5 步让 PNG 1 保持活跃，第 2 帧排队，文字继续生成。 | 12 | 24 | 0 | 0 | 0 |
 
+## lane k2 · 2026-12-23 · ML Systems Ch.54 Step 2：预拼接 gate_up 的打包行 offset
+
+- **起点与范围**：起点 HEAD＝`baf5e79f19`，工作树干净。direction 没有新的 k2 指派；接续已推 Ch.54 Step 1，只交付 Step 2 与 Step 1→2 接缝、必要的交棒更新、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.53／54 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造 `gate[4,4]+up[4,4] → gate_up[8,4]`，32 个逻辑值按 `pack_factor=2` 形成 16 个 uint8 打包行；一份 QuantState 给出 `num_elements=[8×4÷2=16]` 与 `bnb_shard_offsets=[0,16]`。旧规则重放中，第 1 次复制 `gate[0:4]→qweight[0:4]`，第 2 次复制 `gate[4:8]→qweight[4:8]`，所以 gate 的来源行占满 `qweight[0:8]`，`up[8:16]` 保持 `EMPTY`。当前规则按 `16÷8=2` 换算，gate 取 `[0:8]`，up 取 `[8:16]`。随后一份状态执行一次八列 matmul，结果经 `SiluAndMul → down_proj` 消费。出处为文章 `unsloth.md:57-67`、PR #4982 合并 `8f783c1943af25e5bbccff628ba4385579b044e1` 及父提交 `90faf9018eb2088d4beeb3d6821799125a07e14a`，并固定当前 SGLang `09cd93015a...` 的 `linear.py:166-178,749-805`、`loader.py:3180-3191`、`bitsandbytes.py:398-419`、`llama.py:92-94`。未运行模型、checkpoint、量化器、kernel 或 GPU。
+- **动画与呈现**：八个相位依次形成输入、单状态 offset、两次旧复制、换算比例、两个修正切片和 apply 消费链。红色旧切片在高亮时也保持红色，蓝色只标当前新增记录；桌面和手机都保留两次旧复制、`EMPTY`、换算和下游消费者。桌面写全 `qweight [16,1]`、`num_elements` 与五步地图，手机使用明确记录的缩写和下一步摘要。reduced-motion 直接显示完整链，不显示 loops。
+- **独立复核**：general reviewer 首轮判 Step 2 **10/12、17/24**，Step 1→2 **10/12、20/24**，指出旧规则目标位置错误、缺少消费者与符号解释、错误的 pack_factor 回指、手机 deep 过宽、旧红色变色及临时 ready。逐项修正后，同一 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，内容 must-fix 0**。另按其建议让审计逐字断言两次旧调用记录，并让路线图按实际步数验收。真实儿童冷读未运行。
+- **定向审计**：最终 `.bot/out/ml54-step2-audit/report-s2.json` 为 **13 entries、90 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。覆盖 direct、实际 Step 1→2 入口、全部相位、reduced-motion、双语四宽抽屉、旧目标记录与红色稳定性。`.bot/out/ml54-step2-negative/report-s2.json` 得到 **470** 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **161 页**；transcript **2 steps、0 flags**；Step 2 readability **0**；英文章节与中文 Step 2 三宽 mobile、`deep-check 54`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml54-step2-audit/s2-direct-en-1440-p7.png`、`s2-direct-zh-390-p7.png`、`s2-previous-en-1440-p7.png` 和 `s2-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位、计算样式和几何探针。真实儿童冷读、真实模型／checkpoint／kernel／GPU、辅助技术和全站回归未运行。下一单元按规划接 Step 3 的 Gemma-3 图片输入与公开结果，不在本轮开始。
+- **复看**：`http://localhost:5128/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=2`；检查使用本树 5128 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | 前八行给 gate，后八行给 up；旧复制让 up 没有自己的值，修正后再一起计算。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 第 1 步问拼接权重怎样数 offset，第 2 步用 16 行回答，并指出旧复制为什么漏掉 up。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.54 Step 2，用 16 个打包行讲清预拼接 gate_up 的旧复制错误和当前 offset。
+reviewer 首轮六组问题已修，终审本步与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0。
+build 161 页，transcript 0 flags；90 舞台状态、8 抽屉状态与目标硬门全过，负控 470 条预期失败。
+截图 `.bot/out/ml54-step2-audit/s2-direct-zh-390-p7.png`；PNG 目检、真实儿童冷读和真实 checkpoint／kernel／GPU 未运行。
+本地页 `http://localhost:5128/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=2`（server 轮末关闭）。
+
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 4：一帧派出两种工作
 
 - **范围**：起点 HEAD＝`86442c1696`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 3，只交付 Step 4 与 Step 3→4 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

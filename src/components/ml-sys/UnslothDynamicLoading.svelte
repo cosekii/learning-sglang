@@ -17,6 +17,7 @@
     UNSLOTH_DYNAMIC_SAVED_PERCENT as SAVED_PERCENT,
     UNSLOTH_DYNAMIC_EXTRA_SKIP_MODULES as EXTRA_SKIPS,
     UNSLOTH_DYNAMIC_SKIP_MODULES as ALL_SKIPS,
+    UNSLOTH_GATE_UP_EXAMPLE as GATE_UP,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -29,11 +30,24 @@
     { en: 'Dynamic costs 0.31 GB more than BNB and 4.10 GB less than the original.', zh: '动态版比 BNB 多 0.31 GB，比未量化少 4.10 GB。', phoneEn: '+0.31 GB vs BNB · −4.10 GB vs original', phoneZh: '比 BNB 多 0.31 · 比原版少 4.10 GB' },
     { en: 'Three MLP prefixes join the skip list: layers 1, 3 and 30.', zh: '第 1、3、30 层的三个 MLP prefix 加入跳过名单。', phoneEn: '+3 MLP prefixes · layers 1, 3, 30', phoneZh: '+3 个 MLP prefix · 第 1、3、30 层' },
     { en: 'Those three MLPs keep ordinary-precision weights.', zh: '这三个 MLP 保留普通精度的权重。', phoneEn: '3 added MLPs → ordinary precision', phoneZh: '三个新增 MLP → 普通精度' },
-    { en: 'Planned Step 2: count offsets for gate_up’s already joined matrices.', zh: '规划中的第 2 步：计算已拼接 gate_up 的 offset。', phoneEn: 'planned Step 2: gate_up offsets', phoneZh: '规划第 2 步：gate_up 的 offset' },
+    { en: 'Next: count packed-row offsets for gate_up’s already joined matrices.', zh: '下一步：计算已拼接 gate_up 的打包行 offset。', phoneEn: 'next: gate_up packed-row offsets', phoneZh: '下一步：gate_up 的打包行 offset' },
+  ];
+  const gateUpActions = [
+    { en: 'One constructed gate_up [8,4] joins two [4,4] matrices.', zh: '构造的 gate_up [8,4] 拼接两个 [4,4] 矩阵。', phoneEn: 'constructed gate_up [8,4] · two [4,4] parts', phoneZh: '构造 gate_up [8,4] · 两个 [4,4] 部分' },
+    { en: 'One QuantState gives 32 ÷ 2 = 16 packed rows and offsets [0,16].', zh: '一份 QuantState 给出 32 ÷ 2 = 16 个打包行和 offset [0,16]。', phoneEn: 'one QuantState · 32÷2=16 rows · offsets [0,16]', phoneZh: '一份 QuantState · 32÷2=16 行 · offset [0,16]' },
+    { en: 'Before #4982, gate’s first source slice was [0:4].', zh: '在 #4982 前，gate 的第一段来源切片是 [0:4]。', phoneEn: 'OLD · call 1 · source gate[0:4]', phoneZh: '旧规则 · 第 1 次 · 来源 gate[0:4]' },
+    { en: 'The old up call copied gate’s next four rows, leaving up empty.', zh: '旧的 up 调用复制了 gate 的随后四行，up 仍为空。', phoneEn: 'OLD · call 2 · gate[4:8] copied · up EMPTY', phoneZh: '旧规则 · 第 2 次复制 gate[4:8] · up 为空' },
+    { en: 'The fix converts logical rows with 16 ÷ 8 = 2 packed rows each.', zh: '修复用 16 ÷ 8 = 2，把每个逻辑行换成两个打包行。', phoneEn: 'FIX · 16÷8=2 packed rows per logical row', phoneZh: '修复 · 每逻辑行 = 2 个打包行' },
+    { en: 'Gate now takes packed rows 0:8, all eight rows.', zh: '现在 gate 取打包行 0:8，共八行。', phoneEn: 'FIX · gate [0:8] · all 8 rows', phoneZh: '修复 · gate [0:8] · 全部 8 行' },
+    { en: 'Up now takes packed rows 8:16, its own eight rows.', zh: '现在 up 取打包行 8:16，拿到自己的八行。', phoneEn: 'FIX · up [8:16] · its own 8 rows', phoneZh: '修复 · up [8:16] · 自己的 8 行' },
+    { en: 'One QuantState drives one matmul; shape[0]=8 sets its output width.', zh: '一份 QuantState 驱动一次矩阵乘法，shape[0]=8 决定输出宽度。', phoneEn: 'one matmul · shape[0]=8 → 8 output columns', phoneZh: '一次乘法 · shape[0]=8 → 输出八列' },
   ];
   const steps = [{
     caption: 'Dynamic BNB uses 0.31 GB more than BNB. Three extra MLP prefixes stay unquantized.',
     captionZh: '动态 BNB 比 BNB 多占 0.31 GB。三个新增的 MLP prefix 保持未量化。',
+  }, {
+    caption: 'Prejoined gate_up packs 32 values into 16 rows. Gate reads rows 0:8; up reads rows 8:16.',
+    captionZh: '预拼接 gate_up 把 32 个值装进 16 行。gate 读 0:8 行，up 读 8:16 行。',
   }];
   const ROADMAP = [
     { en: '1 COST · three memories', zh: '1 成本 · 三种显存', phoneEn: '1 COST', phoneZh: '1 成本' },
@@ -67,7 +81,8 @@
   });
   const motion = (ms: number) => reduceMotion ? 0 : ms;
   const PHASE_MS = 1600, REST_MS = 5000;
-  const FINAL_PHASE = actions.length - 1;
+  const sceneActions = $derived(step === 0 ? actions : gateUpActions);
+  const FINAL_PHASE = $derived(sceneActions.length - 1);
   const caption = $derived(steps[step].caption);
   const captionZh = $derived(steps[step].captionZh);
   const W = $derived(phone ? 300 : 720);
@@ -76,14 +91,15 @@
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
+    const count = sceneActions.length;
     phase = 0;
-    if (reduceMotion) { phase = FINAL_PHASE; return; }
+    if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       timers.length = 0;
       phase = 0;
-      for (let i = 1; i < actions.length; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = actions.length * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -91,18 +107,23 @@
     return () => timers.forEach(clearTimeout);
   });
 
-  const current = $derived(actions[Math.min(phase, FINAL_PHASE)]);
+  const current = $derived(sceneActions[Math.min(phase, FINAL_PHASE)]);
   const actionText = $derived(phone ? t(current.phoneEn, current.phoneZh) : t(current.en, current.zh));
   const stateAt = (at: number) => phase < at ? 'waiting' : phase === at && phase < FINAL_PHASE ? 'current' : 'complete';
   const currentAt = (at: number) => phase === at && phase < FINAL_PHASE;
   const valuesAt = (at: number, values: string) => phase < at ? 'pending' : values;
   const barWidth = (value: number) => value / AXIS * (phone ? 200 : 320);
+  const packedCells = Array.from({ length: GATE_UP.packedRows }, (_, index) => index);
+  const cellX = (index: number) => (phone ? 30 : 170) + index * (phone ? 15 : 24);
+  const spanX = (offset: number) => cellX(offset) - 2;
+  const spanWidth = (size: number) => size * (phone ? 15 : 24) + 4;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(caption, captionZh)} xmlns="http://www.w3.org/2000/svg">
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? W - 70 : 640} y={phone ? 8 : 20} />{/if}
+      {#if step === 0}
       <text x={W / 2} y={phone ? 24 : 25} text-anchor="middle" class="boxtitle">{phone ? t('DYNAMIC BNB', '动态 BNB') : t('DYNAMIC BNB · THREE MORE SKIPPED MLPS', '动态 BNB · 三个额外跳过的 MLP')}</text>
       <text x={W / 2} y={phone ? 40 : 47} text-anchor="middle" class="tag">{phone
         ? t('dynamic = selected layers stay unquantized', '动态版 = 指定层保持未量化')
@@ -205,17 +226,17 @@
         {#if phase >= 7}
           <g transition:fade={{ duration: motion(300) }}>
             {#if phone}
-              <text x={W / 2} y="274" text-anchor="middle" class="tag"><tspan fill="var(--accent)" data-summary-marker="cost-handoff">■ </tspan>{t('Planned Step 2: gate_up = gate + up joined → offsets?', '规划第 2 步：gate_up 已拼接 gate + up，offset 怎么算？')}</text>
+              <text x={W / 2} y="274" text-anchor="middle" class="tag"><tspan fill="var(--accent)" data-summary-marker="cost-handoff">■ </tspan>{t('Step 2: gate_up = gate + up joined → packed-row offsets', '第 2 步：gate_up 已拼接 gate + up，计算打包行 offset')}</text>
             {:else}
-              <text x={W / 2} y="440" text-anchor="middle" class="tag"><tspan fill="var(--accent)" data-summary-marker="cost-handoff">■ </tspan>{t('Planned Step 2: gate_up stores gate + up together. How should its shard offsets be counted?', '规划第 2 步：gate_up 把 gate 和 up 拼在一起。它的 shard offset 该怎样计算？')}</text>
+              <text x={W / 2} y="440" text-anchor="middle" class="tag"><tspan fill="var(--accent)" data-summary-marker="cost-handoff">■ </tspan>{t('Step 2 answers this: gate_up stores gate + up together. How are its packed-row offsets counted?', '第 2 步回答：gate_up 把 gate 和 up 拼在一起，怎样计算打包行 offset？')}</text>
             {/if}
           </g>
         {/if}
       </g>
 
-      {#if !phone}<text x={W / 2} y="462" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · STEP 2 PLANNED: GATE_UP', '五步地图 · 第 2 步待做：GATE_UP')}</text>{/if}
+      {#if !phone}<text x={W / 2} y="462" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: IMAGE → NUMBERS', '五步地图 · 下一步：图片 → 数字')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · STEP 2 PLANNED: GATE_UP · 5 STEPS', '地图 · 第 2 步待做：GATE_UP · 5 步')}</text>
+        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · NEXT: IMAGE → NUMBERS · 5 STEPS', '地图 · 下一步：图片 → 数字 · 5 步')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 3}
@@ -228,6 +249,139 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('article + pinned config · no GPU ran', '文章和固定配置 · 未运行 GPU')
         : t('Awesome unsloth.md + pinned HF config · article-reported memory · no model, checkpoint, kernel or GPU ran', 'Awesome unsloth.md 和固定 HF 配置 · 文章报告的显存 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
+      {:else}
+      <text x={W / 2} y={phone ? 24 : 25} text-anchor="middle" class="boxtitle">{phone
+        ? t('PACKED ROWS', '打包行')
+        : t('PHI-4 · CONVERT LOGICAL ROWS TO PACKED ROWS', 'PHI-4 · 把逻辑行换成打包行')}</text>
+      <text x={W / 2} y={phone ? 40 : 47} text-anchor="middle" class="tag">{phone
+        ? t('constructed [8,4] · pack_factor=2', '构造 [8,4] · pack_factor=2')
+        : t('constructed gate[4,4] + up[4,4] → prejoined gate_up[8,4] · pack_factor=2', '构造 gate[4,4] + up[4,4] → 预拼接 gate_up[8,4] · pack_factor=2')}</text>
+      <text x={W / 2} y={phone ? 56 : 66} text-anchor="middle" class="tag">{phone
+        ? t('red = wrong old · blue = new · QuantState = metadata', '红色 = 旧错 · 蓝色 = 新记录 · QuantState = 元数据')
+        : t('red = wrong old slice · blue = record being added · one QuantState covers the whole [8,4] tensor', '红色 = 旧规则切错 · 蓝色 = 正在新增的记录 · 一份 QuantState 对应整个 [8,4] 张量')}</text>
+      <text x={W / 2} y={phone ? 70 : 88} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+
+      <g data-mech="gateup-input" data-record="gateup-input" data-at="0" data-state={stateAt(0)}
+        data-values={`shape=${GATE_UP.shape.join(',')};outputSizes=${GATE_UP.outputSizes.join(',')};inputSize=${GATE_UP.inputSize};logicalValues=${GATE_UP.logicalValues};packFactor=${GATE_UP.packFactor};constructed=true`}
+        class:current-field={currentAt(0)}>
+        {#if !phone}<rect x="20" y="104" width="680" height="76" rx="10" fill="var(--bg)" stroke={currentAt(0) || currentAt(1) ? 'var(--accent)' : 'var(--line)'} />{/if}
+        <text x={phone ? W / 2 : 30} y={phone ? 88 : 122} text-anchor={phone ? 'middle' : 'start'} class={phone ? 'tag strong' : 'slab strong small'}>{t('CHECKPOINT · ONE PREJOINED gate_up TENSOR', 'CHECKPOINT · 一个预拼接 gate_up 张量')}</text>
+        <text x={phone ? W / 2 : 30} y={phone ? 102 : 144} text-anchor={phone ? 'middle' : 'start'} class={phone ? 'tag' : 'mono'}>{GATE_UP.logicalValues} {t('logical values', '个逻辑值')} ÷ {GATE_UP.packFactor} = {GATE_UP.packedRows} {t('packed uint8 rows', '个打包 uint8 行')}</text>
+        {#if !phone}<text x="690" y="144" text-anchor="end" class="mono">qweight [{GATE_UP.packedRows},1]</text>{/if}
+      </g>
+      <g data-mech="gateup-state" data-record="gateup-state" data-at="1" data-state={stateAt(1)}
+        data-values={valuesAt(1, `quantStateCount=${GATE_UP.quantStateCount};shape=${GATE_UP.shape.join(',')};packedRows=${GATE_UP.packedRows};bnbShardOffsets=${GATE_UP.bnbShardOffsets.join(',')}`)}
+        class:current-field={currentAt(1)}>
+        {#if phase >= 1}
+          <text x={phone ? W / 2 : 30} y={phone ? 116 : 164} text-anchor={phone ? 'middle' : 'start'} class={phone ? 'tag strong' : 'mono strong'} transition:fade={{ duration: motion(300) }}>
+            {phone
+              ? t(`one state [8,4] · 8×4÷2=${GATE_UP.packedRows} rows · offsets [${GATE_UP.bnbShardOffsets.join(',')}]`, `一份状态 [8,4] · 8×4÷2=${GATE_UP.packedRows} 行 · offset [${GATE_UP.bnbShardOffsets.join(',')}]`)
+              : t('one QuantState [8,4]', '一份 QuantState [8,4]') + ` · num_elements=[8×4÷2=${GATE_UP.packedRows}] · bnb_shard_offsets=[${GATE_UP.bnbShardOffsets.join(',')}]`}
+          </text>
+        {:else if !phone}
+          <text x="30" y="164" class="tag">{t('QuantState offsets: pending', 'QuantState offset：等待')}</text>
+        {/if}
+      </g>
+
+      {#if !phone}<rect x="20" y="192" width="680" height="98" rx="10" fill="var(--bg)" stroke={currentAt(2) || currentAt(3) ? 'var(--accent)' : 'var(--line)'} />{/if}
+      <text x={phone ? W / 2 : 30} y={phone ? 136 : 212} text-anchor={phone ? 'middle' : 'start'} class={phone ? 'tag strong' : 'slab strong small'}>{phone
+        ? t('BEFORE #4982 · OLD RULE · source replay', '#4982 前 · 旧规则 · 源码重放')
+        : t('BEFORE #4982 · LOGICAL ROWS USED AS PACKED ROWS · source replay', '#4982 前 · 把逻辑行当打包行 · 源码重放')}</text>
+      {#each packedCells as index}
+        <rect data-packed-row={index} x={cellX(index)} y={phone ? 144 : 224} width={phone ? 15 : 24} height={phone ? 18 : 24} fill="var(--bg)" stroke="var(--line)" />
+        <text x={cellX(index) + (phone ? 7.5 : 12)} y={phone ? 157 : 241} text-anchor="middle" class="tag">{index}</text>
+      {/each}
+      <g data-mech="old-gate" data-record="old-gate" data-at="2" data-state={stateAt(2)}
+        data-values={valuesAt(2, `rule=logical-as-packed;call=1;sourceOwner=gate;sourceStart=${GATE_UP.oldSlices[0].packedOffset};sourceSize=${GATE_UP.oldSlices[0].packedSize};destinationStart=0;destinationSize=4`)}
+        class:current-field={currentAt(2)} class="old-record">
+        {#if phase >= 2}
+          <rect x={spanX(GATE_UP.oldSlices[0].packedOffset)} y={phone ? 142 : 222} width={spanWidth(GATE_UP.oldSlices[0].packedSize)} height={phone ? 22 : 28} fill="none" stroke="var(--eos)" stroke-width="2" />
+          <text x={phone ? W / 2 : 170} y={phone ? 176 : 266} text-anchor={phone ? 'middle' : 'start'} class="tag" fill="var(--eos)">{t('call 1: source gate[0:4] → qweight[0:4]', '第 1 次：来源 gate[0:4] → qweight[0:4]')}</text>
+        {/if}
+      </g>
+      <g data-mech="old-up" data-record="old-up" data-at="3" data-state={stateAt(3)}
+        data-values={valuesAt(3, `rule=logical-as-packed;call=2;sourceOwner=gate;sourceStart=${GATE_UP.oldSlices[1].packedOffset};sourceSize=${GATE_UP.oldSlices[1].packedSize};destinationOwner=up;destinationStart=4;destinationSize=4;finalGate=qweight[0:8];finalUp=EMPTY;emptyRows=8`)}
+        class:current-field={currentAt(3)} class="old-record">
+        {#if phase >= 3}
+          <rect x={spanX(GATE_UP.oldSlices[1].packedOffset)} y={phone ? 142 : 222} width={spanWidth(GATE_UP.oldSlices[1].packedSize)} height={phone ? 22 : 28} fill="none" stroke="var(--eos)" stroke-width="2" />
+          <text x={phone ? W / 2 : 170} y={phone ? 190 : 282} text-anchor={phone ? 'middle' : 'start'} class="tag" fill="var(--eos)">{t('call 2: source gate[4:8] → qweight[4:8] · up[8:16] EMPTY ✗', '第 2 次：来源 gate[4:8] → qweight[4:8] · up[8:16] EMPTY ✗')}</text>
+        {:else if !phone}
+          <text x="170" y="282" class="tag">{t('old up destination: pending', '旧 up 目标：等待')}</text>
+        {/if}
+      </g>
+
+      {#if !phone}<rect x="20" y="302" width="680" height="112" rx="10" fill="var(--bg)" stroke={currentAt(4) || currentAt(5) || currentAt(6) ? 'var(--accent)' : 'var(--line)'} />{/if}
+      <text x={phone ? W / 2 : 30} y={phone ? 204 : 322} text-anchor={phone ? 'middle' : 'start'} class={phone ? 'tag strong' : 'slab strong small'}>{phone && phase >= 4
+        ? ''
+        : t('CURRENT · CONVERT TO PACKED-ROW COORDINATES', '当前规则 · 换算成打包行坐标')}</text>
+      <g data-mech="pack-scale" data-record="pack-scale" data-at="4" data-state={stateAt(4)}
+        data-values={valuesAt(4, `quantizedTotal=${GATE_UP.packedRows};logicalTotal=${GATE_UP.outputSize};packedRowsPerLogicalRow=${GATE_UP.packedRowsPerLogicalRow}`)}
+        class:current-field={currentAt(4)}>
+        {#if phase >= 4}
+          <text x={phone ? W / 2 : 690} y={phone ? 204 : 322} text-anchor={phone ? 'middle' : 'end'} class="tag strong" transition:fade={{ duration: motion(300) }}>{phone
+            ? t(`CURRENT · ${GATE_UP.packedRows} packed ÷ ${GATE_UP.outputSize} logical = ${GATE_UP.packedRowsPerLogicalRow}`, `当前规则 · ${GATE_UP.packedRows} 打包行 ÷ ${GATE_UP.outputSize} 逻辑行 = ${GATE_UP.packedRowsPerLogicalRow}`)
+            : `${GATE_UP.packedRows} packed rows ÷ ${GATE_UP.outputSize} logical rows = ${GATE_UP.packedRowsPerLogicalRow}`}</text>
+        {/if}
+      </g>
+      {#each packedCells as index}
+        <rect data-packed-row={index} x={cellX(index)} y={phone ? 212 : 334} width={phone ? 15 : 24} height={phone ? 18 : 24} fill="var(--bg)" stroke="var(--line)" />
+        <text x={cellX(index) + (phone ? 7.5 : 12)} y={phone ? 225 : 351} text-anchor="middle" class="tag">{index}</text>
+      {/each}
+      <g data-mech="new-gate" data-record="new-gate" data-at="5" data-state={stateAt(5)}
+        data-values={valuesAt(5, `gateStart=${GATE_UP.slices[0].packedOffset};gateSize=${GATE_UP.slices[0].packedSize};logicalOffset=${GATE_UP.slices[0].logicalOffset};logicalSize=${GATE_UP.slices[0].logicalSize};packedOffset=${GATE_UP.slices[0].packedOffset};packedSize=${GATE_UP.slices[0].packedSize}`)}
+        class:current-field={currentAt(5)}>
+        {#if phase >= 5}
+          <rect x={spanX(GATE_UP.slices[0].packedOffset)} y={phone ? 210 : 332} width={spanWidth(GATE_UP.slices[0].packedSize)} height={phone ? 22 : 28} fill="none" stroke="var(--accent)" stroke-width="2" />
+          <text x={phone ? W / 2 : 170} y={phone ? 242 : 378} text-anchor={phone ? 'middle' : 'start'} class="tag strong" transition:fade={{ duration: motion(300) }}>gate: {GATE_UP.slices[0].logicalOffset}×{GATE_UP.packedRowsPerLogicalRow}={GATE_UP.slices[0].packedOffset}, {GATE_UP.slices[0].logicalSize}×{GATE_UP.packedRowsPerLogicalRow}={GATE_UP.slices[0].packedSize} → [0:8]</text>
+        {:else if !phone}
+          <text x="170" y="378" class="tag">{t('current gate: pending', '当前 gate：等待')}</text>
+        {/if}
+      </g>
+      <g data-mech="new-up" data-record="new-up" data-at="6" data-state={stateAt(6)}
+        data-values={valuesAt(6, `upStart=${GATE_UP.slices[1].packedOffset};upSize=${GATE_UP.slices[1].packedSize};logicalOffset=${GATE_UP.slices[1].logicalOffset};logicalSize=${GATE_UP.slices[1].logicalSize};packedOffset=${GATE_UP.slices[1].packedOffset};packedSize=${GATE_UP.slices[1].packedSize}`)}
+        class:current-field={currentAt(6)}>
+        {#if phase >= 6}
+          <rect x={spanX(GATE_UP.slices[1].packedOffset)} y={phone ? 210 : 332} width={spanWidth(GATE_UP.slices[1].packedSize)} height={phone ? 22 : 28} fill="none" stroke="var(--accent)" stroke-width="2" />
+          <text x={phone ? W / 2 : 170} y={phone ? 256 : 400} text-anchor={phone ? 'middle' : 'start'} class="tag strong" transition:fade={{ duration: motion(300) }}>up: {GATE_UP.slices[1].logicalOffset}×{GATE_UP.packedRowsPerLogicalRow}={GATE_UP.slices[1].packedOffset}, {GATE_UP.slices[1].logicalSize}×{GATE_UP.packedRowsPerLogicalRow}={GATE_UP.slices[1].packedSize} → [8:16]</text>
+        {:else if !phone}
+          <text x="170" y="400" class="tag">{t('current up: pending', '当前 up：等待')}</text>
+        {/if}
+      </g>
+
+      <g data-mech="gateup-apply" data-record="gateup-apply" data-at="7" data-state={stateAt(7)}
+        data-values={valuesAt(7, `quantStates=${GATE_UP.quantStateCount};slice=qweight[0:${GATE_UP.packedRows}];matmulCount=1;shape0=${GATE_UP.outputSize};outputColumns=0:${GATE_UP.outputSize};consumer=SiluAndMul;downstream=down_proj`)}
+        class:current-field={currentAt(7)}>
+        {#if !phone}<rect x="20" y="424" width="680" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" />{/if}
+        {#if phase >= 7}
+          <g transition:fade={{ duration: motion(300) }}>
+            {#if phone}
+              <text x={W / 2} y="272" text-anchor="middle" class="tag strong"><tspan fill="var(--accent)" data-summary-marker="gateup-apply">■ </tspan>{t(`qweight[0:${GATE_UP.packedRows}] → out[:,0:${GATE_UP.outputSize}] → SiluAndMul → down_proj`, `qweight[0:${GATE_UP.packedRows}] → out[:,0:${GATE_UP.outputSize}] → SiluAndMul → down_proj`)}</text>
+            {:else}
+              <text x={W / 2} y="442" text-anchor="middle" class="mono strong"><tspan fill="var(--accent)" data-summary-marker="gateup-apply">■ </tspan>{t(`one QuantState → qweight[0:${GATE_UP.packedRows}] → one matmul → out[:,0:${GATE_UP.outputSize}]`, `一份 QuantState → qweight[0:${GATE_UP.packedRows}] → 一次矩阵乘法 → out[:,0:${GATE_UP.outputSize}]`)}</text>
+              <text x={W / 2} y="460" text-anchor="middle" class="tag">{t(`QuantState.shape[0]=${GATE_UP.outputSize} sets the width · out → SiluAndMul → down_proj`, `QuantState.shape[0]=${GATE_UP.outputSize} 决定宽度 · 输出 → SiluAndMul → down_proj`)}</text>
+            {/if}
+          </g>
+        {:else if !phone}
+          <text x={W / 2} y="449" text-anchor="middle" class="tag">{t('apply: pending', '执行：等待')}</text>
+        {/if}
+      </g>
+
+      {#if !phone}<text x={W / 2} y="486" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: IMAGE → NUMBERS', '五步地图 · 下一步：图片 → 数字')}</text>{/if}
+      {#if phone}
+        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · NEXT: IMAGE → NUMBERS · 5 STEPS', '地图 · 下一步：图片 → 数字 · 5 步')}</text>
+      {:else}
+        {#each ROADMAP as entry, i}
+          {@const column = i % 3}
+          {@const row = Math.floor(i / 3)}
+          <g data-record={`roadmap-${i + 1}`} data-state={i < steps.length ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i < steps.length ? 'implemented' : 'planned'}`}>
+            <text x={45 + column * 230} y={500 + row * 14} class="tag">{`${t(entry.en, entry.zh)}${i >= steps.length ? t(' · planned', ' · 待做') : ''}`}</text>
+          </g>
+        {/each}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+        ? t('constructed source replay · no GPU ran', '构造的源码重放 · 未运行 GPU')
+        : t('PR #4982 + pinned SGLang source · constructed source replay · no model, checkpoint, kernel or GPU ran', 'PR #4982 和固定 SGLang 源码 · 构造的源码重放 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
@@ -237,6 +391,8 @@
 <style>
   .current-field > rect { stroke: var(--accent); }
   .current-field text { fill: var(--accent); }
+  .old-record > rect { stroke: var(--eos); }
+  .old-record text { fill: var(--eos); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
