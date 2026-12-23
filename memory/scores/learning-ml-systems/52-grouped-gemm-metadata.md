@@ -1,0 +1,17 @@
+# ML Systems 52 · Grouped GEMM metadata
+
+## 2026-12-22 Step 1：两个 token 的四条 route 与计数交棒（待协调固定复审）
+
+- **范围**：起点 HEAD＝`4eb78aeb58`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。扩展规划到 Chapter 52，只交付 Step 1、Step 1→2 接缝与全书接线；不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新构造例固定 `topk_ids=[[0,1],[1,0]]`。两个 token 各有 choice 0 和 choice 1，产生四条 route；原顺序 `E0,E1,E1,E0` 未按 expert 分组，各有两条。计数交棒明确写出 `[2,2] → expert_offsets=[0,2,4]`，用 `0+2=2`、`2+2=4` 推导，E0 用第 0–1 行，E1 用第 2–3 行。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `cutlass_w4a8_moe.py:109-132` 与 `cutlass_prepare_moe_input.cuh:17-66,71-101`。只讲标准 CUDA 路径，未执行 kernel 或 GPU。
+- **舞台与动画**：七相依次读取 r0、r1、r2、r3，再计数并交棒；每相只有一条记录变化，蓝色标当前记录与收尾。手机明确 `choice 0 = first, 1 = second`，保留新例身份、四条 route、计数、完整交棒和 planned 地图。reduced-motion 直接显示同一末相。首轮“alternating”措辞错误已改为“not grouped”；H/I、c_map、stride 等后续概念没有提前进入本步。
+- **独立复核**：general reviewer 首轮 **NO-GO：Step 1 为 8/12、16/24，接缝为 8/12、20/24**，指出措辞不准确、缺目的与消费者、多个新词、deep 图外内容、未来概念未标 planned、颜色含义不明、一次揭示两张卡和交棒缺推导。修复后第二轮 Step 1 为 **11/12、22/24**，只剩手机 choice 白话和 MDX 术语不统一；接缝已达 **12/12、24/24**。补齐后同一 reviewer 终审 **Step 1 与 Step 1→2 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml52-step1-audit/report-s1.json` 为 **10 entries、58 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml52-step1-negative/report-s1.json` 使用同一七相版本，篡改交棒后得到 **40** 条预期失败并以 1 退出，覆盖 next、offsets 和两组行分配检查。
+- **硬门**：最终 `ready:false` 树上 build **156 页**；transcript 双跑同 SHA-256 `d66a3d31ce8e6009d60b0a8ca0ed0b907959de1626d2cd751ea37b2e8b59bfe7`，**1 step、0 flags**；Step 1 readability **0**；英文章节与中文 Step 1 三宽 mobile 均 **no layout breaks**；ML `deep-check 52` 通过；`zh-check` **all clear**；两个课程链接均 HTTP 200；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml52-step1-audit/s1-en-1440-direct-p5.png`、`s1-zh-390-direct-p6.png` 和 `s1-deep-zh-390.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。下一提交接 Step 2 的 `expert_offsets`，不改本步已审范围。
+- **复看**：`http://localhost:5126/learning-sglang/ml-sys/ch/52-grouped-gemm-metadata/?step=1`；检查使用本树 5126 dev server，轮末关闭。复看前运行 `./node_modules/.bin/astro dev --background --port 5126`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 1 | 12 | 两个 token 各选两个 expert，共有四条 route；原来没分组，每个 expert 各两条。 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 12 | 两个 expert 各有两条，所以 E0 放第 0、1 行，E1 放第 2、3 行。 | 24 | 0 | 0 | 0 |

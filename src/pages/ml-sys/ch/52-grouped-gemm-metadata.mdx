@@ -1,0 +1,37 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 52-grouped-gemm-metadata
+---
+import GroupedGemmMetadata from '../../../components/ml-sys/GroupedGemmMetadata.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-52-grouped-gemm-metadata');
+
+<GroupedGemmMetadata client:load {...mlSysNeighbors('52-grouped-gemm-metadata')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`. This is a new constructed example, separate from Chapter 51's one-token example. It fixes two tokens, top-k 2, two local experts, hidden size 256 and intermediate size 128. The standard CUDA path is the only implementation path covered.
+
+Step 1 uses `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132` and `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47,106-149`. `topk_ids=[[0,1],[1,0]]` has four `(token, choice)` routes. Route `i` belongs to token `i // 2`; the four routes choose experts `0,1,1,0`, so each expert has two routes. The counts reserve rows for the next step: `[2,2]` becomes `expert_offsets=[0,2,4]` through `0+2=2` and `2+2=4`, assigning rows 0–1 to E0 and rows 2–3 to E1. No route packing, matrix multiplication, model, kernel or GPU ran for this example.
+
+The six-step map next covers `expert_offsets`, `c_map`, both `problem_sizes` tensors, strides and post-reorder. Later steps are not claimed as implemented until their scenes and deep-dive sections are present. DeepEP, CUTLASS tile scheduling, numerical accuracy and performance stay outside this chapter.
+
+Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). Its quantization formats and model-selection material stays with Learning SGLang Chapter 22 and ML Systems Chapter 51; this chapter covers only grouped-GEMM metadata.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+实现出处全部固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。本例是新的构造例，与第 51 章的单 token 例子分开。它固定两个 token、top-k 为 2、两个本地 expert、hidden size 为 256、intermediate size 为 128，只讲标准 CUDA 路径。
+
+第 1 步使用 `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:109-132` 和 `python/sglang/kernels/jit/csrc/moe/cutlass_prepare_moe_input.cuh:17-47,106-149`。`topk_ids=[[0,1],[1,0]]` 包含四条 `(token, choice)` route。编号为 `i` 的 route 属于 token `i // 2`；四条 route 依次选择 expert `0,1,1,0`，所以每个 expert 有两条。这些计数决定下一步预留的行：`[2,2]` 经过 `0+2=2` 和 `2+2=4` 变成 `expert_offsets=[0,2,4]`，E0 用第 0–1 行，E1 用第 2–3 行。这里没有执行打包、矩阵乘法、模型、kernel 或 GPU。
+
+六步地图接下来依次展开 `expert_offsets`、`c_map`、两个 `problem_sizes` 张量、stride 和 post-reorder。只有场景和深入讲解都实现后，才把后续步骤算作已制作。DeepEP、CUTLASS tile 调度、数值精度和性能不在本章范围内。
+
+相关课程：[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。量化格式和模型选择仍归第 1 本 Ch. 22 与本书第 51 章；本章只讲 grouped-GEMM 元数据。
+
+</details>

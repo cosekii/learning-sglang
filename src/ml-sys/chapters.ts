@@ -82,6 +82,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'tensorCoreData', slug: '49-nvfp4-block-scales', title: 'NVFP4 scales, from K blocks to TMEM bytes', hook: 'Four 16-value blocks change one dot product; one logical scale byte then gains four TMEM addresses.', titleZh: 'NVFP4：从 K 分块到 TMEM 字节', hookZh: 'K=64 分成四个 16 元素 scale block；同一个 SFA 字节再落到四个 TMEM 地址。', ready: false },
   { part: 'modelArchitecture', slug: '50-cross-attention', title: 'Cross-attention reads another sequence', hook: 'One decoder query reads three encoder states; the next query reuses their K/V.', titleZh: 'Cross-attention 读取另一条序列', hookZh: '一个 decoder query 读取三个 encoder 状态；下一个 query 复用它们的 K/V。', ready: false },
   { part: 'quantizedWeights', slug: '51-w4afp8-lifecycle', title: 'A W4AFp8 layer', hook: 'Allocate two packed expert tensors, prepare their scales, then follow one apply call.', titleZh: '一个 W4AFp8 层', hookZh: '分配两个打包 expert 张量、准备 scale，再跟随一次 apply 调用。', ready: false },
+  { part: 'quantizedWeights', slug: '52-grouped-gemm-metadata', title: 'Grouped GEMM metadata', hook: 'Pack four routes by expert, describe both matrix multiplications, then send each result back to its token.', titleZh: 'grouped GEMM 元数据', hookZh: '把四条 route 按 expert 排好，描述两次矩阵乘法，再把结果送回原 token。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;
