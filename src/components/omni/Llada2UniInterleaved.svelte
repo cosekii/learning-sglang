@@ -55,6 +55,15 @@
     phoneTitle: '3F+2 · CAP 32',
     phoneTitleZh: '3F+2 · 上限 32',
     phases: ['request', 'formula', 'fixture', 'default', 'reject', 'question'],
+  }, {
+    scene: 'header',
+    caption: 'An exact header opens a 2×3 grid. Text 71 stays outside it.',
+    captionZh: '严格的图像头打开 2×3 网格。文字 71 不属于头部。',
+    title: 'EXACT HEADER · TEXT 71 + 2×3 GRID',
+    titleZh: '严格图像头 · 文字 71＋2×3 网格',
+    phoneTitle: 'HEADER · 2×3 GRID',
+    phoneTitleZh: '图像头 · 2×3 网格',
+    phases: ['input', 'suffix', 'map', 'grid', 'budget', 'question'],
   }];
 
   let step = $state(0);
@@ -105,6 +114,12 @@
   const H = $derived(phone ? (cur.scene === 'admission' ? 360 : 340) : 500);
   const show = (at: number) => phase >= at ? 1 : 0;
   const ink = (at: number) => phase === at ? 'var(--accent)' : 'var(--fg)';
+  const headerRecord = $derived(phase === 0 ? t('suffix = unchecked · H = ? · W = ?', '后缀 = 未检查 · H = ? · W = ?')
+    : phase === 1 ? t('suffix = SOI/H/W/BOI ✓', '后缀 = SOI/H/W/BOI ✓')
+    : phase === 2 ? t('H = 2 (height) · W = 3 (width)', 'H = 2（高）· W = 3（宽）')
+    : phase === 3 ? t('text = 71 · remaining = 6', '文字 = 71 · remaining = 6')
+    : phase === 4 ? t('grid ✓ · end-marker budget ✓', '网格 ✓ · 结尾标记预算 ✓')
+    : 'phase = image · remaining = 6');
   const slots = $derived(LLADA_INTERLEAVED_FINAL_SEGMENTS.map((segment, index) => ({
     ...segment,
     state: index === 0 || (index <= 2 && phase >= 2) || phase >= 4
@@ -157,42 +172,43 @@
         <text x={phone ? 40 : 86} y={phone ? 289 : 412} class="tiny strong">PUBLIC REJECTION · F={LLADA_INTERLEAVED_REJECT_MAX_FRAMES}</text>
         <text x={phone ? 40 : 220} y={phone ? 305 : 432} class="result">{phase >= 4 ? `3×11+2=${LLADA_INTERLEAVED_REJECT_ESTIMATE} > 32 · ${t('REJECT', '拒绝')}` : 'estimate = ? · decision = pending'}</text>
       </g>
-      <text x={W / 2} y={phone ? 332 : 468} text-anchor="middle" class="result" fill={ink(5)} opacity={show(5)}>{phone ? t('Partial image results add THINK jobs', '图像分批返回会增加 THINK') : t('The estimate gates PREPARE; later image passes can add THINK jobs.', '估算决定能否启动 PREPARE；图像分批返回会增加 THINK。')}</text>
+      <text x={W / 2} y={phone ? 332 : 468} text-anchor="middle" class="result" fill={ink(5)} opacity={show(5)}>{t('Next: what does the first THINK return?', '下一问：第一次 THINK 返回什么？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(2)}>{phone ? t('Estimate ≠ actual dispatch count', '估算 ≠ 实际 dispatch 次数') : t('Admission estimate, not a worst-case bound: partial image results can require more THINK dispatches.', '这是准入估算，不是最坏情况上限：图像分批返回会增加 THINK dispatch。')}</text>
       {/if}
 
       {#if cur.scene === 'header'}
-      <g data-header-input>
-        <text x={phone ? 18 : 42} y={phone ? 70 : 92} class="small strong">THINK 1 · {t('public token IDs', '公开 token ID')}</text>
-        <rect x={phone ? 16 : 40} y={phone ? 82 : 108} width={phone ? 268 : 640} height={phone ? 42 : 56} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={W / 2} y={phone ? 109 : 143} text-anchor="middle" class="result">[{LLADA_INTERLEAVED_FIRST_THINK.join(' | ')}]</text>
+      <g data-header-input data-state={['raw', 'suffix-checked', 'dimensions-mapped', 'parsed', 'budget-checked', 'image'][phase]}>
+        <text x={phone ? 18 : 42} y={phone ? 64 : 84} class="small strong">THINK 1 · {t('public token IDs', '公开 token ID')}</text>
+        <rect x={phone ? 16 : 40} y={phone ? 72 : 96} width={phone ? 268 : 640} height={phone ? 70 : 82} rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" />
+        <text x={W / 2} y={phone ? 96 : 126} text-anchor="middle" class="result">[{LLADA_INTERLEAVED_FIRST_THINK.join(' | ')}]</text>
+        <text data-header-record x={W / 2} y={phone ? 124 : 156} text-anchor="middle" class="code" fill={phase >= 1 ? 'var(--accent)' : 'var(--fg)'}>{headerRecord}</text>
       </g>
       <g opacity={show(1)}>
-        <text x={W / 2} y={phone ? 146 : 190} text-anchor="middle" class="result" fill={ink(1)}>71 | SOI / H / W / BOI</text>
-        <text x={W / 2} y={phone ? 164 : 212} text-anchor="middle" class="code">SOI = &lt;|image|&gt; · BOI = &lt;boi&gt; · {t('exact four-token header', '严格的四 token 头部')}</text>
+        <text x={W / 2} y={phone ? 160 : 198} text-anchor="middle" class="result">71 | SOI / H / W / BOI</text>
+        <text x={W / 2} y={phone ? 178 : 220} text-anchor="middle" class="code">{phone ? 'SOI = image start · BOI = image begin' : 'SOI = <|image|> = image start · BOI = <boi> = image begin'}</text>
       </g>
       <g data-header-map opacity={show(2)}>
-        <text x={phone ? 24 : 70} y={phone ? 190 : 246} class="code">{LLADA_INTERLEAVED_SOI_ID} → SOI</text>
-        <text x={phone ? 94 : 230} y={phone ? 190 : 246} class="code">{LLADA_INTERLEAVED_H_ID} → H = {LLADA_INTERLEAVED_GRID_H}</text>
-        <text x={phone ? 174 : 390} y={phone ? 190 : 246} class="code">{LLADA_INTERLEAVED_W_ID} → W = {LLADA_INTERLEAVED_GRID_W}</text>
-        <text x={phone ? 24 : 550} y={phone ? 208 : 270} class="code">{LLADA_INTERLEAVED_BOI_ID} → BOI</text>
+        <text x={phone ? 24 : 70} y={phone ? 202 : 252} class="code">{LLADA_INTERLEAVED_SOI_ID} → SOI</text>
+        <text x={phone ? 170 : 230} y={phone ? 202 : 252} class="code">{LLADA_INTERLEAVED_BOI_ID} → BOI</text>
+        <text x={phone ? 24 : 390} y={phone ? 220 : 252} class="code">{LLADA_INTERLEAVED_H_ID} → H = {LLADA_INTERLEAVED_GRID_H}{phone ? ' height' : ''}</text>
+        <text x={phone ? 170 : 550} y={phone ? 220 : 252} class="code">{LLADA_INTERLEAVED_W_ID} → W = {LLADA_INTERLEAVED_GRID_W}{phone ? ' width' : ''}</text>
       </g>
       <g data-header-text opacity={show(3)}>
-        <rect x={phone ? 18 : 54} y={phone ? 222 : 300} width={phone ? 100 : 190} height={phone ? 54 : 82} rx="8" fill="var(--accent-soft)" stroke={ink(3)} />
-        <text x={phone ? 68 : 149} y={phone ? 246 : 332} text-anchor="middle" class="result">text 71</text>
-        <text x={phone ? 68 : 149} y={phone ? 264 : 356} text-anchor="middle" class="tiny">{t('emitted first', '先发出')}</text>
+        <rect x={phone ? 18 : 54} y={phone ? 236 : 300} width={phone ? 100 : 190} height={phone ? 48 : 82} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 68 : 149} y={phone ? 258 : 332} text-anchor="middle" class="result">text 71</text>
+        <text x={phone ? 68 : 149} y={phone ? 276 : 356} text-anchor="middle" class="tiny">{t('emitted first', '先发出')}</text>
       </g>
       <g data-header-grid opacity={show(3)}>
-        <text x={phone ? 142 : 330} y={phone ? 232 : 306} class="small strong">{LLADA_INTERLEAVED_GRID_H} × {LLADA_INTERLEAVED_GRID_W} = {LLADA_INTERLEAVED_GRID_TOKENS} {t('empty cells', '个空格')}</text>
+        <text x={phone ? 142 : 330} y={phone ? 242 : 306} class="small strong">{LLADA_INTERLEAVED_GRID_H} × {LLADA_INTERLEAVED_GRID_W} = {LLADA_INTERLEAVED_GRID_TOKENS} {t('empty cells', '个空格')}</text>
         {#each LLADA_INTERLEAVED_FRAME_IDS as _, i}
-        <rect x={(phone ? 142 : 330) + (i % 3) * (phone ? 42 : 82)} y={(phone ? 242 : 320) + Math.floor(i / 3) * (phone ? 30 : 48)} width={phone ? 36 : 72} height={phone ? 24 : 40} rx="4" fill="var(--bg)" stroke={ink(3)} />
-        <text x={(phone ? 160 : 366) + (i % 3) * (phone ? 42 : 82)} y={(phone ? 259 : 346) + Math.floor(i / 3) * (phone ? 30 : 48)} text-anchor="middle" class="code">?</text>
+        <rect x={(phone ? 142 : 330) + (i % 3) * (phone ? 42 : 82)} y={(phone ? 250 : 320) + Math.floor(i / 3) * (phone ? 28 : 48)} width={phone ? 36 : 72} height={phone ? 22 : 40} rx="4" fill="var(--bg)" stroke="var(--line)" />
+        <text x={(phone ? 160 : 366) + (i % 3) * (phone ? 42 : 82)} y={(phone ? 266 : 346) + Math.floor(i / 3) * (phone ? 28 : 48)} text-anchor="middle" class="code">?</text>
         {/each}
       </g>
       <g opacity={show(4)}>
-        <text x={W / 2} y={phone ? 310 : 424} text-anchor="middle" class="code">grid: {LLADA_INTERLEAVED_GRID_TOKENS} ≤ {LLADA_INTERLEAVED_MAX_IMAGE_TOKENS.toLocaleString('en-US')} · budget: {LLADA_INTERLEAVED_GRID_TOKENS}+1 ≤ {LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS.toLocaleString('en-US')}</text>
+        <text x={W / 2} y={phone ? 318 : 424} text-anchor="middle" class="code">{phone ? `${LLADA_INTERLEAVED_GRID_TOKENS}≤${LLADA_INTERLEAVED_MAX_IMAGE_TOKENS.toLocaleString('en-US')} · ${LLADA_INTERLEAVED_GRID_TOKENS}+1≤${LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS.toLocaleString('en-US')} · +1 = state end marker` : `grid: ${LLADA_INTERLEAVED_GRID_TOKENS} ≤ ${LLADA_INTERLEAVED_MAX_IMAGE_TOKENS.toLocaleString('en-US')} · generation: ${LLADA_INTERLEAVED_GRID_TOKENS}+1 ≤ ${LLADA_INTERLEAVED_IMAGE_MAX_NEW_TOKENS.toLocaleString('en-US')} · +1 = state end marker`}</text>
       </g>
-      <text x={W / 2} y={phone ? 330 : 456} text-anchor="middle" class="result" opacity={show(5)}>phase = image · remaining = {LLADA_INTERLEAVED_GRID_TOKENS} · {t('what ends the grid?', '网格怎样结束？')}</text>
+      <text x={W / 2} y={phone ? 334 : 456} text-anchor="middle" class="result" opacity={show(5)}>phase = image · remaining = {LLADA_INTERLEAVED_GRID_TOKENS}{#if !phone} · {t('six cells wait for IDs', '六格等待图像 ID')}{/if}</text>
       {/if}
 
       {#if cur.scene === 'frame'}

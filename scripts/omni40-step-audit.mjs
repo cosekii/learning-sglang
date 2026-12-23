@@ -136,7 +136,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       state = await page.evaluate(stateExpression);
       if (NEGATIVE && state.phase === state.finalPhase) {
         const needle = finalNeedles[state.scene]?.[lang]?.[0];
-        if (needle) state.visibleText = state.visibleText.replace(needle, '[removed]');
+        if (needle) state.visibleText = state.visibleText.replaceAll(needle, '[removed]');
       }
       if (!seen.has(state.phase)) {
         seen.add(state.phase);

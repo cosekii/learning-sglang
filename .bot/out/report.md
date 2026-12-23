@@ -1,3 +1,15 @@
+## lane k1 · 2026-12-23 · Omni Ch.40 Step 2：严格图像头与六格预算
+
+- **范围**：接续已推 Step 1，只交付 Step 2 与 Step 1→2 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：公开 THINK `[71,10,22,23,12]` 的持续记录依次经过 raw、suffix checked、dimensions mapped、parsed、budget checked 和 image。SOI／BOI、H／W 与 `+1` 结尾标记均在图上解释；2×3 得出六格，`6≤4096` 与 `6+1≤1500` 均通过。出处固定 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00` 的 `interleaved.py:24-42,109-152,241-336,339-379` 和公开 fixture。
+- **复审**：首轮指出 reveal-only 动画、蓝色缺目标或残留、术语未解释和引用未实现 Step 3。改为同一条记录逐步变值并直引源码后，同一 reviewer 终审 **Step 2 与 Step 1→2 均 scoped GO：12/12、24/24，三类洞均 0**。
+- **硬门与审计**：最终 `ready:false` 树上 build **160 页**；transcript **2 steps、0 flags**；readability、英中三宽 mobile、`deep-check 40`、`zh-check` 与 `git diff --check` 全过。`.bot/out/omni40-step2/audit/report.json` 为 **21 entries、73 stage states＋8 deep states、`failures=[]`**，负控 **13** 条预期失败。代表图 `.bot/out/omni40-step2/audit/s2-direct-zh-390-p5.png` 已生成；PNG 目检、真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 2 | 模型写出文字 71 和头部，头部的高和宽形成六格，两项预算都通过。 | 12 | 24 | 0 | 0 | 0 |
+| Step 1→2 | 第 1 步问第一次 THINK 返回什么，第 2 步用同一份公开 ID 记录回答。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 1：准入估算与 Ch.39 交棒
 
 - **范围**：扩展 `visual` 部分和 Ch.40 规划，只交付 Step 1 与 Ch.39→40 接缝，后续场景尚未启用。两章最终均保持 `ready:false`，临时 ready 与 transcript 索引已恢复。未处理 P2；协调 finding 新增／关闭 **0／0**。

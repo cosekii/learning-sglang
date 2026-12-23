@@ -17,6 +17,8 @@ This chapter replays public implementation rules and unit-test fixtures. It does
 
 Step 1 explains the upfront admission estimate before any work starts. One prepare, a text THINK and image THINK per frame, one PNG DECODE per frame and one closing text THINK give the estimate $3F+2$. Three independent cases share dispatch cap 32: the public fixture with `max_frames=3` estimates 11 and starts prepare, the default 10 estimates 32 and passes, and the public 11 estimates 35 and fails before prepare. This is not a worst-case bound. Partial image results can keep one frame in its image phase and require more THINK dispatches; the controller decrements capacity only when it actually dispatches work (`sglang_omni/models/llada2_uni/umm.py:72-75,98-120`; `sglang_omni/models/llada2_uni/interleaved.py:24-32,339-376`; `sglang_omni/pipeline/umm.py:565-579,650-659`; `sglang_omni/models/llada2_uni/config.py:174-194`; `tests/unit_test/llada2_uni/test_interleaved.py:109-111,145-151,227-228`).
 
+Step 2 uses the public first THINK result `[71,10,22,23,12]`. Text 71 precedes the exact `SOI/H/W/BOI` suffix. SOI is `<|image|>`, BOI is `<boi>`, and reserved IDs 22 and 23 mean height 2 and width 3 in the public tokenizer. The header opens a 2×3 grid with six remaining image cells. The grid passes both `6≤4096` and `6+1≤1500`; the extra position belongs to the end-of-image marker that the state appends after grid completion (`sglang_omni/models/llada2_uni/interleaved.py:24-42,109-152,241-336,339-379`; `tests/unit_test/llada2_uni/test_interleaved.py:22-48,77-114`).
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 本章回放公开实现规则和单元测试 fixture，不运行模型、服务器、GPU、公开 Python 测试或图片生成。
 
 第 1 步解释工作开始前的准入估算。一次 prepare、每帧的文字 THINK、图像 THINK 与 PNG DECODE，以及一次收尾文字 THINK，合计估算 $3F+2$ 次 dispatch。三个独立例子共用 32 次上限：公开 fixture 的 `max_frames=3` 估算 11 并启动 prepare，默认 10 估算 32 并通过，公开 11 估算 35 并在 prepare 前失败。这不是最坏情况上限。图像分批返回会让一帧继续图像阶段，增加 THINK dispatch；controller 只在实际派出工作时扣减容量（`sglang_omni/models/llada2_uni/umm.py:72-75,98-120`；`sglang_omni/models/llada2_uni/interleaved.py:24-32,339-376`；`sglang_omni/pipeline/umm.py:565-579,650-659`；`sglang_omni/models/llada2_uni/config.py:174-194`；`tests/unit_test/llada2_uni/test_interleaved.py:109-111,145-151,227-228`）。
+
+第 2 步使用第一次公开 THINK 的结果 `[71,10,22,23,12]`。文字 71 在严格的 `SOI/H/W/BOI` 后缀之前。SOI 是 `<|image|>`，BOI 是 `<boi>`；公开 tokenizer 中，保留 ID 22 和 23 分别表示高度 2 和宽度 3。头部打开 2×3 网格，剩六个图像格。`6≤4096` 与 `6+1≤1500` 都通过，额外一个位置属于网格完成后由 state 追加的结尾标记（`sglang_omni/models/llada2_uni/interleaved.py:24-42,109-152,241-336,339-379`；`tests/unit_test/llada2_uni/test_interleaved.py:22-48,77-114`）。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
 

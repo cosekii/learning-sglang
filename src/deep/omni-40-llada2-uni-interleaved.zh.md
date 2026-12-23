@@ -36,6 +36,48 @@ $$E(F)=1+3F+1=3F+2$$
 
 ### 接下来
 
-这是当前最后一个已实现步骤。Ch. 40 保持 `ready:false`，不把未实现步骤当成可点击的下一步。
+接纳的 fixture 先运行文字 THINK。第 2 步把文字 71 与打开第一个 2×3 图像网格的严格头部分开。
 
 估算与准入：`sglang_omni/models/llada2_uni/umm.py:72-75,98-120`。图像分批返回：`sglang_omni/models/llada2_uni/interleaved.py:339-376`。实际 dispatch 计数：`sglang_omni/pipeline/umm.py:565-579,650-659`。默认值与上限：`sglang_omni/models/llada2_uni/interleaved.py:24-32`；`sglang_omni/models/llada2_uni/config.py:174-194`。公开 fixture，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:109-111,145-151,154-203,227-228`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 2 步 · 解析严格的图像头
+
+> **一句话：**文字 71 后面是严格的四 token 头部，头部里的高和宽打开六个空图像格。
+
+### 图上是什么
+
+- 第一次公开 THINK 返回 `[71,10,22,23,12]`。**图像头**是最后四个 ID：**SOI**（`<|image|>`，图片开始）、保留高度、保留宽度和 **BOI**（`<boi>`，开始生成图片）。文字 71 不属于头部，先被发出。
+- 同一条头部记录从原始 ID 变为 `suffix = SOI/H/W/BOI ✓`，再变为高和宽、已解析的文字与 `remaining = 6`，最后变为两项预算检查和 `phase = image`。后缀检查要求最后一个 ID 是 BOI，并从最后一个 SOI 起严格满足 `SOI/H/W/BOI`。公开 tokenizer 把 10 映射为 SOI，把 22 映射为 `<|reserved_token_2|>`，把 23 映射为 `<|reserved_token_3|>`，所以 $H=2$、$W=3$。ID 12 是 BOI。
+- 六个持续空格由 $2\times3$ 得出。状态变为 `phase = image`，`remaining = 6`。预算行分别检查独立网格上限和图像生成预算，后者包括之后一个 EOI 位置。
+
+### 公式
+
+$$N=H\times W,\qquad N\leq G,\qquad N+1\leq B$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $H,W$ | 图像网格的高和宽 | 2 和 3 | 公开 fixture 的保留 ID 22 和 23 |
+| $N$ | 需要的图像 token 格数 | 6 | $2\times3$ |
+| $G$ | 独立网格大小上限 | 4,096 | `max_image_tokens` 默认值 |
+| $B$ | 图像阶段生成预算 | 1,500 | `image_max_new_tokens` 默认值 |
+| 1 | 给 state 追加的结尾标记留的位置 | 六个生成 ID 之外的一个 | `interleaved.py:339-379` |
+
+### 代入图上的数
+
+| 检查 | 代入 | 结果 |
+|---|---|---|
+| 网格格数 | $N=2\times3$ | 六个空格 |
+| 网格上限 | $6\leq4,096$ | 通过 |
+| 生成预算 | $6+1\leq1,500$ | 通过；七个位置可容纳 |
+
+默认图像生成预算比独立的 4,096 token 网格上限更严格：计入 EOI 后最多容纳 1,499 个网格格。这个推导不在图上。
+
+### 实现边界 · 图外
+
+文字结果若不以 BOI 结束，就会结束回答，不打开图片。格式错误的头部会被拒绝，不会被修补。本步不展开这些分支，也不混用另一个图像分批 fixture。
+
+### 接下来
+
+这是当前最后一个已实现步骤。六格已经准备好，后续步骤尚未链接。
+
+头部解析与状态创建：`sglang_omni/models/llada2_uni/interleaved.py:109-152,241-336`。限制：`sglang_omni/models/llada2_uni/interleaved.py:24-42,287-296`。公开 tokenizer 与 fixture，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:22-48,77-114`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
