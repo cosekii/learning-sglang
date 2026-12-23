@@ -30,9 +30,12 @@
     LLADA_SIGVQ_INNER_DIM,
     LLADA_PUBLIC_STUB_FEATURE_DIM,
     LLADA_STUB_FEATURE_ROWS,
+    LLADA_DECODER_DEFAULT_TIME_POINTS,
+    LLADA_DECODER_DEFAULT_UPDATES,
+    LLADA_SAMPLER_TOY_UPDATES,
   } from '../../omni/numbers';
 
-  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid' | 'features';
+  type Scene = 'opening' | 'parallel' | 'confidence' | 'cfg' | 'grid' | 'features' | 'sampler';
   type Step = {
     scene: Scene;
     caption: string;
@@ -100,6 +103,15 @@
     phoneTitle: 'SIGVQ · FEATURES',
     phoneTitleZh: 'SIGVQ · 特征行',
     phases: ['ids', 'stub-features', 'real-features', 'consumer', 'question'],
+  }, {
+    scene: 'sampler',
+    caption: 'The sampler makes 49 default updates. Feature rows guide each one.',
+    captionZh: 'sampler 默认更新 49 次。特征行引导每一次。',
+    title: 'DECODER SAMPLER · 50 POINTS → 49 UPDATES',
+    titleZh: 'decoder sampler · 50 个时间点 → 49 次更新',
+    phoneTitle: '49 UPDATES',
+    phoneTitleZh: '49 次更新',
+    phases: ['start', 'call-1', 'update-1', 'call-2', 'update-2', 'default', 'question'],
   }];
 
   let step = $state(0);
@@ -147,7 +159,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' || cur.scene === 'features' ? 320 : 280) : 500);
+  const H = $derived(phone ? (cur.scene === 'confidence' ? 310 : cur.scene === 'cfg' || cur.scene === 'grid' || cur.scene === 'features' || cur.scene === 'sampler' ? 320 : 280) : 500);
   const gridLines = Array.from({ length: 33 }, (_, i) => i);
   const packet = $derived(phase === 4 ? 0 : phase === 6 ? 2 : phase >= 7 ? 3 : -1);
   const committed = (code: number) => phase >= 2 && LLADA_SELECTION_ROUNDS.slice(0, phase - 1).some((round) => round.includes(code));
@@ -165,9 +177,9 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-scene={cur.scene}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      {#if cur.scene === 'features' ? phase >= 1 : (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
+      {#if cur.scene === 'features' || cur.scene === 'sampler' ? phase >= 1 : (cur.scene !== 'confidence' && cur.scene !== 'cfg') || (cur.scene === 'confidence' && phase >= 2) || (cur.scene === 'cfg' && phase >= 2)}
       <rect x={phone ? 18 : 30} y={phone ? 30 : 46} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : cur.scene === 'features' ? 'BLUE = produced feature values' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : cur.scene === 'features' ? '蓝色 = 产生的特征值' : '蓝色 = 当前变化 · token 预算在移动')}</text>
+      <text x={phone ? 34 : 46} y={phone ? 40 : 58} class="small strong">{t(cur.scene === 'opening' ? 'BLUE = current change · token budget moves' : cur.scene === 'parallel' ? 'BLUE = current highlight · scored cells' : cur.scene === 'confidence' || cur.scene === 'cfg' ? 'BLUE = committed cells' : cur.scene === 'grid' ? 'BLUE = current representation' : cur.scene === 'features' ? 'BLUE = produced feature values' : cur.scene === 'sampler' ? 'BLUE = calculated values' : 'BLUE = current change · token budget moves', cur.scene === 'opening' ? '蓝色 = 当前变化 · token 预算在移动' : cur.scene === 'parallel' ? '蓝色 = 当前高亮 · 已打分批格' : cur.scene === 'confidence' || cur.scene === 'cfg' ? '蓝色 = 已提交码的格子' : cur.scene === 'grid' ? '蓝色 = 当前数据形态' : cur.scene === 'features' ? '蓝色 = 产生的特征值' : cur.scene === 'sampler' ? '蓝色 = 已算出的值' : '蓝色 = 当前变化 · token 预算在移动')}</text>
       {/if}
 
       {#if cur.scene === 'opening'}
@@ -429,6 +441,36 @@
       </g>
       <text data-feature-question x={W / 2} y={phone ? 316 : 450} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('Next: how do features guide sampling?', '下一问：这些特征怎样引导 decoder 采样？')}</text>
       {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('public stub test fixture · real feature values need model weights', '公开 stub 测试 fixture · 真实特征值需要模型权重')}</text>{/if}
+      {:else if cur.scene === 'sampler'}
+      <g data-sampler-scope>
+        <text x={W / 2} y={phone ? 60 : 72} text-anchor="middle" class="code">{t(phone ? 'CONSTRUCTED · z = one number for all values' : 'CONSTRUCTED · z = one number standing for all working values', '构造例 · z 用一个数代表所有待更新的数')}</text>
+        <text x={W / 2} y={phone ? 76 : 94} text-anchor="middle" class="tiny">{t('sampler = repeatedly updates z · no model run', 'sampler = 反复更新 z · 未运行模型')}</text>
+        <text x={W / 2} y={phone ? 92 : 116} text-anchor="middle" class="code">{t(phone ? 't=r/(r+6−6r) · 1/2→1/7' : 'original r → mapped t=r/(r+6−6r) · [0,1/2,1]→[0,1/7,1]', phone ? 't=r/(r+6−6r) · 1/2→1/7' : '原始 r → 映射后 t=r/(r+6−6r) · [0,1/2,1]→[0,1/7,1]')}</text>
+      </g>
+      <g data-sampler-model>
+        <rect x={phone ? 18 : 42} y={phone ? 102 : 132} width={phone ? 264 : 636} height={phone ? 42 : 56} rx="7" fill="var(--bg)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 118 : 154} text-anchor="middle" class="code">8 {t('feature rows', '特征行')} + z + t → decoder model</text>
+        <text x={W / 2} y={phone ? 136 : 176} text-anchor="middle" class="tiny">{t('v = predicted change per time unit', 'v = 每个时间单位预计改变多少')}</text>
+      </g>
+      {#each LLADA_SAMPLER_TOY_UPDATES as update, i}
+        {@const callPhase = i * 2 + 1}
+        {@const resultPhase = i * 2 + 2}
+        {@const x = phone ? 18 : 42 + i * 326}
+        {@const y = phone ? 150 + i * 64 : 196}
+        <g data-sampler-update={i}>
+          <rect x={x} y={y} width={phone ? 264 : 310} height={phone ? 58 : 128} rx="8" fill="var(--bg)" stroke={phase === callPhase || phase === resultPhase ? 'var(--accent)' : 'var(--line)'} />
+          <text x={x + 10} y={y + (phone ? 16 : 28)} class="code">point {i} · {t('original', '原始')} {update.from.rawLabel} → t{i}={update.from.timeLabel} · z{i}={i === 0 || phase >= resultPhase - 2 ? update.from.z : '?'}</text>
+          <text data-sampler-call={i} data-state={phase >= callPhase ? 'calculated' : 'pending'} x={x + 10} y={y + (phone ? 32 : 58)} class="code" fill={phase >= callPhase ? 'var(--accent)' : 'var(--fg)'}>{phone ? `model call ${i + 1} → v${i}=${phase >= callPhase ? update.velocity : '?'}` : `model call ${i + 1} · z${i}+t${i} → v${i}=${phase >= callPhase ? update.velocity : '?'}`}</text>
+          <text data-sampler-result={i} data-state={phase >= resultPhase ? 'calculated' : 'pending'} x={x + 10} y={y + (phone ? 48 : 88)} class="code" fill={phase >= resultPhase ? 'var(--accent)' : 'var(--fg)'}>z{i + 1} = {i === 0 || phase >= resultPhase - 2 ? update.from.z : '?'} + ({update.deltaLabel}) × {phase >= callPhase ? update.velocity : '?'} = {phase >= resultPhase ? update.next : '?'}</text>
+          {#if i === 1}<text data-sampler-final-point x={x + 10} y={y + (phone ? 72 : 114)} class="code" opacity={phase >= resultPhase ? 1 : 0}>point 2 · {t('original', '原始')} 1 → t2=1 · z2={update.next}</text>{/if}
+        </g>
+      {/each}
+      <g data-sampler-default opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+        {#if !phone}<rect x="42" y="342" width="636" height="60" rx="7" fill="var(--bg)" stroke="var(--line)" />{/if}
+        <text x={W / 2} y={phone ? 300 : 372} text-anchor="middle" class="result">{t(`DEFAULT · ${LLADA_DECODER_DEFAULT_TIME_POINTS} points − 1 = ${LLADA_DECODER_DEFAULT_UPDATES} updates`, `默认 · ${LLADA_DECODER_DEFAULT_TIME_POINTS} 个时间点 − 1 = ${LLADA_DECODER_DEFAULT_UPDATES} 次更新`)}</text>
+      </g>
+      <text data-sampler-question x={W / 2} y={phone ? 316 : 444} text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Next: what turns z2 into pixels?', '下一问：什么把 z2 变成像素？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('pinned time map · both 6 coefficients are fixed · no model run', '固定实现的时间映射 · 两个系数 6 都固定 · 未运行模型')}</text>{/if}
       {/if}
     </svg>
   </div>

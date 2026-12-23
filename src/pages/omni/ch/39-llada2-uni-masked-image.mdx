@@ -27,6 +27,8 @@ Step 5 starts a new constructed example from the public stub decoder's codes `[1
 
 Step 6 keeps the same eight IDs and separates the public test replacement from real SigVQ. The stub repeats each ID 16 times; those values are fixture data, not real features. Real SigVQ applies an embedding $E$ and a projector $P$, producing $f=P(E(ID))$ with 4,096 numbers per ID. The stage names both operations and says real values need model weights. All eight rows then enter `positive_caption_features`, the decoder model's feature input. The separate sampler belongs to Step 7 (`sglang_omni/models/llada2_uni/components/sigvq.py:33-44`; `sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,323-367`; `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`).
 
+Step 7 constructs a scalar normal-sampler example. The time mapping turns original times 0, 1/2 and 1 into 0, 1/7 and 1. The same eight feature rows, the current working value and the current time enter the decoder model. Constructed velocity 7 gives updates `0+(1/7)×7=1` and `1+(6/7)×7=7`. The default normal path has 50 time points and therefore 49 Euler updates. These values are constructed arithmetic, not model or sampler output. Decoder-turbo and the full decoder CFG calculation stay outside this step (`sglang_omni/models/llada2_uni/components/transport.py:25-54`; `sglang_omni/models/llada2_uni/components/image_decoder.py:35-111,113-158,323-367`; `tests/unit_test/llada2_uni/test_image_decoder.py:399-428`; `docs/cookbook/llada2_uni.md`).
+
 Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 
 </details>
@@ -47,6 +49,8 @@ Code references pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
 第 5 步另起一个构造例，使用公开 stub decoder 的码 `[1,2]`。公开 stub 是小型测试替身，不是真实模型。输出 ID 157,185 和 157,186 减去 offset 157,184，还原为 1 和 2，再组成 1×2 网格。最近邻 2× 放大把每个 ID 复制成 2×2 小块，得到公开测试断言的 ID 展开列表 `[1,1,2,2,1,1,2,2]`。默认 32×32 ID 格变成 64×64 ID，共 4,096 个 ID 位置。第 6 步单独介绍 SigVQ 的 ID 到特征映射。输出 ID 是构造值，不是实测模型输出（`sglang_omni/models/llada2_uni/merge.py:23-58`；`sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,250-255,306-336`；`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`）。
 
 第 6 步保留同样八个 ID，把公开测试替身与真实 SigVQ 分开。stub 把每个 ID 重复 16 次，这些值是 fixture 数据，不是真实特征。真实 SigVQ 经过 embedding $E$ 和 projector $P$，得到 $f=P(E(ID))$，每个 ID 有 4,096 个数。图上写出两个操作，也说明真实数值需要模型权重。随后，八行特征进入 decoder model 的特征输入 `positive_caption_features`。另一个 sampler 留给第 7 步（`sglang_omni/models/llada2_uni/components/sigvq.py:33-44`；`sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,323-367`；`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`）。
+
+第 7 步构造 normal sampler 的标量例。时间映射把原始时间 0、1/2 和 1 变成映射后的 0、1/7 和 1。同样八行特征、当前工作数值和当前时间进入 decoder model。构造 velocity 7 给出更新 `0+(1/7)×7=1` 和 `1+(6/7)×7=7`。默认 normal 路径有 50 个时间点，因此有 49 次 Euler 更新。这些数值是构造算术，不是模型或 sampler 的实际输出。decoder-turbo 和完整的 decoder CFG 计算不在本步展开（`sglang_omni/models/llada2_uni/components/transport.py:25-54`；`sglang_omni/models/llada2_uni/components/image_decoder.py:35-111,113-158,323-367`；`tests/unit_test/llada2_uni/test_image_decoder.py:399-428`；`docs/cookbook/llada2_uni.md`）。
 
 代码出处固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
 

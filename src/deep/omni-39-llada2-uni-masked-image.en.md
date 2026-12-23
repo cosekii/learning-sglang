@@ -267,3 +267,56 @@ The stage does not invent real feature values or run the model. The decoder samp
 Step 7 follows the separate sampler that consumes these feature rows and updates continuous latents.
 
 SigVQ embedding and projection: `sglang_omni/models/llada2_uni/components/sigvq.py:33-44`. Feature construction and decoder input: `sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,323-367`. Public stub fixture: `tests/unit_test/llada2_uni/test_image_decoder.py:428-478`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.
+
+## Step 7 · The sampler updates working numbers
+
+> **In one line:** The normal sampler uses feature-guided predictions to update its working numbers once between each pair of time points.
+
+### On the stage
+
+- This is a constructed example. Each $z$ is one number standing for all the working values; the implementation calls those values the **latents**. The **sampler** is the loop that repeatedly updates $z$. The stage says that no model ran.
+- The original times $r$ are $0$, $1/2$ and $1$. The displayed mapping $t=r/(r+6-6r)$ turns them into mapped times $0$, $1/7$ and $1$. Thus the two intervals have different lengths: $1/7$ and $6/7$.
+- The model card keeps Step 6's eight feature rows visible. For each call, those rows, the current $z$ and the current $t$ enter the decoder model. Its output $v$ is the predicted change per time unit. The constructed model returns $v=7$ in both calls; this is not a measured model output.
+- The persistent fields change in order. First $v_0$ changes from `?` to 7, then $z_1$ becomes $0+(1/7)\times7=1$. Next $v_1$ becomes 7, then $z_2$ becomes $1+(6/7)\times7=7$. The final point is point 2 with original time 1, $t_2=1$ and $z_2=7$.
+- The default card computes $50-1=49$ updates. Each pair of neighbouring time points produces one Euler update: the displayed subtraction-and-multiply rule is that Euler update. The final frame retains both model calls, both calculations, the final point and this default count, then asks what turns $z_2$ into pixels.
+
+### Formula
+
+$$t=\frac{r}{r+6-6r},\qquad z_{k+1}=z_k+(t_{k+1}-t_k)v_k$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $r$ | Original time before the displayed mapping | 0, $1/2$, 1 | Constructed three-point grid |
+| $t$ | Mapped time used by the sampler and model | 0, $1/7$, 1 | $r/(r+6-6r)$ |
+| $k$ | Zero-based update index | 0, then 1 | The two neighbouring pairs |
+| $z_k$ | Working values before update $k$ | $z_0=0$, $z_1=1$, $z_2=7$ | Initial constructed value, then the previous update |
+| $v_k$ | Predicted change per time unit | 7 in both calls | Constructed decoder-model output |
+| $t_{k+1}-t_k$ | Length of the current interval | $1/7$, then $6/7$ | Neighbouring mapped times |
+
+### The numbers on the stage
+
+| Point or update | Substitution | Result |
+|---|---|---:|
+| Point 0 | Original $r=0$ maps to $0/(0+6-0)$ | $t_0=0$, $z_0=0$ |
+| Point 1 | Original $r=1/2$ maps to $(1/2)/(1/2+6-3)$ | $t_1=1/7$ |
+| Model call 1 | Features, $z_0=0$ and $t_0=0$ enter the constructed model | $v_0=7$ |
+| Update 1 | $z_1=0+(1/7-0)\times7$ | 1 |
+| Model call 2 | Features, $z_1=1$ and $t_1=1/7$ enter the constructed model | $v_1=7$ |
+| Update 2 | $z_2=1+(1-1/7)\times7=1+(6/7)\times7$ | 7 |
+| Default | 50 points have $50-1$ neighbouring gaps | 49 updates |
+
+Normal decoding requires at least two time points. Two points produce one gap and one model call; one point is rejected. The public sampler-count test checks the two-point case.
+
+### Source background · not drawn
+
+The implementation starts `initial_latents` from random noise and uses the feature rows as `positive_caption_features`. It also creates zero-filled negative features. Normal mode uses decoder CFG scale 1 and a norm cap before returning the velocity. The two coefficients `6` in the time map are fixed by the pinned implementation; this deep dive does not cover their design rationale. Those full-tensor operations, the random values and the 16-channel shape are outside this scalar picture. The displayed $v=7$ and $z$ values are constructed arithmetic, not model or sampler output.
+
+### Not expanded in this deep dive
+
+Decoder-turbo uses a different sampler and fresh noise at each iteration. Its formula, the normal decoder's full CFG calculation and the solver's tolerance settings stay outside this step. Step 8 covers VAE decoding.
+
+### Next
+
+Step 8 scales and shifts the final sampler output, then follows the VAE as it produces pixels and the requested image size.
+
+Normal time mapping and Euler sampling: `sglang_omni/models/llada2_uni/components/transport.py:25-54`. Feature-guided velocity model and sampler handoff: `sglang_omni/models/llada2_uni/components/image_decoder.py:35-111,323-367`. Default 50 points: `sglang_omni/models/llada2_uni/components/image_decoder.py:113-158`; `docs/cookbook/llada2_uni.md`. Public call-count and validation tests: `tests/unit_test/llada2_uni/test_image_decoder.py:399-428`. All pin to `sglang-omni@20474df472baf517a77ded5119b028265617a262`.

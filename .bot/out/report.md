@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-23 · Omni Ch.39 Step 7：特征引导的 49 次 sampler 更新
+
+- **范围**：接续已推 Step 6，只交付 Step 7 与 Step 6→7 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造例把原始时间 0、1/2、1 映射为 0、1/7、1。第 6 步的八行特征与当前 `z`、`t` 进入 decoder model，构造 velocity 7 依次给出 `z1=0+(1/7)×7=1`、`z2=1+(6/7)×7=7`。默认 normal 路径有 50 个时间点，因此有 `50−1=49` 次 Euler 更新。两个系数 6 来自固定实现，本步不解释其设计理由。数值是构造算术，不是模型或 sampler 输出。出处固定 `sglang-omni@20474df472baf517a77ded5119b028265617a262` 的 `transport.py:25-54`、`image_decoder.py:35-111,113-158,323-367` 和 `test_image_decoder.py:399-428`。
+- **独立复核**：reviewer 首轮指出操作数提前出现、蓝字语义过期、原始与映射时间符号冲突、系数 6 无来源、词汇过载和手机标题碰撞，判 Step 7 **8/12、18/24，scoped NO-GO**。逐项修复后，同一 reviewer 终审 **Step 7 scoped GO：12/12、23/24；Step 6→7 scoped GO：12/12、22/24**，内容洞／最终显示洞／中间显示洞均 0，must-fix 0。剩余扣分是特征在 decoder model 内怎样使用未展开，已在本步范围中声明。
+- **硬门**：最终 `ready:false` 树上 build **159 页**；transcript **7 steps、0 flags**，双跑同 SHA-256 `0114d2de914fe83be2d5cf4b5f152bd62c76eab11cffb1dcdfd872c6eec83230`；Step 7 readability **0**；英文章节与中文 Step 7 三宽 mobile、`deep-check 39`、`zh-check` 与 `git diff --check` 全过。
+- **定向审计**：`.bot/out/llada39-step7/audit/report.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **11.000006／10.760254 CSS px**，手机 controls 最大底边 **839.5625 < 844**。逐相核对 `v0=?→7`、`z1=?→1`、`v1=?→7`、`z2=?→7`，并覆盖 Step 6→7 实际导航、双语四宽抽屉和手机标题。负控得到 **6** 条预期失败。
+- **证据边界与剩余**：代表图 `.bot/out/llada39-step7/audit/s7-direct-zh-390-p6.png` 与双语各相图已生成；当前模型与 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 8 的 VAE 缩放、平移与图片输出。
+- **复看**：`http://localhost:5139/learning-sglang/omni/ch/39-llada2-uni-masked-image/?step=7`；检查使用本树 5139 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 7 | sampler 用八行特征引导模型，先算每次该改多少，再把工作数值从 0 改成 1、再改成 7；默认更新 49 次。 | 12 | 23 | 0 | 0 | 0 |
+| Step 6→7 | 第 6 步交出八行特征，第 7 步让 decoder 用这些特征算出怎样更新工作数值。 | 12 | 22 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.39 Step 6：ID 变成 SigVQ 特征行
 
 - **范围**：只交付 Step 6 与 Step 5→6 接缝，并为接缝补上 Step 5 首次出现的 `public stub` 白话定义。Ch.39 保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未改其他章或其他书，未处理 P2；协调 finding 新增／关闭 **0／0**。

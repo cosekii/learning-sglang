@@ -267,3 +267,56 @@ $$f_i^{\mathrm{stub}}=[\underbrace{u_i,\ldots,u_i}_{16\text{ 个数}}]$$
 第 7 步跟随另一个 sampler，看它怎样读取这些特征行并更新连续 latent。
 
 SigVQ embedding 与 projection：`sglang_omni/models/llada2_uni/components/sigvq.py:33-44`。特征构造与 decoder 输入：`sglang_omni/models/llada2_uni/components/image_decoder.py:206-220,323-367`。公开 stub fixture：`tests/unit_test/llada2_uni/test_image_decoder.py:428-478`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。
+
+## 第 7 步 · sampler 更新工作数值
+
+> **一句话：** normal sampler 根据特征引导的预测，在相邻时间点之间各更新一次工作数值。
+
+### 图上是什么
+
+- 这是一个构造例。每个 $z$ 用一个数代表所有待更新的数，实现把这些工作数值称为 **latents**。**sampler** 是反复更新 $z$ 的循环。图上写明没有运行模型。
+- 原始时间 $r$ 为 $0$、$1/2$ 和 $1$。图中的映射 $t=r/(r+6-6r)$ 把它们变成映射后的时间 $0$、$1/7$ 和 $1$。因此两个间隔长度不同，分别是 $1/7$ 和 $6/7$。
+- model 卡保留第 6 步的八行特征。每次调用时，这些特征行、当前 $z$ 和当前 $t$ 一起进入 decoder model。输出的 $v$ 表示每个时间单位预计改变多少。构造 model 两次都返回 $v=7$，这不是实测模型输出。
+- 持续字段按顺序变化。先看到 $v_0$ 从 `?` 变成 7，再看到 $z_1$ 变成 $0+(1/7)\times7=1$。随后 $v_1$ 变成 7，$z_2$ 变成 $1+(6/7)\times7=7$。最后的 point 2 标明原始时间 1、$t_2=1$ 和 $z_2=7$。
+- 默认卡计算 $50-1=49$ 次更新。每两个相邻时间点产生一次 Euler 更新：图中先减再乘的规则就是 Euler 更新。末相保留两次 model call、两条计算、最后的时间点和默认次数，再问什么把 $z_2$ 变成像素。
+
+### 公式
+
+$$t=\frac{r}{r+6-6r},\qquad z_{k+1}=z_k+(t_{k+1}-t_k)v_k$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $r$ | 映射前的原始时间 | 0、$1/2$、1 | 构造的三点网格 |
+| $t$ | sampler 和 model 使用的映射后时间 | 0、$1/7$、1 | $r/(r+6-6r)$ |
+| $k$ | 从 0 开始的更新编号 | 0，然后是 1 | 两对相邻时间点 |
+| $z_k$ | 第 $k$ 次更新前的工作数值 | $z_0=0$、$z_1=1$、$z_2=7$ | 构造初值，随后取上一次更新结果 |
+| $v_k$ | 每个时间单位预计改变多少 | 两次都是 7 | 构造的 decoder model 输出 |
+| $t_{k+1}-t_k$ | 当前间隔的长度 | $1/7$，然后是 $6/7$ | 相邻的映射后时间 |
+
+### 代入图上的数
+
+| 时间点或更新 | 代入 | 结果 |
+|---|---|---:|
+| point 0 | 原始 $r=0$ 映射为 $0/(0+6-0)$ | $t_0=0$、$z_0=0$ |
+| point 1 | 原始 $r=1/2$ 映射为 $(1/2)/(1/2+6-3)$ | $t_1=1/7$ |
+| model call 1 | 特征、$z_0=0$ 和 $t_0=0$ 进入构造 model | $v_0=7$ |
+| 第 1 次更新 | $z_1=0+(1/7-0)\times7$ | 1 |
+| model call 2 | 特征、$z_1=1$ 和 $t_1=1/7$ 进入构造 model | $v_1=7$ |
+| 第 2 次更新 | $z_2=1+(1-1/7)\times7=1+(6/7)\times7$ | 7 |
+| 默认路径 | 50 个时间点有 $50-1$ 个相邻间隔 | 49 次更新 |
+
+normal decoding 至少需要两个时间点。两个时间点产生一个间隔和一次 model call；只有一个时间点会被拒绝。公开的 sampler 调用次数测试检查了两点例。
+
+### 源码背景 · 图外
+
+实现从随机噪声得到 `initial_latents`，并把特征行用作 `positive_caption_features`。它还创建全零的负向特征。normal 模式使用 decoder CFG scale 1 和范数上限，再返回 velocity。时间映射里的两个系数 `6` 由固定实现给定，本步不展开它们的设计理由。这些完整张量操作、随机值和 16 通道形状不放进这张标量图。图中的 $v=7$ 和 $z$ 都是构造算术，不是模型或 sampler 的实际输出。
+
+### 不在本步深入展开
+
+decoder-turbo 使用另一种 sampler，并在每次迭代加入新噪声。它的公式、normal decoder 的完整 CFG 计算和 solver 的误差阈值不在本步展开。第 8 步讲 VAE 解码。
+
+### 接下来
+
+第 8 步先对 sampler 的最终输出做缩放和平移，再跟随 VAE 产生像素和请求的图片尺寸。
+
+normal 时间映射与 Euler sampling：`sglang_omni/models/llada2_uni/components/transport.py:25-54`。特征引导的 velocity model 与 sampler 交接：`sglang_omni/models/llada2_uni/components/image_decoder.py:35-111,323-367`。默认 50 个时间点：`sglang_omni/models/llada2_uni/components/image_decoder.py:113-158`；`docs/cookbook/llada2_uni.md`。公开调用次数与校验测试：`tests/unit_test/llada2_uni/test_image_decoder.py:399-428`。出处均固定到 `sglang-omni@20474df472baf517a77ded5119b028265617a262`。

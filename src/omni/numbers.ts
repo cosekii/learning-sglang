@@ -2970,3 +2970,41 @@ if (LLADA_STUB_FEATURE_ROWS.length !== LLADA_UPSAMPLED_FLAT.length
   || LLADA_STUB_FEATURE_ROWS.some((row) => row.values.length !== LLADA_PUBLIC_STUB_FEATURE_DIM || row.values.some((value) => value !== row.id))) {
   throw new Error('LLaDA Step 6 must preserve all eight IDs and derive only the stub feature rows');
 }
+
+// Step 7 uses a scalar Euler example on the normal sampler's warped three-point time grid.
+export const LLADA_DECODER_DEFAULT_TIME_POINTS = 50;
+export const LLADA_DECODER_DEFAULT_UPDATES = LLADA_DECODER_DEFAULT_TIME_POINTS - 1;
+export const LLADA_SAMPLER_TOY_VELOCITY = 7;
+const lladaSamplerRawTimes = [0, 1 / 2, 1] as const;
+const lladaSamplerTimes = lladaSamplerRawTimes.map((time) => time / (time + 6 - 6 * time));
+const lladaSamplerTimeLabels = ['0', '1/7', '1'] as const;
+const lladaSamplerDeltaLabels = ['1/7', '6/7'] as const;
+const lladaSamplerWorkingValues = [0];
+for (let index = 0; index < lladaSamplerTimes.length - 1; index++) {
+  lladaSamplerWorkingValues.push(
+    lladaSamplerWorkingValues[index]
+      + (lladaSamplerTimes[index + 1] - lladaSamplerTimes[index]) * LLADA_SAMPLER_TOY_VELOCITY,
+  );
+}
+export const LLADA_SAMPLER_TOY_POINTS = lladaSamplerTimes.map((time, index) => ({
+  raw: lladaSamplerRawTimes[index],
+  rawLabel: index === 1 ? '1/2' : String(lladaSamplerRawTimes[index]),
+  time,
+  timeLabel: lladaSamplerTimeLabels[index],
+  z: lladaSamplerWorkingValues[index],
+}));
+export const LLADA_SAMPLER_TOY_UPDATES = lladaSamplerDeltaLabels.map((deltaLabel, index) => ({
+  index,
+  from: LLADA_SAMPLER_TOY_POINTS[index],
+  to: LLADA_SAMPLER_TOY_POINTS[index + 1],
+  delta: lladaSamplerTimes[index + 1] - lladaSamplerTimes[index],
+  deltaLabel,
+  velocity: LLADA_SAMPLER_TOY_VELOCITY,
+  next: lladaSamplerWorkingValues[index + 1],
+}));
+if (LLADA_DECODER_DEFAULT_UPDATES !== 49
+  || Math.abs(lladaSamplerTimes[1] - 1 / 7) > 1e-12
+  || Math.abs(lladaSamplerWorkingValues[1] - 1) > 1e-12
+  || Math.abs(lladaSamplerWorkingValues[2] - 7) > 1e-12) {
+  throw new Error('LLaDA Step 7 must derive two Euler updates, z=0→1→7, and 49 default updates');
+}
