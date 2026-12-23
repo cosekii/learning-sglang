@@ -1,3 +1,9 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 2 P2：手机 patch 文案对齐
+
+- **范围与修复**：只改 Step 2 双语 deep 的 `On the stage`／`图上是什么`，明确桌面显示 `model steps → patches` 和两个 patch 图标，手机显示一行 `steps → p1 · p2 · …`／`模型步 → p1 · p2 · …`。组件、机制、MDX 和其他章不变，Ch.37 保持 `ready:false`，临时 ready 与 transcript 索引恢复零 diff。
+- **复核**：build **155 页**；deep-check、zh-check、Step 2 readability 和 `git diff --check` 全过。`.bot/out/omni37-audit/report-s2.json` 仍为 **13 entries、79 stage states＋8 deep states、`failures=[]`**。transcript 双跑同 SHA-256 `04fb62ef5e79faf8b73cbe5cd113b9c18de06d2e655e09dfae24d5d23c5b55e8`，舞台内容不变。
+- **证据边界与提交**：没有新增截图或改变评分；真实儿童冷读、PNG 目检、公开 Python 测试和真实模型／GPU 未运行。双语 deep、评分卡和本报告由 `[k1] Document VoxCPM phone patch labels` 提交并推 origin。
+
 ## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 7：同一层完整回顾
 
 - **起点与范围**：起点 HEAD＝`91981ece17`，工作树干净。接续已推的 Ch.51 Step 6，只交付 Step 7 与 Step 6→7 接缝，并补齐 Step 6 手机末端的模型消费者。只改本章组件、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
