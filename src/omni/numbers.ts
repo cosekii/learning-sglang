@@ -2691,3 +2691,37 @@ if (VOXCPM_STOP_ROWS.map((row) => row.modelStop).join(',') !== 'true,false,false
   || VOXCPM_STOP_ROWS[2].modelStop) {
   throw new Error('Stop rows must separate model gate, equality, hard limit and one both-true stop');
 }
+
+// Step 6: a constructed three-cell toy sum makes V1's bounded window and V2's generated layer history visible.
+export const VOXCPM_V1_DEFAULT_PREFIX_PATCHES = 3;
+export const VOXCPM_V2_DEFAULT_PREFIX_PATCHES = 4;
+export const VOXCPM_V1_DEFAULT_RETAINED_PATCHES = VOXCPM_V1_DEFAULT_PREFIX_PATCHES - 1;
+export const VOXCPM_HISTORY_TOY = {
+  reference: [10, 20],
+  generated: [1, 2, 3],
+  cells: VOXCPM_V1_DEFAULT_RETAINED_PATCHES,
+} as const;
+const historySum = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
+let v1History: number[] = [...VOXCPM_HISTORY_TOY.reference];
+let v2History: number[] = Array(VOXCPM_HISTORY_TOY.cells).fill(0);
+export const VOXCPM_HISTORY_ROWS = VOXCPM_HISTORY_TOY.generated.map((value, index) => {
+  const v1Input = [...v1History, value];
+  const v2Input = [...v2History, value];
+  v1History = v1Input.slice(-VOXCPM_HISTORY_TOY.cells);
+  v2History = v2Input.slice(-VOXCPM_HISTORY_TOY.cells);
+  return {
+    id: `g${index + 1}`,
+    value,
+    v1: { input: v1Input, result: historySum(v1Input), saved: [...v1History] },
+    v2: { input: v2Input, result: historySum(v2Input), saved: [...v2History] },
+  };
+});
+if (VOXCPM_V1_DEFAULT_RETAINED_PATCHES !== 2 || VOXCPM_V2_DEFAULT_PREFIX_PATCHES !== 4
+  || VOXCPM_HISTORY_ROWS.map((row) => row.v1.input.join(',')).join('|') !== '10,20,1|20,1,2|1,2,3'
+  || VOXCPM_HISTORY_ROWS.map((row) => row.v1.result).join(',') !== '31,23,6'
+  || VOXCPM_HISTORY_ROWS.map((row) => row.v1.saved.join(',')).join('|') !== '20,1|1,2|2,3'
+  || VOXCPM_HISTORY_ROWS.map((row) => row.v2.input.join(',')).join('|') !== '0,0,1|0,1,2|1,2,3'
+  || VOXCPM_HISTORY_ROWS.map((row) => row.v2.result).join(',') !== '1,3,6'
+  || VOXCPM_HISTORY_ROWS.map((row) => row.v2.saved.join(',')).join('|') !== '0,1|1,2|2,3') {
+  throw new Error('The toy decoder must show V1 reference eviction and V2 generated history after zero warm-up');
+}

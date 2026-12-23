@@ -224,3 +224,59 @@ eager runner 分别计算 `can_stop` 和 `reached_limit`，再组成 `(raw_stop 
 第 6 步跟随 patch 之间的解码器历史，分开 V1 的有界窗口和 V2 的 zero-context 策略。
 
 停止条件和 token 选择：`sglang_omni/models/voxcpm_common/model_runner.py:642-669,717-766,980-1010`；`sglang_omni/models/voxcpm_common/state_pool.py:173-209`；`sglang_omni/models/voxcpm_common/engine_io.py:505-518`。公开 advance-step 输入和输出：`tests/unit_test/voxcpm/test_model_core.py:835-864`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。
+
+## 第 6 步 · V1 的窗口和 V2 的生成层历史
+
+> **一句话：** V1 保留有界 patch 窗口，V2 跳过参考 VAE 预热，然后在每个因果层保存生成状态。
+
+### 图上是什么
+
+- 这是**构造的玩具解码器**，没有运行模型，也不是真实音频结果。每个 patch 只有一个数：参考 patch 是 $R=[10,20]$，生成 patch 是 $g=[1,2,3]$。玩具规则是把三个输入格相加，得到最新结果。两个保存格加上新 patch，正好有三个输入格。
+- **V1** 从两个参考 patch 开始。$g_1=1$ 时，输入是 $[10,20,1]$，玩具结果是 31，保存 $[20,1]$。$g_2=2$ 时，输入是 $[20,1,2]$，结果是 23，保存 $[1,2]$。$g_3=3$ 时，输入是 $[1,2,3]$，结果是 6，保存 $[2,3]$。V1 的默认标签写着**两个旧 patch 加新 patch**。到 $g_3$ 时，窗口里已经没有参考 patch。
+- **V2** 使用明标的玩具层，里面有两个历史格。面板写着 `解码历史从零开始`：即使 prompt 仍使用同一参考，V2 也跳过参考 VAE 预热。$g_1$ 时，玩具层读取 $[0,0,1]$，得到 1，保存 $[0,1]$。随后读取 $[0,1,2]$，得到 3，保存 $[1,2]$。最后读取 $[1,2,3]$，得到 6，保存 $[2,3]$。参考预热为零，不等于生成历史一直为空。
+- 每一相只新增一行，之前的行保留。蓝框、色块和 `NEW`／`新` 标出新行。末相保留全部六行，不再高亮当前行。最后两个玩具结果都是 6，只因为本例最后的输入同为 $[1,2,3]$；这不比较真实 V1 和 V2 的声音。
+- 桌面和手机展示相同的数值和状态变化。持续显示的说明把 zero-context 限定为参考 VAE 预热，保留 prompt 里的参考条件，并说明真实 V2 按层保存状态。最后的问题是 patch 逐个解码还是分组解码。
+
+### 公式 + 符号表
+
+$$A_n=H_{n-1}\mathbin{\Vert}[g_n],\qquad H_n=\operatorname{last}_2(A_n),\qquad y_n=\operatorname{sum}(A_n)$$
+$$B_n=Z_{n-1}\mathbin{\Vert}[g_n],\qquad Z_n=\operatorname{last}_2(B_n),\qquad y'_n=\operatorname{sum}(B_n)$$
+$$H_0=[10,20],\qquad Z_0=[0,0],\qquad g_n=n\quad(n=1,2,3)$$
+
+| 符号 | 含义 | 图上取值 | 来源 |
+|---|---|---|---|
+| $H_{n-1}$ | V1 在第 $n$ 个 patch 前保存的两格 | 初始为 $[10,20]$ | 构造的 V1 历史 |
+| $Z_{n-1}$ | 玩具 V2 层在第 $n$ 个 patch 前保存的两格 | 初始为 $[0,0]$ | 构造的零预热 |
+| $g_n$ | 新生成的 patch | 依次为 $1,2,3$ | 构造输入 |
+| $\Vert$ | 把新 patch 接在保存格后面 | 每行三个输入格 | 玩具布局 |
+| $A_n,B_n$ | V1 和玩具 V2 在第 $n$ 个 patch 的输入 | 每行直接显示 | 保存格加 $g_n$ |
+| $H_n,Z_n$ | 留给下一次的最后两格 | `save`／`存` 后的值 | 有界玩具历史 |
+| $y_n,y'_n$ | 玩具结果，不是真实音频 | V1：$31,23,6$；V2：$1,3,6$ | 三个输入格之和 |
+
+### 代入图上的数
+
+| patch | V1 输入 $A_n$ | $y_n$ | 保存 $H_n$ |
+|---|---|---:|---|
+| $g_1=1$ | $[10,20,1]$ | $10+20+1=31$ | $[20,1]$ |
+| $g_2=2$ | $[20,1,2]$ | $20+1+2=23$ | $[1,2]$ |
+| $g_3=3$ | $[1,2,3]$ | $1+2+3=6$ | $[2,3]$ |
+
+| patch | 玩具 V2 输入 $B_n$ | $y'_n$ | 保存 $Z_n$ |
+|---|---|---:|---|
+| $g_1=1$ | $[0,0,1]$ | $0+0+1=1$ | $[0,1]$ |
+| $g_2=2$ | $[0,1,2]$ | $0+1+2=3$ | $[1,2]$ |
+| $g_3=3$ | $[1,2,3]$ | $1+2+3=6$ | $[2,3]$ |
+
+### 实现边界 · 图外说明
+
+真实 V1 的默认 `streaming_prefix_len` 是三个 patch，默认 patch size 是两个 latent frame。因此保留历史是 $(3-1)\times2=4$ 个 latent frame，不是玩具里的两个数。每次解码接上一个新 patch，解码整个窗口，只保留新 patch 对应的声音。窗口最后保留的 frame 成为下一次的历史。
+
+V2 的 request builder 默认可以准备三个参考 patch，但 `zero_context` 策略会忽略这份初始 VAE context。因果层只读前面的值，不读后面的值。每个因果卷积或转置卷积先使用自己的零状态，再保存生成的中间状态供下一次调用。V2 并不像玩具层那样只用一个 raw-latent 队列。参考特征仍然进入 LM prompt；zero-context 只作用于 VAE 初始化。
+
+独立的 `generated_latents` 记录在有界 VAE 窗口之外保存生成 patch。请求释放会清除解码器状态，本步把这部分生命周期和 CUDA arena 留给后面的释放步骤。公开测试覆盖有界窗口更新、零参考预热、生成历史复用、请求隔离和释放。图上的三格例子是为本步构造的，不是复制的测试结果。公开 Python 测试只读未跑。
+
+### 接下来
+
+第 7 步用公开的三 patch 解码测试，分开默认的逐 patch 日程和测试 override 的每三个 patch 解码，再核对流式输出与整段解码。
+
+解码策略和更新：`sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`；`sglang_omni/models/voxcpm_common/engine_builder.py:243-257`。参考 context 构造和默认前缀：`sglang_omni/models/voxcpm_common/engine_io.py:315-377,497-501`；`sglang_omni/models/voxcpm_common/payload_types.py:13-14`。默认 patch size：`sglang_omni/models/voxcpm_common/core.py:1201-1205`。公开历史测试：`tests/unit_test/voxcpm/test_runtime.py:828-850,853-979,1038-1106,1109-1131`。均固定到 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`。

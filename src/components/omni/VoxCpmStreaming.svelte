@@ -7,13 +7,14 @@
   import type { Deep } from '../../deep';
   import {
     VOXCPM_CAP_FIXTURES, VOXCPM_CONFIG_COUNT, VOXCPM_CONTINUE_TOKEN_ID, VOXCPM_DEFAULT_MAX_NEW_TOKENS,
-    VOXCPM_FEEDBACK_EXAMPLE, VOXCPM_FEEDBACK_V2_TEST_RESIDUAL, VOXCPM_MODEL_VERSIONS,
-    VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
+    VOXCPM_FEEDBACK_EXAMPLE, VOXCPM_FEEDBACK_V2_TEST_RESIDUAL, VOXCPM_HISTORY_ROWS, VOXCPM_HISTORY_TOY,
+    VOXCPM_MODEL_VERSIONS, VOXCPM_MOTIVATION_EXTRA_PATCHES, VOXCPM_REFERENCE_BRANCH_COUNT,
     VOXCPM_REFERENCE_DISPLAY_COMBINED, VOXCPM_REFERENCE_DISPLAY_TEXT, VOXCPM_REFERENCE_EXAMPLE,
     VOXCPM_ROUTE_EXAMPLE, VOXCPM_SHARED_STAGES, VOXCPM_STOP_ROWS, VOXCPM_STOP_TOKEN_ID,
+    VOXCPM_V1_DEFAULT_RETAINED_PATCHES,
   } from '../../omni/numbers';
 
-  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping';
+  type Scene = 'budget' | 'route' | 'reference' | 'feedback' | 'stopping' | 'history';
   type Step = {
     scene: Scene;
     caption: string;
@@ -72,6 +73,15 @@
     phoneTitle: 'STOP RULES',
     phoneTitleZh: '停止规则',
     phases: ['rules', 'gate-stop', 'wait', 'equal', 'gate-later', 'limit', 'both'],
+  }, {
+    scene: 'history',
+    caption: 'V1 keeps a bounded window. V2 starts decoder history at zero, then saves generated history.',
+    captionZh: 'V1 保留有界窗口。V2 的解码历史从零开始，随后保存生成历史。',
+    title: 'TWO DECODER HISTORIES',
+    titleZh: '两种解码器历史',
+    phoneTitle: 'DECODER HISTORY',
+    phoneTitleZh: '解码器历史',
+    phases: ['setup', 'v1-g1', 'v2-g1', 'v1-g2', 'v2-g2', 'v1-g3', 'v2-g3', 'question'],
   }];
 
   let step = $state(0);
@@ -145,6 +155,11 @@
   const feedbackQuestion = $derived(cur.scene === 'feedback' && phase >= 6);
   const stopVisibleRows = $derived(cur.scene === 'stopping' ? Math.min(phase, VOXCPM_STOP_ROWS.length) : 0);
   const stopQuestion = $derived(cur.scene === 'stopping' && phase >= 6);
+  const historyV1Rows = $derived(cur.scene === 'history' ? phase >= 5 ? 3 : phase >= 3 ? 2 : phase >= 1 ? 1 : 0 : 0);
+  const historyV2Rows = $derived(cur.scene === 'history' ? phase >= 6 ? 3 : phase >= 4 ? 2 : phase >= 2 ? 1 : 0 : 0);
+  const historyV1Active = $derived(cur.scene === 'history' && [1, 3, 5].includes(phase) ? (phase - 1) / 2 : -1);
+  const historyV2Active = $derived(cur.scene === 'history' && [2, 4, 6].includes(phase) ? phase / 2 - 1 : -1);
+  const historyQuestion = $derived(cur.scene === 'history' && phase >= 7);
   type StopRow = (typeof VOXCPM_STOP_ROWS)[number];
   const stopGateLabel = (row: StopRow) => row.stopFlag === 0 ? 'flag=0 ✗' : `${row.i}>${row.minLen} ${row.modelStop ? '✓' : '✗'}`;
   const stopLimitLabel = (row: StopRow) => `${row.stepCount}≥${row.maxNewTokens} ${row.reachedLimit ? '✓' : '✗'}`;
@@ -166,7 +181,10 @@
       data-reference-generated={referenceGenerated} data-reference-question={referenceQuestion ? 1 : 0}
       data-feedback-encoded={feedbackEncoded} data-feedback-saved={feedbackSaved} data-feedback-base={feedbackBase}
       data-feedback-residual={feedbackResidual} data-feedback-condition={feedbackCondition} data-feedback-question={feedbackQuestion ? 1 : 0}
-      data-stop-visible-rows={stopVisibleRows} data-stop-question={stopQuestion ? 1 : 0}>
+      data-stop-visible-rows={stopVisibleRows} data-stop-question={stopQuestion ? 1 : 0}
+      data-history-v1-rows={historyV1Rows} data-history-v2-rows={historyV2Rows}
+      data-history-v1-active={historyV1Active} data-history-v2-active={historyV2Active}
+      data-history-question={historyQuestion ? 1 : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
 
@@ -442,6 +460,72 @@
         {/each}
         <text data-stop-question-label x={W / 2} y="462" text-anchor="middle" class="result" opacity={stopQuestion ? 1 : 0}>{t('What does the decoder remember between patches?', '解码器在 patch 之间记住什么？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('padding-row branch not drawn · public test read, not run', 'padding-row 分支未展开 · 公开测试只读未跑')}</text>
+      {/if}
+      {/if}
+
+      {#if cur.scene === 'history'}
+      <text x={phone ? 18 : 30} y={phone ? 34 : 50} class="small strong">{t(phone ? 'CONSTRUCTED TOY · no model run' : 'CONSTRUCTED TOY DECODER · NO MODEL RUN', phone ? '构造玩具解码器 · 未运行模型' : '构造玩具解码器 · 未运行模型')}</text>
+      {#if phone}<text x="18" y="48" class="small strong">{t('one number per patch', '每个 patch 一个数')}</text>{/if}
+      <rect x={phone ? 18 : 30} y={phone ? 56 : 62} width={phone ? 264 : 660} height={phone ? 36 : 52} rx="8" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 28 : 42} y={phone ? 71 : 82} class="code">R=[{VOXCPM_HISTORY_TOY.reference.join(',')}] · g=[{VOXCPM_HISTORY_TOY.generated.join(',')}]</text>
+      <text x={phone ? 28 : 42} y={phone ? 85 : 102} class="code">{t(phone ? `TOY RULE · result = sum of ${VOXCPM_HISTORY_TOY.cells + 1} cells` : `TOY RULE · newest result = sum of ${VOXCPM_HISTORY_TOY.cells + 1} input cells`, `玩具规则 · 最新结果 = ${VOXCPM_HISTORY_TOY.cells + 1} 个输入格之和`)}</text>
+
+      {#if phone}
+        <rect x="18" y="98" width="264" height="92" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="110" class="result">V1 · {t('bounded window', '有界窗口')}</text>
+        <text x="28" y="126" class="code">{VOXCPM_V1_DEFAULT_RETAINED_PATCHES} {t('old patches + new', '个旧 patch + 新 patch')}</text>
+        {#each VOXCPM_HISTORY_ROWS as row, i}
+          <g data-history-v1-row={i} data-input={row.v1.input.join(',')} data-result={row.v1.result} data-saved={row.v1.saved.join(',')} opacity={historyV1Rows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="22" y={130 + i * 17} width="256" height="17" rx="3" fill={historyV1Active === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={historyV1Active === i ? 'var(--accent)' : 'none'} />
+            <text x="28" y={142 + i * 17} class="code">{row.id} [{row.v1.input.join(',')}]→{row.v1.result} · {t('save', '存')}[{row.v1.saved.join(',')}]</text>
+            {#if historyV1Active === i}<text x="266" y={142 + i * 17} text-anchor="end" class="small strong">{t('new', '新')}</text><rect x="271" y={135 + i * 17} width="6" height="6" fill="var(--accent)" />{/if}
+          </g>
+        {/each}
+
+        <rect x="18" y="196" width="264" height="92" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="208" class="result">V2 · {t('decoder start = zero', '解码历史从零开始')}</text>
+        <text x="28" y="224" class="code">{t(`toy layer · ${VOXCPM_HISTORY_TOY.cells} history cells`, `玩具层 · ${VOXCPM_HISTORY_TOY.cells} 个历史格`)}</text>
+        {#each VOXCPM_HISTORY_ROWS as row, i}
+          <g data-history-v2-row={i} data-input={row.v2.input.join(',')} data-result={row.v2.result} data-saved={row.v2.saved.join(',')} opacity={historyV2Rows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="22" y={226 + i * 17} width="256" height="17" rx="3" fill={historyV2Active === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={historyV2Active === i ? 'var(--accent)' : 'none'} />
+            <text x="28" y={238 + i * 17} class="code">{row.id} [{row.v2.input.join(',')}]→{row.v2.result} · {t('save', '存')}[{row.v2.saved.join(',')}]</text>
+            {#if historyV2Active === i}<text x="266" y={238 + i * 17} text-anchor="end" class="small strong">{t('new', '新')}</text><rect x="271" y={231 + i * 17} width="6" height="6" fill="var(--accent)" />{/if}
+          </g>
+        {/each}
+        <text data-history-question-label x={W / 2} y="302" text-anchor="middle" class="result" opacity={historyQuestion ? 1 : 0}>{t('One patch at a time, or groups?', 'patch 是逐个解码，还是分组解码？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('V2 start=zero · prompt reference stays · states per layer', 'V2 从零开始 · prompt 参考仍在 · 状态按层保存')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('toy sum only · real outputs not compared', '仅玩具求和 · 不比较真实输出')}</text>
+      {:else}
+        <rect x="30" y="126" width="320" height="292" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="50" y="150" class="result">V1 · {t('bounded window', '有界窗口')}</text>
+        <text x="50" y="170" class="code">{t(`default: ${VOXCPM_V1_DEFAULT_RETAINED_PATCHES} old patches + new patch`, `默认：${VOXCPM_V1_DEFAULT_RETAINED_PATCHES} 个旧 patch + 新 patch`)}</text>
+        {#each VOXCPM_HISTORY_ROWS as row, i}
+          <g data-history-v1-row={i} data-input={row.v1.input.join(',')} data-result={row.v1.result} data-saved={row.v1.saved.join(',')} opacity={historyV1Rows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="42" y={182 + i * 66} width="296" height="56" rx="6" fill={historyV1Active === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={historyV1Active === i ? 'var(--accent)' : 'var(--line)'} />
+            <text x="50" y={202 + i * 66} class="code">{row.id} · in [{row.v1.input.join(',')}] → {row.v1.result}</text>
+            <text x="50" y={222 + i * 66} class="code">{t('save', '保存')} [{row.v1.saved.join(',')}]</text>
+            {#if historyV1Active === i}<text x="320" y={202 + i * 66} text-anchor="end" class="small strong">{t('NEW', '新')}</text><rect x="328" y={193 + i * 66} width="7" height="7" fill="var(--accent)" />{/if}
+          </g>
+        {/each}
+        <text x="50" y="392" class="small strong">{t('by g3: only generated patches in the window', '到 g3：窗口里只剩生成的 patch')}</text>
+
+        <rect x="370" y="126" width="320" height="292" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="390" y="150" class="result">V2 · {t('decoder start = zero', '解码历史从零开始')}</text>
+        <text x="390" y="170" class="code">{t(`toy layer · ${VOXCPM_HISTORY_TOY.cells} history cells`, `玩具层 · ${VOXCPM_HISTORY_TOY.cells} 个历史格`)}</text>
+        {#each VOXCPM_HISTORY_ROWS as row, i}
+          <g data-history-v2-row={i} data-input={row.v2.input.join(',')} data-result={row.v2.result} data-saved={row.v2.saved.join(',')} opacity={historyV2Rows > i ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="382" y={182 + i * 66} width="296" height="56" rx="6" fill={historyV2Active === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={historyV2Active === i ? 'var(--accent)' : 'var(--line)'} />
+            <text x="390" y={202 + i * 66} class="code">{row.id} · in [{row.v2.input.join(',')}] → {row.v2.result}</text>
+            <text x="390" y={222 + i * 66} class="code">{t('save', '保存')} [{row.v2.saved.join(',')}]</text>
+            {#if historyV2Active === i}<text x="660" y={202 + i * 66} text-anchor="end" class="small strong">{t('NEW', '新')}</text><rect x="668" y={193 + i * 66} width="7" height="7" fill="var(--accent)" />{/if}
+          </g>
+        {/each}
+        <text x="390" y="382" class="small strong">{t('zero only at the start', '只有开头是零')}</text>
+        <text x="390" y="400" class="small strong">{t('generated layer history is saved', '生成的层历史会保存下来')}</text>
+
+        <text data-history-question-label x={W / 2} y="444" text-anchor="middle" class="result" opacity={historyQuestion ? 1 : 0}>{t('Do patches decode one by one, or in groups?', 'patch 是逐个解码，还是分组解码？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('V2 skips reference patches only at VAE start · prompt reference stays · real V2 keeps per-layer states', 'V2 只在 VAE 开头跳过参考 patch · prompt 参考仍在 · 真实 V2 按层保存状态')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('toy sum only · equal final 6s do not compare real V1 and V2 outputs', '仅玩具求和 · 最后都为 6 不代表真实 V1 与 V2 输出相同')}</text>
       {/if}
       {/if}
     </svg>

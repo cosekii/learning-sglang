@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-22 · Omni Ch.37 Step 6：V1 窗口与 V2 生成历史
+
+- **起点与范围**：起点 HEAD＝`4eb78aeb58`，工作树干净。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。Ch.37 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：构造玩具例用一个数代表一个 patch，用三格求和展示历史。V1 从 `[10,20,1]→31` 到 `[1,2,3]→6`，默认保留两个旧 patch 加新 patch；V2 从 `[0,0,1]→1` 开始，随后也保存生成历史。真实 V2 只跳过参考 VAE 预热，prompt 参考仍在，生成状态按因果层保存，不是一个 raw-latent 队列。最后两个玩具 6 不比较真实输出。出处固定 `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`，公开 Python 测试只读未跑。
+- **独立复核**：首轮 reviewer 为 **Step 6 NO-GO：11/12、22/24，内容洞／最终显示洞／中间显示洞各 1**，指出未解释的 `causal`、动画描述漏掉保留行和中文桌面 previous 状态不足；接缝首轮即 GO。改为 `toy layer`、写明每相只新增一行并补 previous phase 1 后，同一 reviewer 终审 **Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni37-step6-audit/report.json` 为 **49 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位、中文桌面 previous phase 1／7、reduced-motion 和双语四宽抽屉。所有可见 SVG 文字均 ≥10 CSS px，手机 controls 底边均 ≤844 px。负控把首个 V1 结果从 31 改为 32，在七个动画状态和一个 reduced 状态得到 **8** 条预期失败；这些是同一断言在不同状态中的检查，不是八个独立断言。
+- **修复过程**：首轮实跑发现七列表格撑破手机抽屉，拆成 V1／V2 两张表；英文玩具规则和三宽手机标题间距也已修正。探针自身的 DOMRect 序列化和模板字符串 `\s` 转义问题分别修正，未把探针 artifact 记成教程缺陷。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `498c1aa47f605228a507bd730dd7fc0ef901e25ee904a2ff6ed350690667a837`；readability **0**；英文章节与中文 Step 6 三宽 mobile 均通过；`deep-check 37` 与 `zh-check` 通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni37-step6-audit/s6-en-1440-direct-p1.png`、`s6-en-1440-direct-p2.png`、`s6-zh-390-direct-p7.png` 和 `s6-deep-zh-390.png` 已生成；当前模型与 reviewer 不能读取 PNG，未目检或声称视觉通过，呈现结论来自实际 DOM、相位和几何探针。真实儿童冷读、公开 Python 测试、真实模型文件／服务器／GPU／音频、对比度、辅助技术和全站回归未运行。下一步新增 Step 7 的三 patch 解码日程与流式／整段对照，不改本步已审范围。
+- **复看**：`http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=6`；检查使用本树 5137 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5137`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | V1 留一小段旧 patch；V2 从零开始，随后也保存生成历史。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 第 5 步问解码器记住什么，第 6 步用 V1 的有界窗口和 V2 的零起点加生成历史回答。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.37 Step 6，分开 V1 有界窗口和 V2 零起点后的生成历史。
+reviewer 首轮三组问题已修，终审本步与 Step 5→6 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；49 舞台状态、8 抽屉状态与目标硬门全过。
+截图 `.bot/out/omni37-step6-audit/s6-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／Python 未运行。
+本地页 `http://localhost:5137/learning-sglang/omni/ch/37-voxcpm-streaming/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · 双语视口措辞跟进
 
 - Step 5 deep 改为：英文手机缩短收尾问题，中文手机保留与桌面相同的问题。Step 4 deep 明确两种语言的手机都缩短 `g1` 路径。只改双语 deep 和记录，组件、评分、transcript 与 `ready:false` 不变；协调 finding 新增／关闭 **0／0**。

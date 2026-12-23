@@ -224,3 +224,59 @@ The eager runner computes `can_stop` and `reached_limit` independently, then for
 Step 6 follows decoder history between patches and separates V1's bounded window from V2's zero-context policy.
 
 Stop conditions and token selection: `sglang_omni/models/voxcpm_common/model_runner.py:642-669,717-766,980-1010`; `sglang_omni/models/voxcpm_common/state_pool.py:173-209`; `sglang_omni/models/voxcpm_common/engine_io.py:505-518`. Public advance-step inputs and outputs: `tests/unit_test/voxcpm/test_model_core.py:835-864`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
+
+## Step 6 · V1's window and V2's generated layer history
+
+> **In one line:** V1 keeps a bounded patch window, while V2 skips reference VAE warm-up and then saves generated state in each causal layer.
+
+### On the stage
+
+- This is a **constructed toy decoder**, not a model run or a real audio result. Each patch contains one number: reference patches are $R=[10,20]$, and generated patches are $g=[1,2,3]$. The toy rule says that the newest result is the sum of the three input cells. Two saved cells plus the new patch make those three cells.
+- **V1** starts with two reference patches. For $g_1=1$, its input is $[10,20,1]$, the toy result is 31, and it saves $[20,1]$. For $g_2=2$, the input is $[20,1,2]$, the result is 23, and it saves $[1,2]$. For $g_3=3$, the input is $[1,2,3]$, the result is 6, and it saves $[2,3]$. The default V1 label says **two old patches plus the new patch**. By $g_3$, no reference patch remains in this window.
+- **V2** uses a labelled toy layer with two history cells. The panel reads `decoder start = zero`: reference VAE warm-up is skipped, even though the same reference patches exist for the prompt. For $g_1$, the toy layer reads $[0,0,1]$, produces 1 and saves $[0,1]$. It then reads $[0,1,2]$, produces 3 and saves $[1,2]$. Finally, it reads $[1,2,3]$, produces 6 and saves $[2,3]$. Zero warm-up does not mean that generated history stays empty.
+- Only one new row appears per phase, and earlier rows stay visible. A blue border, swatch and `NEW` label identify that new row. The final frame retains all six rows without a current-row highlight. The equal final toy results, 6 and 6, follow only from this toy's identical final input $[1,2,3]$; they do not compare real V1 and V2 audio.
+- Desktop and phone show the same values and state transitions. The persistent notes scope zero-context to reference VAE warm-up, keep reference conditioning in the prompt, and say that real V2 stores states per layer. The last question asks whether patches decode one by one or in groups.
+
+### Formula
+
+$$A_n=H_{n-1}\mathbin{\Vert}[g_n],\qquad H_n=\operatorname{last}_2(A_n),\qquad y_n=\operatorname{sum}(A_n)$$
+$$B_n=Z_{n-1}\mathbin{\Vert}[g_n],\qquad Z_n=\operatorname{last}_2(B_n),\qquad y'_n=\operatorname{sum}(B_n)$$
+$$H_0=[10,20],\qquad Z_0=[0,0],\qquad g_n=n\quad(n=1,2,3)$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $H_{n-1}$ | V1's two saved cells before patch $n$ | Starts at $[10,20]$ | Constructed V1 history |
+| $Z_{n-1}$ | Toy V2 layer's two saved cells before patch $n$ | Starts at $[0,0]$ | Constructed zero warm-up |
+| $g_n$ | New generated patch | $1,2,3$ in order | Constructed input |
+| $\Vert$ | Append the new patch after the saved cells | Three input cells per row | Toy layout |
+| $A_n,B_n$ | V1 and toy-V2 inputs for patch $n$ | Shown in each row | Saved cells plus $g_n$ |
+| $H_n,Z_n$ | Last two cells saved for the next patch | Shown after `save` | Bounded toy histories |
+| $y_n,y'_n$ | Toy results, not real audio | V1: $31,23,6$; V2: $1,3,6$ | Sum of the three inputs |
+
+### The numbers on the stage
+
+| Patch | V1 input $A_n$ | $y_n$ | Saved $H_n$ |
+|---|---|---:|---|
+| $g_1=1$ | $[10,20,1]$ | $10+20+1=31$ | $[20,1]$ |
+| $g_2=2$ | $[20,1,2]$ | $20+1+2=23$ | $[1,2]$ |
+| $g_3=3$ | $[1,2,3]$ | $1+2+3=6$ | $[2,3]$ |
+
+| Patch | Toy-V2 input $B_n$ | $y'_n$ | Saved $Z_n$ |
+|---|---|---:|---|
+| $g_1=1$ | $[0,0,1]$ | $0+0+1=1$ | $[0,1]$ |
+| $g_2=2$ | $[0,1,2]$ | $0+1+2=3$ | $[1,2]$ |
+| $g_3=3$ | $[1,2,3]$ | $1+2+3=6$ | $[2,3]$ |
+
+### Implementation boundary · not drawn
+
+For real V1, the default `streaming_prefix_len` is three patches and the default patch size is two latent frames. The retained history is therefore $(3-1)\times2=4$ latent frames, not the toy's two numbers. Each decode appends one new patch, decodes the complete window and keeps only the new patch's decoded audio. The last retained frames become the next window's history.
+
+For V2, the request builder's default prefix can prepare three reference patches, but the `zero_context` policy ignores that initial VAE context. A causal layer reads earlier values rather than future values. Each causal convolution or transposed convolution starts with its own zero state and then saves generated intermediate state for the next call. V2 does not use one raw-latent FIFO like the toy layer. Reference features still condition the LM prompt; zero-context applies only to VAE initialization.
+
+The separate `generated_latents` record retains generated patches outside this bounded VAE window. Request release clears decoder state, but this step leaves that lifecycle and the CUDA arena to the later release step. Public tests cover bounded-window updates, zero reference warm-up, generated-history reuse, request isolation and release. The displayed three-cell example is constructed for this slide, not a copied test result. Public Python tests were read but not run.
+
+### Next
+
+Step 7 uses the public three-patch decode tests to separate the default patch-by-patch schedule from a test override that decodes every three patches, then checks streamed output against whole-utterance decoding.
+
+Decoder policies and updates: `sglang_omni/models/voxcpm_common/streaming_vae.py:85-146,218-281`; `sglang_omni/models/voxcpm_common/engine_builder.py:243-257`. Reference-context construction and default prefixes: `sglang_omni/models/voxcpm_common/engine_io.py:315-377,497-501`; `sglang_omni/models/voxcpm_common/payload_types.py:13-14`. Default patch sizes: `sglang_omni/models/voxcpm_common/core.py:1201-1205`. Public history tests: `tests/unit_test/voxcpm/test_runtime.py:828-850,853-979,1038-1106,1109-1131`. All pin to `sglang-omni@21b825252fb3b6735c2d5a24b4aed743210102eb`.
