@@ -1,5 +1,19 @@
 # ML Systems 51 · A W4AFp8 layer
 
+## 2026-12-22 Step 7：同一层从打包存储到 hidden states（待协调固定复审）
+
+- **范围**：起点 HEAD＝`91981ece17`，工作树干净。只交付 Step 7 与 Step 6→7 接缝，并补齐 Step 6 手机末端的模型消费者；不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：同一个 `mlp.experts` 记录贯穿六张结果卡。卡片依次保留 96 KiB 直接 W4 账、`W4AFp8MoEMethod`、两个权重和四个 scale 槽、加载后的 int8 权重与两个 BF16 权重 scale、FP32 `[0.75]` 和 `[0.5]`，以及 `1×(0.25×E0+0.75×E1)` 得到的 BF16 `[1,256]`。末相由 `StandardCombineInput→StandardDispatcher.combine` 交给模型前向路径。来源沿用前六步固定的 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`，没有新增执行路径或 GEMM 数值结果。
+- **独立复核**：general reviewer 首轮 NO-GO，指出手机把加权合成写成 `E0+E1`、漏掉 direct／BF16 reference／scale 形状／模型消费者、96 KiB 与六份张量重复计数、deep 把图外输入写成图上内容、中文总结未翻译和探针漏检七组问题。逐项修复后，同一 reviewer 终审 **Step 7 与 Step 6→7 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step7-audit/report-s7.json` 为 **14 entries、86 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**；Step 6 回归为 **110 stage states＋8 deep states、`failures=[]`**。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml51-step7-negative/report-s7.json` 把手机和桌面的合成权重 0.25 改成 0.99，得到 **26** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript 双跑同 SHA-256 `01eaa3fc6da7a5c458a8059e1d3370eff011a86c7e6302557a436f2a59ee53e4`，**7 steps、0 flags**；Step 7 readability **0**；英文章节与中文 Step 7 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（7 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml51-step7-audit/s7-zh-390-direct-p5.png`、`s7-zh-390-direct-p6.png` 和 `s7-en-1440-direct-p6.png` 已生成。当前模型不能读取 PNG，reviewer 未做 PNG 目检；不声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。作者七章范围完成，下一单元按 direction／review 取最老合格项。
+
+| 步／接缝 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---:|---|---:|---:|---:|---:|
+| Step 7 | 12 | 同一层备好六份张量，把两个加权的 expert 行合成一行交给模型。 | 24 | 0 | 0 | 0 |
+| Step 6→7 | 12 | 一个 token 和六份张量算出两个加权 expert 行，再合成一行；下一页回顾同一层。 | 24 | 0 | 0 | 0 |
+
 ## 2026-12-22 Step 6：`apply` 的标准 MoE 计算与完整消费者链（待协调固定复审）
 
 - **范围**：起点 HEAD＝`e8a678ce08`，工作树干净。只交付 Step 6 与 Step 5→6 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。

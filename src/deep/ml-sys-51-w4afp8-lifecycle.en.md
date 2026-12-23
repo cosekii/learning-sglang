@@ -329,4 +329,64 @@ All implementation references use `sgl-project/sglang@09cd93015a328781e52fe993bc
 
 ### Next
 
-`StandardDispatcher.combine` has returned the hidden states to the model's forward path. This draft links no later tutorial step.
+Step 7 keeps the same layer and its records in one recap. It connects the packed-storage account, method selection, parameter preparation and `apply` to the hidden-state consumer.
+
+## Step 7 · One layer, from packed storage to hidden states
+
+> **In one line:** Six retained results connect the direct W4 account to one BF16 hidden-state row returned by `StandardDispatcher.combine`.
+
+### On the stage
+
+- The persistent `mlp.experts` record identifies one constructed layer throughout the recap. Six numbered cards follow Steps 1–6 in order. Each card starts with a pending result, gains its own fields, and retains them while the next card changes. Blue marks only the card being added.
+- Card 1 preserves Step 1's target account: `w13 + w2 = 65,536 + 32,768 = 98,304 B = 96 KiB`, 75% below the BF16 reference. This is a direct-allocation target, not a BF16 conversion performed at runtime.
+- Card 2 routes `mlp.experts` to `W4AFp8MoEMethod` for the standard MoE path with static checkpoint scales. Card 3 registers two packed weights and four scale slots: empty weights, zero weight scales and one input scales.
+- Card 4 loads the six parameters without repacking the int8 weights. Post-processing leaves two BF16 weight-scale tensors with shapes `w13 [2,2,256]` and `w2 [2,1,256]`. Card 5 preserves the FP32 whole-tensor maxima `[0.75]` and `[0.5]`, completing `2 weights + 2 weight scales + 2 input scales = 6 prepared tensors`.
+- Card 6 applies the layer to `topk_ids=[0,1]` and combines the two expert rows as `1 × (0.25 × E0 + 0.75 × E1)`. Its result is BF16 `[1,256]`. The final record wraps that result in `StandardCombineInput`, then adds `StandardDispatcher.combine`, which returns the hidden states to the model's forward path.
+- Phones retain the same six records with shorter labels. The final and reduced-motion frames retain every result and the consumer chain; no planned card remains.
+
+### Formula and symbols
+
+$$B=B_{13}+B_2=65{,}536+32{,}768=98{,}304\ \mathrm{B}=96\ \mathrm{KiB}$$
+$$P=2\ \mathrm{weights}+2\ \mathrm{weight\ scales}+2\ \mathrm{input\ scales}=6\ \mathrm{prepared\ tensors}$$
+$$output=1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)}),\qquad \operatorname{shape}(output)=[1,256]\ \mathrm{BF16}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $B$ | Packed payload of the two direct W4 allocations | Step 1 |
+| $B_{13}$ | Packed `w13_weight` payload, 65,536 bytes | Step 1's `w13` record |
+| $B_2$ | Packed `w2_weight` payload, 32,768 bytes | Step 1's `w2` record |
+| $P$ | Prepared tensors consumed by `apply` | Steps 3–5: two weights, two weight scales and two input scales |
+| $c_2^{(e)}$ | BF16 down-GEMM row for local expert $e$ | Step 6's two expert rows |
+| $output$ | Combined BF16 hidden-state row | Step 6, then `StandardCombineInput` and `StandardDispatcher.combine` |
+| 0.25, 0.75 | Combine weights for experts 0 and 1 | Step 6's constructed `topk_weights` |
+| 1 | `routed_scaling_factor` for the weighted sum | Step 6's `moe_runner_config` |
+
+### The numbers on the stage
+
+| Card | Retained input and operation | Retained result |
+|---|---|---|
+| 1 · direct W4 account | $65{,}536+32{,}768=98{,}304$ bytes | 96 KiB, 75% below the BF16 reference; no runtime conversion |
+| 2 · config | `mlp.experts` uses the standard-MoE route | `W4AFp8MoEMethod`, static scales |
+| 3 · `create_weights` | Two packed weights plus four scale slots | Six registered parameters before loading |
+| 4 · load and process | Fill six parameters; do not repack the int8 weights | Two BF16 weight-scale tensors: `[2,2,256]` and `[2,1,256]` |
+| 5 · input maxima | Step 5's whole-tensor maxima | FP32 `[0.75]` and `[0.5]`; six prepared tensors |
+| 6 · apply and combine | $1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$ | BF16 `[1,256]` inside `StandardCombineInput`, then hidden states |
+
+**Derived · not drawn:** Step 1 calculated the 75% saving from the BF16 reference as $(393{,}216-98{,}304)\div393{,}216=75\%$. Step 5 calculated the two maxima from `[[0.25,0.5],[0.75,0.125]]` and `[0.5,0.25]`. Those earlier inputs stay off this recap's cards.
+
+The card arithmetic reuses the chapter's constructed records. It does not add a second checkpoint or a numeric GEMM result.
+
+### Source and scope
+
+Step 7 adds no implementation path. It reuses the pinned `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` sources from Steps 1–6:
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:77-105,132-211,257-338` covers config routing, allocation, post-load scale preparation and `apply`.
+- `python/sglang/srt/model_loader/loader.py:1134-1169,1185-1195` supplies the load-then-process order.
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:126-182,201-265` supplies the two GEMMs, static quantization and weighted combine.
+- `python/sglang/srt/layers/moe/token_dispatcher/standard.py:298-316` and `fused_moe_triton/layer.py:1832-1846,1893-1906` supply the `StandardCombineInput` to `StandardDispatcher.combine` consumer chain.
+
+**Not expanded in this deep dive:** another lifecycle, numeric GEMM results, strides, expert offsets, problem sizes, DeepEP, QAT, generic PTQ, other formats, accuracy and performance. No checkpoint, model, kernel or GPU ran.
+
+### Next
+
+This closes the chapter. For this standard-MoE path, check the packed weight shapes, the two BF16 weight-scale tensors, the FP32 input-scale maxima and the `[1,256]` consumer output. No later tutorial step is linked.

@@ -329,4 +329,64 @@ $$output=1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$$
 
 ### 接下来
 
-`StandardDispatcher.combine` 已把 hidden states 交回模型的前向路径。当前草稿没有链接后续教程步骤。
+第 7 步在同一个层上回顾这些记录，把打包存储账、方法选择、参数准备和 `apply` 接到 hidden states 的消费者。
+
+## 第 7 步 · 同一层从打包存储到 hidden states
+
+> **一句话：**六张卡留住各步结果，把直接 W4 账接到 `StandardDispatcher.combine` 返回的一行 BF16 hidden states。
+
+### 图上是什么
+
+- 持续显示的 `mlp.experts` 记录标明回顾的是同一个构造层。六张编号卡按第 1～6 步排列。每张卡先等待结果，再得到自己的字段，并保留下一张卡变化时仍可读的结果。蓝色只标当前加入的卡。
+- 第 1 张卡保留第 1 步的目标账：`w13 + w2 = 65,536 + 32,768 = 98,304 B = 96 KiB`，比 BF16 参照少 75%。这是直接分配的目标，不是运行时执行的 BF16 转换。
+- 第 2 张卡让 `mlp.experts` 使用标准 MoE 路径的 `W4AFp8MoEMethod`，读取 checkpoint 的静态 scale。第 3 张卡注册两个打包权重和四个 scale 槽：空权重、为零的权重 scale 和为一的输入 scale。
+- 第 4 张卡装入六个参数，不重新打包 int8 权重。后处理留下两个 BF16 权重 scale 张量，形状为 `w13 [2,2,256]` 和 `w2 [2,1,256]`。第 5 张卡保留全张量最大值 FP32 `[0.75]` 和 `[0.5]`，凑齐 `两个权重 + 两个权重 scale + 两个输入 scale = 六份备好的张量`。
+- 第 6 张卡对 `topk_ids=[0,1]` 调用 `apply`，再按 `1 ×（0.25 × E0 + 0.75 × E1）` 合成两个 expert 行，得到 BF16 `[1,256]`。最后的记录先把结果装进 `StandardCombineInput`，再由 `StandardDispatcher.combine` 把这些 hidden states 交回模型的前向路径。
+- 手机用较短标签保留同样六条记录。末相和 reduced-motion 都保留全部结果与消费者链，不再有等待实现的卡。
+
+### 公式 + 符号表
+
+$$B=B_{13}+B_2=65{,}536+32{,}768=98{,}304\ \mathrm{B}=96\ \mathrm{KiB}$$
+$$P=2\ \mathrm{weights}+2\ \mathrm{weight\ scales}+2\ \mathrm{input\ scales}=6\ \mathrm{prepared\ tensors}$$
+$$output=1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)}),\qquad \operatorname{shape}(output)=[1,256]\ \mathrm{BF16}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $B$ | 两个直接 W4 分配的打包负载 | 第 1 步 |
+| $B_{13}$ | `w13_weight` 的打包负载，65,536 字节 | 第 1 步的 `w13` 记录 |
+| $B_2$ | `w2_weight` 的打包负载，32,768 字节 | 第 1 步的 `w2` 记录 |
+| $P$ | `apply` 使用的备好张量数 | 第 3～5 步的两个权重、两个权重 scale 和两个输入 scale |
+| $c_2^{(e)}$ | 本地 expert $e$ 的 down GEMM BF16 行 | 第 6 步的两个 expert 行 |
+| $output$ | 合成后的 BF16 hidden-state 行 | 第 6 步，再经 `StandardCombineInput` 和 `StandardDispatcher.combine` |
+| 0.25、0.75 | expert 0、1 的合成权重 | 第 6 步构造的 `topk_weights` |
+| 1 | 加权和再乘的 `routed_scaling_factor` | 第 6 步的 `moe_runner_config` |
+
+### 代入图上的数
+
+| 卡 | 保留的输入和操作 | 保留的结果 |
+|---|---|---|
+| 1 · 直接 W4 账 | $65{,}536+32{,}768=98{,}304$ 字节 | 96 KiB，比 BF16 参照少 75%；不做运行时转换 |
+| 2 · config | `mlp.experts` 走标准 MoE 路由 | `W4AFp8MoEMethod`，静态 scale |
+| 3 · `create_weights` | 两个打包权重和四个 scale 槽 | 加载前注册六个参数 |
+| 4 · 加载和后处理 | 填入六个参数，不重新打包 int8 权重 | 两个 BF16 权重 scale 张量：`[2,2,256]` 和 `[2,1,256]` |
+| 5 · 输入最大值 | 第 5 步的全张量最大值 | FP32 `[0.75]` 和 `[0.5]`；六份张量备好 |
+| 6 · apply 和合成 | $1\times(0.25\,c_2^{(0)}+0.75\,c_2^{(1)})$ | BF16 `[1,256]` 装进 `StandardCombineInput`，再成为 hidden states |
+
+**图外推导：**第 1 步用 BF16 参照算出 $(393{,}216-98{,}304)\div393{,}216=75\%$。第 5 步从 `[[0.25,0.5],[0.75,0.125]]` 和 `[0.5,0.25]` 算出两个最大值。这些早期输入不画在回顾卡上。
+
+这些算式复用本章的构造记录，没有加入另一个 checkpoint，也没有编造 GEMM 数值结果。
+
+### 出处与边界
+
+第 7 步没有加入新的实现路径，只复用第 1～6 步固定到 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的出处：
+
+- `python/sglang/srt/layers/quantization/w4afp8.py:77-105,132-211,257-338` 对应 config 路由、分配、加载后的 scale 准备和 `apply`。
+- `python/sglang/srt/model_loader/loader.py:1134-1169,1185-1195` 给出先加载、再后处理的顺序。
+- `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:126-182,201-265` 给出两个 GEMM、静态量化和加权合成。
+- `python/sglang/srt/layers/moe/token_dispatcher/standard.py:298-316` 和 `fused_moe_triton/layer.py:1832-1846,1893-1906` 给出从 `StandardCombineInput` 到 `StandardDispatcher.combine` 的消费者链。
+
+**不在本步深入展开：**另一条生命期、GEMM 数值结果、stride、expert offset、problem size、DeepEP、QAT、通用 PTQ、其他格式、精度和性能。本例没有读取 checkpoint，也没有运行模型、kernel 或 GPU。
+
+### 接下来
+
+本章到这里结束。检查这条标准 MoE 路径时，可以核对打包权重形状、两个 BF16 权重 scale 张量、FP32 输入 scale 最大值和 `[1,256]` 的消费者输出。没有链接后续教程步骤。

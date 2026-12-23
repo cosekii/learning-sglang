@@ -25,7 +25,9 @@ Step 5 uses `python/sglang/srt/layers/quantization/w4afp8.py:271-284`. The const
 
 Step 6 uses `python/sglang/srt/layers/quantization/w4afp8.py:302-338` and `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:44-85,126-182,201-265`. The constructed `StandardDispatchOutput` contains one BF16 token `[1,256]`, `topk_ids=[0,1]` and `topk_weights=[0.25,0.75]`. Separately, `moe_runner_config` supplies `routed_scaling_factor=1`. Top-2 expansion and the static 0.75 input scale produce FP8 gate/up input `[2,256]`. The two GEMMs and static intermediate quantization produce BF16 `c1 [2,256]`, FP8 `q [2,128]` and BF16 `c2 [2,256]`. The visible combine is `1 × (0.25 × expert-0 row + 0.75 × expert-1 row)`, yielding BF16 `output [1,256]` inside `StandardCombineInput`. `python/sglang/srt/layers/moe/token_dispatcher/standard.py:298-316` and `fused_moe_triton/layer.py:1832-1846,1893-1906` show `StandardDispatcher.combine` returning those hidden states to the model. These are shape, dtype and routing derivations only; no numeric hidden-state result, checkpoint, model, kernel or GPU was run.
 
-This is a six-step draft. A same-layer recap is only a planning note and is not linked. The pinned implementation, rather than the older article, determines the post-load BF16 weight scales, FP32 input-scale maxima, static standard-MoE activation scales, dynamic ordinary-linear activations and the absence of post-load weight repacking.
+Step 7 reuses the same pinned implementation and constructed records to recap one layer. Six cards retain the 96 KiB direct-allocation account, the selected method, the six registered parameters, the post-load weight scales, the FP32 input-scale maxima and the BF16 `[1,256]` apply result. `StandardDispatcher.combine` returns that result to the model's forward path. The recap adds no new execution path or numeric GEMM result.
+
+These seven steps close the same-layer lifecycle. The pinned implementation, rather than the older article, determines the post-load BF16 weight scales, FP32 input-scale maxima, static standard-MoE activation scales, dynamic ordinary-linear activations and the absence of post-load weight repacking.
 
 Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precision Inference](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter2_Quantization-and-Low-Precision-Inference.html). Its generic PTQ checkpoint and quality material stays with Learning SGLang Chapter 22; this chapter covers only the W4AFp8 implementation lifecycle.
 
@@ -46,7 +48,9 @@ Related course: [zero-to-sglang Part III Chapter 2: Quantization and Low-Precisi
 
 第 6 步使用 `python/sglang/srt/layers/quantization/w4afp8.py:302-338` 和 `python/sglang/srt/layers/moe/cutlass_w4a8_moe.py:44-85,126-182,201-265`。构造的 `StandardDispatchOutput` 包含一个 BF16 token `[1,256]`、`topk_ids=[0,1]` 和 `topk_weights=[0.25,0.75]`。`moe_runner_config` 单独提供 `routed_scaling_factor=1`。top-2 展开和静态 0.75 输入 scale 产生 FP8 gate/up 输入 `[2,256]`。两个 GEMM 和静态中间量化再产生 BF16 `c1 [2,256]`、FP8 `q [2,128]` 和 BF16 `c2 [2,256]`。图上的合成是 `1 ×（0.25 × expert-0 行 + 0.75 × expert-1 行）`，得到 BF16 `output [1,256]`，装进 `StandardCombineInput`。`python/sglang/srt/layers/moe/token_dispatcher/standard.py:298-316` 和 `fused_moe_triton/layer.py:1832-1846,1893-1906` 展示 `StandardDispatcher.combine` 把这些 hidden states 交回模型。这里只推导形状、dtype 和路由，没有计算 hidden states 数值，也没有读取 checkpoint、运行模型、kernel 或 GPU。
 
-当前教程有六个已实现步骤。同层回顾只是规划记录，没有链接。后处理得到 BF16 权重 scale 和 FP32 输入 scale 最大值、标准 MoE 使用静态 activation scale、普通 linear 使用动态 activation，以及后处理不重新打包权重，都以固定实现而不是旧文章为准。
+第 7 步复用同一份固定实现和构造记录，回顾同一个层。六张卡依次保留 96 KiB 直接分配账、选中的方法、六个注册参数、后处理权重 scale、FP32 输入 scale 最大值和 BF16 `[1,256]` apply 结果。`StandardDispatcher.combine` 把这个结果交回模型的前向路径。回顾没有加入新的执行路径或 GEMM 数值结果。
+
+这七步闭合同一层的生命期。后处理得到 BF16 权重 scale 和 FP32 输入 scale 最大值、标准 MoE 使用静态 activation scale、普通 linear 使用动态 activation，以及后处理不重新打包权重，都以固定实现而不是旧文章为准。
 
 相关课程：[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。通用 PTQ 的 checkpoint 与质量复测仍归第 1 本 Ch. 22；本章只讲 W4AFp8 的实现生命期。
 

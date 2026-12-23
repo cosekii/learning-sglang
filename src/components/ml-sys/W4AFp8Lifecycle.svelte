@@ -311,8 +311,62 @@
       {
         en: 'StandardDispatcher.combine unwraps [1,256] hidden states for the rest of the model.',
         zh: 'StandardDispatcher.combine 取出 [1,256] hidden states，交给模型后续部分。',
-        phoneEn: 'StandardDispatcher.combine → [1,256] hidden states',
-        phoneZh: 'StandardDispatcher.combine → [1,256] hidden states',
+        phoneEn: 'StandardDispatcher.combine → hidden states → model',
+        phoneZh: 'StandardDispatcher.combine → hidden states → 模型',
+      },
+    ],
+  };
+  const recapScene: Scene = {
+    caption: 'One layer goes from packed storage to one hidden-state row.',
+    captionZh: '同一层从打包存储走到一行 hidden states。',
+    title: 'ONE LAYER · PACKED STORAGE → HIDDEN STATES',
+    titleZh: '同一层 · 打包存储 → HIDDEN STATES',
+    phoneTitle: 'ONE LAYER · SIX RESULTS',
+    phoneTitleZh: '同一层 · 六步结果',
+    desktopH: 520,
+    phoneH: 310,
+    actions: [
+      {
+        en: 'Step 1 sets the direct W4 target: 96 KiB, 75% below BF16.',
+        zh: '第 1 步定下直接 W4 目标：96 KiB，比 BF16 少 75%。',
+        phoneEn: '1 W4 target · 96 KiB · 75% less',
+        phoneZh: '1 W4 目标 · 96 KiB · 少 75%',
+      },
+      {
+        en: 'Step 2 routes mlp.experts to W4AFp8MoEMethod with static scales.',
+        zh: '第 2 步让 mlp.experts 使用 W4AFp8MoEMethod 和静态 scale。',
+        phoneEn: '2 config → W4AFp8MoEMethod',
+        phoneZh: '2 config → W4AFp8MoEMethod',
+      },
+      {
+        en: 'Step 3 registers two packed weights and four scale slots.',
+        zh: '第 3 步注册两个打包权重和四个 scale 槽。',
+        phoneEn: '3 create → 2 weights + 4 scales',
+        phoneZh: '3 注册 → 两个权重 + 四个 scale',
+      },
+      {
+        en: 'Step 4 loads the weights and prepares two BF16 weight-scale tensors.',
+        zh: '第 4 步装入权重，备好两个 BF16 权重 scale 张量。',
+        phoneEn: '4 load → int8 weights + BF16 scales',
+        phoneZh: '4 装入 → int8 权重 + BF16 scale',
+      },
+      {
+        en: 'Step 5 keeps FP32 maxima 0.75 and 0.5; six tensors are ready.',
+        zh: '第 5 步留下 FP32 最大值 0.75、0.5，六份张量备好。',
+        phoneEn: '5 max [.75],[.5] → 6 tensors ready',
+        phoneZh: '5 最大值 [.75]、[.5] → 六份备好',
+      },
+      {
+        en: 'Step 6 combines two expert rows into BF16 output [1,256].',
+        zh: '第 6 步把两个 expert 行合成 BF16 输出 [1,256]。',
+        phoneEn: '6 apply → BF16 output [1,256]',
+        phoneZh: '6 apply → BF16 输出 [1,256]',
+      },
+      {
+        en: 'The same layer returns hidden states through StandardDispatcher.combine.',
+        zh: '同一层通过 StandardDispatcher.combine 返回 hidden states。',
+        phoneEn: 'StandardDispatcher.combine → hidden states',
+        phoneZh: 'StandardDispatcher.combine → hidden states',
       },
     ],
   };
@@ -323,15 +377,13 @@
     { id: 'weight-scales', en: '4 load + process · weight scales', zh: '4 装入 + 处理 · 权重 scale', phoneEn: '4 LOAD', phoneZh: '4 权重', scene: weightProcessScene },
     { id: 'input-scales', en: '5 input scales · whole-tensor max', zh: '5 输入 scale · 全张量最大值', phoneEn: '5 MAX', phoneZh: '5 最大', scene: inputProcessScene },
     { id: 'apply', en: '6 apply · compute', zh: '6 apply · 计算', phoneEn: '6 APPLY', phoneZh: '6 计算', scene: applyScene },
-    { id: 'recap', en: '7 RECAP · same layer', zh: '7 回顾 · 同一层', phoneEn: '7 END', phoneZh: '7 回顾' },
+    { id: 'recap', en: '7 RECAP · same layer', zh: '7 回顾 · 同一层', phoneEn: '7 END', phoneZh: '7 回顾', scene: recapScene },
   ];
   const steps = ROADMAP.flatMap((entry) => entry.scene ? [entry.scene] : []);
 
   let step = $state(0);
-  const roadmapText = (entry: RoadmapEntry) => step === 5 && entry.id === 'recap'
-    ? t('7 PLANNED · recap not linked', '7 计划 · 回顾未链接') : t(entry.en, entry.zh);
-  const roadmapPhoneText = (entry: RoadmapEntry) => step === 5 && entry.id === 'recap'
-    ? t('7 PLAN', '7 计划') : t(entry.phoneEn, entry.phoneZh);
+  const roadmapText = (entry: RoadmapEntry) => t(entry.en, entry.zh);
+  const roadmapPhoneText = (entry: RoadmapEntry) => t(entry.phoneEn, entry.phoneZh);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
@@ -521,6 +573,59 @@
   const applyWidths = $derived(phone ? [108, 168] : [330, 330]);
   const applyPanelHeight = $derived(phone ? 164 : 222);
   const applyOperationYs = $derived(phone ? [156, 172, 188, 204, 228, 244] : [210, 234, 258, 282, 306, 330]);
+  const RECAP_CARDS = [
+    { id: 'recap-payload', at: 0, titleEn: 'DIRECT W4 ACCOUNT', titleZh: '直接 W4 账', phoneTitle: '1 DIRECT W4 · 96 KiB',
+      lines: [
+        ['w13 + w2 = 65,536 + 32,768 B', 'w13 + w2 = 65,536 + 32,768 B'],
+        ['= 98,304 B = 96 KiB', '= 98,304 B = 96 KiB'],
+        ['75% below the BF16 reference', '比 BF16 参照少 75%'],
+      ], phoneLines: [['75% < BF16 reference', '比 BF16 参照少 75%']],
+      values: 'packedTargetKiB=96;savedShare=0.75;runtimeConversion=false' },
+    { id: 'recap-config', at: 1, titleEn: 'CONFIG', titleZh: 'CONFIG', phoneTitle: '2 CONFIG',
+      lines: [
+        ['mlp.experts', 'mlp.experts'],
+        ['→ W4AFp8MoEMethod', '→ W4AFp8MoEMethod'],
+        ['standard MoE · static scales', '标准 MoE · 静态 scale'],
+      ], phoneLines: [['W4AFp8MoEMethod', 'W4AFp8MoEMethod'], ['standard · static', '标准 · 静态']],
+      values: 'method=W4AFp8MoEMethod;activationScheme=static;path=standardMoE' },
+    { id: 'recap-create', at: 2, titleEn: 'CREATE_WEIGHTS', titleZh: 'CREATE_WEIGHTS', phoneTitle: '3 CREATE',
+      lines: [
+        ['2 packed weights + 4 scale slots', '2 个打包权重 + 4 个 scale 槽'],
+        ['empty weights · zero weight scales', '空权重 · 权重 scale 为零'],
+        ['one input scales', '输入 scale 为一'],
+      ], phoneLines: [['2 weights + 4 scales', '两个权重 + 四个 scale'], ['empty · zeros · ones', 'empty · zeros · ones']],
+      values: 'packedWeights=2;scaleSlots=4;checkpointLoaded=false' },
+    { id: 'recap-process', at: 3, titleEn: 'LOAD + PROCESS', titleZh: '加载 + 后处理', phoneTitle: '4 LOAD',
+      lines: [
+        ['weights: int8 · no repacking', '权重：int8 · 不重新打包'],
+        ['weight scales: BF16', '权重 scale：BF16'],
+        ['w13 [2,2,256] · w2 [2,1,256]', 'w13 [2,2,256] · w2 [2,1,256]'],
+      ], phoneLines: [['int8 · no repack', 'int8 · 不重打包'], ['BF16 · w13[2,2,256]', 'BF16 · w13[2,2,256]'], ['w2[2,1,256]', 'w2[2,1,256]']],
+      values: 'checkpointLoaded=true;packedWeights=int8;repacked=false;weightScales=2;weightScaleDtype=bfloat16' },
+    { id: 'recap-input', at: 4, titleEn: 'INPUT-SCALE MAXIMA', titleZh: '输入 scale 最大值', phoneTitle: '5 INPUT MAX',
+      lines: [
+        ['w13 input: FP32 [0.75]', 'w13 输入：FP32 [0.75]'],
+        ['w2 input: FP32 [0.5]', 'w2 输入：FP32 [0.5]'],
+        ['2 + 2 + 2 = 6 tensors ready', '2 + 2 + 2 = 六份张量备好'],
+      ], phoneLines: [['FP32 [.75] + [.5]', 'FP32 [.75] + [.5]'], ['6 tensors ready', '六份张量备好']],
+      values: 'inputScaleMax=0.75,0.5;inputScaleDtype=float32;preparedTensors=6' },
+    { id: 'recap-apply', at: 5, titleEn: 'APPLY + COMBINE', titleZh: 'APPLY + 合成', phoneTitle: '6 APPLY',
+      lines: [
+        ['topk_ids=[0,1]', 'topk_ids=[0,1]'],
+        ['1 × (0.25 × E0 + 0.75 × E1)', '1 ×（0.25 × E0 + 0.75 × E1）'],
+        ['output: BF16 [1,256]', '输出：BF16 [1,256]'],
+      ], phoneLines: [['topk_ids=[0,1]', 'topk_ids=[0,1]'], ['1×(.25E0+.75E1)', '1×(.25E0+.75E1)'], ['BF16 [1,256]', 'BF16 [1,256]']],
+      values: 'topkIds=0,1;topkWeights=0.25,0.75;routedScalingFactor=1;outputShape=[1,256];outputDtype=bfloat16' },
+  ] as const;
+  const recapCardState = (at: number) => phase < at ? 'waiting' : phase === at && phase < FINAL_PHASE ? 'current' : 'complete';
+  const recapCardValues = (card: typeof RECAP_CARDS[number]) => phase < card.at
+    ? 'layer=mlp.experts;result=pending' : `layer=mlp.experts;${card.values}`;
+  const recapLayerValues = $derived([
+    'layer=mlp.experts', `completedCards=${Math.min(phase, 6)}`,
+    `preparedTensors=${phase >= 4 ? 6 : 'pending'}`,
+    `outputShape=${phase >= 5 ? shape(W4AFP8_APPLY_EXAMPLE.outputShape) : 'pending'}`,
+    `consumer=${phase >= 6 ? 'modelForward' : 'pending'}`,
+  ].join(';'));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -820,7 +925,7 @@
         {/each}
         <g data-record="input-process-final" data-mech="input-process-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`checkpointLoaded=true;packedWeights=int8;preparedScales=${phase === FINAL_PHASE ? 4 : 'pending'};next=apply`}></g>
-      {:else}
+      {:else if step === 5}
         {#if !phone}
           <text x="360" y="52" text-anchor="middle" class="tag">{t('GEMM = matrix multiplication · CUTLASS = the GPU library called here', 'GEMM = 矩阵乘法 · CUTLASS = 这里调用的 GPU 库')}</text>
           <text x="360" y="72" text-anchor="middle" class="tag">{t('topk_ids chooses experts · topk_weights combines rows · SiLU(gate) × up joins the projections', 'topk_ids 选 expert · topk_weights 合成行 · SiLU(gate) × up 连接两个投影')}</text>
@@ -911,11 +1016,63 @@
         {/if}
         <g data-record="apply-final" data-mech="apply-handoff" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'}
           data-values={`outputShape=${shape(W4AFP8_APPLY_EXAMPLE.outputShape)};consumer=StandardDispatcher.combine;result=hiddenStates`}></g>
+      {:else}
+        <g data-record="recap-layer" data-mech="same-layer-progress" data-state={phase === FINAL_PHASE ? 'complete' : 'current'} data-values={recapLayerValues}>
+          <text x="150" y="42" text-anchor="middle" class="tag">{phone
+            ? t(`mlp.experts · same layer · ${Math.min(phase + 1, 6)}/6${phase === FINAL_PHASE ? ' · done' : ''}`, `mlp.experts · 同一层 · ${Math.min(phase + 1, 6)}/6${phase === FINAL_PHASE ? ' · 完成' : ''}`)
+            : ''}</text>
+          {#if !phone}
+            <text x="360" y="52" text-anchor="middle" class="tag">{t(`mlp.experts · the same constructed layer · ${Math.min(phase + 1, 6)} of 6 results${phase === FINAL_PHASE ? ' · complete' : ''}`, `mlp.experts · 同一个构造层 · ${Math.min(phase + 1, 6)}/6 个结果${phase === FINAL_PHASE ? ' · 完成' : ''}`)}</text>
+            <text x="360" y="72" text-anchor="middle" class="tag">{t('Each numbered card keeps its output for the next card.', '每张编号卡把自己的结果留给下一张。')}</text>
+          {/if}
+        </g>
+        <text x={phone ? 150 : 360} y={phone ? 64 : 94} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+
+        {#each RECAP_CARDS as card, i}
+          {@const x = phone ? 8 + (i % 2) * 146 : 20 + (i % 3) * 235}
+          {@const y = phone ? 88 + Math.floor(i / 2) * 58 : 116 + Math.floor(i / 3) * 108}
+          {@const width = phone ? 138 : 210}
+          {@const height = phone ? 52 : 92}
+          <rect x={x} y={y} width={width} height={height} rx="10" fill="var(--bg)" stroke={phase === card.at && phase < FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} />
+          <g data-record={card.id} data-mech="same-layer-result" data-state={recapCardState(card.at)} data-values={recapCardValues(card)}
+            class:current-field={phase === card.at && phase < FINAL_PHASE}>
+            <text x={x + 10} y={y + (phone ? 11 : 16)} class={phone ? 'tag strong' : 'slab strong small'}>{phone ? card.phoneTitle : `${i + 1} · ${t(card.titleEn, card.titleZh)}`}</text>
+            {#if phase >= card.at}
+              <g transition:fade>
+                {#if phone}
+                  {#each card.phoneLines as line, j}
+                    <text x={x + 10} y={y + 23 + j * 12} class="tag">{t(line[0], line[1])}</text>
+                  {/each}
+                {:else}
+                  {#each card.lines as line, j}
+                    <text x={x + 10} y={y + 36 + j * 18} class="tag">{t(line[0], line[1])}</text>
+                  {/each}
+                {/if}
+              </g>
+            {:else}
+              <text x={x + 10} y={y + (phone ? 25 : 36)} class="tag">{t(`Step ${i + 1} result: pending`, `第 ${i + 1} 步结果：等待`)}</text>
+            {/if}
+          </g>
+        {/each}
+        {#if phase === FINAL_PHASE}
+          <g data-record="recap-final" data-mech="same-layer-consumer" data-state="complete"
+            data-values="packedKiB=96;preparedTensors=6;outputShape=[1,256];input=StandardCombineInput;consumer=StandardDispatcher.combine;result=modelForward" transition:fade>
+            {#if phone}
+              <text x="150" y="272" text-anchor="middle" class="tag">StandardCombineInput → StandardDispatcher.combine</text>
+              <text x="150" y="286" text-anchor="middle" class="tag">→ BF16 [1,256] hidden states → {t('model', '模型')}</text>
+            {:else}
+              <text x="360" y="350" text-anchor="middle" class="mono">{t('six tensors: 96 KiB packed weights + four scales → apply', '六份张量：96 KiB 打包权重 + 四个 scale → apply')}</text>
+              <text x="360" y="370" text-anchor="middle" class="tag">{t('StandardCombineInput → StandardDispatcher.combine → BF16 [1,256] hidden states → model forward', 'StandardCombineInput → StandardDispatcher.combine → BF16 [1,256] hidden states → 模型前向路径')}</text>
+            {/if}
+          </g>
+        {:else}
+          <g data-record="recap-final" data-mech="same-layer-consumer" data-state="waiting" data-values="consumer=pending"></g>
+        {/if}
       {/if}
 
       {#if !phone}<text x={W / 2} y={mapStart} text-anchor="middle" class="boxtitle">{t('SEVEN-STEP MAP', '七步地图')}</text>{/if}
 
-      {#if !phone || step !== 5}
+      {#if !phone || (step !== 5 && step !== 6)}
         {#each ROADMAP as entry, i}
           {@const column = phone ? i : i % 2}
           {@const row = phone ? 0 : Math.floor(i / 2)}
@@ -947,7 +1104,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('SGLang 09cd930 · no checkpoint or GPU ran', 'SGLang 09cd930 · 未加载 checkpoint 或运行 GPU')
           : t('SGLang 09cd930 · no checkpoint, model or GPU ran', 'SGLang 09cd930 · 未运行 checkpoint、模型或 GPU')}</text>
-      {:else if step === 5}
+      {:else if step === 5 || step === 6}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
           ? t('constructed · SGLang 09cd930 · no GPU ran', '构造值 · SGLang 09cd930 · 未运行 GPU')
           : t('constructed checkpoint values · standard MoE only · no checkpoint, model, kernel or GPU ran', '构造 checkpoint 值 · 只讲标准 MoE · 未读取 checkpoint、运行模型、kernel 或 GPU')}</text>

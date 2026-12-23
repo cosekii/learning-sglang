@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-22 · ML Systems Ch.51 Step 7：同一层完整回顾
+
+- **起点与范围**：起点 HEAD＝`91981ece17`，工作树干净。接续已推的 Ch.51 Step 6，只交付 Step 7 与 Step 6→7 接缝，并补齐 Step 6 手机末端的模型消费者。只改本章组件、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「新书收尾」，未处理 P2；开放 P0／P1 的已推修复批次保持原样，协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：同一个 `mlp.experts` 记录贯穿六张结果卡：96 KiB 直接 W4 账、config 选方法、两个权重和四个 scale 槽、加载与权重 scale 后处理、两个 FP32 输入最大值、apply 与加权合成。末相保留 `StandardCombineInput→StandardDispatcher.combine→BF16 [1,256] hidden states→模型前向路径`。来源沿用前六步固定的 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`；只回顾形状、dtype、路由和消费者，没有新增执行路径或 GEMM 数值结果。
+- **动画与手机**：七相逐张加入六张结果卡和最终消费者。每张卡从等待变为完成并保留字段，末相与 reduced-motion 都留下完整因果链。手机保留 direct／BF16 reference、两个权重 scale 形状、`topk_ids=[0,1]`、`1×(.25E0+.75E1)`、`StandardCombineInput` 和模型消费者，不用 `E0+E1` 代替加权合成。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 NO-GO，指出七组问题：手机加权合成与字段缺失、96 KiB 重复计数、deep 图外输入、Step 6 手机消费者、中文总结和探针语义。逐项修复后，同一 reviewer 终审 **Step 7 与 Step 6→7 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml51-step7-audit/report-s7.json` 为 **14 entries、86 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**；Step 6 回归为 **14 entries、110 stage states＋8 deep states、`failures=[]`**。最低桌面／手机字 **10.390625／10.760416666666666 CSS px**，controls 最大底边 **842.796875 < 844**。`.bot/out/ml51-step7-negative/report-s7.json` 把 0.25 合成权重改成 0.99，得到 **26** 个预期失败并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **155 页**；transcript 双跑同 SHA-256 `01eaa3fc6da7a5c458a8059e1d3370eff011a86c7e6302557a436f2a59ee53e4`，**7 steps、0 flags**；Step 7 readability **0**；英文章节与中文 Step 7 三宽 mobile 均 **no layout breaks**；ML `deep-check 51` **ok（7 steps）**；`zh-check` **all clear**；`git diff --check` 通过。
+- **提交**：本步组件、双语 deep／MDX、z2s 对照、定向审计、生成 transcript、评分卡和本报告由同一 `[k2]` 提交记录并推 origin，提交信息为 `Recap one W4AFp8 layer`。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界与剩余**：代表图 `.bot/out/ml51-step7-audit/s7-zh-390-direct-p5.png`、`s7-zh-390-direct-p6.png` 和 `s7-en-1440-direct-p6.png` 已生成。当前模型不能读取 PNG，reviewer 未做 PNG 目检；不声称视觉通过，呈现结论来自实际 DOM、相位、颜色和几何探针。真实儿童冷读、真实 checkpoint／模型／kernel／GPU、辅助技术和全站回归未运行。作者七章范围完成，下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=7`；检查使用本树 5124 dev server，轮末关闭。复看前运行 `npx astro dev --background --port 5124`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 7 | 同一层备好六份张量，把两个加权的 expert 行合成一行交给模型。 | 12 | 24 | 0 | 0 | 0 |
+| Step 6→7 | 一个 token 和六份张量算出两个加权 expert 行，再合成一行；下一页回顾同一层。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.51 Step 7，用六张结果卡收束同一 W4AFp8 层。
+general reviewer 首轮七组问题已修，终审本步与 Step 6→7 均 scoped GO：12/12、24/24，三类洞均 0。
+build 155 页，transcript 双跑同 SHA；86 舞台状态、8 抽屉状态、Step 6 回归和目标硬门全过。
+截图 `.bot/out/ml51-step7-audit/s7-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未执行。
+本地页 `http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-22 · Omni Ch.37 Step 1：易读性与出处修订
 
 - **逐项修正**：`T` 与 `request default = 4,096` 分行；898 只写 5,000 截到 4,102 后不生成的 patch，不再写 positions 或成本；开场改用 `PUBLIC EXAMPLE` 和「模型版本」，去掉未解释的 fixture／checkpoint；预算与 tokenizer 出处同 patch 形状出处分开，AudioVAE 补 `audio_vae.py:682,792`；Ch.36 双语 deep 改为收束本章和 Ming-Omni 部分，不再称全书最后一步。

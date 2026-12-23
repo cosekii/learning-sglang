@@ -3,11 +3,11 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:5124/learning-sglang/ml-sys/ch/51-w4afp8-lifecycle/';
 const STEP = Number(process.env.STEP || 1);
-if (![1, 2, 3, 4, 5, 6].includes(STEP)) throw new Error('STEP must be 1, 2, 3, 4, 5 or 6');
-const TOTAL_STEPS = 6;
+if (![1, 2, 3, 4, 5, 6, 7].includes(STEP)) throw new Error('STEP must be 1, 2, 3, 4, 5, 6 or 7');
+const TOTAL_STEPS = 7;
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml51-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = STEP === 6 ? 8 : STEP === 5 ? 3 : STEP === 4 ? 4 : STEP === 3 ? 7 : 4;
+const FINAL_PHASE = STEP === 7 ? 6 : STEP === 6 ? 8 : STEP === 5 ? 3 : STEP === 4 ? 4 : STEP === 3 ? 7 : 4;
 const EXPECTED_COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -478,9 +478,99 @@ function checkApplyStep(scope, state, width) {
     for (const required of ['[2,256]', '[2,128]', '[1,256]', 'BF16', 'FP8', 'StandardCombineInput', 'StandardDispatcher.combine', 'hidden states', 'moe_runner_config']) {
       if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
     }
-    if (width >= 600 && !state.visibleText.includes(scope.startsWith('zh') ? '7 计划 · 回顾未链接' : '7 PLANNED · recap not linked')) {
-      fail(scope, 'unlinked recap is not marked as planned');
+    const terminal = width < 600 ? (scope.startsWith('zh') ? '→ 模型' : '→ model') : (scope.startsWith('zh') ? '交给模型后续部分' : 'rest of the model');
+    if (!state.visibleText.includes(terminal)) fail(scope, `terminal model consumer missing: ${terminal}`);
+    if (width >= 600 && !state.visibleText.includes(scope.startsWith('zh') ? '7 回顾 · 同一层' : '7 RECAP · same layer')) {
+      fail(scope, 'recap roadmap entry missing');
     }
+  }
+}
+
+function checkRecapStep(scope, state, width) {
+  const layer = state.records.find((record) => record.id === 'recap-layer');
+  const expectedLayerState = state.phase === FINAL_PHASE ? 'complete' : 'current';
+  const expectedLayer = [
+    'layer=mlp.experts', `completedCards=${Math.min(state.phase, 6)}`,
+    `preparedTensors=${state.phase >= 4 ? 6 : 'pending'}`,
+    `outputShape=${state.phase >= 5 ? '[1,256]' : 'pending'}`,
+    `consumer=${state.phase >= 6 ? 'modelForward' : 'pending'}`,
+  ].join(';');
+  if (layer?.state !== expectedLayerState || layer.value !== expectedLayer) {
+    fail(scope, `recap layer=${layer?.state} ${layer?.value}, expected ${expectedLayerState} ${expectedLayer}`);
+  }
+  const cards = [
+    { id: 'recap-payload', at: 0, title: 'DIRECT W4 ACCOUNT', titleZh: '直接 W4 账', phoneTitle: '1 DIRECT W4 · 96 KiB',
+      values: 'packedTargetKiB=96;savedShare=0.75;runtimeConversion=false',
+      lines: ['w13 + w2 = 65,536 + 32,768 B', '= 98,304 B = 96 KiB', '75% below the BF16 reference'],
+      linesZh: ['w13 + w2 = 65,536 + 32,768 B', '= 98,304 B = 96 KiB', '比 BF16 参照少 75%'],
+      phoneLines: ['75% < BF16 reference'], phoneLinesZh: ['比 BF16 参照少 75%'] },
+    { id: 'recap-config', at: 1, title: 'CONFIG', titleZh: 'CONFIG', phoneTitle: '2 CONFIG',
+      values: 'method=W4AFp8MoEMethod;activationScheme=static;path=standardMoE',
+      lines: ['mlp.experts', '→ W4AFp8MoEMethod', 'standard MoE · static scales'],
+      linesZh: ['mlp.experts', '→ W4AFp8MoEMethod', '标准 MoE · 静态 scale'],
+      phoneLines: ['W4AFp8MoEMethod', 'standard · static'], phoneLinesZh: ['W4AFp8MoEMethod', '标准 · 静态'] },
+    { id: 'recap-create', at: 2, title: 'CREATE_WEIGHTS', titleZh: 'CREATE_WEIGHTS', phoneTitle: '3 CREATE',
+      values: 'packedWeights=2;scaleSlots=4;checkpointLoaded=false',
+      lines: ['2 packed weights + 4 scale slots', 'empty weights · zero weight scales', 'one input scales'],
+      linesZh: ['2 个打包权重 + 4 个 scale 槽', '空权重 · 权重 scale 为零', '输入 scale 为一'],
+      phoneLines: ['2 weights + 4 scales', 'empty · zeros · ones'], phoneLinesZh: ['两个权重 + 四个 scale', 'empty · zeros · ones'] },
+    { id: 'recap-process', at: 3, title: 'LOAD + PROCESS', titleZh: '加载 + 后处理', phoneTitle: '4 LOAD',
+      values: 'checkpointLoaded=true;packedWeights=int8;repacked=false;weightScales=2;weightScaleDtype=bfloat16',
+      lines: ['weights: int8 · no repacking', 'weight scales: BF16', 'w13 [2,2,256] · w2 [2,1,256]'],
+      linesZh: ['权重：int8 · 不重新打包', '权重 scale：BF16', 'w13 [2,2,256] · w2 [2,1,256]'],
+      phoneLines: ['int8 · no repack', 'BF16 · w13[2,2,256]', 'w2[2,1,256]'], phoneLinesZh: ['int8 · 不重打包', 'BF16 · w13[2,2,256]', 'w2[2,1,256]'] },
+    { id: 'recap-input', at: 4, title: 'INPUT-SCALE MAXIMA', titleZh: '输入 scale 最大值', phoneTitle: '5 INPUT MAX',
+      values: 'inputScaleMax=0.75,0.5;inputScaleDtype=float32;preparedTensors=6',
+      lines: ['w13 input: FP32 [0.75]', 'w2 input: FP32 [0.5]', '2 + 2 + 2 = 6 tensors ready'],
+      linesZh: ['w13 输入：FP32 [0.75]', 'w2 输入：FP32 [0.5]', '2 + 2 + 2 = 六份张量备好'],
+      phoneLines: ['FP32 [.75] + [.5]', '6 tensors ready'], phoneLinesZh: ['FP32 [.75] + [.5]', '六份张量备好'] },
+    { id: 'recap-apply', at: 5, title: 'APPLY + COMBINE', titleZh: 'APPLY + 合成', phoneTitle: '6 APPLY',
+      values: 'topkIds=0,1;topkWeights=0.25,0.75;routedScalingFactor=1;outputShape=[1,256];outputDtype=bfloat16',
+      lines: ['topk_ids=[0,1]', '1 × (0.25 × E0 + 0.75 × E1)', 'output: BF16 [1,256]'],
+      linesZh: ['topk_ids=[0,1]', '1 ×（0.25 × E0 + 0.75 × E1）', '输出：BF16 [1,256]'],
+      phoneLines: ['topk_ids=[0,1]', '1×(.25E0+.75E1)', 'BF16 [1,256]'], phoneLinesZh: ['topk_ids=[0,1]', '1×(.25E0+.75E1)', 'BF16 [1,256]'] },
+  ];
+  for (const [index, card] of cards.entries()) {
+    const record = state.records.find((item) => item.id === card.id);
+    const expectedState = state.phase < card.at ? 'waiting' : state.phase === card.at && state.phase < FINAL_PHASE ? 'current' : 'complete';
+    const expectedValues = state.phase < card.at ? 'layer=mlp.experts;result=pending' : `layer=mlp.experts;${card.values}`;
+    if (record?.state !== expectedState || record.value !== expectedValues) {
+      fail(scope, `${card.id}=${record?.state} ${record?.value}, expected ${expectedState} ${expectedValues}`);
+    }
+    const expectedHighlight = state.phase === card.at && state.phase < FINAL_PHASE;
+    if (record?.highlighted !== expectedHighlight) fail(scope, `${card.id} highlight=${record?.highlighted}`);
+    const title = width < 600 ? card.phoneTitle : `${index + 1} · ${scope.startsWith('zh') ? card.titleZh : card.title}`;
+    if (!record?.text.includes(title)) fail(scope, `${card.id} title missing ${title}: ${record?.text}`);
+    if (state.phase < card.at) {
+      const pending = scope.startsWith('zh') ? `第 ${index + 1} 步结果：等待` : `Step ${index + 1} result: pending`;
+      if (!record?.text.includes(pending)) fail(scope, `${card.id} pending state missing: ${record?.text}`);
+    } else {
+      const lines = width < 600
+        ? (scope.startsWith('zh') ? card.phoneLinesZh : card.phoneLines)
+        : (scope.startsWith('zh') ? card.linesZh : card.lines);
+      for (const required of lines) if (!record?.text.includes(required)) fail(scope, `${card.id} missing ${required}: ${record?.text}`);
+    }
+  }
+  const roadmap = state.records.filter((record) => record.id.startsWith('roadmap-'));
+  if (width >= 600 && (roadmap.length !== 7 || roadmap.some((record) => record.state !== 'implemented'))) {
+    fail(scope, `roadmap states=${roadmap.map((record) => `${record.id}:${record.state}`).join(',')}`);
+  }
+  const final = state.records.find((record) => record.id === 'recap-final');
+  if (state.phase < FINAL_PHASE) {
+    if (final?.state !== 'waiting' || final.value !== 'consumer=pending') fail(scope, `premature recap consumer=${final?.state} ${final?.value}`);
+  } else {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    if (final?.state !== 'complete' || final.value !== 'packedKiB=96;preparedTensors=6;outputShape=[1,256];input=StandardCombineInput;consumer=StandardDispatcher.combine;result=modelForward') {
+      fail(scope, `recap consumer=${final?.state} ${final?.value}`);
+    }
+    const terminal = scope.startsWith('zh') ? '模型' : 'model';
+    for (const required of ['StandardCombineInput', 'StandardDispatcher.combine', '[1,256]', 'hidden states', '96 KiB', terminal]) {
+      if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+    }
+    if (state.visibleText.includes('96 KiB + six prepared tensors')) fail(scope, 'packed weights are double-counted in the final summary');
   }
 }
 
@@ -528,9 +618,13 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const el of document.querySelectorAll('[data-record="process-w13-input-scale"] text')) {
               if (el.textContent.includes('max = 0.75')) el.textContent = el.textContent.replace('max = 0.75', 'max = 0.99');
             }
-          } else {
+          } else if (${STEP} === 6) {
             for (const el of document.querySelectorAll('[data-record="apply-gate-up"] text')) {
               if (el.textContent.includes('[2,256]')) el.textContent = el.textContent.replaceAll('[2,256]', '[2,999]');
+            }
+          } else {
+            for (const el of document.querySelectorAll('[data-record="recap-apply"] text')) {
+              el.textContent = el.textContent.replace('0.25', '0.99').replace('.25', '.99');
             }
           }
         })()`);
@@ -553,7 +647,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         else if (STEP === 3) checkCreateStep(scope, state, width);
         else if (STEP === 4) checkProcessStep(scope, state, width);
         else if (STEP === 5) checkInputStep(scope, state, width);
-        else checkApplyStep(scope, state, width);
+        else if (STEP === 6) checkApplyStep(scope, state, width);
+        else checkRecapStep(scope, state, width);
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
@@ -635,9 +730,16 @@ async function deepEntry(lang, width, height) {
             ? ['model.load_weights', 'w13_weight_scale_inv', 'w2_weight_scale_inv', 'w13_weight', 'w2_weight', 'interleave_scales', 'loader.py:1134-1169', 'w4afp8.py:257-270']
             : STEP === 5
               ? ['w13_input_scale', 'w2_input_scale', '0.75', '0.5', lang === 'zh' ? '图外推导' : 'Derived', 'w4afp8.py:271-284']
-              : ['cutlass_w4a8_moe', 'topk_ids', 'topk_weights', '[2,128]', '[1,256]', 'StandardDispatchOutput', 'StandardCombineInput', 'StandardDispatcher.combine', 'w4afp8.py:302-338', 'cutlass_w4a8_moe.py:201-247', 'standard.py:298-316'];
+              : STEP === 6
+                ? ['cutlass_w4a8_moe', 'topk_ids', 'topk_weights', '[2,128]', '[1,256]', 'StandardDispatchOutput', 'StandardCombineInput', 'StandardDispatcher.combine', 'w4afp8.py:302-338', 'cutlass_w4a8_moe.py:201-247', 'standard.py:298-316']
+                : ['W4AFp8', '96 KiB', lang === 'zh' ? '六份备好的张量' : 'six prepared tensors', 'StandardCombineInput', 'StandardDispatcher.combine', '[1,256]', 'w4afp8.py:77-105', 'loader.py:1134-1169', 'cutlass_w4a8_moe.py:126-182', 'standard.py:298-316'];
     for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+    }
+    if (STEP === 6) {
+      const nextStep = lang === 'zh' ? '第 7 步' : 'Step 7';
+      if (!record.text.includes(nextStep)) fail(scope, `Step 6 deep Next does not name ${nextStep}`);
+      if (record.text.includes('links no later tutorial step') || record.text.includes('没有链接后续教程步骤')) fail(scope, 'stale unlinked Step 6 ending');
     }
     if (/\|\s*(dynamic|static)\s*\|/.test(record.text)) fail(scope, 'raw Markdown pipe leaked outside the symbol table');
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
