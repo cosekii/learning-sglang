@@ -65,7 +65,7 @@ $$E=M_d-M_b,\qquad S=M_o-M_d,\qquad p=\frac{S}{M_o}\times100\%,\qquad w(m)=\frac
 - 上方对照重放 #4982 前的源码规则。它把逻辑输出 offset 和 size 直接当成打包行坐标。第 1 次调用把来源 `gate[0:4]` 复制到 `qweight[0:4]`。第 2 次调用把来源 `gate[4:8]` 复制到 `qweight[4:8]`，因为这段来源仍属于 gate。两次调用后，gate 的八个来源行落在 `qweight[0:8]`，up 自己的八行在 `up[8:16]` 仍未初始化，图上写 `EMPTY`。红色始终标出旧规则的错误切片，即使外层面板用蓝色标当前记录也不变。这是源码重放，不是实际运行出的失败。
 - 当前规则算出 `16 个打包行 ÷ 8 个逻辑输出行 = 2`，即每个逻辑输出行对应两个打包行。gate 的逻辑 offset 为 0、size 为 4，所以打包 offset 是 `0×2=0`，打包 size 是 `4×2=8`，得到 `[0:8]`。up 的逻辑 offset 为 4、size 也为 4，得到 `4×2=8` 和 `4×2=8`，即 `[8:16]`。蓝色标出当前新增的计算记录。
 - 末卡分开两种 offset 的用途。加载复制时，gate 取 `[0:8]`，up 取 `[8:16]`。随后，同一份 `QuantState` 让 `apply_bnb_4bit` 只处理一次 `qweight[0:16]`。`QuantState.shape[0]=8` 决定输出宽度，得到 `out[:,0:8]`。Llama MLP 再把结果交给 `SiluAndMul` 和 `down_proj`。加载器没有把这份 QuantState 拆成两份。
-- 两组对照用同一刻度画同样的 16 个行号。手机保留构造身份、旧规则的来源到目标复制、`EMPTY`、换算过程、修正后的切片和 `SiluAndMul → down_proj` 使用方。reduced-motion 直接显示完整记录，不显示 loops 徽标。桌面列出全部五项地图，把第 1–3 步标为已实现，第 4、5 步标为待做；手机改用较短的 `NEXT: GEMMA-3 · NEW IMAGE EXAMPLE` 摘要，在图上明确切换模型。
+- 两组对照用同一刻度画同样的 16 个行号。手机保留构造身份、旧规则的来源到目标复制、`EMPTY`、换算过程、修正后的切片和 `SiluAndMul → down_proj` 使用方。reduced-motion 直接显示完整记录，不显示 loops 徽标。桌面列出全部五项地图，把第 1–4 步标为已实现，第 5 步标为待做；手机改用较短的 `NEXT: GEMMA-3 · NEW IMAGE EXAMPLE` 摘要，在图上明确切换模型。
 
 ### 公式 + 符号表
 
@@ -124,8 +124,8 @@ $$n=\frac{\prod([8,4])}{2}=16,\qquad b=[0,n]=[0,16]$$
 - vision tower 是把原始像素变成数字列表的图片编码器。Gemma-3 使用 SigLIP 作为这个 tower。模型用 `config.vision_config`、同一个 `quant_config` 和 `prefix="vision_tower"` 构建 `SiglipVisionModel`，让量化选择传入 vision 模块。
 - 动态配置为每个 vision 层给出两个 skip prefix。第 0 到 26 层共有 27 层，所以得到 `27 self_attn + 27 MLP = 54` 个 skip prefix。配置没有一个覆盖整个 `vision_tower` 的跳过项。模型里的 `…layers.0.self_attn` prefix 匹配配置里的对应项，选择 `UnquantizedLinearMethod`，为 `qkv_proj`、`proj`、`fc1` 和 `fc2` 建立普通 BF16 槽。
 - 三张已有的 Q、K、V 卡片一起移入 `qkv_proj` 的方框。每个来源矩阵是 BF16 `[1152,1152]`，合并后的槽有 `3×1152=3456` 行，形状为 `[3456,1152]`，shard ID 分别为 `q`、`k`、`v`。随后，同一个文字对象把名称从 `out_proj.weight` 改为 `proj.weight`，保留 BF16 `[1152,1152]`。加载器通过 `params_dict` 和 `default_weight_loader` 填入 `VisionAttention.proj`。
-- 一个像素移入 SigLIP tower。下一相里，同一条权重读取记录从 `waiting` 变为 `READ`，`VisionAttention` 读取 `qkv_proj` 和 `proj`。最后一个相位单独产出图片特征，也就是从图片得到的数字列表。本步停在这里，后续模块不在范围内。收尾标明第 4 步待做，不假定文章的测量行使用了图片。
-- 手机保留同一个 checkpoint 身份、54 个 prefix 的算式、方法、合并的 Q/K/V 卡片、持续对象的改名、移动的像素、变化的权重读取状态和最后的图片特征。reduced-motion 直接显示完整记录，不显示 loops 徽标。桌面五步地图把第 1–3 步标为已实现，第 4、5 步仍为待做。
+- 一个像素移入 SigLIP tower。下一相里，同一条权重读取记录从 `waiting` 变为 `READ`，`VisionAttention` 读取 `qkv_proj` 和 `proj`。最后一个相位单独产出图片特征，也就是从图片得到的数字列表。本步停在这里，后续模块不在范围内。收尾询问文章的速度数据说明什么，不假定图片负载。
+- 手机保留同一个 checkpoint 身份、54 个 prefix 的算式、方法、合并的 Q/K/V 卡片、持续对象的改名、移动的像素、变化的权重读取状态和最后的图片特征。reduced-motion 直接显示完整记录，不显示 loops 徽标。桌面五步地图把第 1–4 步标为已实现，第 5 步仍为待做。
 
 ### 公式 + 符号表
 
@@ -164,4 +164,67 @@ $$L=26-0+1=27,\qquad P=L+L=54,\qquad S_{qkv}=[3h,h]=[3456,1152]$$
 
 ### 接下来
 
-第 4 步在这份草稿中仍是待做，尚未实现。它将按文章写明的配置对照吞吐和延迟结果；除非来源明确给出图片负载，本步的图片加载路径不与那些测量结果混用。本章保持 `ready:false`。
+第 4 步对照文章报告的吞吐和延迟数据。来源没有指明图片负载，所以这些结果不与本步的图片加载路径混用。本章保持 `ready:false`。
+
+## 第 4 步 · 一个模型的 decode 变快，另一个变慢
+
+> **一句话：** 动态 Phi-4 的 decode 延迟更低，动态 Gemma-3 的 decode 延迟更高，两者的整体吞吐都低于各自的未量化版本。
+
+### 图上是什么
+
+- 两张表保留每个模型的全部三行文章数据。橙色只表示来源数值，蓝色只表示推导的对照。中性描边标出当前记录，不改变文字颜色。每个图例色块与第一个对应对象同时出现。decode 是逐个生成 token。延迟是文章报告的每个生成 token 所需 ms，decode token/s 是每秒生成的 token 数，overall token/s 是文章单独列出的端到端吞吐。延迟越低越好。
+- Phi-4-mini 的未量化、BNB、动态三行分别报告 `8.11 / 7.36 / 7.42 ms` 和 `123.36 / 135.79 / 134.70` decode token/s。动态版减未量化得到 `7.42−8.11=−0.69 ms` 和 `134.70−123.36=+11.34` decode token/s，延迟降低 8.51%。倒数验算为 `1000÷134.70≈7.42 ms`，与文章四舍五入后的延迟一致。
+- Gemma-3-4b 的对应三行报告 `12.85 / 12.87 / 13.00 ms` 和 `77.81 / 77.72 / 76.92` decode token/s。动态版减未量化得到 `13.00−12.85=+0.15 ms` 和 `76.92−77.81=−0.89` decode token/s，延迟升高 1.17%，并且 `1000÷76.92≈13.00 ms`。
+- 整体吞吐格在 decode 对照之后出现。Phi-4 报告 `5,495 / 5,378 / 5,375` overall token/s，动态版减未量化得到 `−120`，即 `−2.18%`。Gemma-3 报告 `3,816 / 3,526 / 3,538`，得到 `−278`，即 `−7.29%`。图上可见的 BNB 与动态版大小顺序在两个模型家族中不同。
+- 收尾记录同时保留两个方向：Phi-4 decode 变快，Gemma-3 decode 变慢，两者的动态版整体吞吐都低于未量化版本。第 5 步仍为待做，将查看公开准确率分数和测量边界。
+- 手机保留全部六行 checkpoint 记录、三列速度数据、两项倒数验算和每个推导差值，只缩写 `dec/s`、`all/s`、`orig`、`dyn` 等标签。reduced-motion 直接显示完整记录，不显示 loops 徽标。桌面五步地图把第 1–4 步标为已实现，第 5 步标为待做。
+
+### 公式 + 符号表
+
+对一个模型 $m$，用动态 checkpoint 减去未量化 checkpoint：
+
+$$\Delta L_m=L_{m,d}-L_{m,o},\qquad \Delta D_m=D_{m,d}-D_{m,o}$$
+
+$$\Delta T_m=T_{m,d}-T_{m,o},\qquad p_m=\frac{\Delta T_m}{T_{m,o}}\times100\%,\qquad L_{m,d}\approx\frac{1000}{D_{m,d}}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $m$ | 一个模型家族 | 文章中的 Phi-4-mini 或 Gemma-3-4b |
+| $o,d$ | 未量化和动态 checkpoint | 同一个模型记录上的下标 |
+| $L$ | 每个生成 token 的 decode 延迟，单位 ms | 文章的 Decode Latency 列 |
+| $D$ | decode 吞吐，单位生成 token/s | 文章的 Decode Throughput 列 |
+| $T$ | 整体吞吐，单位 token/s | 文章单独的 Throughput 列 |
+| $\Delta L,\Delta D,\Delta T$ | 每项指标的动态版减未量化 | 图上的减法 |
+| $p$ | 整体吞吐变化占未量化值的百分比 | $\Delta T/T_o\times100\%$ |
+
+倒数验算使用约等号，因为文章分别四舍五入每个显示值。整体吞吐列不是从 decode 两列推出来的；来源没有给它的 token 分子、时间分母或负载细节。
+
+### 代入图上的数
+
+| 模型与记录 | 算式 | 结果 |
+|---|---|---:|
+| Phi-4 延迟 | $7.42-8.11$ | 每 token −0.69 ms |
+| Phi-4 延迟百分比 | $-0.69\div8.11\times100\%$ | −8.51% |
+| Phi-4 decode 吞吐 | $134.70-123.36$ | +11.34 token/s |
+| Phi-4 倒数验算 | $1000\div134.70$ | 7.4239… ≈ 7.42 ms |
+| Phi-4 整体吞吐 | $5375-5495$ | −120 token/s |
+| Phi-4 整体百分比 | $-120\div5495\times100\%$ | −2.18% |
+| Gemma-3 延迟 | $13.00-12.85$ | 每 token +0.15 ms |
+| Gemma-3 延迟百分比 | $0.15\div12.85\times100\%$ | +1.17% |
+| Gemma-3 decode 吞吐 | $76.92-77.81$ | −0.89 token/s |
+| Gemma-3 倒数验算 | $1000\div76.92$ | 13.0005… ≈ 13.00 ms |
+| Gemma-3 整体吞吐 | $3538-3816$ | −278 token/s |
+| Gemma-3 整体百分比 | $-278\div3816\times100\%$ | −7.29% |
+
+### 出处与边界
+
+- 固定在 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome/sglang/quantization/unsloth.md:67-77` 给出全部来源数值。`:84` 报告量化版本的端到端吞吐略低；`:86-87` 报告 Phi-4 decode 延迟改善和 Gemma-3 decode 变慢。
+- 文章把整体吞吐变化归因于计算开销，把 Phi-4 decode 改善归因于 memory-bound 行为。这些是文章的解释，不是本章测得的因果机制。本步只展示数值和算式，不把这种归因当作已证明的结论。
+- 表格没有报告硬件、输入或输出长度、batch size、并发、请求数、successful/total、重复样本或失败与 null 的处理。图上标明配置和样本数未报告。表格也没有指明图片负载，所以第 3 步的图片特征不是这些测量的输入。
+- 这些是文章报告的结果，不是本地 benchmark。本例没有运行模型、checkpoint、图片推理、kernel 或 GPU。两个模型家族保持独立记录，它们的绝对速度不构成受控的跨模型对照。
+
+**不在本步深入展开：**MMLU 数值及其测试协议、逐层计时、量化 kernel 计时、文章的因果归因、生产部署建议和任何新的性能测量。
+
+### 接下来
+
+第 5 步在这份草稿中仍是待做，尚未实现。它将对照公开 MMLU 分数，计算动态版减未量化的变化，并说明哪些评测细节和重复样本未报告。本章保持 `ready:false`。

@@ -19,6 +19,7 @@
     UNSLOTH_DYNAMIC_SKIP_MODULES as ALL_SKIPS,
     UNSLOTH_GATE_UP_EXAMPLE as GATE_UP,
     UNSLOTH_GEMMA_VISION as GEMMA,
+    UNSLOTH_SPEED_EXAMPLES as SPEED,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -54,6 +55,18 @@
     { en: 'VisionAttention changes its weight-read state to READ.', zh: 'VisionAttention 把权重读取状态变为 READ。', phoneEn: 'VisionAttention · weights READ', phoneZh: 'VisionAttention · 权重 READ' },
     { en: 'SigLIP produces image features; later modules stay outside this step.', zh: 'SigLIP 产出图片特征，后续模块不在本步展开。', phoneEn: 'SigLIP → image features · later modules omitted', phoneZh: 'SigLIP → 图片特征 · 后续模块省略' },
   ];
+  const speedActions = [
+    { en: 'The article gives three speed columns but no run configuration.', zh: '文章给出三列速度数据，但没有给运行配置。', phoneEn: '3 speed columns · run config not reported', phoneZh: '三列速度数据 · 运行配置未报告' },
+    { en: 'Phi-4: read latency and decode token/s for all three checkpoints.', zh: 'Phi-4：读取三种 checkpoint 的延迟和 decode token/s。', phoneEn: 'Phi-4 · latency + decode token/s', phoneZh: 'Phi-4 · 延迟 + decode token/s' },
+    { en: 'Dynamic Phi-4 takes 0.69 ms less per token than the original.', zh: '动态 Phi-4 每个 token 比未量化少 0.69 ms。', phoneEn: 'dynamic Phi-4 · 0.69 ms less per token', phoneZh: '动态 Phi-4 · 每 token 少 0.69 ms' },
+    { en: 'Gemma-3: read the same columns for this different model.', zh: 'Gemma-3：读取这个模型的同一组速度列。', phoneEn: 'Gemma-3 · same speed columns', phoneZh: 'Gemma-3 · 同一组速度列' },
+    { en: 'Dynamic Gemma-3 takes 0.15 ms more per token than the original.', zh: '动态 Gemma-3 每个 token 比未量化多 0.15 ms。', phoneEn: 'dynamic Gemma-3 · 0.15 ms more per token', phoneZh: '动态 Gemma-3 · 每 token 多 0.15 ms' },
+    { en: 'Phi-4 overall throughput changes from 5,495 to 5,375 token/s.', zh: 'Phi-4 整体吞吐从 5,495 变成 5,375 token/s。', phoneEn: 'Phi-4 overall · 5,495 → 5,375 token/s', phoneZh: 'Phi-4 整体 · 5,495 → 5,375 token/s' },
+    { en: 'Gemma-3 overall throughput changes from 3,816 to 3,538 token/s.', zh: 'Gemma-3 整体吞吐从 3,816 变成 3,538 token/s。', phoneEn: 'Gemma-3 overall · 3,816 → 3,538 token/s', phoneZh: 'Gemma-3 整体 · 3,816 → 3,538 token/s' },
+    { en: 'Dynamic Phi-4 loses 120 overall token/s, about 2.18%.', zh: '动态 Phi-4 的整体吞吐少 120 token/s，约 2.18%。', phoneEn: 'Phi-4 overall · −120 token/s · −2.18%', phoneZh: 'Phi-4 整体 · 少 120 token/s · −2.18%' },
+    { en: 'Dynamic Gemma-3 loses 278 overall token/s, about 7.29%.', zh: '动态 Gemma-3 的整体吞吐少 278 token/s，约 7.29%。', phoneEn: 'Gemma-3 overall · −278 token/s · −7.29%', phoneZh: 'Gemma-3 整体 · 少 278 token/s · −7.29%' },
+    { en: 'Next: compare public accuracy scores and the measurement limits.', zh: '下一步：对照公开准确率分数和测量边界。', phoneEn: 'next: public accuracy + measurement limits', phoneZh: '下一步：公开准确率 + 测量边界' },
+  ];
   const steps = [{
     caption: 'Dynamic BNB uses 0.31 GB more than BNB. Three extra MLP prefixes stay unquantized.',
     captionZh: '动态 BNB 比 BNB 多占 0.31 GB。三个新增的 MLP prefix 保持未量化。',
@@ -63,6 +76,9 @@
   }, {
     caption: 'Dynamic BNB switches to a Gemma-3 image example. The loader joins Q, K and V, renames out_proj, then SigLIP reads them.',
     captionZh: '动态 BNB 换成 Gemma-3 图片例子。加载器合并 Q、K、V，改名 out_proj，再交给 SigLIP 使用。',
+  }, {
+    caption: 'Dynamic Phi-4 decode speeds up; Gemma-3 slows down. Their overall throughput falls 120 and 278 token/s.',
+    captionZh: 'Phi-4 decode 变快，Gemma-3 变慢。整体吞吐分别少 120、278 token/s。',
   }];
   const ROADMAP = [
     { en: '1 COST · three memories', zh: '1 成本 · 三种显存', phoneEn: '1 COST', phoneZh: '1 成本' },
@@ -96,7 +112,7 @@
   });
   const motion = (ms: number) => reduceMotion ? 0 : ms;
   const PHASE_MS = 1600, REST_MS = 5000;
-  const sceneActions = $derived(step === 0 ? actions : step === 1 ? gateUpActions : gemmaActions);
+  const sceneActions = $derived(step === 0 ? actions : step === 1 ? gateUpActions : step === 2 ? gemmaActions : speedActions);
   const FINAL_PHASE = $derived(sceneActions.length - 1);
   const caption = $derived(steps[step].caption);
   const captionZh = $derived(steps[step].captionZh);
@@ -135,6 +151,10 @@
   const qkvNames = ['q_proj', 'k_proj', 'v_proj'];
   const qkvBefore = (index: number) => (phone ? [20, 105, 190] : [370, 440, 510])[index];
   const qkvAfter = (index: number) => (phone ? [80, 120, 160] : [480, 540, 600])[index];
+  const speedPanelX = (index: number) => (phone ? 10 : 20) + index * (phone ? 150 : 350);
+  const speedRowY = (index: number) => (phone ? 128 : 182) + index * (phone ? 18 : 26);
+  const speedColumnX = (panelX: number, column: number) => panelX + (phone ? [5, 32, 66, 105] : [10, 82, 150, 244])[column];
+  const signed = (value: number, digits = 2) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(digits)}`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -399,7 +419,7 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('constructed source replay · no GPU ran', '构造的源码重放 · 未运行 GPU')
         : t('PR #4982 + pinned SGLang source · constructed source replay · no model, checkpoint, kernel or GPU ran', 'PR #4982 和固定 SGLang 源码 · 构造的源码重放 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 2}
       <text x={W / 2} y={phone ? 24 : 25} text-anchor="middle" class="boxtitle">{phone
         ? t('NEW · GEMMA-3', '新例 · GEMMA-3')
         : t('NEW EXAMPLE · GEMMA-3 · LOAD THE VISION TOWER', '新例子 · GEMMA-3 · 装入 VISION TOWER')}</text>
@@ -556,12 +576,12 @@
         {/if}
       </g>
       <text x={W / 2} y={phone ? 274 : 426} text-anchor="middle" class="tag">{phone
-        ? t('Step 4 planned · no image-workload claim', '第 4 步待做 · 不假定图片负载')
-        : t('Step 3 stops at image features, and Step 4 remains planned without an image-workload claim.', '第 3 步停在图片特征，第 4 步仍待做且不假定图片负载。')}</text>
+        ? t('Step 4: what do the speed rows show?', '第 4 步：速度数据说明什么？')
+        : t('What do the article’s speed rows show, without assuming an image workload?', '不假定图片负载时，文章的速度数据说明什么？')}</text>
 
       {#if !phone}<text x={W / 2} y="490" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: SPEED EVIDENCE', '五步地图 · 下一步：速度证据')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · STEP 4 SPEED PLANNED · no image claim', '地图 · 第 4 步速度待做 · 不假定图片负载')}</text>
+        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · NEXT: SPEED EVIDENCE · no image claim', '地图 · 下一步：速度证据 · 不假定图片负载')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 3}
@@ -574,6 +594,120 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('public metadata + pinned source · no GPU ran', '公开元数据和固定源码 · 未运行 GPU')
         : t('PR #5339 + pinned checkpoint metadata and SGLang source · no model, checkpoint, kernel or GPU ran', 'PR #5339、固定 checkpoint 元数据和 SGLang 源码 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
+      {:else}
+      <g data-mech="speed-source" data-record="speed-source" data-at="0" data-state={stateAt(0)}
+        data-values="columns=latencyMs,decodeThroughput,overallThroughput;source=Awesome-unsloth.md-67-87;runConfiguration=not-reported;sampleCounts=not-reported"
+        class="speed-record" class:current-field={currentAt(0)}>
+        <text x={W / 2} y={phone ? 18 : 25} text-anchor="middle" class="boxtitle">{phone
+          ? t('SPEED EVIDENCE', '速度证据')
+          : t('ARTICLE TABLE · DECODE AND OVERALL SPEED', '文章表格 · DECODE 与整体速度')}</text>
+        <text x={W / 2} y={phone ? 32 : 47} text-anchor="middle" class="tag">{phone
+          ? t('latency = ms per generated token', '延迟 = 每个生成 token 的 ms')
+          : t('decode = generating tokens one by one · latency = ms per generated token', 'decode = 逐个生成 token · 延迟 = 每个生成 token 的 ms')}</text>
+        <text x={W / 2} y={phone ? 44 : 64} text-anchor="middle" class="tag">{phone
+          ? t('dec/s = decode token/s · all/s = overall token/s', 'dec/s = decode token/s · all/s = 整体 token/s')
+          : t('decode token/s = tokens generated each second · overall token/s = the article’s separate end-to-end column', 'decode token/s = 每秒生成的 token · overall token/s = 文章单独列出的端到端吞吐')}</text>
+        <text x={W / 2} y={phone ? 56 : 82} text-anchor="middle" class="tag">{#if phase >= 1}<tspan fill="var(--gen)" data-legend="article">■ </tspan>{t('article values', '文章数值')} · {/if}{#if phase >= 2}<tspan fill="var(--accent)" data-legend="derived">■ </tspan>{t('derived comparisons', '推导的对照')} · {/if}{t('lower latency is better', '延迟越低越好')}</text>
+      </g>
+      <text x={W / 2} y={phone ? 70 : 100} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--fg)" data-action-swatch>■ </tspan>{/if}{actionText}</text>
+
+      {#each SPEED as model, modelIndex}
+        {@const x = speedPanelX(modelIndex)}
+        <rect data-speed-panel={model.id} {x} y={phone ? 80 : 114} width={phone ? 140 : 330} height={phone ? 164 : 228} rx="10" fill="var(--bg)"
+          stroke={currentAt(model.decodeAt) || currentAt(model.deltaAt) || currentAt(model.overallAt) || currentAt(model.overallDeltaAt) ? 'var(--fg)' : 'var(--line)'} />
+        <text x={x + (phone ? 5 : 10)} y={phone ? 94 : 132} class={phone ? 'tag strong' : 'slab strong small'}>{model.model.toUpperCase()}</text>
+        <text x={speedColumnX(x, 0)} y={phone ? 110 : 156} class="tag">{phone ? t('type', '版本') : t('checkpoint', '版本')}</text>
+        <text x={speedColumnX(x, 1)} y={phone ? 110 : 156} class="tag">{phone ? 'ms' : t('latency ms', '延迟 ms')}</text>
+        <text x={speedColumnX(x, 2)} y={phone ? 110 : 156} class="tag">{phone ? 'dec/s' : t('decode token/s', 'decode token/s')}</text>
+        <text x={speedColumnX(x, 3)} y={phone ? 110 : 156} class="tag">{phone ? 'all/s' : t('overall token/s', '整体 token/s')}</text>
+        {#each model.variants as variant, variantIndex}
+          <text x={speedColumnX(x, 0)} y={speedRowY(variantIndex)} class="tag">{phone ? t(variant.phone, variant.phoneZh) : t(variant.label, variant.labelZh)}</text>
+        {/each}
+
+        <g data-mech={`speed-decode-${model.id}`} data-record={`speed-decode-${model.id}`} data-at={model.decodeAt} data-state={stateAt(model.decodeAt)}
+          data-values={valuesAt(model.decodeAt, `model=${model.id};${model.variants.map((variant) => `${variant.id}=${variant.latencyMs}ms,${variant.decodeThroughput}decodeTokenPerSecond`).join(';')}`)}
+          class="speed-record" class:current-field={currentAt(model.decodeAt)}>
+          {#if phase >= model.decodeAt}
+            <g transition:fade={{ duration: motion(300) }}>
+              {#each model.variants as variant, variantIndex}
+                <text data-speed-decode={`${model.id}-${variant.id}`} x={speedColumnX(x, 1)} y={speedRowY(variantIndex)} class="tag source-value" fill="var(--gen)">{variant.latencyMs.toFixed(2)}</text>
+                <text data-speed-decode={`${model.id}-${variant.id}`} x={speedColumnX(x, 2)} y={speedRowY(variantIndex)} class="tag source-value" fill="var(--gen)">{variant.decodeThroughput.toFixed(2)}</text>
+              {/each}
+            </g>
+          {/if}
+        </g>
+
+        <g data-mech={`speed-decode-delta-${model.id}`} data-record={`speed-decode-delta-${model.id}`} data-at={model.deltaAt} data-state={stateAt(model.deltaAt)}
+          data-values={valuesAt(model.deltaAt, `model=${model.id};dynamicMinusOriginalLatencyMs=${model.latencyDeltaMs};latencyDeltaPercent=${model.latencyDeltaPercent};dynamicMinusOriginalDecode=${model.decodeDelta};dynamicLatencyFromThroughput=${model.dynamicLatencyFromThroughput}`)}
+          class="speed-record" class:current-field={currentAt(model.deltaAt)} data-derived-group={model.id}>
+          {#if phase >= model.deltaAt}
+            <g transition:fade={{ duration: motion(300) }}>
+              <text x={x + (phone ? 5 : 10)} y={phone ? 184 : 260} class="tag strong derived-value" fill="var(--accent)">{phone
+                ? `Δdyn ${signed(model.latencyDeltaMs)}ms · ${signed(model.decodeDelta)}/s`
+                : `dynamic − original: ${signed(model.latencyDeltaMs)} ms · ${signed(model.decodeDelta)} decode token/s`}</text>
+              <text x={x + (phone ? 5 : 10)} y={phone ? 198 : 278} class="tag derived-value" fill="var(--accent)">{phone
+                ? `${Math.abs(model.latencyDeltaPercent).toFixed(2)}% ${model.latencyDeltaMs < 0 ? t('lower latency', '延迟更低') : t('higher latency', '延迟更高')}`
+                : `${Math.abs(model.latencyDeltaPercent).toFixed(2)}% ${model.latencyDeltaMs < 0 ? t('lower latency', '延迟更低') : t('higher latency', '延迟更高')} · 1000 ÷ ${model.variants[2].decodeThroughput.toFixed(2)} ≈ ${model.dynamicLatencyFromThroughput.toFixed(2)} ms`}</text>
+              {#if phone}<text x={x + 5} y="212" class="tag derived-value" fill="var(--accent)">1000 ÷ {model.variants[2].decodeThroughput.toFixed(2)} ≈ {model.dynamicLatencyFromThroughput.toFixed(2)} ms</text>{/if}
+            </g>
+          {/if}
+        </g>
+
+        <g data-mech={`speed-overall-${model.id}`} data-record={`speed-overall-${model.id}`} data-at={model.overallAt} data-state={stateAt(model.overallAt)}
+          data-values={valuesAt(model.overallAt, `model=${model.id};${model.variants.map((variant) => `${variant.id}=${variant.overallThroughput}overallTokenPerSecond`).join(';')}`)}
+          class="speed-record" class:current-field={currentAt(model.overallAt)}>
+          {#if phase >= model.overallAt}
+            <g transition:fade={{ duration: motion(300) }}>
+              {#each model.variants as variant, variantIndex}
+                <text data-speed-overall={`${model.id}-${variant.id}`} x={speedColumnX(x, 3)} y={speedRowY(variantIndex)} class="tag source-value" fill="var(--gen)">{variant.overallThroughput}</text>
+              {/each}
+            </g>
+          {/if}
+        </g>
+
+        <g data-mech={`speed-overall-delta-${model.id}`} data-record={`speed-overall-delta-${model.id}`} data-at={model.overallDeltaAt} data-state={stateAt(model.overallDeltaAt)}
+          data-values={valuesAt(model.overallDeltaAt, `model=${model.id};dynamicMinusOriginalOverall=${model.overallDelta};overallDeltaPercent=${model.overallDeltaPercent}`)}
+          class="speed-record" class:current-field={currentAt(model.overallDeltaAt)} data-derived-group={`${model.id}-overall`}>
+          {#if phase >= model.overallDeltaAt}
+            <text data-overall-delta={model.id} x={x + (phone ? 5 : 10)} y={phone ? 226 : 306} class="tag strong derived-value" fill="var(--accent)" transition:fade={{ duration: motion(300) }}>{phone
+              ? `overall ${signed(model.overallDelta, 0)}/s · ${signed(model.overallDeltaPercent)}%`
+              : `overall: ${signed(model.overallDelta, 0)} token/s · ${signed(model.overallDeltaPercent)}%`}</text>
+          {/if}
+        </g>
+      {/each}
+
+      <g data-mech="speed-handoff" data-record="speed-handoff" data-at="9" data-state={stateAt(9)}
+        data-values={valuesAt(9, 'recap=Phi-decode-faster,Gemma-decode-slower,both-overall-lower;next=public-accuracy-and-measurement-limits;status=planned')}
+        class="speed-record" class:current-field={currentAt(9)}>
+        {#if phase >= 9}
+          <g transition:fade={{ duration: motion(300) }}>
+            <text x={phone ? 18 : 160} y={phone ? 252 : 366} class="pt">·</text>
+            <text x={phone ? 28 : 170} y={phone ? 252 : 366} class="tag">{phone
+              ? t('Phi latency ↓ · Gemma latency ↑ · overall ↓', 'Phi 延迟降 · Gemma 延迟升 · 整体吞吐降')
+              : t('Phi-4 decode is faster; Gemma-3 is slower; both overall values fall.', 'Phi-4 decode 变快，Gemma-3 变慢，两者的整体吞吐都下降。')}</text>
+            <text x={phone ? 18 : 160} y={phone ? 268 : 390} class="pt handoff-marker" fill="var(--fg)" data-summary-marker="speed-handoff">·</text>
+            <text x={phone ? 28 : 170} y={phone ? 268 : 390} class="tag">{phone
+              ? t('Step 5 planned · accuracy + missing details', '第 5 步待做 · 准确率与未报告信息')
+              : t('Step 5 planned: what changed in public accuracy, and what is not reported?', '第 5 步待做：公开准确率怎样变化，哪些信息未报告？')}</text>
+          </g>
+        {/if}
+      </g>
+
+      {#if !phone}<text x={W / 2} y="424" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: PUBLIC ACCURACY + LIMITS', '五步地图 · 下一步：公开准确率与边界')}</text>{/if}
+      {#if phone}
+        <text x={W / 2} y="284" text-anchor="middle" class="tag">{t('MAP · 4 SPEED done · 5 ACCURACY planned', '地图 · 第 4 步速度完成 · 第 5 步准确率待做')}</text>
+      {:else}
+        {#each ROADMAP as entry, i}
+          {@const column = i % 3}
+          {@const row = Math.floor(i / 3)}
+          <g data-record={`roadmap-${i + 1}`} data-state={i < steps.length ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i < steps.length ? 'implemented' : 'planned'}`}>
+            <text x={45 + column * 230} y={450 + row * 16} class="tag">{`${t(entry.en, entry.zh)}${i >= steps.length ? t(' · planned', ' · 待做') : ''}`}</text>
+          </g>
+        {/each}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+        ? t('article · config/samples not reported · no local run', '文章 · 配置和样本未报告 · 未本地运行')
+        : t('Awesome unsloth.md:67-87 · article-reported values · workload, hardware, concurrency and sample counts not reported · no local benchmark', 'Awesome unsloth.md:67-87 · 文章报告值 · 负载、硬件、并发和样本数未报告 · 未本地 benchmark')}</text>
       {/if}
     </svg>
   </div>
@@ -587,6 +721,13 @@
   .old-record > rect { stroke: var(--eos); }
   .old-record text { fill: var(--eos); }
   .checkpoint-record text { fill: var(--gen); }
+  .source-value { fill: var(--gen); }
+  .derived-value { fill: var(--accent); }
+  .handoff-marker { fill: var(--fg); }
+  .speed-record.current-field > rect { stroke: var(--fg); }
+  .speed-record.current-field text { fill: var(--fg); }
+  .speed-record.current-field text[fill="var(--gen)"] { fill: var(--gen); }
+  .speed-record.current-field text[fill="var(--accent)"] { fill: var(--accent); }
   .qkv-source > rect { stroke: var(--gen); }
   .qkv-source text { fill: var(--gen); }
   @media (max-width: 600px) {

@@ -3943,3 +3943,61 @@ if (UNSLOTH_GEMMA_VISION.weightShape.join(',') !== '1152,1152'
   || !UNSLOTH_GEMMA_VISION.projDestination.endsWith('.self_attn.proj.weight')) {
   throw new Error('Unsloth Gemma-3 vision-loading example drifted');
 }
+
+// Chapter 54 Step 4: the article's speed table and dynamic-minus-original comparisons.
+const unslothSpeedVariants = [
+  { id: 'original', label: 'original', labelZh: '未量化', phone: 'orig', phoneZh: '原版' },
+  { id: 'bnb', label: 'BNB 4-bit', labelZh: 'BNB 4-bit', phone: 'BNB', phoneZh: 'BNB' },
+  { id: 'dynamic', label: 'dynamic', labelZh: '动态版', phone: 'dyn', phoneZh: '动态' },
+];
+const unslothSpeedRows = [
+  {
+    id: 'phi', model: 'Phi-4-mini', decodeAt: 1, deltaAt: 2, overallAt: 5, overallDeltaAt: 7,
+    values: [
+      { decodeThroughput: 123.36, latencyMs: 8.11, overallThroughput: 5495 },
+      { decodeThroughput: 135.79, latencyMs: 7.36, overallThroughput: 5378 },
+      { decodeThroughput: 134.70, latencyMs: 7.42, overallThroughput: 5375 },
+    ],
+  },
+  {
+    id: 'gemma', model: 'Gemma-3-4b', decodeAt: 3, deltaAt: 4, overallAt: 6, overallDeltaAt: 8,
+    values: [
+      { decodeThroughput: 77.81, latencyMs: 12.85, overallThroughput: 3816 },
+      { decodeThroughput: 77.72, latencyMs: 12.87, overallThroughput: 3526 },
+      { decodeThroughput: 76.92, latencyMs: 13.00, overallThroughput: 3538 },
+    ],
+  },
+];
+
+export const UNSLOTH_SPEED_EXAMPLES = unslothSpeedRows.map((row) => {
+  const original = row.values[0];
+  const dynamic = row.values[2];
+  const latencyDeltaMs = Number((dynamic.latencyMs - original.latencyMs).toFixed(2));
+  const decodeDelta = Number((dynamic.decodeThroughput - original.decodeThroughput).toFixed(2));
+  const overallDelta = dynamic.overallThroughput - original.overallThroughput;
+  return {
+    ...row,
+    variants: unslothSpeedVariants.map((variant, index) => ({ ...variant, ...row.values[index] })),
+    latencyDeltaMs,
+    latencyDeltaPercent: Number((latencyDeltaMs / original.latencyMs * 100).toFixed(2)),
+    decodeDelta,
+    overallDelta,
+    overallDeltaPercent: Number((overallDelta / original.overallThroughput * 100).toFixed(2)),
+    dynamicLatencyFromThroughput: Number((1000 / dynamic.decodeThroughput).toFixed(2)),
+  };
+});
+
+if (UNSLOTH_SPEED_EXAMPLES[0].latencyDeltaMs !== -0.69
+  || UNSLOTH_SPEED_EXAMPLES[0].decodeDelta !== 11.34
+  || UNSLOTH_SPEED_EXAMPLES[0].overallDelta !== -120
+  || UNSLOTH_SPEED_EXAMPLES[0].overallDeltaPercent !== -2.18
+  || UNSLOTH_SPEED_EXAMPLES[0].dynamicLatencyFromThroughput !== 7.42
+  || UNSLOTH_SPEED_EXAMPLES[1].latencyDeltaMs !== 0.15
+  || UNSLOTH_SPEED_EXAMPLES[1].decodeDelta !== -0.89
+  || UNSLOTH_SPEED_EXAMPLES[1].overallDelta !== -278
+  || UNSLOTH_SPEED_EXAMPLES[1].overallDeltaPercent !== -7.29
+  || UNSLOTH_SPEED_EXAMPLES[1].dynamicLatencyFromThroughput !== 13
+  || UNSLOTH_SPEED_EXAMPLES.some((row) => row.variants.some((variant) =>
+    Number((1000 / variant.decodeThroughput).toFixed(2)) !== variant.latencyMs))) {
+  throw new Error('Unsloth speed-table comparison drifted');
+}

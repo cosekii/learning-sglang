@@ -18,6 +18,28 @@ reviewer 两轮 NO-GO 后，终审本步与 Ch.40→41 均 scoped GO：12/12、2
 build 162 页，transcript 双跑同 SHA；43 舞台状态、8 抽屉状态、6 接缝状态与目标硬门全过，负控 7 条预期失败。
 截图 `.bot/out/omni41-step1/audit/s1-direct-zh-390-p6.png`；PNG 目检、真实儿童冷读和真实服务器／模型／GPU 未运行。
 本地页 `http://localhost:5144/learning-sglang/omni/ch/41-llada2-uni-image-editing/?step=1`（server 轮末关闭）。
+## lane k2 · 2026-12-23 · ML Systems Ch.54 Step 4：decode 与整体吞吐的正反结果
+
+- **起点与范围**：起点 HEAD＝`54f4a1667c`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Ch.54 Step 3，只交付 Step 4 与 Step 3→4 接缝、必要的交棒更新、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.54 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：两张表保留文章的全部 18 个速度单元格。动态 Phi-4 相对未量化的变化为 `7.42−8.11=−0.69 ms`、`134.70−123.36=+11.34 decode token/s`、`5375−5495=−120 overall token/s`，整体变化 `−2.18%`；动态 Gemma-3 为 `13.00−12.85=+0.15 ms`、`76.92−77.81=−0.89 decode token/s`、`3538−3816=−278 overall token/s`，整体变化 `−7.29%`。倒数验算 `1000÷134.70≈7.42 ms` 和 `1000÷76.92≈13.00 ms` 与文章的舍入值一致。出处为 `Awesome/sglang/quantization/unsloth.md:67-87`。硬件、负载、并发、请求数、样本数和失败处理均标为未报告；文章的因果归因不视为已证明，速度数据不假定使用图片负载。未运行模型、checkpoint、图片推理、kernel、GPU 或本地 benchmark。
+- **动画与呈现**：十个相位依次形成三列定义、两个模型的 decode 记录与差值、整体吞吐记录与差值、回顾和下一步。橙色只表示文章值，蓝色只表示推导值，当前记录使用中性描边；图例色块与第一个对应对象同时出现。手机保留全部记录、两项倒数验算和相同顺序，reduced-motion 直接显示完整链。审计逐相检查 18 个来源值的 computed fill、推导文字、图例、面板描边、行动色块和交棒色块。
+- **独立复核**：general reviewer 首轮指出蓝色同时表示文章值与推导值；第二轮继续指出当前行动色块和 deep 描边措辞不一致。改为显式颜色类、中性行动色块与描边，并补上 computed-paint 探针后，同一 reviewer 终审 **Step 4 与 Step 3→4 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：最终 `.bot/out/ml54-step4-audit/report-s4.json` 为 **13 entries、112 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。覆盖 direct、实际 Step 3→4 入口、全部相位、reduced-motion 和双语四宽抽屉。Step 3 回归 `.bot/out/ml54-step4-step3-regression/report-s3.json` 为 **13 entries、101 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml54-step4-negative-final/report-s4.json` 得到 **351** 条预期失败，其中 **52** 条为颜色、图例或描边检查。两次未完成的负控采集没有产生可用报告，未采用。
+- **硬门**：最终 `ready:false` 树上 build **161 页**；transcript **4 steps、0 flags**，双跑同 SHA-256 `8a38d04bee5aef8fb8f9041f2fe3d03435156507467e86c1a729306ea4e212fa`；Step 4 readability **0**；英文章节与中文 Step 4 三宽 mobile、`BOOK=ml-sys node scripts/deep-check.mjs 54`、`zh-check` 和 `git diff --check` 全过。两个 zero-to-sglang 课程链接均返回 **200**。
+- **证据边界与剩余**：代表图 `.bot/out/ml54-step4-audit/s4-direct-en-1440-p9.png`、`s4-direct-zh-390-p9.png`、`s4-previous-zh-390-p9.png` 和 `s4-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位、计算样式和几何探针。真实儿童冷读、真实模型／checkpoint／图片推理／kernel／GPU、辅助技术和全站回归未运行。下一单元按规划接 Step 5 的 MMLU 与测量边界，不在本轮开始。
+- **复看**：`http://localhost:5130/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=4`；检查使用本树 5130 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 4 | 动态 Phi-4 每个 token 更快，动态 Gemma-3 更慢；两者的整体吞吐都比原来少。 | 12 | 24 | 0 | 0 | 0 |
+| Step 3→4 | 第 3 步问速度数据说明什么，第 4 步用同一组文章数值回答，不把图片例子当成测量负载。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.54 Step 4，用 18 个来源值讲清 Phi-4 decode 变快、Gemma-3 变慢，以及两者整体吞吐下降。
+reviewer 两轮指出的颜色语义和 deep 措辞问题已修，终审本步与 Step 3→4 均 scoped GO：12/12、24/24，三类洞均 0。
+build 161 页，transcript 双跑同 SHA；112 舞台状态、8 抽屉状态与目标硬门全过，Step 3 回归全过，负控 351 条预期失败。
+截图 `.bot/out/ml54-step4-audit/s4-direct-zh-390-p9.png`；PNG 目检、真实儿童冷读和真实 checkpoint／图片推理／GPU 未运行。
+本地页 `http://localhost:5130/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=4`（server 轮末关闭）。
+
 
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 7：五个 segment 与纯文字 content
 

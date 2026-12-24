@@ -65,7 +65,7 @@ Step 2 follows Phi-4-mini's pre-concatenated `gate_up` tensor into the loader. A
 - The upper comparison replays the pre-#4982 source rule. It uses each logical output offset and size as though it were a packed-row coordinate. Call 1 copies source `gate[0:4]` into `qweight[0:4]`. Call 2 copies source `gate[4:8]` into `qweight[4:8]`, because that source range still belongs to gate. After both calls, gate's eight source rows occupy `qweight[0:8]`; up's own eight rows remain uninitialized at `up[8:16]`, shown as `EMPTY`. Red marks the wrong old slices throughout the animation, including while the outer panel turns blue for the current record. This is a source-level replay, not an executed failure.
 - The current rule computes `16 packed rows ÷ 8 logical output rows = 2` packed rows per logical output row. Gate uses logical offset 0 and size 4, so its packed offset is `0×2=0` and packed size is `4×2=8`: `[0:8]`. Up uses logical offset 4 and the same size, giving `4×2=8` and `4×2=8`: `[8:16]`. Blue marks each newly derived record.
 - The final card separates the two offset uses. The loading copy selects gate rows `[0:8]` and up rows `[8:16]`. Later, the single `QuantState` makes `apply_bnb_4bit` consume `qweight[0:16]` once. `QuantState.shape[0]=8` sets the output width, producing `out[:,0:8]`. The Llama MLP then sends that result through `SiluAndMul` and `down_proj`. The loader does not split the QuantState into two.
-- Both comparisons draw the same 16 row IDs on the same scale. Phones preserve the constructed identity, old source-to-destination copies, `EMPTY`, conversion arithmetic, corrected slices and the `SiluAndMul → down_proj` consumer. Reduced motion shows the completed records directly with no loop badge. Desktop lists all five roadmap entries and marks Steps 1–3 implemented and Steps 4–5 planned. Phones use the shorter `NEXT: GEMMA-3 · NEW IMAGE EXAMPLE` summary, which announces the model switch on the stage.
+- Both comparisons draw the same 16 row IDs on the same scale. Phones preserve the constructed identity, old source-to-destination copies, `EMPTY`, conversion arithmetic, corrected slices and the `SiluAndMul → down_proj` consumer. Reduced motion shows the completed records directly with no loop badge. Desktop lists all five roadmap entries and marks Steps 1–4 implemented and Step 5 planned. Phones use the shorter `NEXT: GEMMA-3 · NEW IMAGE EXAMPLE` summary, which announces the model switch on the stage.
 
 ### Formula and symbols
 
@@ -124,8 +124,8 @@ Step 3 leaves this text-only Phi-4-mini example and marks the new Gemma-3 image 
 - A vision tower is an image encoder that turns raw pixels into number lists. Gemma-3 uses SigLIP for this tower. The model constructs `SiglipVisionModel` with `config.vision_config`, the same `quant_config`, and `prefix="vision_tower"`, so the quantization choices reach the vision blocks.
 - The dynamic config has two skip prefixes for each vision layer. Layers 0 through 26 give 27 layers, hence `27 self_attn + 27 MLP = 54` skip prefixes. There is no single blanket `vision_tower` skip entry. The model prefix `…layers.0.self_attn` matches the corresponding config prefix and selects `UnquantizedLinearMethod`, producing ordinary BF16 slots for `qkv_proj`, `proj`, `fc1` and `fc2`.
 - Three existing Q, K and V cards move together under one `qkv_proj` bracket. Each source matrix is BF16 `[1152,1152]`; the joined slot has `3×1152=3456` rows and shape `[3456,1152]`, with shard IDs `q`, `k` and `v`. One persistent text object then changes its name from `out_proj.weight` to `proj.weight`, preserving BF16 `[1152,1152]`. The loader uses `params_dict` and `default_weight_loader` to fill `VisionAttention.proj`.
-- One pixel moves into the SigLIP tower. In the next phase, the same weight-read record changes from `waiting` to `READ` as `VisionAttention` reads `qkv_proj` and `proj`. A separate final phase produces image features, the number lists made from the image. The step stops there; later modules stay outside its scope. The closing line marks Step 4 planned and does not assume that the article's measurement rows used images.
-- Phones keep the same checkpoint identity, 54-prefix calculation, method, joining Q/K/V cards, persistent rename, moving pixel, changing weight-read state and final image features. Reduced motion shows the completed records directly with no loop badge. Desktop marks Steps 1–3 implemented in the five-step map; Steps 4 and 5 remain planned.
+- One pixel moves into the SigLIP tower. In the next phase, the same weight-read record changes from `waiting` to `READ` as `VisionAttention` reads `qkv_proj` and `proj`. A separate final phase produces image features, the number lists made from the image. The step stops there; later modules stay outside its scope. The closing line asks what the article's speed rows show without assuming an image workload.
+- Phones keep the same checkpoint identity, 54-prefix calculation, method, joining Q/K/V cards, persistent rename, moving pixel, changing weight-read state and final image features. Reduced motion shows the completed records directly with no loop badge. Desktop marks Steps 1–4 implemented in the five-step map; Step 5 remains planned.
 
 ### Formula and symbols
 
@@ -164,4 +164,67 @@ The 54 count covers only the 27 `self_attn` and 27 MLP prefixes. This step does 
 
 ### Next
 
-Step 4 is planned and not implemented in this draft. It will compare the article's reported throughput and latency rows with their stated configurations, and will keep those results separate from this image-loading path unless the source identifies an image workload. The chapter remains `ready:false`.
+Step 4 compares the article's reported throughput and latency rows. It keeps those results separate from this image-loading path because the source does not identify an image workload. The chapter remains `ready:false`.
+
+## Step 4 · Decode gets faster for one model and slower for the other
+
+> **In one line:** Dynamic Phi-4 has lower decode latency, dynamic Gemma-3 has higher decode latency, and both have lower overall throughput than their original checkpoints.
+
+### On the stage
+
+- Two tables preserve all three article rows for each model. Orange identifies only source values, and blue identifies only derived comparisons. A neutral outline identifies the current record without recolouring its text. Each legend swatch appears with its first matching object. Decode means generating tokens one by one. Latency is the reported milliseconds per generated token, decode token/s is the reported number generated each second, and overall token/s is the article's separate end-to-end column. Lower latency is better.
+- For Phi-4-mini, the original, BNB and dynamic rows report `8.11 / 7.36 / 7.42 ms` and `123.36 / 135.79 / 134.70` decode token/s. Dynamic minus original gives `7.42−8.11=−0.69 ms` and `134.70−123.36=+11.34` decode token/s. Latency is 8.51% lower. The reciprocal check gives `1000÷134.70≈7.42 ms`, matching the reported rounded latency.
+- For Gemma-3-4b, the corresponding rows report `12.85 / 12.87 / 13.00 ms` and `77.81 / 77.72 / 76.92` decode token/s. Dynamic minus original gives `13.00−12.85=+0.15 ms` and `76.92−77.81=−0.89` decode token/s. Latency is 1.17% higher, and `1000÷76.92≈13.00 ms`.
+- The overall-throughput cells appear after the decode comparisons. Phi-4 reports `5,495 / 5,378 / 5,375` overall token/s, so dynamic minus original is `−120`, or `−2.18%`. Gemma-3 reports `3,816 / 3,526 / 3,538`, giving `−278`, or `−7.29%`. The visible BNB and dynamic values have a different order in the two families.
+- The closing records keep both directions visible: Phi-4 decode gets faster, Gemma-3 decode gets slower, and both dynamic overall-throughput values fall below their originals. Step 5 remains planned and will examine the public accuracy scores and measurement limits.
+- Phones retain all six checkpoint rows, all three speed columns, both reciprocal checks and every derived difference. They abbreviate only labels such as `dec/s`, `all/s`, `orig` and `dyn`. Reduced motion shows the completed records directly with no loop badge. Desktop marks Steps 1–4 implemented and Step 5 planned.
+
+### Formula and symbols
+
+For one model $m$, subtract its original checkpoint from its dynamic checkpoint:
+
+$$\Delta L_m=L_{m,d}-L_{m,o},\qquad \Delta D_m=D_{m,d}-D_{m,o}$$
+
+$$\Delta T_m=T_{m,d}-T_{m,o},\qquad p_m=\frac{\Delta T_m}{T_{m,o}}\times100\%,\qquad L_{m,d}\approx\frac{1000}{D_{m,d}}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m$ | One model family | Phi-4-mini or Gemma-3-4b in the article |
+| $o,d$ | Original and dynamic checkpoints | Subscripts attached to one model's records |
+| $L$ | Decode latency in ms per generated token | Article's Decode Latency column |
+| $D$ | Decode throughput in generated token/s | Article's Decode Throughput column |
+| $T$ | Overall throughput in token/s | Article's separate Throughput column |
+| $\Delta L,\Delta D,\Delta T$ | Dynamic minus original for each metric | Subtraction on the stage |
+| $p$ | Overall-throughput change as a percentage of the original | $\Delta T/T_o\times100\%$ |
+
+The reciprocal is approximate because the article rounds each displayed value independently. The overall-throughput column is not derived from the decode columns; the source does not provide its token numerator, time denominator or workload details.
+
+### The numbers on the stage
+
+| Model and record | Substitution | Result |
+|---|---|---:|
+| Phi-4 latency | $7.42-8.11$ | −0.69 ms per token |
+| Phi-4 latency percentage | $-0.69\div8.11\times100\%$ | −8.51% |
+| Phi-4 decode throughput | $134.70-123.36$ | +11.34 token/s |
+| Phi-4 reciprocal | $1000\div134.70$ | 7.4239… ≈ 7.42 ms |
+| Phi-4 overall throughput | $5375-5495$ | −120 token/s |
+| Phi-4 overall percentage | $-120\div5495\times100\%$ | −2.18% |
+| Gemma-3 latency | $13.00-12.85$ | +0.15 ms per token |
+| Gemma-3 latency percentage | $0.15\div12.85\times100\%$ | +1.17% |
+| Gemma-3 decode throughput | $76.92-77.81$ | −0.89 token/s |
+| Gemma-3 reciprocal | $1000\div76.92$ | 13.0005… ≈ 13.00 ms |
+| Gemma-3 overall throughput | $3538-3816$ | −278 token/s |
+| Gemma-3 overall percentage | $-278\div3816\times100\%$ | −7.29% |
+
+### Source and scope
+
+- `Awesome/sglang/quantization/unsloth.md:67-77`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, supplies every source value. `:84` reports slightly lower end-to-end throughput for the quantized variants; `:86-87` reports improved Phi-4 decode latency and slower Gemma-3 decode.
+- The article attributes the overall-throughput pattern to compute overhead and the Phi-4 decode improvement to memory-bound behavior. Those are the article's explanations, not causal mechanisms measured by this chapter. This step presents the values and arithmetic without adopting that attribution as proved.
+- The table does not report hardware, prompt or output lengths, batch size, concurrency, request count, successful/total count, repeated samples, or failure and null handling. The stage marks configuration and sample counts as not reported. It does not identify the workload as image-based, so Step 3's image features are not an input to these measurements.
+- These are article-reported results, not a local benchmark. No model, checkpoint, image inference, kernel or GPU ran. The two model families remain separate records; their absolute speeds are not a controlled cross-model comparison.
+
+**Not expanded in this deep dive:** MMLU values and their test protocol, per-layer timing, quantization-kernel timing, the article's causal attribution, production deployment recommendations and any new performance measurement.
+
+### Next
+
+Step 5 is planned and not implemented in this draft. It will compare the public MMLU scores, calculate dynamic-minus-original changes, and state which evaluation details and repeated samples are not reported. The chapter remains `ready:false`.
