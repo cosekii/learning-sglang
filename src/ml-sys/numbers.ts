@@ -3954,17 +3954,17 @@ const unslothSpeedRows = [
   {
     id: 'phi', model: 'Phi-4-mini', decodeAt: 1, deltaAt: 2, overallAt: 5, overallDeltaAt: 7,
     values: [
-      { decodeThroughput: 123.36, latencyMs: 8.11, overallThroughput: 5495 },
-      { decodeThroughput: 135.79, latencyMs: 7.36, overallThroughput: 5378 },
-      { decodeThroughput: 134.70, latencyMs: 7.42, overallThroughput: 5375 },
+      { decodeThroughput: 123.36, latencyMs: 8.11, overallThroughput: 5495, mmlu: 0.658 },
+      { decodeThroughput: 135.79, latencyMs: 7.36, overallThroughput: 5378, mmlu: 0.611 },
+      { decodeThroughput: 134.70, latencyMs: 7.42, overallThroughput: 5375, mmlu: 0.641 },
     ],
   },
   {
     id: 'gemma', model: 'Gemma-3-4b', decodeAt: 3, deltaAt: 4, overallAt: 6, overallDeltaAt: 8,
     values: [
-      { decodeThroughput: 77.81, latencyMs: 12.85, overallThroughput: 3816 },
-      { decodeThroughput: 77.72, latencyMs: 12.87, overallThroughput: 3526 },
-      { decodeThroughput: 76.92, latencyMs: 13.00, overallThroughput: 3538 },
+      { decodeThroughput: 77.81, latencyMs: 12.85, overallThroughput: 3816, mmlu: 0.581 },
+      { decodeThroughput: 77.72, latencyMs: 12.87, overallThroughput: 3526, mmlu: 0.558 },
+      { decodeThroughput: 76.92, latencyMs: 13.00, overallThroughput: 3538, mmlu: 0.564 },
     ],
   },
 ];
@@ -4000,4 +4000,31 @@ if (UNSLOTH_SPEED_EXAMPLES[0].latencyDeltaMs !== -0.69
   || UNSLOTH_SPEED_EXAMPLES.some((row) => row.variants.some((variant) =>
     Number((1000 / variant.decodeThroughput).toFixed(2)) !== variant.latencyMs))) {
   throw new Error('Unsloth speed-table comparison drifted');
+}
+
+// Chapter 54 Step 5: the same article rows' MMLU scores and dynamic-minus-baseline comparisons.
+export const UNSLOTH_ACCURACY_AXIS = { min: 0.50, max: 0.70 };
+export const UNSLOTH_ACCURACY_EXAMPLES = UNSLOTH_SPEED_EXAMPLES.map((row, index) => {
+  const original = row.variants[0].mmlu;
+  const bnb = row.variants[1].mmlu;
+  const dynamic = row.variants[2].mmlu;
+  return {
+    id: row.id,
+    model: row.model,
+    variants: row.variants,
+    scoreAt: index === 0 ? 1 : 2,
+    originalDeltaAt: index === 0 ? 3 : 4,
+    bnbDeltaAt: index === 0 ? 5 : 6,
+    dynamicOriginalDelta: Number((dynamic - original).toFixed(3)),
+    dynamicBnbDelta: Number((dynamic - bnb).toFixed(3)),
+  };
+});
+
+if (UNSLOTH_ACCURACY_EXAMPLES[0].dynamicOriginalDelta !== -0.017
+  || UNSLOTH_ACCURACY_EXAMPLES[0].dynamicBnbDelta !== 0.030
+  || UNSLOTH_ACCURACY_EXAMPLES[1].dynamicOriginalDelta !== -0.017
+  || UNSLOTH_ACCURACY_EXAMPLES[1].dynamicBnbDelta !== 0.006
+  || UNSLOTH_ACCURACY_EXAMPLES.some((row) =>
+    !(row.variants[0].mmlu > row.variants[2].mmlu && row.variants[2].mmlu > row.variants[1].mmlu))) {
+  throw new Error('Unsloth MMLU comparison drifted');
 }

@@ -20,6 +20,8 @@
     UNSLOTH_GATE_UP_EXAMPLE as GATE_UP,
     UNSLOTH_GEMMA_VISION as GEMMA,
     UNSLOTH_SPEED_EXAMPLES as SPEED,
+    UNSLOTH_ACCURACY_AXIS as ACCURACY_AXIS,
+    UNSLOTH_ACCURACY_EXAMPLES as ACCURACY,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -67,6 +69,17 @@
     { en: 'Dynamic Gemma-3 loses 278 overall token/s, about 7.29%.', zh: '动态 Gemma-3 的整体吞吐少 278 token/s，约 7.29%。', phoneEn: 'Gemma-3 overall · −278 token/s · −7.29%', phoneZh: 'Gemma-3 整体 · 少 278 token/s · −7.29%' },
     { en: 'Next: compare public accuracy scores and the measurement limits.', zh: '下一步：对照公开准确率分数和测量边界。', phoneEn: 'next: public accuracy + measurement limits', phoneZh: '下一步：公开准确率 + 测量边界' },
   ];
+  const accuracyActions = [
+    { en: 'MMLU is a public multiple-choice test; its score is the fraction correct.', zh: 'MMLU 是公开选择题测试，分数是答对比例。', phoneEn: 'MMLU = multiple-choice · correct ÷ total', phoneZh: 'MMLU = 选择题 · 答对数 ÷ 总题数' },
+    { en: 'Phi-4: read all three article-reported MMLU scores.', zh: 'Phi-4：读取文章报告的三个 MMLU 分数。', phoneEn: 'Phi-4 · three article MMLU scores', phoneZh: 'Phi-4 · 三个文章 MMLU 分数' },
+    { en: 'Gemma-3: read all three article-reported MMLU scores.', zh: 'Gemma-3：读取文章报告的三个 MMLU 分数。', phoneEn: 'Gemma-3 · three article MMLU scores', phoneZh: 'Gemma-3 · 三个文章 MMLU 分数' },
+    { en: 'Dynamic Phi-4 minus original: 0.641 − 0.658 = −0.017.', zh: '动态 Phi-4 减未量化：0.641 − 0.658 = −0.017。', phoneEn: 'Phi dyn − orig = −0.017', phoneZh: 'Phi 动态 − 原版 = −0.017' },
+    { en: 'Dynamic Gemma-3 minus original: 0.564 − 0.581 = −0.017.', zh: '动态 Gemma-3 减未量化：0.564 − 0.581 = −0.017。', phoneEn: 'Gemma dyn − orig = −0.017', phoneZh: 'Gemma 动态 − 原版 = −0.017' },
+    { en: 'Dynamic Phi-4 minus BNB: 0.641 − 0.611 = +0.030.', zh: '动态 Phi-4 减 BNB：0.641 − 0.611 = +0.030。', phoneEn: 'Phi dyn − BNB = +0.030', phoneZh: 'Phi 动态 − BNB = +0.030' },
+    { en: 'Dynamic Gemma-3 minus BNB: 0.564 − 0.558 = +0.006.', zh: '动态 Gemma-3 减 BNB：0.564 − 0.558 = +0.006。', phoneEn: 'Gemma dyn − BNB = +0.006', phoneZh: 'Gemma 动态 − BNB = +0.006' },
+    { en: 'Test settings, raw counts, repeats and failed or missing-answer counting are not reported.', zh: '测试设置、原始计数、重复运行和失败或缺失答案的计数规则均未报告。', phoneEn: 'setup, counts, repeats, fail/missing rule: unreported', phoneZh: '设置、计数、重复、失败/缺失计数未报告' },
+    { en: 'Compare memory, speed and MMLU separately; all five steps are complete.', zh: '显存、速度和 MMLU 分开比较；五步全部完成。', phoneEn: 'compare memory, speed, MMLU separately · 5/5', phoneZh: '显存、速度、MMLU 分开比较 · 5/5' },
+  ];
   const steps = [{
     caption: 'Dynamic BNB uses 0.31 GB more than BNB. Three extra MLP prefixes stay unquantized.',
     captionZh: '动态 BNB 比 BNB 多占 0.31 GB。三个新增的 MLP prefix 保持未量化。',
@@ -79,6 +92,9 @@
   }, {
     caption: 'Dynamic Phi-4 decode speeds up; Gemma-3 slows down. Their overall throughput falls 120 and 278 token/s.',
     captionZh: 'Phi-4 decode 变快，Gemma-3 变慢。整体吞吐分别少 120、278 token/s。',
+  }, {
+    caption: 'Both dynamic checkpoints score 0.017 below their originals on MMLU. Without test settings or repeated runs, the article cannot show whether these gaps repeat.',
+    captionZh: '两个动态版的 MMLU 都比未量化低 0.017。文章未给测试设置和重复运行，差距未必能复现。',
   }];
   const ROADMAP = [
     { en: '1 COST · three memories', zh: '1 成本 · 三种显存', phoneEn: '1 COST', phoneZh: '1 成本' },
@@ -112,7 +128,7 @@
   });
   const motion = (ms: number) => reduceMotion ? 0 : ms;
   const PHASE_MS = 1600, REST_MS = 5000;
-  const sceneActions = $derived(step === 0 ? actions : step === 1 ? gateUpActions : step === 2 ? gemmaActions : speedActions);
+  const sceneActions = $derived(step === 0 ? actions : step === 1 ? gateUpActions : step === 2 ? gemmaActions : step === 3 ? speedActions : accuracyActions);
   const FINAL_PHASE = $derived(sceneActions.length - 1);
   const caption = $derived(steps[step].caption);
   const captionZh = $derived(steps[step].captionZh);
@@ -154,6 +170,10 @@
   const speedPanelX = (index: number) => (phone ? 10 : 20) + index * (phone ? 150 : 350);
   const speedRowY = (index: number) => (phone ? 128 : 182) + index * (phone ? 18 : 26);
   const speedColumnX = (panelX: number, column: number) => panelX + (phone ? [5, 32, 66, 105] : [10, 82, 150, 244])[column];
+  const accuracyPanelX = (index: number) => (phone ? 10 : 20) + index * (phone ? 150 : 350);
+  const accuracyTrackWidth = $derived(phone ? 110 : 310);
+  const accuracyMarkerOffset = (score: number) => (score - ACCURACY_AXIS.min) / (ACCURACY_AXIS.max - ACCURACY_AXIS.min) * accuracyTrackWidth;
+  const accuracyRowY = (index: number) => (phone ? [122, 146, 170] : [164, 202, 240])[index];
   const signed = (value: number, digits = 2) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toFixed(digits)}`;
 </script>
 
@@ -594,7 +614,7 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('public metadata + pinned source · no GPU ran', '公开元数据和固定源码 · 未运行 GPU')
         : t('PR #5339 + pinned checkpoint metadata and SGLang source · no model, checkpoint, kernel or GPU ran', 'PR #5339、固定 checkpoint 元数据和 SGLang 源码 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 3}
       <g data-mech="speed-source" data-record="speed-source" data-at="0" data-state={stateAt(0)}
         data-values="columns=latencyMs,decodeThroughput,overallThroughput;source=Awesome-unsloth.md-67-87;runConfiguration=not-reported;sampleCounts=not-reported"
         class="speed-record" class:current-field={currentAt(0)}>
@@ -677,7 +697,7 @@
       {/each}
 
       <g data-mech="speed-handoff" data-record="speed-handoff" data-at="9" data-state={stateAt(9)}
-        data-values={valuesAt(9, 'recap=Phi-decode-faster,Gemma-decode-slower,both-overall-lower;next=public-accuracy-and-measurement-limits;status=planned')}
+        data-values={valuesAt(9, 'recap=Phi-decode-faster,Gemma-decode-slower,both-overall-lower;next=public-accuracy-and-measurement-limits;status=ready')}
         class="speed-record" class:current-field={currentAt(9)}>
         {#if phase >= 9}
           <g transition:fade={{ duration: motion(300) }}>
@@ -687,15 +707,15 @@
               : t('Phi-4 decode is faster; Gemma-3 is slower; both overall values fall.', 'Phi-4 decode 变快，Gemma-3 变慢，两者的整体吞吐都下降。')}</text>
             <text x={phone ? 18 : 160} y={phone ? 268 : 390} class="pt handoff-marker" fill="var(--fg)" data-summary-marker="speed-handoff">·</text>
             <text x={phone ? 28 : 170} y={phone ? 268 : 390} class="tag">{phone
-              ? t('Step 5 planned · accuracy + missing details', '第 5 步待做 · 准确率与未报告信息')
-              : t('Step 5 planned: what changed in public accuracy, and what is not reported?', '第 5 步待做：公开准确率怎样变化，哪些信息未报告？')}</text>
+              ? t('Step 5 · accuracy + missing details', '第 5 步 · 准确率与未报告信息')
+              : t('Step 5 answers: what changed in public accuracy, and what is not reported?', '第 5 步回答：公开准确率怎样变化，哪些信息未报告？')}</text>
           </g>
         {/if}
       </g>
 
       {#if !phone}<text x={W / 2} y="424" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: PUBLIC ACCURACY + LIMITS', '五步地图 · 下一步：公开准确率与边界')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="284" text-anchor="middle" class="tag">{t('MAP · 4 SPEED done · 5 ACCURACY planned', '地图 · 第 4 步速度完成 · 第 5 步准确率待做')}</text>
+        <text x={W / 2} y="284" text-anchor="middle" class="tag">{t('MAP · 4 SPEED done · 5 ACCURACY next', '地图 · 第 4 步速度完成 · 下一步准确率')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 3}
@@ -708,6 +728,115 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('article · config/samples not reported · no local run', '文章 · 配置和样本未报告 · 未本地运行')
         : t('Awesome unsloth.md:67-87 · article-reported values · workload, hardware, concurrency and sample counts not reported · no local benchmark', 'Awesome unsloth.md:67-87 · 文章报告值 · 负载、硬件、并发和样本数未报告 · 未本地 benchmark')}</text>
+      {:else}
+      <g data-mech="accuracy-definition" data-record="accuracy-definition" data-at="0" data-state={stateAt(0)}
+        data-values="metric=MMLU;kind=public-multiple-choice-test;score=correct answers/total questions;axisMin=0.50;axisMax=0.70;higherIsBetter=true"
+        class="accuracy-record" class:current-field={currentAt(0)}>
+        <text x={W / 2} y={phone ? 16 : 25} text-anchor="middle" class="boxtitle">{phone
+          ? t('PUBLIC MMLU', '公开 MMLU')
+          : t('PUBLIC MMLU · ORIGINAL > DYNAMIC > BNB', '公开 MMLU · 未量化 > 动态版 > BNB')}</text>
+        <text x={W / 2} y={phone ? 30 : 47} text-anchor="middle" class="tag">{phone
+          ? t('MMLU = public multiple-choice test', 'MMLU = 公开选择题测试')
+          : t('MMLU = public multiple-choice questions · score = correct answers ÷ total questions · higher is better', 'MMLU = 公开选择题 · 分数 = 答对数 ÷ 总题数 · 越高越好')}</text>
+        {#if phone}<text x={W / 2} y="42" text-anchor="middle" class="tag">{t('score = correct ÷ total · higher is better', '分数 = 答对数 ÷ 总题数 · 越高越好')}</text>{/if}
+        <text x={W / 2} y={phone ? 58 : 66} text-anchor="middle" class="tag">{#if phase >= 1}<tspan fill="var(--gen)" data-legend="article">■ </tspan>{t('article scores', '文章分数')} · {/if}{#if phase >= 3}<tspan fill="var(--accent)" data-legend="derived">■ </tspan>{t('derived comparisons', '推导的对照')}{/if}</text>
+      </g>
+      <text x={W / 2} y={phone ? 76 : 88} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--fg)" data-action-swatch>■ </tspan>{/if}{actionText}</text>
+
+      {#each ACCURACY as model, modelIndex}
+        {@const x = accuracyPanelX(modelIndex)}
+        <rect data-accuracy-panel={model.id} {x} y={phone ? 80 : 104} width={phone ? 130 : 330} height={phone ? 156 : 238} rx="10" fill="var(--bg)"
+          stroke={currentAt(model.scoreAt) || currentAt(model.originalDeltaAt) || currentAt(model.bnbDeltaAt) ? 'var(--fg)' : 'var(--line)'} />
+        <text x={x + (phone ? 5 : 10)} y={phone ? 94 : 122} class={phone ? 'tag strong' : 'slab strong small'}>{model.model.toUpperCase()}</text>
+        <text x={x + (phone ? 5 : 10)} y={phone ? 106 : 140} class="tag">{phone
+          ? t('0.50–0.70 · dots', '0.50–0.70 · 圆点标位置')
+          : t('0.50–0.70 zoom · dots mark score positions on one shared scale', '0.50–0.70 放大尺 · 圆点在同一尺上标出分数位置')}</text>
+        {#each model.variants as variant, variantIndex}
+          {@const y = accuracyRowY(variantIndex)}
+          <text x={x + (phone ? 5 : 10)} {y} class="tag">{phone ? t(variant.phone, variant.phoneZh) : t(variant.label, variant.labelZh)}</text>
+          <line x1={x + (phone ? 5 : 10)} x2={x + (phone ? 5 : 10) + accuracyTrackWidth} y1={y + (phone ? 8 : 13)} y2={y + (phone ? 8 : 13)} stroke="var(--line)" stroke-width="2" />
+          {#if phase >= model.scoreAt}
+            <circle data-accuracy-marker={`${model.id}-${variant.id}`} data-offset={accuracyMarkerOffset(variant.mmlu)} cx={x + (phone ? 5 : 10) + accuracyMarkerOffset(variant.mmlu)} cy={y + (phone ? 8 : 13)} r={phone ? 3 : 4} fill="var(--gen)" />
+            <text data-accuracy-score={`${model.id}-${variant.id}`} x={x + (phone ? 120 : 320)} {y} text-anchor="end" class="tag source-value" fill="var(--gen)">{variant.mmlu.toFixed(3)}</text>
+          {/if}
+        {/each}
+
+        <g data-mech={`accuracy-scores-${model.id}`} data-record={`accuracy-scores-${model.id}`} data-at={model.scoreAt} data-state={stateAt(model.scoreAt)}
+          data-values={valuesAt(model.scoreAt, `model=${model.id};${model.variants.map((variant) => `${variant.id}=${variant.mmlu}mmlu`).join(';')};axis=0.50-0.70;markerOffsetFormula=(score-0.50)/0.20*${accuracyTrackWidth}`)}
+          class="accuracy-record" class:current-field={currentAt(model.scoreAt)}>
+          {#if phase >= model.scoreAt}<text x={x + (phone ? 120 : 320)} y={phone ? 94 : 122} text-anchor="end" class="tag source-value" fill="var(--gen)">{t(phone ? 'article' : 'article scores', phone ? '文章' : '文章分数')}</text>{/if}
+        </g>
+
+        <g data-mech={`accuracy-original-delta-${model.id}`} data-record={`accuracy-original-delta-${model.id}`} data-at={model.originalDeltaAt} data-state={stateAt(model.originalDeltaAt)}
+          data-values={valuesAt(model.originalDeltaAt, `model=${model.id};dynamic=${model.variants[2].mmlu};original=${model.variants[0].mmlu};dynamicMinusOriginal=${model.dynamicOriginalDelta}`)}
+          class="accuracy-record" class:current-field={currentAt(model.originalDeltaAt)} data-derived-group={`${model.id}-original`}>
+          {#if phase >= model.originalDeltaAt}
+            {#if phone}
+              <text x={x + 5} y="190" class="tag derived-value" fill="var(--accent)">{t('dyn − original', '动态 − 原版')}</text>
+              <text data-accuracy-delta={`${model.id}-original`} x={x + 5} y="202" class="tag strong derived-value" fill="var(--accent)">{model.variants[2].mmlu.toFixed(3)}−{model.variants[0].mmlu.toFixed(3)}={signed(model.dynamicOriginalDelta, 3)}</text>
+            {:else}
+              <text data-accuracy-delta={`${model.id}-original`} x={x + 10} y="286" class="tag strong derived-value" fill="var(--accent)">dynamic − original: {model.variants[2].mmlu.toFixed(3)} − {model.variants[0].mmlu.toFixed(3)} = {signed(model.dynamicOriginalDelta, 3)}</text>
+            {/if}
+          {/if}
+        </g>
+
+        <g data-mech={`accuracy-bnb-delta-${model.id}`} data-record={`accuracy-bnb-delta-${model.id}`} data-at={model.bnbDeltaAt} data-state={stateAt(model.bnbDeltaAt)}
+          data-values={valuesAt(model.bnbDeltaAt, `model=${model.id};dynamic=${model.variants[2].mmlu};bnb=${model.variants[1].mmlu};dynamicMinusBnb=${model.dynamicBnbDelta}`)}
+          class="accuracy-record" class:current-field={currentAt(model.bnbDeltaAt)} data-derived-group={`${model.id}-bnb`}>
+          {#if phase >= model.bnbDeltaAt}
+            {#if phone}
+              <text x={x + 5} y="214" class="tag derived-value" fill="var(--accent)">{t('dyn − BNB', '动态 − BNB')}</text>
+              <text data-accuracy-delta={`${model.id}-bnb`} x={x + 5} y="226" class="tag strong derived-value" fill="var(--accent)">{model.variants[2].mmlu.toFixed(3)}−{model.variants[1].mmlu.toFixed(3)}={signed(model.dynamicBnbDelta, 3)}</text>
+            {:else}
+              <text data-accuracy-delta={`${model.id}-bnb`} x={x + 10} y="314" class="tag strong derived-value" fill="var(--accent)">dynamic − BNB: {model.variants[2].mmlu.toFixed(3)} − {model.variants[1].mmlu.toFixed(3)} = {signed(model.dynamicBnbDelta, 3)}</text>
+            {/if}
+          {/if}
+        </g>
+      {/each}
+
+      <g data-mech="accuracy-limits" data-record="accuracy-limits" data-at="7" data-state={stateAt(7)}
+        data-values={valuesAt(7, 'testSettings=not-reported;correctTotal=not-reported;repeatedRuns=not-reported;failedMissingAnswerRule=not-reported')}
+        class="accuracy-record" class:current-field={currentAt(7)}>
+        {#if phase >= 7}
+          {#if phase >= 8}<text x={phone ? 18 : 160} y={phone ? 242 : 366} class="pt">·</text>{/if}
+          <text x={phone ? 28 : 170} y={phone ? 242 : 366} class="tag">{phone
+            ? t('unreported: setup · correct/all · repeats · fail/missing rule', '未报告：设置 · 答对/总题 · 重复 · 失败/缺失计数')
+            : t('Not reported: test settings · correct/total · repeated runs · how failed or missing answers are counted', '未报告：测试设置 · 答对数/总题数 · 重复运行 · 失败或缺失答案如何计数')}</text>
+        {/if}
+      </g>
+
+      <g data-mech="accuracy-recap" data-record="accuracy-recap" data-at="8" data-state={stateAt(8)}
+        data-values={valuesAt(8, 'dynamicPhiMemoryGB=3.17;bnbPhiMemoryGB=2.86;originalPhiMemoryGB=7.27;phiDecode=faster;gemmaDecode=slower;bothOverall=lower;mmluOrder=original>dynamic>BNB;chapterSteps=5;compareSeparately=true;nextChapterQuestion=none')}
+        class="accuracy-record" class:current-field={currentAt(8)}>
+        {#if phase >= 8}
+          <text x={phone ? 18 : 160} y={phone ? 257 : 390} class="pt">·</text>
+          <text x={phone ? 28 : 170} y={phone ? 257 : 390} class="tag">{phone
+            ? t('Phi: 3.17 GB · BNB 2.86 · orig 7.27', 'Phi：3.17 GB · BNB 2.86 · 原版 7.27')
+            : t('Memory: dynamic Phi-4 reports 3.17 GB, between BNB 2.86 GB and original 7.27 GB.', '显存：动态 Phi-4 报告 3.17 GB，介于 BNB 的 2.86 GB 和未量化的 7.27 GB 之间。')}</text>
+          <text x={phone ? 18 : 160} y={phone ? 272 : 414} class="pt">·</text>
+          <text x={phone ? 28 : 170} y={phone ? 272 : 414} class="tag">{phone
+            ? t('Phi decode faster · Gemma slower · both overall lower', 'Phi decode 变快 · Gemma 变慢 · 两者整体吞吐下降')
+            : t('Speed: Phi-4 decode gets faster, Gemma-3 gets slower, and both overall values fall.', '速度：Phi-4 decode 变快，Gemma-3 变慢，两者的整体吞吐都下降。')}</text>
+          <text x={phone ? 18 : 160} y={phone ? 287 : 438} class="pt">·</text>
+          <text x={phone ? 28 : 170} y={phone ? 287 : 438} class="tag">{phone
+            ? t('MMLU both: orig > dyn > BNB · 5/5 · compare separately', '两者 MMLU：原版 > 动态 > BNB · 5/5 · 分开比较')
+            : t('MMLU: original > dynamic > BNB for both · compare memory, speed and accuracy separately.', 'MMLU：两者都是未量化 > 动态版 > BNB · 显存、速度和准确率分开比较。')}</text>
+        {/if}
+      </g>
+
+      {#if !phone}<text x={W / 2} y="464" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · COMPLETE · CHAPTER CLOSED', '五步地图 · 全部完成 · 本章结束')}</text>{/if}
+      {#if !phone}
+        {#each ROADMAP as entry, i}
+          {@const column = i % 3}
+          {@const row = Math.floor(i / 3)}
+          <g data-record={`roadmap-${i + 1}`} data-state={i < steps.length ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i < steps.length ? 'implemented' : 'planned'}`}>
+            <text x={45 + column * 230} y={486 + row * 16} class="tag">{`${t(entry.en, entry.zh)}${i >= steps.length ? t(' · planned', ' · 待做') : ''}`}</text>
+          </g>
+        {/each}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+        ? t('article + MMLU paper · no local evaluation', '文章和 MMLU 论文 · 未本地评测')
+        : t('Awesome unsloth.md:67-89 + Hendrycks et al. §§2–4 · article-reported scores · no local MMLU evaluation', 'Awesome unsloth.md:67-89 和 Hendrycks 等 §§2–4 · 文章报告的分数 · 未本地运行 MMLU 评测')}</text>
       {/if}
     </svg>
   </div>
@@ -728,6 +857,10 @@
   .speed-record.current-field text { fill: var(--fg); }
   .speed-record.current-field text[fill="var(--gen)"] { fill: var(--gen); }
   .speed-record.current-field text[fill="var(--accent)"] { fill: var(--accent); }
+  .accuracy-record.current-field > rect { stroke: var(--fg); }
+  .accuracy-record.current-field text { fill: var(--fg); }
+  .accuracy-record.current-field text[fill="var(--gen)"] { fill: var(--gen); }
+  .accuracy-record.current-field text[fill="var(--accent)"] { fill: var(--accent); }
   .qkv-source > rect { stroke: var(--gen); }
   .qkv-source text { fill: var(--gen); }
   @media (max-width: 600px) {

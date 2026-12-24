@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-23 · ML Systems Ch.54 Step 5：MMLU 对照与测量边界
+
+- **起点与范围**：起点 HEAD＝`d99401b18d`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Ch.54 Step 4，只交付 Step 5 与 Step 4→5 接缝、必要的交棒更新、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.54 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：Phi-4 的 MMLU 为 `0.658 / 0.611 / 0.641`，Gemma-3 为 `0.581 / 0.558 / 0.564`，顺序均为未量化 > 动态版 > BNB。动态版减未量化均为 `−0.017`；动态版减 BNB 分别为 `+0.030` 和 `+0.006`。六个来源分数和四个差值都由 `src/ml-sys/numbers.ts` 的同一组文章记录派生。六个圆点在同一 0.50–0.70 尺上标位置，不用截断柱长比较比例。文章未报告测试设置、原始答对数/总题数、重复运行、分数波动和失败或缺失答案的计数规则，不能判断差距能否复现。出处为 `Awesome/sglang/quantization/unsloth.md:67-89` 和 Hendrycks 等人的 arXiv:2009.03300 §§2–4。未运行模型、checkpoint、图片推理、kernel、GPU、本地 benchmark 或 MMLU 评测。
+- **动画与呈现**：九个相位依次定义 MMLU、显示两组分数、四个差值、测量边界和全章回顾。橙色只表示文章分数，蓝色只表示推导差值，当前记录使用中性描边。手机保留全部六个分数、四个差值、2.86／3.17／7.27 GB、两个速度方向、失败或缺失答案的计数规则和五步完成状态。reduced-motion 直接显示完整因果链。独立复核曾指出截断柱长会放大比例、手机漏字段、`null` 未解释和旧 transcript；均改为位置圆点、补齐记录、使用白话并重新生成 transcript。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 Step 5 **10/12、20/24，scoped NO-GO**；第二轮只剩旧 transcript，给 **12/12、23/24，scoped NO-GO**，Step 4→5 已为 scoped GO。重新生成并双跑 transcript 后，同一 reviewer 终审 **Step 5 与 Step 4→5 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：最终 `.bot/out/ml54-step5-audit-r4/report-s5.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。覆盖 direct、实际 Step 4→5 入口、全部相位、reduced-motion 和双语四宽抽屉。Step 4 回归 `.bot/out/ml54-step5-step4-regression/report-s4.json` 为 **13 entries、112 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml54-step5-negative-r2/report-s5.json` 得到 **457** 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **162 页**；transcript **5 steps、0 flags**，双跑同 SHA-256 `3bef6f62541c770d79a087d65a1eaba5d3521f51e8f2c100e1d356f0aa3bfc0c`；Step 5 readability **0**；英文章节与中文 Step 5 三宽 mobile、`BOOK=ml-sys node scripts/deep-check.mjs 54`、`zh-check` 和 `git diff --check` 全过。两次最终 browser 启动失败后，相同检查串行重跑全部通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml54-step5-audit-r4/s5-direct-en-1440-p8.png`、`s5-direct-zh-390-p8.png`、`s5-previous-zh-390-p8.png` 和 `s5-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位、计算样式和几何探针。真实儿童冷读、真实模型／checkpoint／图片推理／kernel／GPU、辅助技术和全站回归未运行。Ch.54 五步已完成，roster 无下一章。
+- **复看**：`http://localhost:5130/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=5`；检查使用本树 5130 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 5 | 两个动态版的选择题分数都比原版低 0.017；不知道测试怎样做，就不能确定下次还差这些。 | 12 | 24 | 0 | 0 | 0 |
+| Step 4→5 | 第 4 步问准确率怎样变，第 5 步用同一表格回答，并说明缺哪些测试信息。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.54 Step 5，用六个位置圆点和四个差值讲清 MMLU 顺序与测量边界。
+reviewer 两轮 NO-GO 后，终审本步与 Step 4→5 均 scoped GO：12/12、24/24，三类洞均 0。
+build 162 页，transcript 双跑同 SHA；101 舞台状态、8 抽屉状态与目标硬门全过，Step 4 回归全过，负控 457 条预期失败。
+截图 `.bot/out/ml54-step5-audit-r4/s5-direct-zh-390-p8.png`；PNG 目检、真实儿童冷读和真实 checkpoint／MMLU／GPU 未运行。
+本地页 `http://localhost:5130/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.41 Step 1：一张原图决定输出网格
 
 - **范围**：起点 HEAD＝`54f4a1667c`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.40 与既有规划已完成，按 SOUL 扩展 `visualEdit` 部分及 Ch.41–42 规划，只交付 Ch.41 Step 1 与 Ch.40→41 接缝。两章最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

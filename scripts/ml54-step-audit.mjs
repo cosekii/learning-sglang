@@ -6,10 +6,10 @@ const BASE = process.env.BASE || 'http://localhost:5130/learning-sglang/ml-sys/c
 const PREVIOUS = process.env.PREVIOUS || 'http://localhost:5130/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml54-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const TOTAL = 4;
+const TOTAL = 5;
 const COUNTER = `0${STEP} / 0${TOTAL}`;
 const PAGE = `${BASE}?step=${STEP}`;
-const FINAL_PHASE = STEP === 4 ? 9 : STEP === 3 ? 8 : 7;
+const FINAL_PHASE = STEP === 5 ? 8 : STEP === 4 ? 9 : STEP === 3 ? 8 : 7;
 mkdirSync(OUT, { recursive: true });
 let browser = await launch({ port: 0 });
 const failures = [];
@@ -94,12 +94,15 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     overflow, overlaps, undefinedVars, mechanism, roadmap, accentPaint, wrongPaint, sourcePaint, currentPaint, loopVisible,
-    sourceValuePaints: [...svg.querySelectorAll('[data-speed-decode],[data-speed-overall]')].filter(shown).map((el) => ({
-      id: el.getAttribute('data-speed-decode') || el.getAttribute('data-speed-overall'), fill: getComputedStyle(el).fill,
+    sourceValuePaints: [...svg.querySelectorAll('[data-speed-decode],[data-speed-overall],[data-accuracy-score]')].filter(shown).map((el) => ({
+      id: el.getAttribute('data-speed-decode') || el.getAttribute('data-speed-overall') || el.getAttribute('data-accuracy-score'), fill: getComputedStyle(el).fill,
     })),
     derivedValuePaints: [...svg.querySelectorAll('[data-derived-group] text')].filter(shown).map((el) => ({ text: el.textContent.trim(), fill: getComputedStyle(el).fill })),
     legendSwatches: [...svg.querySelectorAll('[data-legend]')].filter(shown).map((el) => ({ kind: el.getAttribute('data-legend'), fill: getComputedStyle(el).fill })),
-    panelStrokes: [...svg.querySelectorAll('[data-speed-panel]')].map((el) => ({ id: el.getAttribute('data-speed-panel'), stroke: getComputedStyle(el).stroke })),
+    panelStrokes: [...svg.querySelectorAll('[data-speed-panel],[data-accuracy-panel]')].map((el) => ({ id: el.getAttribute('data-speed-panel') || el.getAttribute('data-accuracy-panel'), stroke: getComputedStyle(el).stroke })),
+    accuracyMarkers: [...svg.querySelectorAll('[data-accuracy-marker]')].filter(shown).map((el) => ({
+      id: el.getAttribute('data-accuracy-marker'), offset: Number(el.getAttribute('data-offset')), fill: getComputedStyle(el).fill,
+    })),
     handoffPaint: svg.querySelector('[data-summary-marker="speed-handoff"]') ? getComputedStyle(svg.querySelector('[data-summary-marker="speed-handoff"]')).fill : null,
     actionPaint: svg.querySelector('[data-action-swatch]') ? getComputedStyle(svg.querySelector('[data-action-swatch]')).fill : null,
     rowIds: [...svg.querySelectorAll('[data-packed-row]')].map((el) => +el.getAttribute('data-packed-row')),
@@ -161,10 +164,10 @@ function checkState(scope, state, lang, width) {
     if (state.phase < 8 && state.featureState) fail(scope, `features leaked early=${state.featureState}`);
     if (state.phase >= 8 && (!state.featureState || !/image features|图片特征/i.test(state.featureState))) fail(scope, `features missing=${state.featureState}`);
   }
-  if (STEP === 4) {
+  if (STEP === 4 || STEP === 5) {
     for (const item of state.sourceValuePaints) if (item.fill !== state.sourcePaint) fail(scope, `${item.id} source paint=${item.fill}, expected ${state.sourcePaint}`);
     for (const item of state.derivedValuePaints) if (item.fill !== state.accentPaint) fail(scope, `derived paint=${item.fill} for ${item.text}`);
-    const expectedSwatches = state.phase === 0 ? [] : state.phase === 1 ? ['article'] : ['article', 'derived'];
+    const expectedSwatches = state.phase === 0 ? [] : (STEP === 4 ? state.phase === 1 : state.phase < 3) ? ['article'] : ['article', 'derived'];
     if (state.legendSwatches.map((item) => item.kind).join(',') !== expectedSwatches.join(',')) {
       fail(scope, `legend=${state.legendSwatches.map((item) => item.kind).join(',')}, expected ${expectedSwatches.join(',')}`);
     }
@@ -175,11 +178,14 @@ function checkState(scope, state, lang, width) {
     if (state.phase < state.finalPhase && state.actionPaint !== state.currentPaint) fail(scope, `action paint=${state.actionPaint}, expected ${state.currentPaint}`);
     if (state.phase === state.finalPhase && state.actionPaint !== null) fail(scope, 'final action swatch leaked');
     if (state.panelStrokes.some((item) => item.stroke === state.accentPaint)) fail(scope, 'current panel uses derived-value blue');
-    if (state.phase > 0 && state.phase < state.finalPhase && !state.panelStrokes.some((item) => item.stroke === state.currentPaint)) {
+    if (state.phase > 0 && state.phase < state.finalPhase && (STEP === 4 || state.phase <= 6)
+      && !state.panelStrokes.some((item) => item.stroke === state.currentPaint)) {
       fail(scope, 'current panel has no neutral outline');
     }
-    if (state.phase === state.finalPhase && state.sourceValuePaints.length !== 18) fail(scope, `source value count=${state.sourceValuePaints.length}, expected 18`);
-    if (state.phase === state.finalPhase && state.handoffPaint !== state.currentPaint) fail(scope, `handoff paint=${state.handoffPaint}, expected ${state.currentPaint}`);
+    const expectedSourceValues = STEP === 4 ? 18 : 6;
+    if (state.phase === state.finalPhase && state.sourceValuePaints.length !== expectedSourceValues) fail(scope, `source value count=${state.sourceValuePaints.length}, expected ${expectedSourceValues}`);
+    if (STEP === 4 && state.phase === state.finalPhase && state.handoffPaint !== state.currentPaint) fail(scope, `handoff paint=${state.handoffPaint}, expected ${state.currentPaint}`);
+    if (STEP === 5) for (const marker of state.accuracyMarkers) if (marker.fill !== state.sourcePaint) fail(scope, `${marker.id} marker paint=${marker.fill}, expected ${state.sourcePaint}`);
   }
   if (state.phase === state.finalPhase) {
     if (state.mechanism.some((record) => record.highlighted)) fail(scope, 'stale final highlight');
@@ -252,7 +258,7 @@ function checkState(scope, state, lang, width) {
       }
       if (!state.mechanism.find((record) => record.id === 'gemma-features')?.hasSummaryMarker) fail(scope, 'Gemma features have no accent marker');
       if (state.visibleText.includes(lang === 'zh' ? '3 图片 → 数字 · 待做' : '3 IMAGE → numbers · planned')) fail(scope, 'stale planned Step 3');
-    } else {
+    } else if (STEP === 4) {
       const values = [
         'columns=latencyMs,decodeThroughput,overallThroughput', 'runConfiguration=not-reported', 'sampleCounts=not-reported',
         'model=phi;original=8.11ms,123.36decodeTokenPerSecond;bnb=7.36ms,135.79decodeTokenPerSecond;dynamic=7.42ms,134.7decodeTokenPerSecond',
@@ -263,7 +269,7 @@ function checkState(scope, state, lang, width) {
         'model=gemma;dynamicMinusOriginalLatencyMs=0.15;latencyDeltaPercent=1.17;dynamicMinusOriginalDecode=-0.89;dynamicLatencyFromThroughput=13',
         'model=gemma;original=3816overallTokenPerSecond;bnb=3526overallTokenPerSecond;dynamic=3538overallTokenPerSecond',
         'model=gemma;dynamicMinusOriginalOverall=-278;overallDeltaPercent=-7.29',
-        'recap=Phi-decode-faster,Gemma-decode-slower,both-overall-lower', 'next=public-accuracy-and-measurement-limits', 'status=planned',
+        'recap=Phi-decode-faster,Gemma-decode-slower,both-overall-lower', 'next=public-accuracy-and-measurement-limits', 'status=ready',
       ];
       for (const required of values) if (!state.mechanism.some((record) => record.value?.includes(required))) fail(scope, `missing final value ${required}`);
       const requiredText = ['8.11', '7.36', '7.42', '123.36', '135.79', '134.70', '12.85', '12.87', '13.00', '77.81', '77.72', '76.92',
@@ -277,6 +283,32 @@ function checkState(scope, state, lang, width) {
       if (!state.visibleText.includes(boundary)) fail(scope, `missing measurement boundary ${boundary}`);
       if (!state.mechanism.find((record) => record.id === 'speed-handoff')?.hasSummaryMarker) fail(scope, 'speed handoff has no accent marker');
       if (state.visibleText.includes('MMLU')) fail(scope, 'unexplained future MMLU term leaked');
+    } else {
+      const values = [
+        'metric=MMLU', 'kind=public-multiple-choice-test', 'score=correct answers/total questions', 'axisMin=0.50', 'axisMax=0.70', 'higherIsBetter=true',
+        'model=phi;original=0.658mmlu;bnb=0.611mmlu;dynamic=0.641mmlu', 'axis=0.50-0.70',
+        'model=phi;dynamic=0.641;original=0.658;dynamicMinusOriginal=-0.017',
+        'model=phi;dynamic=0.641;bnb=0.611;dynamicMinusBnb=0.03',
+        'model=gemma;original=0.581mmlu;bnb=0.558mmlu;dynamic=0.564mmlu',
+        'model=gemma;dynamic=0.564;original=0.581;dynamicMinusOriginal=-0.017',
+        'model=gemma;dynamic=0.564;bnb=0.558;dynamicMinusBnb=0.006',
+        'testSettings=not-reported', 'correctTotal=not-reported', 'repeatedRuns=not-reported', 'failedMissingAnswerRule=not-reported',
+        'dynamicPhiMemoryGB=3.17', 'bnbPhiMemoryGB=2.86', 'originalPhiMemoryGB=7.27', 'phiDecode=faster', 'gemmaDecode=slower', 'bothOverall=lower',
+        'mmluOrder=original>dynamic>BNB', 'chapterSteps=5', 'compareSeparately=true', 'nextChapterQuestion=none',
+      ];
+      for (const required of values) if (!state.mechanism.some((record) => record.value?.includes(required))) fail(scope, `missing final value ${required}`);
+      const requiredText = ['0.658', '0.611', '0.641', '0.581', '0.558', '0.564', '−0.017', '+0.030', '+0.006', '0.50–0.70', '3.17 GB', '2.86', '7.27',
+        lang === 'zh' ? (width < 600 ? '原版 > 动态 > BNB' : '未量化 > 动态版 > BNB') : (width < 600 ? 'orig > dyn > BNB' : 'original > dynamic > BNB'),
+        lang === 'zh' ? (width < 600 ? '失败/缺失计数' : '失败或缺失答案如何计数') : width < 600 ? 'fail/missing rule' : 'how failed or missing answers are counted'];
+      for (const required of requiredText) if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
+      const expectedOffsets = width < 600
+        ? { 'phi-original': 86.90, 'phi-bnb': 61.05, 'phi-dynamic': 77.55, 'gemma-original': 44.55, 'gemma-bnb': 31.90, 'gemma-dynamic': 35.20 }
+        : { 'phi-original': 244.90, 'phi-bnb': 172.05, 'phi-dynamic': 218.55, 'gemma-original': 125.55, 'gemma-bnb': 89.90, 'gemma-dynamic': 99.20 };
+      if (state.accuracyMarkers.length !== 6) fail(scope, `accuracy marker count=${state.accuracyMarkers.length}, expected 6`);
+      for (const [id, expected] of Object.entries(expectedOffsets)) {
+        const actual = state.accuracyMarkers.find((marker) => marker.id === id)?.offset;
+        if (Math.abs(actual - expected) > 0.001) fail(scope, `${id} marker offset=${actual}, expected ${expected}`);
+      }
     }
     if (width >= 600) {
       for (let i = 1; i <= 5; i++) {
@@ -285,8 +317,10 @@ function checkState(scope, state, lang, width) {
         if (actual !== expected) fail(scope, `roadmap-${i} state=${actual}, expected ${expected}`);
       }
     } else {
-      const summary = STEP === 4
-        ? (lang === 'zh' ? '地图 · 第 4 步速度完成 · 第 5 步准确率待做' : 'MAP · 4 SPEED done · 5 ACCURACY planned')
+      const summary = STEP === 5
+        ? (lang === 'zh' ? '两者 MMLU：原版 > 动态 > BNB · 5/5 · 分开比较' : 'MMLU both: orig > dyn > BNB · 5/5 · compare separately')
+        : STEP === 4
+        ? (lang === 'zh' ? '地图 · 第 4 步速度完成 · 下一步准确率' : 'MAP · 4 SPEED done · 5 ACCURACY next')
         : STEP === 3
           ? (lang === 'zh' ? '地图 · 下一步：速度证据 · 不假定图片负载' : 'MAP · NEXT: SPEED EVIDENCE · no image claim')
           : STEP === 2
@@ -294,7 +328,7 @@ function checkState(scope, state, lang, width) {
             : (lang === 'zh' ? '地图 · 下一步：图片 → 数字 · 5 步' : 'MAP · NEXT: IMAGE → NUMBERS · 5 STEPS');
       if (!state.visibleText.includes(summary)) fail(scope, `missing phone roadmap ${summary}`);
     }
-    const forbiddenTerms = STEP >= 3 ? ['MMLU'] : ['Gemma-3', 'SigLIP', 'MMLU'];
+    const forbiddenTerms = STEP === 5 ? [] : STEP >= 3 ? ['MMLU'] : ['Gemma-3', 'SigLIP', 'MMLU'];
     for (const forbidden of forbiddenTerms) if (state.visibleText.includes(forbidden)) fail(scope, `unexplained roadmap term ${forbidden}`);
   }
 }
@@ -388,7 +422,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           state.weightRead = 'VisionAttention: waiting';
           state.featureState = null;
           state.visibleText += ' multi_modal_projector input_embeds';
-        } else {
+        } else if (STEP === 4) {
           state.visibleText = state.visibleText.replace('−0.69', '+0.69').replace('−120', '−121')
             .replace('13.00', '13.01').replace('−278', '−279').replace('sample counts not reported', 'samples measured')
             .replace('config/samples not reported', 'samples measured');
@@ -398,6 +432,15 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           state.legendSwatches = state.legendSwatches.filter((item) => item.kind !== 'derived');
           if (state.panelStrokes[0]) state.panelStrokes[0].stroke = state.accentPaint;
           state.handoffPaint = state.accentPaint;
+          state.actionPaint = state.accentPaint;
+        } else {
+          state.visibleText = state.visibleText.replace('−0.017', '+0.017').replace('+0.030', '+0.031')
+            .replace('Not reported: test settings', 'test settings measured').replace('unreported: setup', 'setup measured');
+          if (state.sourceValuePaints[0]) state.sourceValuePaints[0].fill = state.accentPaint;
+          if (state.derivedValuePaints[0]) state.derivedValuePaints[0].fill = state.sourcePaint;
+          if (state.accuracyMarkers[0]) { state.accuracyMarkers[0].fill = state.accentPaint; state.accuracyMarkers[0].offset = 1; }
+          state.legendSwatches = state.legendSwatches.filter((item) => item.kind !== 'derived');
+          if (state.panelStrokes[0]) state.panelStrokes[0].stroke = state.accentPaint;
           state.actionPaint = state.accentPaint;
         }
       }
@@ -473,10 +516,15 @@ async function deepEntry(lang, width, height) {
           ? (lang === 'zh'
             ? ['27 self_attn + 27 MLP = 54', '[3456,1152]', 'out_proj', '图片特征', '不与本步的图片加载路径混用', 'gemma3_mm.py:170-184', '不在本步深入展开']
             : ['27 self_attn + 27 MLP = 54', '[3456,1152]', 'out_proj', 'image features', 'separate from this image-loading path', 'gemma3_mm.py:170-184', 'Not expanded in this deep dive'])
-          : (lang === 'zh'
-            ? ['8.51%', '1.17%', '−120 token/s', '−278 token/s', 'successful/total', '未报告', 'unsloth.md:67-77', '不在本步深入展开', '尚未实现']
-            : ['8.51%', '1.17%', '−120 token/s', '−278 token/s', 'successful/total', 'not reported', 'unsloth.md:67-77', 'Not expanded in this deep dive', 'planned and not implemented']);
+          : STEP === 4
+            ? (lang === 'zh'
+              ? ['8.51%', '1.17%', '−120 token/s', '−278 token/s', 'successful/total', '未报告', 'unsloth.md:67-77', '不在本步深入展开', '第 5 步对照公开 MMLU 分数']
+              : ['8.51%', '1.17%', '−120 token/s', '−278 token/s', 'successful/total', 'not reported', 'unsloth.md:67-77', 'Not expanded in this deep dive', 'Step 5 compares the public MMLU scores'])
+            : (lang === 'zh'
+              ? ['+0.030', '+0.006', '218.55', '35.20', '测试设置', '失败或缺失答案的计数规则', 'arXiv:2009.03300', '不在本步深入展开', '不留下一章问题']
+              : ['+0.030', '+0.006', '218.55', '35.20', 'test settings', 'failed or missing answers', 'arXiv:2009.03300', 'Not expanded in this deep dive', 'no next-chapter question']);
     for (const text of required) if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
+    if (STEP >= 3 && record.text.includes('ready:false')) fail(scope, 'stale ready:false statement');
     if (record.text.includes('56.41%')) fail(scope, 'stale exact percentage 56.41%');
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
