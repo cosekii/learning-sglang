@@ -256,3 +256,50 @@ The intermediate cards expose order inside each adapter transition; they are not
 Step 7 places these same five outputs into the response's `message.segments`, then derives text-only `message.content` from slots 0, 2 and 4.
 
 Ordered slots, decode hand-off and caller batches: `sglang_omni/models/llada2_uni/umm.py:79-94,122-199`. Publication after the adapter transition: `sglang_omni/pipeline/umm.py:565-594,648-682`. Public output tuples, DECODE 2 identity and empty final queue, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 7 · Keep every segment, join only the text
+
+> **In one line:** The response keeps all five ordered segments and derives its text-only content from slots 0, 2 and 4.
+
+### On the stage
+
+- The five persistent cards are Step 6's public fixture outputs. A **segment** is one accepted text or image output with a consecutive `segment_index`. Their indexes 0 through 4, kinds and data stay unchanged.
+- `message.segments` changes from `pending` to a five-item list in model order. The five cards and the field record turn blue in this phase. Images 1 and 2 remain in this list with their image data.
+- The next phase selects text slots $[0,2,4]$. Only those cards turn blue. The image cards stay in `message.segments`; they do not contribute text to `message.content`.
+- `message.content` then changes from pending to the string expression `"71" + "72" + "75" = "717275"`. Quotation marks show strings. Here `+` concatenates text; it is not numeric addition. The caller message keeps both fields: five segments and content `"717275"`. The closing line reconnects the chapter's admission estimate and generated IDs to these response fields.
+
+### Formula
+
+$$S=[s_0,s_1,s_2,s_3,s_4]$$
+
+$$C=\operatorname{concat}_{i:\,\mathrm{kind}(s_i)=\mathrm{text}}\mathrm{data}(s_i)$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $S$ | Ordered response segments | Five outputs from Step 6 | `UMMCompletionResult.segments` |
+| $s_i$ | Segment at zero-based position $i$ | Text or image with its data | `UMMSegment.segment_index` |
+| $\mathrm{kind}(s_i)$ | Segment modality | `text` or `image` | Public adapter outputs |
+| $\mathrm{data}(s_i)$ | Payload retained in the segment | `"71"`, image 1, `"72"`, image 2, `"75"` | Public fixture and Step 6 |
+| $C$ | Text-only `message.content` | `"717275"` | `umm_result_chunk` |
+
+### The numbers on the stage
+
+| Index | Kind | Data kept in `message.segments` | Used in `message.content` |
+|---:|---|---|---|
+| 0 | text | `"71"` | Yes |
+| 1 | image | Image 1 | No |
+| 2 | text | `"72"` | Yes |
+| 3 | image | Image 2 | No |
+| 4 | text | `"75"` | Yes |
+
+Only the three text strings enter the concatenation: `"71" + "72" + "75" = "717275"`. The two images remain available in the five-item segment list rather than becoming text.
+
+### Implementation boundary · not drawn
+
+This slide replays the non-streaming chat-response mapping for Step 6's outputs. `umm_result_chunk` also checks that every segment belongs to one execution and that indexes are consecutive; the execution ID is not drawn. `Client.completion` preserves the completed segment data and returns `UMMCompletionResult`. The chat adapter writes that list to `message.segments` and the joined text to `message.content`. The public payload names `first` and `second` are not drawn; the cards call those fake PNG results image 1 and image 2. A separate public serving fixture uses `Drawing.` and `Finished.` to assert those field mappings; it is not mixed into this five-segment record. This exact `"717275"` result is derived from the pinned rule and the public Step 6 outputs, not from a server run. Interleaved text is not truncated by stop strings.
+
+### Next
+
+This closes the chapter and the visual part. The reader can now trace $3F+2$ admission, image IDs, THINK and DECODE work, decode queuing, ordered outputs and the two response fields. No later chapter is linked from this draft.
+
+Response aggregation and text-only concatenation: `sglang_omni/client/client.py:225-243,280-342,1068-1115`. Segment and completion-result definitions: `sglang_omni/client/types.py:231-255,367-374`. Non-streaming chat fields: `sglang_omni/serve/openai_api.py:1083-1139`. Public fixture outputs, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. Separate response-mapping fixture, read not run: `tests/unit_test/serve/test_umm_serving.py:24-43,100-120,248-255`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

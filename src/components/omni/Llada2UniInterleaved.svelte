@@ -101,6 +101,15 @@
     phoneTitle: 'SLOTS · 5 OUTPUTS',
     phoneTitleZh: '有序 slot · 五个输出',
     phases: ['before', 'first-png', 'decode-two', 'first-output', 'second-png', 'second-output', 'question'],
+  }, {
+    scene: 'response',
+    caption: 'The response keeps five ordered segments. Its content joins only the three text segments: 717275.',
+    captionZh: '响应保留五个有序 segment。content 只拼接三段文字：717275。',
+    title: 'FIVE ORDERED SEGMENTS · TEXT-ONLY CONTENT',
+    titleZh: '五个有序 segment · 纯文字 content',
+    phoneTitle: '5 SEGMENTS',
+    phoneTitleZh: '5 个 segment · 纯文字',
+    phases: ['outputs', 'segments', 'text-slots', 'content', 'message'],
   }];
 
   let step = $state(0);
@@ -148,7 +157,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'slots' ? 360 : cur.scene === 'queue' ? 350 : cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
+  const H = $derived(phone ? (cur.scene === 'response' ? 320 : cur.scene === 'slots' ? 360 : cur.scene === 'queue' ? 350 : cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
   const show = (at: number) => phase >= at ? 1 : 0;
   const ink = (at: number) => phase === at ? 'var(--accent)' : 'var(--fg)';
   const headerRecord = $derived(phase === 0 ? t('suffix = unchecked · H = ? · W = ?', '后缀 = 未检查 · H = ? · W = ?')
@@ -185,6 +194,14 @@
     `[${LLADA_INTERLEAVED_EMISSION_BATCHES[0].map((segment) => segment.label).join(' + ')}] · PNG 1 → DECODE 2 → [${LLADA_INTERLEAVED_EMISSION_BATCHES[1].map((segment) => segment.label).join(' + ')}]`,
     `PNG 2 → [${LLADA_INTERLEAVED_EMISSION_BATCHES[2].map((segment) => segment.label).join(' + ')}]`,
   ];
+  const responseTextIndexes = LLADA_INTERLEAVED_FINAL_SEGMENTS
+    .map((segment, index) => ({ ...segment, index }))
+    .filter((segment) => segment.kind === 'text')
+    .map((segment) => segment.index);
+  const responseTextFormula = `${LLADA_INTERLEAVED_FINAL_SEGMENTS
+    .filter((segment) => segment.kind === 'text')
+    .map((segment) => `"${segment.label}"`)
+    .join(' + ')} = "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -376,23 +393,32 @@
       {/if}
 
       {#if cur.scene === 'response'}
-      <text x={phone ? 18 : 42} y={phone ? 68 : 82} class="small">{t('segment = one text or image output', 'segment = 一段文字或一张图片的输出')}</text>
-      <g data-response-segments>
+      <text x={phone ? 18 : 42} y={phone ? 62 : 82} class="small">{t('segment = one text or image output', 'segment = 一段文字或一张图片的输出')}</text>
+      <g data-response-segments data-state={phase >= 1 ? 'formed' : 'pending'}>
         {#each LLADA_INTERLEAVED_FINAL_SEGMENTS as segment, i}
-        <rect x={phone ? 50 : 36 + i * 130} y={phone ? 80 + i * 39 : 112} width={phone ? 200 : 118} height={phone ? 32 : 92} rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 62 : 48 + i * 130} y={phone ? 94 + i * 39 : 134} class="tiny">{i} · {segment.kind}</text>
-        <text x={phone ? 150 : 95 + i * 130} y={phone ? 111 + i * 39 : 174} text-anchor="middle" class="result">{segment.label}</text>
+        {@const selected = phase >= 2 && segment.kind === 'text'}
+        {@const changed = phase === 1 || (phase === 2 && segment.kind === 'text')}
+        <g data-response-segment={i} data-kind={segment.kind} data-state={phase === 0 ? 'output' : phase === 1 ? 'indexed' : selected ? 'join-text' : 'keep-segment'} data-changed={changed}>
+        <rect x={phone ? 8 + i * 58 : 36 + i * 130} y={phone ? 70 : 104} width={phone ? 54 : 118} height={phone ? 60 : 90} rx="7" fill={changed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={changed ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 14 + i * 58 : 48 + i * 130} y={phone ? 88 : 126} class="tiny">{i} · {segment.kind}</text>
+        <text x={phone ? 35 + i * 58 : 95 + i * 130} y={phone ? 118 : 164} text-anchor="middle" class="result">{segment.label}</text>
+        </g>
         {/each}
       </g>
-      <text x={W / 2} y={phone ? 286 : 240} text-anchor="middle" class="result" opacity={show(1)}>message.segments = [{LLADA_INTERLEAVED_FINAL_SEGMENTS.length}] · {t('model order', '模型顺序')}</text>
-      <g data-response-content opacity={show(2)}>
-        <rect x={phone ? 22 : 96} y={phone ? 298 : 278} width={phone ? 256 : 528} height={phone ? 30 : 88} rx="8" fill="var(--bg)" stroke={phase === 2 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
-        {#if !phone}<text x={W / 2} y="306" text-anchor="middle" class="small strong">message.content = text only</text>{/if}
-        <text x={W / 2} y={phone ? 318 : 340} text-anchor="middle" class="result">{phase >= 3 ? `71 + 72 + 75 = ${LLADA_INTERLEAVED_MESSAGE_CONTENT}` : '71 + 72 + 75 = ?'}</text>
+      <g data-response-segment-field data-state={phase >= 1 ? 'formed' : 'pending'}>
+        <rect x={phone ? 22 : 96} y={phone ? 140 : 216} width={phone ? 256 : 528} height={phone ? 34 : 42} rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 162 : 242} text-anchor="middle" class="result" fill={ink(1)}>{phase >= 1 ? `message.segments = [${LLADA_INTERLEAVED_FINAL_SEGMENTS.length}] · ${t('model order ✓', '模型顺序 ✓')}` : 'message.segments = pending'}</text>
       </g>
-      <text x={W / 2} y={phone ? 336 : 402} text-anchor="middle" class="result" opacity={show(4)}>2 frames &lt; max_frames = 3 · 5 segments · content = {phase >= 3 ? LLADA_INTERLEAVED_MESSAGE_CONTENT : '?'}</text>
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="result" opacity={show(5)}>{t('estimate → header → grid + EOI → THINK + DECODE → queue → ordered response', '估算 → 头部 → 网格＋EOI → THINK＋DECODE → 排队 → 有序响应')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(5)}>{t('Public fixture replay · no model, server, GPU or image generation run', '公开 fixture 回放 · 未运行模型、服务器、GPU 或图片生成')}</text>
+      <text data-response-text-slots x={W / 2} y={phone ? 190 : 282} text-anchor="middle" class="code" opacity={show(2)}>{t(`text slots = [${responseTextIndexes.join(', ')}] · images stay in segments`, `文字位置 = [${responseTextIndexes.join(', ')}] · 图片留在 segments`)}</text>
+      <g data-response-content data-state={phase >= 3 ? 'formed' : phase >= 2 ? 'joining' : 'pending'}>
+        <rect x={phone ? 22 : 96} y={phone ? 200 : 300} width={phone ? 256 : 528} height={phone ? 52 : 72} rx="8" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 || phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 218 : 324} text-anchor="middle" class="small strong">message.content = {t('text only · + concatenates strings', '纯文字 · + 是拼接，不是加法')}</text>
+        <text x={W / 2} y={phone ? 240 : 352} text-anchor="middle" class="result" fill={ink(3)}>{phase >= 3 ? responseTextFormula : phase >= 2 ? responseTextFormula.replace(`"${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`, '?') : 'message.content = pending'}</text>
+      </g>
+      <text data-response-message x={W / 2} y={phone ? 272 : 404} text-anchor="middle" class="result" fill={ink(4)} opacity={show(4)}>{t(`caller message = 5 segments + content "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`, `调用方 message = 5 个 segment + content "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`)}</text>
+      <text data-response-recap x={W / 2} y={phone ? 294 : 444} text-anchor="middle" class="result" opacity={show(4)}>{t('3F+2 → IDs → ordered outputs → response fields', '3F+2 → ID → 有序输出 → 响应字段')}</text>
+      {#if !phone}<text x={W / 2} y="466" text-anchor="middle" class="code" opacity={show(4)}>estimate → header → grid + EOI → THINK + DECODE → queue → ordered outputs</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{t(phone ? 'Fixture · source-derived, not run' : 'Fixture outputs · response mapping derived from pinned source, not run', phone ? 'fixture · 固定源码推导，未运行' : 'fixture 输出 · 响应映射按固定源码推导，未运行')}</text>
       {/if}
     </svg>
   </div>

@@ -256,3 +256,50 @@ DECODE 2 读取第 2 帧的精简快照。`frame_index = 2` 把它连到第 3 �
 第 7 步把同样五个输出放进响应的 `message.segments`，再用第 0、2、4 个位置得到纯文字 `message.content`。
 
 有序 slot、decode 交接与调用方批次：`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`。adapter 转换后的发布：`sglang_omni/pipeline/umm.py:565-594,648-682`。公开输出元组、DECODE 2 身份与最终空队列，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 7 步 · 保留全部 segment，只拼接文字
+
+> **一句话：** 响应保留五个有序 segment，再用第 0、2、4 个位置的文字生成纯文字 content。
+
+### 图上是什么
+
+- 五张持续卡片是第 6 步的公开 fixture 输出。**segment** 是一个已接受的文字或图片输出，带有连续的 `segment_index`。它们的索引 0 到 4、kind 和 data 都不变。
+- `message.segments` 从 `pending` 变为按模型顺序排列的五项列表。这个阶段里，五张卡片和字段记录变蓝。图片 1 和图片 2 连数据一起留在列表中。
+- 下一阶段选择文字位置 $[0,2,4]$，只有这些卡片变蓝。图片卡片仍留在 `message.segments`，但不向 `message.content` 提供文字。
+- 随后 `message.content` 从 `pending` 变为字符串算式 `"71" + "72" + "75" = "717275"`。引号表示字符串；这里的 `+` 是拼接文字，不是数字相加。调用方的 message 同时保留两个字段：五个 segment 和 content `"717275"`。收尾行把本章的准入估算和生成 ID 连到这两个响应字段。
+
+### 公式
+
+$$S=[s_0,s_1,s_2,s_3,s_4]$$
+
+$$C=\operatorname{concat}_{i:\,\mathrm{kind}(s_i)=\mathrm{text}}\mathrm{data}(s_i)$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $S$ | 有序响应 segment | 第 6 步的五个输出 | `UMMCompletionResult.segments` |
+| $s_i$ | 从 0 开始计数的第 $i$ 个 segment | 带数据的文字或图片 | `UMMSegment.segment_index` |
+| $\mathrm{kind}(s_i)$ | segment 的模态 | `text` 或 `image` | 公开 adapter 输出 |
+| $\mathrm{data}(s_i)$ | 留在 segment 中的数据 | `"71"`、图片 1、`"72"`、图片 2、`"75"` | 公开 fixture 与第 6 步 |
+| $C$ | 纯文字 `message.content` | `"717275"` | `umm_result_chunk` |
+
+### 代入图上的数
+
+| 索引 | kind | 留在 `message.segments` 的 data | 用于 `message.content` |
+|---:|---|---|---|
+| 0 | text | `"71"` | 是 |
+| 1 | image | 图片 1 | 否 |
+| 2 | text | `"72"` | 是 |
+| 3 | image | 图片 2 | 否 |
+| 4 | text | `"75"` | 是 |
+
+只有三段文字进入拼接：`"71" + "72" + "75" = "717275"`。两张图片仍在五项 segment 列表里，不会变成文字。
+
+### 实现边界 · 图外
+
+本图按第 6 步的输出回放非流式 chat 响应的映射。`umm_result_chunk` 还检查所有 segment 属于同一个 execution，并检查索引连续；execution ID 没有画出。`Client.completion` 保留完整的 segment 数据，返回 `UMMCompletionResult`。chat adapter 把这份列表写进 `message.segments`，把拼接后的文字写进 `message.content`。公开 payload 名 `first` 和 `second` 没有画出；卡片把这两个假 PNG 结果称为图片 1 和图片 2。另一个公开 serving fixture 用 `Drawing.` 和 `Finished.` 断言这两个字段的映射，不混入本例的五个 segment。这里的 `"717275"` 由固定规则和第 6 步公开输出推导，不是服务器运行结果。交错响应的文字不受 stop string 截断。
+
+### 接下来
+
+本章和 visual 部分到此收尾。读者现在可以沿 $3F+2$ 准入、图像 ID、THINK 与 DECODE、decode 排队、有序输出和两个响应字段复述整条链。这份草稿没有链接到后续章。
+
+响应聚合与纯文字拼接：`sglang_omni/client/client.py:225-243,280-342,1068-1115`。segment 与完成结果定义：`sglang_omni/client/types.py:231-255,367-374`。非流式 chat 字段：`sglang_omni/serve/openai_api.py:1083-1139`。公开 fixture 输出，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。独立的响应映射 fixture，只读未跑：`tests/unit_test/serve/test_umm_serving.py:24-43,100-120,248-255`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

@@ -76,6 +76,16 @@ const stateExpression = `(() => {
     slotsWaiting: fig.querySelector('[data-slots-run]')?.getAttribute('data-waiting'),
     slotsRunFill: fig.querySelector('[data-slots-run] rect')?.getAttribute('fill'),
     slotsRunStroke: fig.querySelector('[data-slots-run] rect')?.getAttribute('stroke'),
+    responseSegments: fig.querySelector('[data-response-segments]')?.getAttribute('data-state'),
+    responseSegmentStates: [...fig.querySelectorAll('[data-response-segment]')].map((el) => el.getAttribute('data-state')),
+    responseSegmentFills: [...fig.querySelectorAll('[data-response-segment] > rect')].map((el) => el.getAttribute('fill')),
+    responseSegmentStrokes: [...fig.querySelectorAll('[data-response-segment] > rect')].map((el) => el.getAttribute('stroke')),
+    responseSegmentField: fig.querySelector('[data-response-segment-field]')?.getAttribute('data-state'),
+    responseSegmentFieldFill: fig.querySelector('[data-response-segment-field] rect')?.getAttribute('fill'),
+    responseSegmentFieldStroke: fig.querySelector('[data-response-segment-field] rect')?.getAttribute('stroke'),
+    responseContent: fig.querySelector('[data-response-content]')?.getAttribute('data-state'),
+    responseContentFill: fig.querySelector('[data-response-content] rect')?.getAttribute('fill'),
+    responseContentStroke: fig.querySelector('[data-response-content] rect')?.getAttribute('stroke'),
     forkSource: fig.querySelector('[data-fork-source]')?.textContent.replace(/\\s+/g, ' ').trim(),
     forkSnapshot: fig.querySelector('[data-fork-snapshot]')?.getAttribute('data-state'),
     forkThink: fig.querySelector('[data-fork-think]')?.getAttribute('data-state'),
@@ -100,7 +110,7 @@ const finalNeedles = {
   fork: { en: ['Both dispatches await results'], zh: ['两项 dispatch 都在等待结果'] },
   queue: { en: ['THINK done', 'RESPONSE NOT COMPLETE'], zh: ['THINK done', '响应尚未完成'] },
   slots: { en: ['emitted = 5 / 5', 'caller outputs = (image 2, text 75)', 'DECODE 2 done', 'PNG 1 → DECODE 2 → [image 1 + 72]', 'PNG 2 → [image 2 + 75]'], zh: ['emitted = 5 / 5', 'caller outputs = (image 2, text 75)', 'DECODE 2 done', 'PNG 1 → DECODE 2 → [image 1 + 72]', 'PNG 2 → [image 2 + 75]'] },
-  response: { en: ['content = 717275', '5 segments'], zh: ['content = 717275', '5 segments'] },
+  response: { en: ['message.segments = [5]', '"71" + "72" + "75" = "717275"', 'caller message = 5 segments'], zh: ['message.segments = [5]', '"71" + "72" + "75" = "717275"', '调用方 message = 5 个 segment'] },
 };
 
 function checkState(scope, state, lang, width) {
@@ -196,6 +206,40 @@ function checkState(scope, state, lang, width) {
     const secondSummary = 'PNG 2 → [image 2 + 75]';
     if (state.phase < 5 && (state.visibleText.includes(firstSummary) || state.visibleText.includes(secondSummary))) fail(scope, 'emission summary leaked early');
     if (state.phase >= 5 && (!state.visibleText.includes(firstSummary) || !state.visibleText.includes(secondSummary))) fail(scope, 'missing final PNG producers or emission summary');
+  }
+  if (state.scene === 'response') {
+    const kinds = ['text', 'image', 'text', 'image', 'text'];
+    const expectedStates = kinds.map((kind) => state.phase === 0 ? 'output' : state.phase === 1 ? 'indexed' : kind === 'text' ? 'join-text' : 'keep-segment');
+    if (state.responseSegments !== (state.phase >= 1 ? 'formed' : 'pending')) fail(scope, `phase ${state.phase} segment list=${state.responseSegments}`);
+    if (state.responseSegmentStates.join(',') !== expectedStates.join(',')) fail(scope, `phase ${state.phase} segment states=${state.responseSegmentStates.join(',')}`);
+    for (let index = 0; index < kinds.length; index++) {
+      const blue = state.phase === 1 || (state.phase === 2 && kinds[index] === 'text');
+      const fill = blue ? 'var(--accent-soft)' : 'var(--bg)';
+      const stroke = blue ? 'var(--accent)' : 'var(--line)';
+      if (state.responseSegmentFills[index] !== fill || state.responseSegmentStrokes[index] !== stroke) {
+        fail(scope, `phase ${state.phase} segment ${index} colour=${state.responseSegmentFills[index]}/${state.responseSegmentStrokes[index]}, expected ${fill}/${stroke}`);
+      }
+    }
+    if (state.responseSegmentField !== (state.phase >= 1 ? 'formed' : 'pending')) fail(scope, `phase ${state.phase} segment field=${state.responseSegmentField}`);
+    if (state.responseSegmentFieldFill !== (state.phase === 1 ? 'var(--accent-soft)' : 'var(--bg)') || state.responseSegmentFieldStroke !== (state.phase === 1 ? 'var(--accent)' : 'var(--line)')) {
+      fail(scope, `phase ${state.phase} stale segment-field colour=${state.responseSegmentFieldFill}/${state.responseSegmentFieldStroke}`);
+    }
+    const contentState = state.phase >= 3 ? 'formed' : state.phase >= 2 ? 'joining' : 'pending';
+    if (state.responseContent !== contentState) fail(scope, `phase ${state.phase} content=${state.responseContent}, expected ${contentState}`);
+    if (state.responseContentFill !== (state.phase === 3 ? 'var(--accent-soft)' : 'var(--bg)') || state.responseContentStroke !== ([2, 3].includes(state.phase) ? 'var(--accent)' : 'var(--line)')) {
+      fail(scope, `phase ${state.phase} stale content colour=${state.responseContentFill}/${state.responseContentStroke}`);
+    }
+    if (state.phase < 1 && state.visibleText.includes('message.segments = [5]')) fail(scope, 'segment list leaked before phase 1');
+    if (state.phase >= 1 && !state.visibleText.includes('message.segments = [5]')) fail(scope, `phase ${state.phase} lost the five-segment field`);
+    if (state.phase < 2 && (state.visibleText.includes('text slots =') || state.visibleText.includes('文字位置 ='))) fail(scope, 'text selection leaked before phase 2');
+    if (state.phase >= 2 && !state.visibleText.includes('[0, 2, 4]')) fail(scope, `phase ${state.phase} lost the text-slot indexes`);
+    if (state.phase < 3 && state.visibleText.includes('"717275"')) fail(scope, 'content result leaked before phase 3');
+    if (state.phase >= 3 && !state.visibleText.includes('"71" + "72" + "75" = "717275"')) fail(scope, `phase ${state.phase} lost the string concatenation`);
+    if (!state.visibleText.includes(lang === 'zh' ? '+ 是拼接，不是加法' : '+ concatenates strings')) fail(scope, `phase ${state.phase} lost the string-plus definition`);
+    if (state.phase < 4 && (state.visibleText.includes('caller message =') || state.visibleText.includes('调用方 message ='))) fail(scope, 'caller message leaked before phase 4');
+    if (state.phase >= 4 && !state.visibleText.includes(lang === 'zh' ? '调用方 message = 5 个 segment' : 'caller message = 5 segments')) fail(scope, `phase ${state.phase} lost the caller message`);
+    const sourceBoundary = lang === 'zh' ? '固定源码' : width < 600 ? 'source-derived' : 'pinned source';
+    if (state.phase >= 4 && (!state.visibleText.includes('3F+2') || !state.visibleText.includes(lang === 'zh' ? '响应字段' : 'response fields') || !state.visibleText.includes(sourceBoundary))) fail(scope, 'final response recap or source boundary is incomplete');
   }
   if (state.phase === state.finalPhase) {
     for (const needle of finalNeedles[state.scene]?.[lang] || []) {
