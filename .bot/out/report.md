@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-23 · Omni Ch.40 Step 6：两张 PNG 按序放行五个输出
+
+- **范围**：起点 HEAD＝`b1e5161191`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 5，只交付 Step 6 与 Step 5→6 接缝，Step 7 尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：五个有序 slot 从文字 71 已发出、两张图片等待、文字 72 和 75 被保留开始。PNG 1 先填入图片 1 并清除活跃 decode；adapter 再把第 2 帧移出等待队列，以 `frame_index=2`、同样六个图像 ID 和图像设置启动 DECODE 2，随后才向调用方返回 `(image 1, text 72)`，已发出数从 1 变为 3。PNG 2 同样填入自己的位置，再返回 `(image 2, text 75)`，已发出数变为 5。末相保留 `[71] · PNG 1 → DECODE 2 → [image 1 + 72]` 与 `PNG 2 → [image 2 + 75]`，中间卡不冒充额外的调用方结果。出处固定 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00` 的 `umm.py:79-94,122-199`、`pipeline/umm.py:565-594,648-682` 和 `tests/unit_test/llada2_uni/test_interleaved.py:154-203`。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 Step 6 **11/12、20/24、scoped NO-GO**，Step 5→6 为 scoped GO。四项问题是未解释的 `VQ`、标题把五个输出都归给 DECODE 2、末相缺少 PNG 生产者，以及中文 deep 的两处字面 `**`。逐项修复并加探针后，同一 reviewer 终审 **Step 6 与 Step 5→6 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。
+- **硬门**：最终 `ready:false` 树上 build **161 页**；transcript **6 steps、0 flags**，双跑同 SHA-256 `f4ebeb67e312f893cf36135c52983910219130d0b0a8a1576f9f74e881eb23f5`；Step 6 readability **0**；英文章节与中文 Step 6 三宽 mobile、`BOOK=omni node scripts/deep-check.mjs 40`、`zh-check` 和 `git diff --check` 全过。
+- **定向审计**：`.bot/out/omni40-step6/audit/report.json` 为 **21 entries、85 stage states＋8 deep states、`failures=[]`**，覆盖双语桌面、中文三宽、direct／previous、全部相位、reduced-motion 和双语四宽抽屉。探针逐相核对五个 slot、decode／waiting 状态、DECODE 2 身份与输入、两批调用方输出、PNG 生产者、蓝色寿命和 raw Markdown。Step 5 回归 `.bot/out/omni40-step6/step5-regression/report.json` 为 **73＋8 states、`failures=[]`**。负控 `.bot/out/omni40-step6/negative/report.json` 得到 **26** 条预期失败。
+- **证据边界与剩余**：代表图 `.bot/out/omni40-step6/audit/s6-direct-zh-390-p6.png` 与双语各相图已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／服务器／GPU／PNG 解码、辅助技术和全站回归未运行。下一提交接 Step 7 的 `message.segments` 与纯文字 `message.content`。
+- **复看**：`http://localhost:5142/learning-sglang/omni/ch/40-llada2-uni-interleaved/?step=6`；检查使用本树 5142 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 6 | 图片准备好后，等待的下一张开始解码；这张图片和后面的文字按原顺序一起出来。 | 12 | 24 | 0 | 0 | 0 |
+| Step 5→6 | 第 5 步让两张图片未完成、文字等待；第 6 步让每张图片返回后，按序放出它和后面的文字。 | 12 | 24 | 0 | 0 | 0 |
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 5：第 2 帧排队，THINK 写出 72 和 75
 
 - **范围**：起点 HEAD＝`a21ef9413f`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Step 4，只交付 Step 5 与 Step 4→5 接缝，后续场景尚未启用。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

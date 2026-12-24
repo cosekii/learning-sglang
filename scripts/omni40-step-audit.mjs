@@ -70,6 +70,12 @@ const stateExpression = `(() => {
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     overflow, overlaps, undefinedVars: [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim()),
     slotStates: [...fig.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-state')),
+    slotFills: [...fig.querySelectorAll('[data-slot] rect')].map((el) => el.getAttribute('fill')),
+    slotStrokes: [...fig.querySelectorAll('[data-slot] rect')].map((el) => el.getAttribute('stroke')),
+    slotsDecoding: fig.querySelector('[data-slots-run]')?.getAttribute('data-decoding'),
+    slotsWaiting: fig.querySelector('[data-slots-run]')?.getAttribute('data-waiting'),
+    slotsRunFill: fig.querySelector('[data-slots-run] rect')?.getAttribute('fill'),
+    slotsRunStroke: fig.querySelector('[data-slots-run] rect')?.getAttribute('stroke'),
     forkSource: fig.querySelector('[data-fork-source]')?.textContent.replace(/\\s+/g, ' ').trim(),
     forkSnapshot: fig.querySelector('[data-fork-snapshot]')?.getAttribute('data-state'),
     forkThink: fig.querySelector('[data-fork-think]')?.getAttribute('data-state'),
@@ -93,7 +99,7 @@ const finalNeedles = {
   frame: { en: ['state appends EOI', 'emit_frame = true'], zh: ['state appends EOI', 'emit_frame = true'] },
   fork: { en: ['Both dispatches await results'], zh: ['两项 dispatch 都在等待结果'] },
   queue: { en: ['THINK done', 'RESPONSE NOT COMPLETE'], zh: ['THINK done', '响应尚未完成'] },
-  slots: { en: ['emitted = 5 / 5'], zh: ['emitted = 5 / 5'] },
+  slots: { en: ['emitted = 5 / 5', 'caller outputs = (image 2, text 75)', 'DECODE 2 done', 'PNG 1 → DECODE 2 → [image 1 + 72]', 'PNG 2 → [image 2 + 75]'], zh: ['emitted = 5 / 5', 'caller outputs = (image 2, text 75)', 'DECODE 2 done', 'PNG 1 → DECODE 2 → [image 1 + 72]', 'PNG 2 → [image 2 + 75]'] },
   response: { en: ['content = 717275', '5 segments'], zh: ['content = 717275', '5 segments'] },
 };
 
@@ -140,6 +146,56 @@ function checkState(scope, state, lang, width) {
     if (state.phase >= 2 && (!state.visibleText.includes(frameDone) || !state.visibleText.includes(decodeWaiting))) fail(scope, `phase ${state.phase} lost the queued frame`);
     if (state.phase < 3 && state.visibleText.includes('closing THINK =')) fail(scope, 'text 75 leaked before its result');
     if (state.phase >= 3 && (!state.visibleText.includes(text75) || !state.visibleText.includes('2 = EOS'))) fail(scope, `phase ${state.phase} lost the closing result`);
+  }
+  if (state.scene === 'slots') {
+    const expectedStates = [
+      ['emitted', 'pending', 'held', 'pending', 'held'],
+      ['emitted', 'PNG ready', 'held', 'pending', 'held'],
+      ['emitted', 'PNG ready', 'held', 'pending', 'held'],
+      ['emitted', 'emitted', 'emitted', 'pending', 'held'],
+      ['emitted', 'emitted', 'emitted', 'PNG ready', 'held'],
+      ['emitted', 'emitted', 'emitted', 'emitted', 'emitted'],
+      ['emitted', 'emitted', 'emitted', 'emitted', 'emitted'],
+    ];
+    const changed = [[], [1], [], [1, 2], [3], [3, 4], []];
+    const decoding = ['png1', 'none', 'png2', 'png2', 'none', 'none', 'none'];
+    const waiting = ['frame2', 'frame2', 'empty', 'empty', 'empty', 'empty', 'empty'];
+    if (state.slotStates.join(',') !== expectedStates[state.phase].join(',')) {
+      fail(scope, `phase ${state.phase} slots=${state.slotStates.join(',')}, expected ${expectedStates[state.phase].join(',')}`);
+    }
+    for (let index = 0; index < 5; index++) {
+      const blue = changed[state.phase].includes(index);
+      const fill = blue ? 'var(--accent-soft)' : 'var(--bg)';
+      const stroke = blue ? 'var(--accent)' : expectedStates[state.phase][index] === 'pending' ? 'var(--faint)' : 'var(--line)';
+      if (state.slotFills[index] !== fill || state.slotStrokes[index] !== stroke) {
+        fail(scope, `phase ${state.phase} slot ${index} colour=${state.slotFills[index]}/${state.slotStrokes[index]}, expected ${fill}/${stroke}`);
+      }
+    }
+    if (state.slotFills[0] === 'var(--accent-soft)' || state.slotStrokes[0] === 'var(--accent)') fail(scope, 'text 71 turned blue again');
+    if (state.slotsDecoding !== decoding[state.phase] || state.slotsWaiting !== waiting[state.phase]) {
+      fail(scope, `phase ${state.phase} run=${state.slotsDecoding}/${state.slotsWaiting}, expected ${decoding[state.phase]}/${waiting[state.phase]}`);
+    }
+    const runBlue = [1, 2, 4].includes(state.phase);
+    if (state.slotsRunFill !== (runBlue ? 'var(--accent-soft)' : 'var(--bg)') || state.slotsRunStroke !== (runBlue ? 'var(--accent)' : 'var(--line)')) {
+      fail(scope, `phase ${state.phase} stale run colour=${state.slotsRunFill}/${state.slotsRunStroke}`);
+    }
+    if (state.phase < 2 && state.visibleText.includes('frame_index = 2')) fail(scope, 'DECODE 2 identity leaked before dispatch');
+    if (state.phase >= 2 && (!state.visibleText.includes('DECODE 2 ← frame 2') || !state.visibleText.includes('frame_index = 2'))) {
+      fail(scope, `phase ${state.phase} lost DECODE 2 identity`);
+    }
+    const input = lang === 'zh' ? '输入 = 同样六个图像 ID＋图像设置' : 'input = same six image IDs + image settings';
+    if (state.phase >= 2 && !state.visibleText.includes(input)) fail(scope, `phase ${state.phase} lost DECODE 2 input`);
+    const first = 'caller outputs = (image 1, text 72)';
+    const second = 'caller outputs = (image 2, text 75)';
+    if (state.phase === 3 && (!state.visibleText.includes(first) || state.visibleText.includes(second))) fail(scope, 'wrong PNG 1 caller batch');
+    if (state.phase >= 5 && !state.visibleText.includes(second)) fail(scope, 'missing PNG 2 caller batch');
+    if (![3, 5, 6].includes(state.phase) && state.visibleText.includes('caller outputs =')) fail(scope, `phase ${state.phase} exposed an intermediate caller result`);
+    const emitted = state.phase >= 5 ? '5 / 5' : state.phase >= 3 ? '3 / 5' : '1 / 5';
+    if (!state.visibleText.includes(`emitted = ${emitted}`)) fail(scope, `phase ${state.phase} wrong emitted count, expected ${emitted}`);
+    const firstSummary = '[71] · PNG 1 → DECODE 2 → [image 1 + 72]';
+    const secondSummary = 'PNG 2 → [image 2 + 75]';
+    if (state.phase < 5 && (state.visibleText.includes(firstSummary) || state.visibleText.includes(secondSummary))) fail(scope, 'emission summary leaked early');
+    if (state.phase >= 5 && (!state.visibleText.includes(firstSummary) || !state.visibleText.includes(secondSummary))) fail(scope, 'missing final PNG producers or emission summary');
   }
   if (state.phase === state.finalPhase) {
     for (const needle of finalNeedles[state.scene]?.[lang] || []) {
@@ -229,7 +285,7 @@ async function deepEntry(lang, width, height) {
         formulaOverflow:[...body.querySelectorAll('.katex-display')].map((el)=>el.scrollWidth-el.clientWidth),
         mathOverflow:[...body.querySelectorAll('.katex')].map((el)=>{const r=el.getBoundingClientRect();return Math.max(br.left-r.left,r.right-br.right,0);}),
         tableOverflow:[...body.querySelectorAll('table')].map((el)=>{const r=el.getBoundingClientRect();return Math.max(br.left-r.left,r.right-br.right,0);}),
-        mathCount:body.querySelectorAll('.katex').length, rawMath:visibleBody.textContent.includes('$$'), katexErrors:body.querySelectorAll('.katex-error').length,
+        mathCount:body.querySelectorAll('.katex').length, rawMath:visibleBody.textContent.includes('$$'), rawMarkdown:visibleBody.textContent.includes('**'), katexErrors:body.querySelectorAll('.katex-error').length,
         minStageFont:Math.min(...figures), captionOverflow:document.querySelector('.caption').scrollHeight-document.querySelector('.caption').clientHeight,
         heading:body.querySelector('h2')?.textContent, counter:document.querySelector('.counter')?.textContent.replace(/\\s+/g,' ').trim(),
         text:visibleBody.textContent.replace(/\\s+/g,' ').trim(),
@@ -239,7 +295,7 @@ async function deepEntry(lang, width, height) {
     if (record.counter !== COUNTER || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
-    if (record.rawMath || record.katexErrors || record.minStageFont < 10) fail(scope, `math=${record.rawMath}/${record.katexErrors} font=${record.minStageFont}`);
+    if (record.rawMath || record.rawMarkdown || record.katexErrors || record.minStageFont < 10) fail(scope, `math=${record.rawMath}/${record.katexErrors} markdown=${record.rawMarkdown} font=${record.minStageFont}`);
     deepEntries.push({ scope, ...record });
     writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
   } catch (error) {

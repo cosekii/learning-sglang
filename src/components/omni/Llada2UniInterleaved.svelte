@@ -29,6 +29,7 @@
     LLADA_INTERLEAVED_FRAME_IDS,
     LLADA_INTERLEAVED_COMPLETED_FRAMES,
     LLADA_INTERLEAVED_FINAL_SEGMENTS,
+    LLADA_INTERLEAVED_EMISSION_BATCHES,
     LLADA_INTERLEAVED_MESSAGE_CONTENT,
   } from '../../omni/numbers';
 
@@ -91,6 +92,15 @@
     phoneTitle: '1 PNG · F2 QUEUES',
     phoneTitleZh: '1 张 PNG · 第 2 帧排队',
     phases: ['active', 'text72', 'waiting', 'closing', 'done', 'question'],
+  }, {
+    scene: 'slots',
+    caption: 'PNG 1 starts DECODE 2, then releases image 1 with text 72. PNG 2 releases image 2 with text 75.',
+    captionZh: 'PNG 1 启动 DECODE 2，再按序发出图片 1 和文字 72。PNG 2 发出图片 2 和文字 75。',
+    title: 'TWO PNG RETURNS → FIVE ORDERED OUTPUTS',
+    titleZh: '两次 PNG 返回 → 五个有序输出',
+    phoneTitle: 'SLOTS · 5 OUTPUTS',
+    phoneTitleZh: '有序 slot · 五个输出',
+    phases: ['before', 'first-png', 'decode-two', 'first-output', 'second-png', 'second-output', 'question'],
   }];
 
   let step = $state(0);
@@ -138,7 +148,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'queue' ? 350 : cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
+  const H = $derived(phone ? (cur.scene === 'slots' ? 360 : cur.scene === 'queue' ? 350 : cur.scene === 'admission' || cur.scene === 'fork' ? 360 : 340) : 500);
   const show = (at: number) => phase >= at ? 1 : 0;
   const ink = (at: number) => phase === at ? 'var(--accent)' : 'var(--fg)';
   const headerRecord = $derived(phase === 0 ? t('suffix = unchecked · H = ? · W = ?', '后缀 = 未检查 · H = ? · W = ?')
@@ -147,14 +157,34 @@
     : phase === 3 ? t('text = 71 · remaining = 6', '文字 = 71 · remaining = 6')
     : phase === 4 ? t('grid ✓ · end-marker budget ✓', '网格 ✓ · 结尾标记预算 ✓')
     : 'phase = image · remaining = 6');
+  const slotStates = [
+    ['emitted', 'pending', 'held', 'pending', 'held'],
+    ['emitted', 'PNG ready', 'held', 'pending', 'held'],
+    ['emitted', 'PNG ready', 'held', 'pending', 'held'],
+    ['emitted', 'emitted', 'emitted', 'pending', 'held'],
+    ['emitted', 'emitted', 'emitted', 'PNG ready', 'held'],
+    ['emitted', 'emitted', 'emitted', 'emitted', 'emitted'],
+    ['emitted', 'emitted', 'emitted', 'emitted', 'emitted'],
+  ] as const;
   const slots = $derived(LLADA_INTERLEAVED_FINAL_SEGMENTS.map((segment, index) => ({
     ...segment,
-    state: index === 0 || (index <= 2 && phase >= 2) || phase >= 4
-      ? 'emitted'
-      : segment.kind === 'image' && ((index === 1 && phase >= 1) || (index === 3 && phase >= 3))
-        ? 'PNG ready'
-        : segment.kind === 'image' ? 'pending' : 'held',
+    state: slotStates[phase][index],
+    changed: (phase === 1 && index === 1) || (phase === 3 && (index === 1 || index === 2))
+      || (phase === 4 && index === 3) || (phase === 5 && (index === 3 || index === 4)),
   })));
+  const slotsRun = $derived(phase === 0
+    ? { decoding: 'png1', waiting: 'frame2', status: phone ? 'PNG 1 active · waiting = [F2]' : 'PNG 1 active · waiting = [frame 2]' }
+    : phase === 1
+      ? { decoding: 'none', waiting: 'frame2', status: phone ? 'decoding = none · waiting = [F2]' : 'PNG 1 returned · decoding = none · waiting = [frame 2]' }
+      : phase <= 3
+        ? { decoding: 'png2', waiting: 'empty', status: 'DECODE 2 active · waiting = []' }
+        : phase === 4
+          ? { decoding: 'none', waiting: 'empty', status: phone ? 'decoding = none · waiting = []' : 'PNG 2 returned · decoding = none · waiting = []' }
+          : { decoding: 'none', waiting: 'empty', status: 'DECODE 2 done · waiting = []' });
+  const emissionSummary = [
+    `[${LLADA_INTERLEAVED_EMISSION_BATCHES[0].map((segment) => segment.label).join(' + ')}] · PNG 1 → DECODE 2 → [${LLADA_INTERLEAVED_EMISSION_BATCHES[1].map((segment) => segment.label).join(' + ')}]`,
+    `PNG 2 → [${LLADA_INTERLEAVED_EMISSION_BATCHES[2].map((segment) => segment.label).join(' + ')}]`,
+  ];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -322,22 +352,27 @@
       {/if}
 
       {#if cur.scene === 'slots'}
-      <text x={phone ? 18 : 42} y={phone ? 68 : 84} class="small">{t('ordered slot = one output position in model order', 'ordered slot = 模型顺序里的一个输出位置')}</text>
+      <text x={phone ? 18 : 42} y={phone ? 56 : 76} class="small">{t(phone ? 'ordered slot = model output position' : 'ordered slot = one output position in model order', 'ordered slot = 模型顺序里的一个输出位置')}</text>
       {#each slots as slot, i}
-      <g data-slot={i} data-state={slot.state}>
-        <rect x={phone ? 54 : 36 + i * 130} y={phone ? 82 + i * 43 : 132} width={phone ? 192 : 118} height={phone ? 36 : 154} rx="7" fill={slot.state === 'emitted' && ((i <= 2 && phase === 2) || (i >= 3 && phase === 4)) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={slot.state === 'pending' ? 'var(--faint)' : slot.state === 'emitted' && ((i <= 2 && phase === 2) || (i >= 3 && phase === 4)) ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={slot.state === 'pending' ? '5 3' : '0'} />
-        <text x={phone ? 66 : 48 + i * 130} y={phone ? 99 + i * 43 : 158} class="tiny">{i} · {slot.kind}</text>
-        <text x={phone ? 150 : 95 + i * 130} y={phone ? 119 + i * 43 : 210} text-anchor={phone ? 'middle' : 'middle'} class="result">{slot.label}</text>
-        {#if !phone}<text x={95 + i * 130} y="248" text-anchor="middle" class="code">{slot.state}</text>{/if}
-        {#if phone}<text x="258" y={105 + i * 43} text-anchor="end" class="tiny">{slot.state}</text>{/if}
+      <g data-slot={i} data-state={slot.state} data-changed={slot.changed}>
+        <rect x={phone ? 30 : 36 + i * 130} y={phone ? 66 + i * 30 : 104} width={phone ? 240 : 118} height={phone ? 26 : 126} rx="7" fill={slot.changed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={slot.changed ? 'var(--accent)' : slot.state === 'pending' ? 'var(--faint)' : 'var(--line)'} stroke-dasharray={slot.state === 'pending' ? '5 3' : '0'} />
+        <text x={phone ? 40 : 48 + i * 130} y={phone ? 84 + i * 30 : 128} class="tiny">{i} · {slot.kind}</text>
+        <text x={phone ? 150 : 95 + i * 130} y={phone ? 84 + i * 30 : 168} text-anchor="middle" class="result">{slot.label}</text>
+        <text x={phone ? 260 : 95 + i * 130} y={phone ? 84 + i * 30 : 204} text-anchor={phone ? 'end' : 'middle'} class={phone ? 'tiny' : 'code'}>{slot.state}</text>
       </g>
       {/each}
-      <g data-slots-event opacity={show(1)}>
-        <text x={W / 2} y={phone ? 310 : 342} text-anchor="middle" class="result">{phase >= 3 ? 'PNG 2 returned' : 'PNG 1 returned'} · {phase >= 3 ? t('release image 2 + 75', '放行图片 2＋75') : t('release image 1 + 72 · start decode 2', '放行图片 1＋72 · 启动 decode 2')}</text>
+      <g data-slots-run data-decoding={slotsRun.decoding} data-waiting={slotsRun.waiting}>
+        <rect x={phone ? 16 : 40} y={phone ? 216 : 252} width={phone ? 268 : 640} height={phone ? 58 : 90} rx="8" fill={phase === 1 || phase === 2 || phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 || phase === 2 || phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 232 : 276} text-anchor="middle" class="result" fill={phase === 1 || phase === 2 || phase === 4 ? 'var(--accent)' : 'var(--fg)'}>{slotsRun.status}</text>
+        <text x={W / 2} y={phone ? 250 : 302} text-anchor="middle" class="code" opacity={show(2)}>DECODE 2 ← frame 2 · frame_index = 2</text>
+        <text x={W / 2} y={phone ? 268 : 326} text-anchor="middle" class="code" opacity={show(2)}>{t('input = same six image IDs + image settings', '输入 = 同样六个图像 ID＋图像设置')}</text>
       </g>
-      <text x={W / 2} y={phone ? 330 : 398} text-anchor="middle" class="result" opacity={show(4)}>emitted = {phase >= 4 ? '5 / 5' : phase >= 2 ? '3 / 5' : '1 / 5'} · {t('model order preserved', '保持模型顺序')}</text>
-      <text x={W / 2} y={phone ? 332 : 448} text-anchor="middle" class="code" opacity={show(5)}>{t('Next: which response fields carry these five outputs?', '下一问：哪些响应字段装这五个输出？')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(2)}>{t('Generation can finish early; publication stops at the first pending image.', '生成可以提前完成；发布会停在第一张未完成图片前。')}</text>
+      <text data-slots-output x={W / 2} y={phone ? 286 : 374} text-anchor="middle" class="result" fill={phase === 3 || phase === 5 ? 'var(--accent)' : 'var(--fg)'} opacity={phase === 3 || phase >= 5 ? 1 : 0}>{phase >= 5 ? 'caller outputs = (image 2, text 75)' : 'caller outputs = (image 1, text 72)'}</text>
+      <text data-slots-emitted x={W / 2} y={phone ? 302 : 406} text-anchor="middle" class="result">emitted = {phase >= 5 ? '5 / 5' : phase >= 3 ? '3 / 5' : '1 / 5'} · {t('model order preserved', '保持模型顺序')}</text>
+      <text x={W / 2} y={phone ? 318 : 424} text-anchor="middle" class="code" opacity={show(5)}>{emissionSummary[0]}</text>
+      <text x={W / 2} y={phone ? 334 : 442} text-anchor="middle" class="code" opacity={show(5)}>{emissionSummary[1]}</text>
+      <text x={W / 2} y={phone ? 350 : 464} text-anchor="middle" class="result" fill={ink(6)} opacity={show(6)}>{t(phone ? 'Next: which response fields?' : 'Next: which response fields carry these five outputs?', phone ? '下一问：哪些响应字段？' : '下一问：哪些响应字段装这五个输出？')}</text>
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(1)}>{t('Intermediate cards split two adapter transitions; the fixture supplies fake PNG labels.', '中间卡拆开两次 adapter 转换；fixture 提供假 PNG 标签。')}</text>{/if}
       {/if}
 
       {#if cur.scene === 'response'}

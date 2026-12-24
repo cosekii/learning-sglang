@@ -212,3 +212,47 @@ This step starts no PNG decode and returns no PNG. The public fixture checks ret
 Step 6 returns PNG 1, starts DECODE 2 from the waiting queue, and releases image 1 with text 72 in model order.
 
 Per-request active decode, waiting queue and held outputs: `sglang_omni/models/llada2_uni/umm.py:79-94,122-199`. Text headers, image completion and EOS: `sglang_omni/models/llada2_uni/interleaved.py:241-328,339-419`. Public call order, empty THINK outputs and retained state, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
+
+## Step 6 · Release consecutive slots in model order
+
+> **In one line:** Each returned PNG fills its slot, starts the next waiting decode when one exists, and releases the following text in model order.
+
+### On the stage
+
+- An **ordered slot** is one output position in the order the model wrote it. The five persistent slots start as emitted text 71, pending image 1, held text 72, pending image 2 and held text 75. Text 71 already left in Step 2 and never turns blue in this step.
+- The first PNG transition is split into intermediate views. Image 1 first changes its own slot to `PNG ready` and clears the active decode; frame 2 is still waiting. The next view pops frame 2 from the waiting queue and starts DECODE 2. The run card names `frame_index = 2`, meaning the second picture, and keeps its input equal to the same six image IDs and image-generation settings used for this frame.
+- Only after those internal updates does the caller receive `(image 1, text 72)`. These two slots become emitted together and the count changes from 1 to 3. Image 2 and text 75 remain pending and held, so publication stops before them.
+- The second PNG transition repeats the rule. Its intermediate view marks image 2 ready and clears DECODE 2. The returned outputs are `(image 2, text 75)`, the count becomes 5, and DECODE ends with an empty waiting queue. The final two lines preserve both PNG producers and all three caller batches: `[71] · PNG 1 → DECODE 2 → [image 1 + 72]` and `PNG 2 → [image 2 + 75]`.
+
+### Formula
+
+$$B_0=(71),\qquad B_1=(I_1,72),\qquad B_2=(I_2,75)$$
+
+$$e:1\xrightarrow{B_1}3\xrightarrow{B_2}5$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $I_1,I_2$ | Returned fake PNG results for pictures 1 and 2 | `first` and `second` in the public fixture | Two DECODE results |
+| $B_0$ | Caller batch emitted before this step | Text 71 | Step 2's first THINK |
+| $B_1$ | Caller batch returned by PNG 1 | Image 1, then text 72 | First ready consecutive slots |
+| $B_2$ | Caller batch returned by PNG 2 | Image 2, then text 75 | Second ready consecutive slots |
+| $e$ | Number of emitted slots | 1, then 3, then 5 | Prefix ending before the first pending slot |
+
+### The numbers on the stage
+
+| Decode transition | Decode and waiting state inside the adapter | Caller outputs | Emitted |
+|---|---|---|---|
+| PNG 1 returns | PNG 1 clears; frame 2 leaves `waiting` and starts DECODE 2 | `(image 1, text 72)` | $1\to3$ |
+| PNG 2 returns | DECODE 2 clears; `waiting=[]` | `(image 2, text 75)` | $3\to5$ |
+
+DECODE 2 consumes frame 2's reduced snapshot. Its `frame_index = 2` ties it to slot 3, and its input keeps the six image IDs and image settings from Step 4. **Values carried from Step 3 · not drawn:** those IDs are 157184 through 157189. The fake PNG labels `first` and `second` stand for the two public image results, not files decoded in this tutorial.
+
+### Implementation boundary · not drawn
+
+The intermediate cards expose order inside each adapter transition; they are not extra caller results. The adapter writes the returned image, clears the active decode, pops a waiting frame if present, and only then publishes the consecutive ready prefix. The public test also checks that retained usage reaches zero after the second batch; this slide shows the equivalent visible state through five emitted slots and an empty waiting queue, without introducing the byte counter.
+
+### Next
+
+Step 7 places these same five outputs into the response's `message.segments`, then derives text-only `message.content` from slots 0, 2 and 4.
+
+Ordered slots, decode hand-off and caller batches: `sglang_omni/models/llada2_uni/umm.py:79-94,122-199`. Publication after the adapter transition: `sglang_omni/pipeline/umm.py:565-594,648-682`. Public output tuples, DECODE 2 identity and empty final queue, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

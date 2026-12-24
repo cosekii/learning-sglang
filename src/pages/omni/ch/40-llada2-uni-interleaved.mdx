@@ -25,6 +25,8 @@ Step 4 zooms into the same adapter transition. The first non-final frame returns
 
 Step 5 keeps PNG 1 active while three THINK results arrive. The second THINK returns `[72,10,22,23,12]`: text 72 is retained, and the header opens frame 2 rather than completing it. The following image result completes frame 2, which joins this request's waiting queue because only one PNG decode can be active per request. DECODE 2 does not start. The closing THINK returns `[75,2]`; text 75 is also retained, and EOS ID 2 ends THINK after two frames, below `max_frames=3`. Each of these THINK transitions returns no new caller output because PNG 1 is still unfinished (`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`; `sglang_omni/models/llada2_uni/interleaved.py:241-328,339-419`; `tests/unit_test/llada2_uni/test_interleaved.py:154-203`).
 
+Step 6 follows the two DECODE transitions through their ordered slots. PNG 1 fills image 1's slot and clears the active decode; the adapter then pops frame 2 from the waiting queue and starts DECODE 2 with `frame_index=2`, the same six image IDs and image settings. Only then does it return `(image 1, text 72)`, raising the emitted count from 1 to 3. PNG 2 later fills image 2's slot and returns `(image 2, text 75)`, raising the count to 5 with no waiting frame. The public caller batches remain `[71]`, `[image 1,72]` and `[image 2,75]`; intermediate cards split adapter-internal order and are not extra caller results (`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`; `sglang_omni/pipeline/umm.py:565-594,648-682`; `tests/unit_test/llada2_uni/test_interleaved.py:154-203`).
+
 Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 
 </details>
@@ -43,6 +45,8 @@ Code references pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.
 第 4 步放大观察同一次 adapter 转换。decoder 起初空闲时，第一张非最终帧先返回下一次文字 THINK，再返回 PNG DECODE。THINK 接收完整请求状态，包括六个图像 ID 和 EOI。DECODE 接收精简的帧快照，其中有六个图像 ID、最近的 segment、`task_kind` 和图像生成设置，但没有 EOI 或完整 prompt。两个结果都未返回。controller 在一次路由中派出两个 payload；这不证明 GPU kernel 同时执行，也不证明提速。最终帧没有下一次 THINK；decoder 忙碌时，后完成的帧会等待（`sglang_omni/models/llada2_uni/umm.py:56-69,122-176`；`sglang_omni/models/llada2_uni/interleaved.py:368-405,408-419`；`sglang_omni/pipeline/umm.py:565-594,648-682`；`tests/unit_test/llada2_uni/test_interleaved.py:133-203`）。
 
 第 5 步让 PNG 1 保持活跃，同时接收三个 THINK 结果。第二次 THINK 返回 `[72,10,22,23,12]`：文字 72 被保留，头部打开第 2 帧，而不是完成第 2 帧。随后的图像结果完成第 2 帧。每个请求只有一张 PNG 能活跃解码，所以第 2 帧进入这个请求的等待队列，DECODE 2 不启动。收尾 THINK 返回 `[75,2]`；文字 75 也被保留，EOS ID 2 在两帧后结束 THINK，低于 `max_frames=3`。这些 THINK 转换都没有给调用方新增输出，因为 PNG 1 尚未完成（`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`；`sglang_omni/models/llada2_uni/interleaved.py:241-328,339-419`；`tests/unit_test/llada2_uni/test_interleaved.py:154-203`）。
+
+第 6 步沿有序 slot 跟随两次 DECODE 转换。PNG 1 填入图片 1 的位置并清除活跃 decode；adapter 随后把第 2 帧移出等待队列，用 `frame_index=2`、同样六个图像 ID 和图像设置启动 DECODE 2。这些内部更新后，它才返回 `(image 1, text 72)`，已发出数从 1 变成 3。之后 PNG 2 填入图片 2 的位置并返回 `(image 2, text 75)`，已发出数变成 5，等待队列为空。公开调用方批次保持 `[71]`、`[image 1,72]` 和 `[image 2,75]`；中间卡拆开 adapter 内部顺序，不是额外的调用方结果（`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`；`sglang_omni/pipeline/umm.py:565-594,648-682`；`tests/unit_test/llada2_uni/test_interleaved.py:154-203`）。
 
 代码出处固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
 

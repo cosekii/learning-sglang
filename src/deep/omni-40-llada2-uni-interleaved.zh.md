@@ -212,3 +212,47 @@ $$A=1,\qquad W:[]\rightarrow[F_2],\qquad O_{\mathrm{THINK}}=()$$
 第 6 步让 PNG 1 返回，从等待队列启动 DECODE 2，再按模型顺序放行图片 1 和文字 72。
 
 每请求的活跃 decode、等待队列与保留输出：`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`。文字头部、图像完成与 EOS：`sglang_omni/models/llada2_uni/interleaved.py:241-328,339-419`。公开调用顺序、空 THINK 输出与保留状态，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
+
+## 第 6 步 · 按模型顺序放行连续 slot
+
+> **一句话：** 每张 PNG 返回后先填入自己的位置，再启动下一张等待的图片，并按模型顺序放出后面的文字。
+
+### 图上是什么
+
+- **有序 slot** 是模型写出顺序里的一个输出位置。五个持续位置开始时依次是：已发出的文字 71、等待的图片 1、保留的文字 72、等待的图片 2、保留的文字 75。文字 71 已在第 2 步发出，本步不会变蓝。
+- 第一次 PNG 转换被拆成几个中间画面。图片 1 先把自己的位置变为 `PNG ready`，并清除活跃 decode；第 2 帧此时仍在等待。下一个画面把第 2 帧移出等待队列，启动 DECODE 2。运行卡上的 `frame_index = 2` 表示第二张图片；它的输入仍是这一帧的六个图像 ID 和同样的图像生成设置。
+- 这些内部更新完成后，调用方才收到 `(image 1, text 72)`。图片 1 和文字 72 一起变为已发出，计数从 1 变成 3。图片 2 仍在等待，文字 75 仍被保留，所以放行停在它们之前。
+- 第二次 PNG 转换重复同样的规则。中间画面把图片 2 标为就绪并清除 DECODE 2。返回输出是 `(image 2, text 75)`，计数变成 5，decode 结束时等待队列为空。最后两行保留两个 PNG 生产者和三批调用方输出：`[71] · PNG 1 → DECODE 2 → [image 1 + 72]` 与 `PNG 2 → [image 2 + 75]`。
+
+### 公式
+
+$$B_0=(71),\qquad B_1=(I_1,72),\qquad B_2=(I_2,75)$$
+
+$$e:1\xrightarrow{B_1}3\xrightarrow{B_2}5$$
+
+| 符号 | 是什么 | 本步数值 | 从哪来 |
+|---|---|---|---|
+| $I_1,I_2$ | 图片 1 和图片 2 返回的假 PNG 结果 | 公开 fixture 的 `first` 和 `second` | 两次 DECODE 结果 |
+| $B_0$ | 本步之前已经发出的调用方批次 | 文字 71 | 第 2 步的第一次 THINK |
+| $B_1$ | PNG 1 返回的调用方批次 | 图片 1，再到文字 72 | 第一段连续就绪位置 |
+| $B_2$ | PNG 2 返回的调用方批次 | 图片 2，再到文字 75 | 第二段连续就绪位置 |
+| $e$ | 已发出的位置数 | 1、3、5 | 第一个等待位置之前的连续前缀 |
+
+### 代入图上的数
+
+| Decode 转换 | adapter 内部的 decode 与等待状态 | 调用方输出 | 已发出数 |
+|---|---|---|---|
+| PNG 1 返回 | 清除 PNG 1；第 2 帧离开 `waiting`，启动 DECODE 2 | `(image 1, text 72)` | $1\to3$ |
+| PNG 2 返回 | 清除 DECODE 2；`waiting=[]` | `(image 2, text 75)` | $3\to5$ |
+
+DECODE 2 读取第 2 帧的精简快照。`frame_index = 2` 把它连到第 3 个 slot，输入保留第 4 步的六个图像 ID 和图像设置。**从第 3 步带来的值 · 图外：** 这些 ID 是 157184 到 157189。假 PNG 标签 `first` 和 `second` 代表两个公开图片结果，不是本教程真正解码出的文件。
+
+### 实现边界 · 图外
+
+中间卡展示每次 adapter 转换内部的先后，不是额外的调用方结果。adapter 先写入返回图片，清除活跃 decode，再取出等待帧，最后才发布连续就绪的前缀。公开测试还检查第二批之后保留字节数归零；本图用五个已发出位置和空等待队列展示同一可见结果，不另引入字节计数器。
+
+### 接下来
+
+第 7 步把同样五个输出放进响应的 `message.segments`，再用第 0、2、4 个位置得到纯文字 `message.content`。
+
+有序 slot、decode 交接与调用方批次：`sglang_omni/models/llada2_uni/umm.py:79-94,122-199`。adapter 转换后的发布：`sglang_omni/pipeline/umm.py:565-594,648-682`。公开输出元组、DECODE 2 身份与最终空队列，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。
