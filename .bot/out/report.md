@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-23 · Omni Ch.41 Step 1：一张原图决定输出网格
+
+- **范围**：起点 HEAD＝`54f4a1667c`，工作树干净。direction 没有新的 k1 指派；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.40 与既有规划已完成，按 SOUL 扩展 `visualEdit` 部分及 Ch.41–42 规划，只交付 Ch.41 Step 1 与 Ch.40→41 接缝。两章最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：`/v1/images/edits` 的例 A 复用公开计算 fixture 的 1600×200 `source.png` 和 `make it green`，路由结果按固定源码推导，不冒充 HTTP fixture 运行。同一请求记录逐相完成一张原图与尺寸字段检查；B、C 是保留 A 其他字段的独立构造反例，分别在后续两相得到 HTTP 400、未运行模型。台上直接算出 `1600÷200=8:1`，候选网格长短边比必须 ≤4:1，输出网格仍未知，候选选择先于缩放和中心裁切。出处固定 `sglang-omni@57ee4bc02f7374133b087ce653362c378c68421e` 的 `openai_api.py:430-550,616-654`、`preprocessor.py:211-288`、公开计算与 serving fixtures 和 cookbook。
+- **独立复核**：general reviewer 首轮判 Step 1 **7/12、15/24，scoped NO-GO**，第二轮 **9/12、21/24，scoped NO-GO**；问题依次为范围与来源混用、概念过载、候选规则不明、Ch.40  recap 丢失，以及缺算式、手机缩写和双反例同相。逐项修复并扩充探针后，同一 reviewer 终审 **Step 1 与 Ch.40→41 均 scoped GO：12/12、24/24，内容洞／最终显示洞均 0，must-fix 0**。
+- **硬门**：最终 `ready:false` 树上 build **162 页**；Ch.41 transcript **1 step、0 flags**，双跑同 SHA-256 `6a55dccc3476f7b355dc442de68cc979bfe432ee08415fc9505a9aaf9eae4949`；Ch.40 transcript **7 steps、0 flags**，双跑同 SHA-256 `81bc9379df22b4a59c54ee4fa8bbe04f0f090aa47c9985e84e285bb77a5294d8`；Step 1 readability **0**；英文章节与中文 Step 1 三宽 mobile、`BOOK=omni node scripts/deep-check.mjs 41`、`zh-check` 和 `git diff --check` 全过。
+- **定向审计**：`.bot/out/omni41-step1/audit/report.json` 为 **18 entries、43 stage states＋8 deep states＋6 seam states、`failures=[]`**。覆盖双语桌面、中文三宽、direct、全部七相、reduced-motion、双语四宽抽屉，以及英文桌面／中文桌面／中文 390 px 的非 reduced Ch.40→41 各两态。抽屉检查背景 inert、Tab 圈定、Escape 关闭和焦点返回。负控 `.bot/out/omni41-step1/negative/report.json` 得到 **7** 条预期失败。
+- **证据边界与剩余**：代表图 `.bot/out/omni41-step1/audit/s1-direct-zh-390-p6.png` 与各相图已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行。真实儿童冷读、公开 Python 测试、真实模型／服务器／GPU／图片编辑、辅助技术和全站回归未运行。下一提交接 Step 2 的候选网格、1024×256 中心裁切与 16×64 source patch。
+- **复看**：`http://localhost:5144/learning-sglang/omni/ch/41-llada2-uni-image-editing/?step=1`；检查使用本树 5144 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 1 | 编辑页收一张图，不收尺寸；多给尺寸或图片会在模型运行前被拒绝，输出网格由这张图决定。 | 12 | 24 | 0 | 0 |
+| Ch.40→41 | 第 40 章问编辑路由谁决定网格，第 41 章用一张原图和两个被拒绝的构造反例回答。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.41 Step 1，逐相验证一张原图与尺寸字段，分别拒绝两个构造反例，保留 `1600÷200=8:1` 和候选 ≤4:1 规则。
+reviewer 两轮 NO-GO 后，终审本步与 Ch.40→41 均 scoped GO：12/12、24/24，内容洞与最终显示洞均 0。
+build 162 页，transcript 双跑同 SHA；43 舞台状态、8 抽屉状态、6 接缝状态与目标硬门全过，负控 7 条预期失败。
+截图 `.bot/out/omni41-step1/audit/s1-direct-zh-390-p6.png`；PNG 目检、真实儿童冷读和真实服务器／模型／GPU 未运行。
+本地页 `http://localhost:5144/learning-sglang/omni/ch/41-llada2-uni-image-editing/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 7：五个 segment 与纯文字 content
 
 - **范围**：起点 HEAD＝`1f45eb3fa1`，工作树干净。direction 没有新的 k1 指派；接续已推 Step 6，只交付 Step 7 与 Step 6→7 接缝，收束本章和 visual 部分。Ch.40 最终保持 `ready:false`，临时 ready 与 transcript 索引均恢复零 diff。未处理 P2；协调 finding 新增／关闭 **0／0**。

@@ -300,6 +300,8 @@ $$C=\operatorname{concat}_{i:\,\mathrm{kind}(s_i)=\mathrm{text}}\mathrm{data}(s_
 
 ### 接下来
 
-本章和 visual 部分到此收尾。读者现在可以沿 $3F+2$ 准入、图像 ID、THINK 与 DECODE、decode 排队、有序输出和两个响应字段复述整条链。这份草稿没有链接到后续章。
+本章和 visual 部分到此收尾。读者现在可以沿 $3F+2$ 准入、图像 ID、THINK 与 DECODE、decode 排队、有序输出和两个响应字段复述整条链。下一部分从图片编辑开始：第 41 章第 1 步把规则限定在 `/v1/images/edits`，要求一张原图，不收输出尺寸，处理后的原图决定输出网格。
+
+这项指向后续编辑路由的说法使用 `sglang-omni@57ee4bc02f7374133b087ce653362c378c68421e`（`sglang_omni/serve/openai_api.py:491-500,538-550,616-654`），不会改变本章 interleaved fixture 的固定版本。
 
 响应聚合与纯文字拼接：`sglang_omni/client/client.py:225-243,280-342,1068-1115`。segment 与完成结果定义：`sglang_omni/client/types.py:231-255,367-374`。非流式 chat 字段：`sglang_omni/serve/openai_api.py:1083-1139`。公开 fixture 输出，只读未跑：`tests/unit_test/llada2_uni/test_interleaved.py:154-203`。独立的响应映射 fixture，只读未跑：`tests/unit_test/serve/test_umm_serving.py:24-43,100-120,248-255`。出处均固定到 `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`。

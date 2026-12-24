@@ -300,6 +300,8 @@ This slide replays the non-streaming chat-response mapping for Step 6's outputs.
 
 ### Next
 
-This closes the chapter and the visual part. The reader can now trace $3F+2$ admission, image IDs, THINK and DECODE work, decode queuing, ordered outputs and the two response fields. No later chapter is linked from this draft.
+This closes the chapter and the visual part. The reader can now trace $3F+2$ admission, image IDs, THINK and DECODE work, decode queuing, ordered outputs and the two response fields. The next part starts with image editing: Chapter 41 Step 1 scopes the rule to `/v1/images/edits`, which requires one source and no requested output dimensions, with the processed source setting the output grid.
+
+The forward edit-route claim uses `sglang-omni@57ee4bc02f7374133b087ce653362c378c68421e` (`sglang_omni/serve/openai_api.py:491-500,538-550,616-654`); it does not repin this chapter's interleaved fixture.
 
 Response aggregation and text-only concatenation: `sglang_omni/client/client.py:225-243,280-342,1068-1115`. Segment and completion-result definitions: `sglang_omni/client/types.py:231-255,367-374`. Non-streaming chat fields: `sglang_omni/serve/openai_api.py:1083-1139`. Public fixture outputs, read not run: `tests/unit_test/llada2_uni/test_interleaved.py:154-203`. Separate response-mapping fixture, read not run: `tests/unit_test/serve/test_umm_serving.py:24-43,100-120,248-255`. All pin to `sglang-omni@a91bcac9d550c41491746de7773efa9432ee2c00`.

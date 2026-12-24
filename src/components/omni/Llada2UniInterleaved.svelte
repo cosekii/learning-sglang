@@ -109,7 +109,7 @@
     titleZh: '五个有序 segment · 纯文字 content',
     phoneTitle: '5 SEGMENTS',
     phoneTitleZh: '5 个 segment · 纯文字',
-    phases: ['outputs', 'segments', 'text-slots', 'content', 'message'],
+    phases: ['outputs', 'segments', 'text-slots', 'content', 'message', 'question'],
   }];
 
   let step = $state(0);
@@ -415,9 +415,10 @@
         <text x={W / 2} y={phone ? 218 : 324} text-anchor="middle" class="small strong">message.content = {t('text only · + concatenates strings', '纯文字 · + 是拼接，不是加法')}</text>
         <text x={W / 2} y={phone ? 240 : 352} text-anchor="middle" class="result" fill={ink(3)}>{phase >= 3 ? responseTextFormula : phase >= 2 ? responseTextFormula.replace(`"${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`, '?') : 'message.content = pending'}</text>
       </g>
-      <text data-response-message x={W / 2} y={phone ? 272 : 404} text-anchor="middle" class="result" fill={ink(4)} opacity={show(4)}>{t(`caller message = 5 segments + content "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`, `调用方 message = 5 个 segment + content "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`)}</text>
-      <text data-response-recap x={W / 2} y={phone ? 294 : 444} text-anchor="middle" class="result" opacity={show(4)}>{t('3F+2 → IDs → ordered outputs → response fields', '3F+2 → ID → 有序输出 → 响应字段')}</text>
-      {#if !phone}<text x={W / 2} y="466" text-anchor="middle" class="code" opacity={show(4)}>estimate → header → grid + EOI → THINK + DECODE → queue → ordered outputs</text>{/if}
+      <text data-response-message x={W / 2} y={phone ? 266 : 404} text-anchor="middle" class="result" fill={ink(4)} opacity={show(4)}>{t(`caller message = 5 segments + content "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`, `调用方 message = 5 个 segment + content "${LLADA_INTERLEAVED_MESSAGE_CONTENT}"`)}</text>
+      <text data-response-recap x={W / 2} y={phone ? 282 : 424} text-anchor="middle" class="result" opacity={show(4)}>{t('3F+2 → IDs → ordered outputs → response fields', '3F+2 → ID → 有序输出 → 响应字段')}</text>
+      {#if !phone}<text x={W / 2} y="446" text-anchor="middle" class="code" opacity={show(4)}>estimate → header → grid + EOI → THINK + DECODE → queue → ordered outputs</text>{/if}
+      <text data-response-next x={W / 2} y={phone ? 296 : 470} text-anchor="middle" class="result" fill={ink(5)} opacity={show(5)}>{t(phone ? 'Next: /v1/images/edits · no size · grid?' : 'Next: /v1/images/edits rejects output dimensions. What sets its grid?', phone ? '下一问：编辑路由不收尺寸，网格由谁决定？' : '下一问：/v1/images/edits 不收输出尺寸，网格由谁决定？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={show(4)}>{t(phone ? 'Fixture · source-derived, not run' : 'Fixture outputs · response mapping derived from pinned source, not run', phone ? 'fixture · 固定源码推导，未运行' : 'fixture 输出 · 响应映射按固定源码推导，未运行')}</text>
       {/if}
     </svg>

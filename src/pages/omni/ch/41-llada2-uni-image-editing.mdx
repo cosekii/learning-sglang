@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 41-llada2-uni-image-editing
+---
+import Llada2UniImageEditing from '../../../components/omni/Llada2UniImageEditing.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-41-llada2-uni-image-editing');
+
+<Llada2UniImageEditing client:load {...omniNeighbors('41-llada2-uni-image-editing')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter replays public implementation rules and unit-test fixtures. It does not run a model, server, GPU, public Python test or image edit.
+
+Step 1 starts from the public computational fixture's generated 1600×200 `source.png` and prompt `make it green`. Case A reuses those public inputs; its route acceptance is derived from pinned code, not an HTTP fixture run. The `/v1/images/edits` route requires exactly one source and rejects `size`, `width` and `height`, so the processed source must set the output grid. Cases B and C are separate constructed route counterexamples that preserve A's other fields: adding an output size or a second source produces HTTP 400 before model execution. The source's long-to-short ratio is 8:1, beyond the 4:1 candidate-grid limit; candidate selection precedes resize and center crop, and Step 1 deliberately leaves the processed grid unresolved (`sglang_omni/serve/openai_api.py:430-550,616-654`; `sglang_omni/models/llada2_uni/components/preprocessor.py:211-288`; `tests/unit_test/llada2_uni/test_image_decoder.py:612-760`; `tests/unit_test/serve/test_image_generation_api.py:45-208,271-289`; `docs/cookbook/llada2_uni.md:113-218`).
+
+Code references pin to `sglang-omni@57ee4bc02f7374133b087ce653362c378c68421e`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章回放公开实现规则和单元测试 fixture，不运行模型、服务器、GPU、公开 Python 测试或图片编辑。
+
+第 1 步从公开计算 fixture 生成的 1600×200 `source.png` 和提示词 `make it green` 开始。例 A 复用这些公开输入；路由接受结果按固定版本的源码推导，并非 HTTP fixture 的运行结果。`/v1/images/edits` 路由要求恰好一张原图，并拒绝 `size`、`width` 和 `height`，所以处理后的原图必须决定输出网格。B 和 C 是保留 A 其他字段的独立构造路由反例：增加输出尺寸或第二张原图都会在模型运行前得到 HTTP 400。原图长短边比为 8:1，超过候选网格的 4:1 上限；候选选择在缩放和中心裁切之前，第 1 步有意留下处理后的网格尚未确定（`sglang_omni/serve/openai_api.py:430-550,616-654`；`sglang_omni/models/llada2_uni/components/preprocessor.py:211-288`；`tests/unit_test/llada2_uni/test_image_decoder.py:612-760`；`tests/unit_test/serve/test_image_generation_api.py:45-208,271-289`；`docs/cookbook/llada2_uni.md:113-218`）。
+
+代码出处固定到 `sglang-omni@57ee4bc02f7374133b087ce653362c378c68421e`。
+
+</details>

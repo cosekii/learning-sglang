@@ -3112,3 +3112,17 @@ if (LLADA_INTERLEAVED_FIXTURE_ESTIMATE !== 11
   || LLADA_INTERLEAVED_EMISSION_BATCHES.map((batch) => batch.map((segment) => segment.label).join('+')).join('|') !== '71|image 1+72|image 2+75') {
   throw new Error('LLaDA interleaved fixture must preserve admission, headers, frames, emission order and text-only content');
 }
+
+// LLaDA2.0-Uni image-editing public fixture, pinned to sglang-omni@57ee4bc02f7374133b087ce653362c378c68421e.
+export const LLADA_EDIT_SOURCE_SHA = '57ee4bc02f7374133b087ce653362c378c68421e';
+export const LLADA_EDIT_SOURCE_WIDTH = 1600;
+export const LLADA_EDIT_SOURCE_HEIGHT = 200;
+export const LLADA_EDIT_PROMPT = 'make it green';
+export const LLADA_EDIT_SOURCE_ASPECT = LLADA_EDIT_SOURCE_WIDTH / LLADA_EDIT_SOURCE_HEIGHT;
+export const LLADA_EDIT_CANDIDATE_ASPECT_LIMIT = 4;
+export const LLADA_EDIT_RESPONSE_IMAGE_COUNT = 1;
+if (LLADA_EDIT_SOURCE_ASPECT !== 8
+  || LLADA_EDIT_SOURCE_ASPECT <= LLADA_EDIT_CANDIDATE_ASPECT_LIMIT
+  || LLADA_EDIT_RESPONSE_IMAGE_COUNT !== 1) {
+  throw new Error('LLaDA edit must keep the 8:1 source beyond the 4:1 candidate limit and return one image');
+}

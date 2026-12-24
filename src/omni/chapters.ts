@@ -24,6 +24,7 @@ export const omniParts: Part[] = [
   { id: 'voxcpm', title: 'VoxCPM, patch by patch', blurb: 'Follow acoustic patches through conditioning, stopping and streaming VAE windows into PCM16.', titleZh: 'VoxCPM：逐个 acoustic patch', blurbZh: '跟随 acoustic patch 经过条件输入、停止规则和流式 VAE 窗口，变成 PCM16。' },
   { id: 'drama3', title: 'Fish Audio Drama 3, frame by frame', blurb: 'Follow text and references through prompt rows, generation limits and streamed frame windows.', titleZh: 'Fish Audio Drama 3：逐帧发声', blurbZh: '跟随文本和参考声音经过 prompt 行、生成上限和流式帧窗口。' },
   { id: 'visual', title: 'LLaDA2.0-Uni, images and text', blurb: 'Fill one image-token grid, then interleave two decoded images with text.', titleZh: 'LLaDA2.0-Uni：图片与文字', blurbZh: '先填满一个图像 token 格，再把两张解码图片与文字交错返回。' },
+  { id: 'visualEdit', title: 'Edit and think before decoding', blurb: 'Derive an edit grid from its source, then retain thinking text for a later image pass.', titleZh: '解码前的编辑与思考', blurbZh: '先从原图推出编辑网格，再让思考文字留在后续图片前向中。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -67,6 +68,8 @@ export const omniChapters: Chapter[] = [
   { part: 'drama3', slug: '38-fishaudio-drama3', title: 'Fish Audio Drama 3: text to streamed audio', hook: 'Prompt rows lead to new frames; the first four stream separately, then complete windows follow.', titleZh: 'Fish Audio Drama 3：文字变成流式声音', hookZh: '文本先变成 prompt 行；前 4 帧逐个交付，后续帧按完整窗口交给 vocoder。', ready: false },
   { part: 'visual', slug: '39-llada2-uni-masked-image', title: 'LLaDA2.0-Uni: fill the masked image grid', hook: 'A 32×32 token grid becomes one picture through mask filling and a separate image decoder.', titleZh: 'LLaDA2.0-Uni：填满掩码图像格', hookZh: '32×32 的 token 格先被逐格填好，再经独立的图像解码器变成图片。', ready: false },
   { part: 'visual', slug: '40-llada2-uni-interleaved', title: 'LLaDA2.0-Uni: interleave text and images', hook: 'Two frames decode while THINK continues, and ordered slots preserve the response.', titleZh: 'LLaDA2.0-Uni：文字与图片交错返回', hookZh: '两帧解码时 THINK 继续写文字，有序 slot 保持响应顺序。', ready: false },
+  { part: 'visualEdit', slug: '41-llada2-uni-image-editing', title: 'LLaDA2.0-Uni: edit one source image', hook: 'A 1600×200 source sets its own output grid, three guidance rows steer new IDs, and one PNG returns.', titleZh: 'LLaDA2.0-Uni：编辑一张原图', hookZh: '1600×200 原图决定输出网格，三行引导分数产生新 ID，最后返回一张 PNG。', ready: false },
+  { part: 'visualEdit', slug: '42-llada2-uni-thinking-image', title: 'LLaDA2.0-Uni: think before the image', hook: 'The thinker retains its text for the image pass, while the native response still returns one PNG.', titleZh: 'LLaDA2.0-Uni：先思考再生成图片', hookZh: 'thinker 把文字留在图片前向中，原生响应仍只返回一张 PNG。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;
