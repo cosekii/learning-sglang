@@ -18,6 +18,7 @@
     UNSLOTH_DYNAMIC_EXTRA_SKIP_MODULES as EXTRA_SKIPS,
     UNSLOTH_DYNAMIC_SKIP_MODULES as ALL_SKIPS,
     UNSLOTH_GATE_UP_EXAMPLE as GATE_UP,
+    UNSLOTH_GEMMA_VISION as GEMMA,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -42,12 +43,26 @@
     { en: 'Up now takes packed rows 8:16, its own eight rows.', zh: '现在 up 取打包行 8:16，拿到自己的八行。', phoneEn: 'FIX · up [8:16] · its own 8 rows', phoneZh: '修复 · up [8:16] · 自己的 8 行' },
     { en: 'One QuantState drives one matmul; shape[0]=8 sets its output width.', zh: '一份 QuantState 驱动一次矩阵乘法，shape[0]=8 决定输出宽度。', phoneEn: 'one matmul · shape[0]=8 → 8 output columns', phoneZh: '一次乘法 · shape[0]=8 → 输出八列' },
   ];
+  const gemmaActions = [
+    { en: 'The public Gemma-3 checkpoint stores this vision weight in BF16.', zh: '公开的 Gemma-3 checkpoint 用 BF16 保存这个 vision 权重。', phoneEn: 'public Gemma-3 · vision weight · BF16', phoneZh: '公开 Gemma-3 · vision 权重 · BF16' },
+    { en: 'Gemma-3 builds its SigLIP vision tower with the same quant_config.', zh: 'Gemma-3 用同一个 quant_config 构建 SigLIP vision tower。', phoneEn: 'SigLIP tower receives quant_config', phoneZh: 'SigLIP tower 接收 quant_config' },
+    { en: 'Layers 0–26 give 27 self_attn + 27 MLP skip prefixes.', zh: '第 0–26 层给出 27 个 self_attn 和 27 个 MLP skip prefix。', phoneEn: 'layers 0–26 · 27 self_attn + 27 MLP skips', phoneZh: '第 0–26 层 · 27 self_attn + 27 MLP 跳过项' },
+    { en: 'The matching self_attn prefix selects UnquantizedLinearMethod.', zh: '匹配的 self_attn prefix 选择 UnquantizedLinearMethod。', phoneEn: 'self_attn prefix → UnquantizedLinearMethod', phoneZh: 'self_attn prefix → UnquantizedLinearMethod' },
+    { en: 'Q, K and V join into qkv_proj: 3 × 1152 = 3456 rows.', zh: 'Q、K、V 合并成 qkv_proj：3 × 1152 = 3456 行。', phoneEn: 'Q,K,V join → qkv_proj · 3×1152=3456 rows', phoneZh: 'Q,K,V 合并 → qkv_proj · 3×1152=3456 行' },
+    { en: 'The loader renames out_proj to proj and keeps its BF16 shape.', zh: '加载器把 out_proj 改名为 proj，保留 BF16 形状。', phoneEn: 'out_proj → proj · BF16 shape unchanged', phoneZh: 'out_proj → proj · BF16 形状不变' },
+    { en: 'One raw pixel moves into the SigLIP vision tower.', zh: '一个原始像素移入 SigLIP vision tower。', phoneEn: 'one pixel moves into SigLIP', phoneZh: '一个像素移入 SigLIP' },
+    { en: 'VisionAttention changes its weight-read state to READ.', zh: 'VisionAttention 把权重读取状态变为 READ。', phoneEn: 'VisionAttention · weights READ', phoneZh: 'VisionAttention · 权重 READ' },
+    { en: 'SigLIP produces image features; later modules stay outside this step.', zh: 'SigLIP 产出图片特征，后续模块不在本步展开。', phoneEn: 'SigLIP → image features · later modules omitted', phoneZh: 'SigLIP → 图片特征 · 后续模块省略' },
+  ];
   const steps = [{
     caption: 'Dynamic BNB uses 0.31 GB more than BNB. Three extra MLP prefixes stay unquantized.',
     captionZh: '动态 BNB 比 BNB 多占 0.31 GB。三个新增的 MLP prefix 保持未量化。',
   }, {
     caption: 'Prejoined gate_up packs 32 values into 16 rows. Gate reads rows 0:8; up reads rows 8:16.',
     captionZh: '预拼接 gate_up 把 32 个值装进 16 行。gate 读 0:8 行，up 读 8:16 行。',
+  }, {
+    caption: 'Dynamic BNB switches to a Gemma-3 image example. The loader joins Q, K and V, renames out_proj, then SigLIP reads them.',
+    captionZh: '动态 BNB 换成 Gemma-3 图片例子。加载器合并 Q、K、V，改名 out_proj，再交给 SigLIP 使用。',
   }];
   const ROADMAP = [
     { en: '1 COST · three memories', zh: '1 成本 · 三种显存', phoneEn: '1 COST', phoneZh: '1 成本' },
@@ -81,7 +96,7 @@
   });
   const motion = (ms: number) => reduceMotion ? 0 : ms;
   const PHASE_MS = 1600, REST_MS = 5000;
-  const sceneActions = $derived(step === 0 ? actions : gateUpActions);
+  const sceneActions = $derived(step === 0 ? actions : step === 1 ? gateUpActions : gemmaActions);
   const FINAL_PHASE = $derived(sceneActions.length - 1);
   const caption = $derived(steps[step].caption);
   const captionZh = $derived(steps[step].captionZh);
@@ -117,6 +132,9 @@
   const cellX = (index: number) => (phone ? 30 : 170) + index * (phone ? 15 : 24);
   const spanX = (offset: number) => cellX(offset) - 2;
   const spanWidth = (size: number) => size * (phone ? 15 : 24) + 4;
+  const qkvNames = ['q_proj', 'k_proj', 'v_proj'];
+  const qkvBefore = (index: number) => (phone ? [20, 105, 190] : [370, 440, 510])[index];
+  const qkvAfter = (index: number) => (phone ? [80, 120, 160] : [480, 540, 600])[index];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -249,7 +267,7 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('article + pinned config · no GPU ran', '文章和固定配置 · 未运行 GPU')
         : t('Awesome unsloth.md + pinned HF config · article-reported memory · no model, checkpoint, kernel or GPU ran', 'Awesome unsloth.md 和固定 HF 配置 · 文章报告的显存 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 1}
       <text x={W / 2} y={phone ? 24 : 25} text-anchor="middle" class="boxtitle">{phone
         ? t('PACKED ROWS', '打包行')
         : t('PHI-4 · CONVERT LOGICAL ROWS TO PACKED ROWS', 'PHI-4 · 把逻辑行换成打包行')}</text>
@@ -366,9 +384,9 @@
         {/if}
       </g>
 
-      {#if !phone}<text x={W / 2} y="486" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: IMAGE → NUMBERS', '五步地图 · 下一步：图片 → 数字')}</text>{/if}
+      {#if !phone}<text x={W / 2} y="486" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: NEW GEMMA-3 IMAGE EXAMPLE', '五步地图 · 下一步：新的 GEMMA-3 图片例子')}</text>{/if}
       {#if phone}
-        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · NEXT: IMAGE → NUMBERS · 5 STEPS', '地图 · 下一步：图片 → 数字 · 5 步')}</text>
+        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · NEXT: GEMMA-3 · NEW IMAGE EXAMPLE', '地图 · 下一步：GEMMA-3 新图片例子')}</text>
       {:else}
         {#each ROADMAP as entry, i}
           {@const column = i % 3}
@@ -381,6 +399,181 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
         ? t('constructed source replay · no GPU ran', '构造的源码重放 · 未运行 GPU')
         : t('PR #4982 + pinned SGLang source · constructed source replay · no model, checkpoint, kernel or GPU ran', 'PR #4982 和固定 SGLang 源码 · 构造的源码重放 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
+      {:else}
+      <text x={W / 2} y={phone ? 24 : 25} text-anchor="middle" class="boxtitle">{phone
+        ? t('NEW · GEMMA-3', '新例 · GEMMA-3')
+        : t('NEW EXAMPLE · GEMMA-3 · LOAD THE VISION TOWER', '新例子 · GEMMA-3 · 装入 VISION TOWER')}</text>
+      {#if !phone}<text x={W / 2} y="47" text-anchor="middle" class="tag">{t('vision tower = an image encoder that turns raw pixels into number lists · SigLIP = Gemma-3’s tower', 'vision tower = 把原始像素变成数字列表的图片编码器 · SigLIP = Gemma-3 的 tower')}</text>{/if}
+      <text x={W / 2} y={phone ? 56 : 66} text-anchor="middle" class="tag"><tspan fill="var(--gen)">■ </tspan>{t('source inputs', '来源输入')} · <tspan fill="var(--accent)">■ </tspan>{t(phone ? 'new records' : 'record being added', phone ? '新记录' : '正在新增的记录')} · BF16 = {t(phone ? 'ordinary' : 'ordinary-precision weights', phone ? '普通精度' : '普通精度权重')}</text>
+      <text x={W / 2} y={phone ? 70 : 88} text-anchor="middle" class="legend">{#if phase < FINAL_PHASE}<tspan fill="var(--accent)">■ </tspan>{/if}{actionText}</text>
+
+      {#if !phone}
+        <rect x="20" y="104" width="330" height="100" rx="10" fill="var(--bg)" stroke={currentAt(0) ? 'var(--accent)' : 'var(--line)'} />
+        <rect x="360" y="104" width="340" height="100" rx="10" fill="var(--bg)" stroke={currentAt(1) ? 'var(--accent)' : 'var(--line)'} />
+        <rect x="20" y="216" width="330" height="116" rx="10" fill="var(--bg)" stroke={currentAt(2) || currentAt(3) ? 'var(--accent)' : 'var(--line)'} />
+        <rect x="360" y="216" width="340" height="116" rx="10" fill="var(--bg)" stroke={currentAt(4) || currentAt(5) ? 'var(--accent)' : 'var(--line)'} />
+        <rect x="20" y="342" width="680" height="68" rx="10" fill="var(--bg)" stroke={currentAt(6) ? 'var(--accent)' : 'var(--line)'} />
+      {/if}
+
+      <g data-mech="gemma-checkpoint" data-record="gemma-checkpoint" data-at="0" data-state={stateAt(0)}
+        data-values={`checkpoint=${GEMMA.checkpoint};revision=${GEMMA.revision};source=${GEMMA.outProjSource};shape=${GEMMA.weightShape.join(',')};dtype=${GEMMA.dtype};constructed=false`}
+        class:current-field={currentAt(0)} class="checkpoint-record">
+        {#if phone}
+          <text x={W / 2} y="88" text-anchor="middle" class="tag strong">{t('PUBLIC GEMMA-3', '公开 GEMMA-3')} · BF16 [{GEMMA.weightShape.join(',')}]</text>
+          <text x={W / 2} y="102" text-anchor="middle" class="tag">{GEMMA.checkpoint}@{GEMMA.revision.slice(0,8)}</text>
+          <text x={W / 2} y="116" text-anchor="middle" class="tag">…layers.0.self_attn.out_proj.weight</text>
+        {:else}
+          <text x="30" y="122" class="slab strong small">{t('PUBLIC DYNAMIC CHECKPOINT', '公开的动态 CHECKPOINT')}</text>
+          <text x="30" y="138" class="tag">{GEMMA.checkpoint}</text>
+          <text x="30" y="156" class="mono">vision_tower.vision_model.encoder.layers.0</text>
+          <text x="30" y="172" class="mono">.self_attn.out_proj.weight</text>
+          <text x="30" y="190" class="tag strong">{GEMMA.dtype} [{GEMMA.weightShape.join(',')}] · revision {GEMMA.revision.slice(0,8)}…</text>
+        {/if}
+      </g>
+
+      <g data-mech="gemma-tower" data-record="gemma-tower" data-at="1" data-state={stateAt(1)}
+        data-values={valuesAt(1, `tower=${GEMMA.towerClass};quantConfigForwarded=true;prefix=vision_tower;config=vision_config`)}
+        class:current-field={currentAt(1)}>
+        {#if phone}
+          <text data-tower-construction x={W / 2} y="40" text-anchor="middle" class="tag">{phase >= 1
+            ? t('SigLIP tower ← quant_config · image encoder', 'SigLIP tower ← quant_config · 图片编码器')
+            : t('vision tower = image encoder', 'vision tower = 图片编码器')}</text>
+        {:else if phase >= 1}
+            <g transition:fade={{ duration: motion(300) }}>
+              <text x="370" y="122" class="slab strong small">{t('MODEL CONSTRUCTS NATIVE SIGLIP', '模型构建原生 SIGLIP')}</text>
+              <text x="370" y="142" class="mono strong">{GEMMA.towerClass}</text>
+              <text x="370" y="160" class="mono">config.vision_config + quant_config</text>
+              <text x="370" y="178" class="mono">prefix="vision_tower"</text>
+              <text x="370" y="196" class="tag">{t('the same quantization choices reach the tower', '同一套量化选择传入 tower')}</text>
+            </g>
+        {/if}
+      </g>
+
+      <g data-mech="gemma-skip-list" data-record="gemma-skip-list" data-at="2" data-state={stateAt(2)}
+        data-values={valuesAt(2, `layers=0…26;visionLayers=${GEMMA.visionLayers};selfAttnSkipPrefixes=${GEMMA.selfAttnSkipPrefixes};mlpSkipPrefixes=${GEMMA.mlpSkipPrefixes};visionSkipPrefixes=${GEMMA.visionSkipPrefixes};blanketTowerSkip=false`)}
+        class:current-field={currentAt(2)}>
+        {#if phase >= 2}
+          {#if phone}
+            <text x={W / 2} y="130" text-anchor="middle" class="tag" transition:fade={{ duration: motion(300) }}>layers 0…26 = {GEMMA.visionLayers} · {t('two block prefixes each', '每层两个模块 prefix')}</text>
+            <text x={W / 2} y="142" text-anchor="middle" class="tag strong" transition:fade={{ duration: motion(300) }}>{GEMMA.selfAttnSkipPrefixes} self_attn + {GEMMA.mlpSkipPrefixes} MLP = {GEMMA.visionSkipPrefixes} {t('skips', '个跳过项')}</text>
+          {:else}
+            <g transition:fade={{ duration: motion(300) }}>
+              <text x="30" y="234" class="slab strong small">{t('DYNAMIC CONFIG · TWO SKIPS PER VISION LAYER', '动态配置 · 每个 VISION 层两个跳过项')}</text>
+              <text x="30" y="252" class="tag">layers 0…26 = {GEMMA.visionLayers} {t('layers · not one blanket tower skip', '层 · 不是一个覆盖整个 tower 的跳过项')}</text>
+              <text x="30" y="270" class="mono strong">{GEMMA.selfAttnSkipPrefixes} self_attn + {GEMMA.mlpSkipPrefixes} MLP = {GEMMA.visionSkipPrefixes} {t('skip prefixes', '个 skip prefix')}</text>
+              <text x="30" y="288" class="tag">{t('self_attn = the attention block inside one vision layer', 'self_attn = 一个 vision 层里的 attention 模块')}</text>
+            </g>
+          {/if}
+        {/if}
+      </g>
+
+      <g data-mech="gemma-skip-route" data-record="gemma-skip-route" data-at="3" data-state={stateAt(3)}
+        data-values={valuesAt(3, `modelPrefix=${GEMMA.attentionPrefix};matchedSkipPrefix=${GEMMA.attentionPrefix};method=${GEMMA.quantMethod};covers=qkv_proj,proj,fc1,fc2;precision=BF16`)}
+        class:current-field={currentAt(3)}>
+        {#if phase >= 3}
+          {#if phone}
+            <text x={W / 2} y="154" text-anchor="middle" class="tag strong" transition:fade={{ duration: motion(300) }}>self_attn → {GEMMA.quantMethod} · {t('keep BF16', '保留 BF16')}</text>
+          {:else}
+            <g transition:fade={{ duration: motion(300) }}>
+              <text x="30" y="306" class="tag">…layers.0.self_attn {t('matches the model prefix', '匹配模型里的 prefix')}</text>
+              <text x="30" y="324" class="tag strong">→ {GEMMA.quantMethod} → {t('ordinary BF16 slots', '普通 BF16 槽')}</text>
+            </g>
+          {/if}
+        {/if}
+      </g>
+
+      <g data-mech="gemma-qkv-map" data-record="gemma-qkv-map" data-at="4" data-state={stateAt(4)}
+        data-values={valuesAt(4, `sources=q_proj,k_proj,v_proj;sourceShape=${GEMMA.weightShape.join(',')};shardIds=q,k,v;destination=qkv_proj;destinationShape=${GEMMA.qkvShape.join(',')};rowArithmetic=3×1152=3456;motion=three-existing-cards-join`)}
+        class:current-field={currentAt(4)}>
+        {#if !phone}<text x="370" y="234" class="slab strong small">{t('LOADER · CHECKPOINT NAMES → MODEL SLOTS', '加载器 · CHECKPOINT 名称 → 模型槽')}</text>{/if}
+        {#each qkvNames as name, i}
+          <g data-qkv-part={name} class="qkv-source" transform={`translate(${phase >= 4 ? qkvAfter(i) - qkvBefore(i) : 0} 0)`} style:transition={`transform ${motion(300)}ms`}>
+            <rect x={qkvBefore(i)} y={phone ? 164 : 246} width={phone ? 50 : 60} height={phone ? 14 : 24} rx="4" fill="var(--bg)" />
+            <text x={qkvBefore(i) + (phone ? 25 : 30)} y={phone ? 175 : 263} text-anchor="middle" class="tag">{name}</text>
+          </g>
+        {/each}
+        {#if phase >= 4}
+          <rect x={phone ? 72 : 472} y={phone ? 158 : 240} width={phone ? 148 : 196} height={phone ? 26 : 36} rx="6" fill="none" stroke="var(--accent)" stroke-width="2" />
+          {#if phone}
+            <text x={W / 2} y="190" text-anchor="middle" class="tag strong" transition:fade={{ duration: motion(300) }}>3×1152=3456 → qkv_proj [{GEMMA.qkvShape.join(',')}]</text>
+          {:else}
+            <g transition:fade={{ duration: motion(300) }}>
+              <text x="370" y="284" class="tag">{t('each', '各一份')} BF16 [{GEMMA.weightShape.join(',')}] · 3 × {GEMMA.weightShape[0]} = {GEMMA.qkvShape[0]} {t('rows', '行')}</text>
+              <text x="370" y="298" class="mono strong">{t('joined slot', '合并槽')} → qkv_proj [{GEMMA.qkvShape.join(',')}] · shards q, k, v</text>
+            </g>
+          {/if}
+        {/if}
+      </g>
+
+      <g data-mech="gemma-out-map" data-record="gemma-out-map" data-at="5" data-state={stateAt(5)}
+        data-values={valuesAt(5, `source=${GEMMA.outProjSource};destination=${GEMMA.projDestination};shape=${GEMMA.weightShape.join(',')};dtype=${GEMMA.dtype};lookup=params_dict;loader=default_weight_loader;consumer=VisionAttention.proj;motion=same-name-object-changes`)}
+        class:current-field={currentAt(5)}>
+        {#if phone}
+          <text data-rename-weight x={W / 2} y="202" text-anchor="middle" class="tag strong">{phase >= 5 ? 'name = proj' : 'name = out_proj'}</text>
+          {#if phase >= 5}<text x={W / 2} y="214" text-anchor="middle" class="tag" transition:fade={{ duration: motion(300) }}>params_dict → default_weight_loader</text>{/if}
+        {:else}
+          <text x="370" y="314" class="tag">name =</text>
+          <text data-rename-weight x={phase >= 5 ? 480 : 410} y="314" class="mono strong">{phase >= 5 ? 'proj.weight' : 'out_proj.weight'}</text>
+          <text x="590" y="314" class="tag">BF16 [{GEMMA.weightShape.join(',')}]</text>
+          {#if phase >= 5}<text x="370" y="328" class="tag" transition:fade={{ duration: motion(300) }}>params_dict → default_weight_loader → VisionAttention.proj</text>{/if}
+        {/if}
+      </g>
+
+      <g data-mech="gemma-forward" data-record="gemma-forward" data-at="6" data-state={stateAt(6)}
+        data-values={valuesAt(6, 'input=raw pixels;tower=SigLIP;motion=one-pixel-moves')}
+        class:current-field={currentAt(6)}>
+        {#if phone}
+          <rect data-pixel-token x={phase >= 6 ? 160 : 20} y="212" width="6" height="6" rx="2" fill="var(--gen)" style:transition={`x ${motion(300)}ms`} />
+          <text x={W / 2} y="226" text-anchor="middle" class="tag">{t('raw pixels', '原始像素')} → SigLIP</text>
+        {:else}
+          <rect data-pixel-token x={phase >= 6 ? 166 : 36} y="346" width="8" height="8" rx="2" fill="var(--gen)" style:transition={`x ${motion(300)}ms`} />
+          <text x="36" y="364" class="slab strong small">{t('RAW PIXELS', '原始像素')}</text>
+          <text x="36" y="384" class="tag">{t('image input', '图片输入')}</text>
+          <text x="136" y="376" class="tag strong">→</text>
+          <text x="166" y="364" class="slab strong small">SIGLIP VISION TOWER</text>
+          <text x="466" y="376" class="tag strong">→</text>
+        {/if}
+      </g>
+
+      <g data-mech="gemma-read" data-record="gemma-read" data-at="7" data-state={stateAt(7)}
+        data-values={valuesAt(7, `weightsRead=qkv_proj,proj;reader=${GEMMA.consumer};state=READ`)}
+        class:current-field={currentAt(7)}>
+        <text data-weight-read x={phone ? W / 2 : 166} y={phone ? 238 : 384} text-anchor={phone ? 'middle' : 'start'} class="tag">{phase >= 7 ? 'VisionAttention: READ qkv_proj + proj' : 'VisionAttention: waiting'}</text>
+      </g>
+
+      <g data-mech="gemma-features" data-record="gemma-features" data-at="8" data-state={stateAt(8)}
+        data-values={valuesAt(8, 'producer=SigLIP;output=image features;laterModules=not-expanded')}
+        class:current-field={currentAt(8)}>
+        {#if phase >= 8}
+          {#if phone}
+            <text data-feature-state x={W / 2} y="250" text-anchor="middle" class="tag strong" transition:fade={{ duration: motion(300) }}><tspan fill="var(--accent)" data-summary-marker="gemma-features">■ </tspan>SigLIP → {t('image features', '图片特征')}</text>
+          {:else}
+            <g transition:fade={{ duration: motion(300) }}>
+              <text data-feature-state x="496" y="364" class="slab strong small"><tspan fill="var(--accent)" data-summary-marker="gemma-features">■ </tspan>{t('IMAGE FEATURES', '图片特征')}</text>
+              <text x="496" y="384" class="tag">{t('number lists produced from the image', '从图片产出的数字列表')}</text>
+            </g>
+          {/if}
+        {/if}
+      </g>
+      <text x={W / 2} y={phone ? 274 : 426} text-anchor="middle" class="tag">{phone
+        ? t('Step 4 planned · no image-workload claim', '第 4 步待做 · 不假定图片负载')
+        : t('Step 3 stops at image features, and Step 4 remains planned without an image-workload claim.', '第 3 步停在图片特征，第 4 步仍待做且不假定图片负载。')}</text>
+
+      {#if !phone}<text x={W / 2} y="490" text-anchor="middle" class="boxtitle">{t('FIVE-STEP MAP · NEXT: SPEED EVIDENCE', '五步地图 · 下一步：速度证据')}</text>{/if}
+      {#if phone}
+        <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('MAP · STEP 4 SPEED PLANNED · no image claim', '地图 · 第 4 步速度待做 · 不假定图片负载')}</text>
+      {:else}
+        {#each ROADMAP as entry, i}
+          {@const column = i % 3}
+          {@const row = Math.floor(i / 3)}
+          <g data-record={`roadmap-${i + 1}`} data-state={i < steps.length ? 'implemented' : 'planned'} data-values={`step=${i + 1};status=${i < steps.length ? 'implemented' : 'planned'}`}>
+            <text x={45 + column * 230} y={504 + row * 12} class="tag">{`${t(entry.en, entry.zh)}${i >= steps.length ? t(' · planned', ' · 待做') : ''}`}</text>
+          </g>
+        {/each}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone
+        ? t('public metadata + pinned source · no GPU ran', '公开元数据和固定源码 · 未运行 GPU')
+        : t('PR #5339 + pinned checkpoint metadata and SGLang source · no model, checkpoint, kernel or GPU ran', 'PR #5339、固定 checkpoint 元数据和 SGLang 源码 · 未运行模型、checkpoint、kernel 或 GPU')}</text>
       {/if}
     </svg>
   </div>
@@ -393,6 +586,9 @@
   .current-field text { fill: var(--accent); }
   .old-record > rect { stroke: var(--eos); }
   .old-record text { fill: var(--eos); }
+  .checkpoint-record text { fill: var(--gen); }
+  .qkv-source > rect { stroke: var(--gen); }
+  .qkv-source text { fill: var(--gen); }
   @media (max-width: 600px) {
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }

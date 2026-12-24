@@ -3911,3 +3911,35 @@ if (UNSLOTH_GATE_UP_EXAMPLE.shape.join(',') !== '8,4'
   || UNSLOTH_GATE_UP_EXAMPLE.bnbShardOffsets.join(',') !== '0,16') {
   throw new Error('Unsloth prejoined gate_up offset example drifted');
 }
+
+// Chapter 54 Step 3: public Gemma-3 checkpoint metadata and the pinned loader's name mappings.
+const gemmaVisionWidth = 1152;
+const gemmaVisionLayers = 27;
+const gemmaAttentionPrefix = 'vision_tower.vision_model.encoder.layers.0.self_attn';
+export const UNSLOTH_GEMMA_VISION = {
+  checkpoint: 'unsloth/gemma-3-4b-it-unsloth-bnb-4bit',
+  revision: '316726ca0bd24aa323bfaf86e8a379ee1176d1fe',
+  attentionPrefix: gemmaAttentionPrefix,
+  outProjSource: `${gemmaAttentionPrefix}.out_proj.weight`,
+  projDestination: `${gemmaAttentionPrefix}.proj.weight`,
+  weightShape: [gemmaVisionWidth, gemmaVisionWidth],
+  qkvShape: [3 * gemmaVisionWidth, gemmaVisionWidth],
+  dtype: 'BF16',
+  visionLayers: gemmaVisionLayers,
+  selfAttnSkipPrefixes: gemmaVisionLayers,
+  mlpSkipPrefixes: gemmaVisionLayers,
+  visionSkipPrefixes: 2 * gemmaVisionLayers,
+  quantMethod: 'UnquantizedLinearMethod',
+  towerClass: 'SiglipVisionModel',
+  consumer: 'VisionAttention',
+};
+
+if (UNSLOTH_GEMMA_VISION.weightShape.join(',') !== '1152,1152'
+  || UNSLOTH_GEMMA_VISION.qkvShape.join(',') !== '3456,1152'
+  || UNSLOTH_GEMMA_VISION.visionSkipPrefixes !== 54
+  || UNSLOTH_GEMMA_VISION.selfAttnSkipPrefixes + UNSLOTH_GEMMA_VISION.mlpSkipPrefixes
+    !== UNSLOTH_GEMMA_VISION.visionSkipPrefixes
+  || !UNSLOTH_GEMMA_VISION.outProjSource.endsWith('.self_attn.out_proj.weight')
+  || !UNSLOTH_GEMMA_VISION.projDestination.endsWith('.self_attn.proj.weight')) {
+  throw new Error('Unsloth Gemma-3 vision-loading example drifted');
+}

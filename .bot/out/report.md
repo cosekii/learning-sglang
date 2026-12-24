@@ -12,6 +12,27 @@
 |---|---|---:|---:|---:|---:|---:|
 | Step 6 | 图片准备好后，等待的下一张开始解码；这张图片和后面的文字按原顺序一起出来。 | 12 | 24 | 0 | 0 | 0 |
 | Step 5→6 | 第 5 步让两张图片未完成、文字等待；第 6 步让每张图片返回后，按序放出它和后面的文字。 | 12 | 24 | 0 | 0 | 0 |
+## lane k2 · 2026-12-23 · ML Systems Ch.54 Step 3：Gemma-3 vision 权重的名称与加载
+
+- **起点与范围**：起点 HEAD＝`b1e5161191`，工作树干净。direction 没有新的 k2 指派；最新回归只有 `(exit 127)`，没有可定位布局行。接续已推 Ch.54 Step 2，只交付 Step 3 与 Step 2→3 接缝、必要的交棒更新、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。Ch.54 最终保持 `ready:false`，临时 ready 和 transcript 索引均恢复零 diff。类型「新书」，未处理 P2；协调 finding 新增／关闭 **0／0**。
+- **机制与来源**：新的 Gemma-3 图片例子使用公开 `unsloth/gemma-3-4b-it-unsloth-bnb-4bit@316726ca0bd24aa323bfaf86e8a379ee1176d1fe` 元数据。原生 SigLIP 接收 `quant_config`，第 0–26 层形成 `27 self_attn + 27 MLP = 54` 个 vision skip prefix，匹配后选择 `UnquantizedLinearMethod`。三张已有 Q/K/V 卡片合并为 `qkv_proj [3456,1152]`，同一个名称对象从 `out_proj` 改为 `proj`，BF16 `[1152,1152]` 不变。随后分别让一个像素进入 tower、`VisionAttention` 读取权重、SigLIP 产出图片特征。本步停在 `multi_modal_projector`、scatter 和 `input_embeds` 之前，不把文章的性能行当图片负载。出处为文章 `unsloth.md:50-63`、PR #5339 合并 `4024e1d2a853903cfddfb70f5e10e165db30305c` 和 SGLang `09cd93015a...` 的 `gemma3_mm.py:170-184,335-360,420-470`、`bitsandbytes.py:156-184`、`vision.py:1257-1296,1485-1488,1622-1640`、`siglip.py:263-275,305-306`。未运行模型、checkpoint 张量计算、图片推理、kernel 或 GPU。
+- **动画与呈现**：九个相位各承担一个变化：checkpoint、tower、54 个 prefix、方法、Q/K/V 合并、持续对象改名、像素移动、`READ`、图片特征。橙色只表示来源输入，蓝色只表示新增记录，两色都有色块。手机和桌面保留同一记录与顺序，reduced-motion 直接显示完整因果链。探针逐相验算 Q/K/V 的 transform、持续名称文本、像素 x、`VisionAttention: READ` 和最终图片特征，并拒绝 projector 或 `input_embeds` 泄漏回本步。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出 projector 因果、scatter 消费者和 reveal-only 动画等问题；第二轮继续指出概念过载、相位多变化和颜色语义问题。移除 projector／scatter、收窄为加载到 `VisionAttention`、拆清三个后续相位并恢复 `ready:false` 后，同一 reviewer 终审 **Step 3 与 Step 2→3 均 scoped GO：12/12、24/24，内容洞／最终显示洞／中间显示洞均 0，must-fix 0**。真实儿童冷读未运行。
+- **定向审计**：最终 `.bot/out/ml54-step3-audit/report-s3.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、`failures=[]`，M1／S0／F0／X0／H1**。最低桌面／手机字 **10.005787／10.760081 CSS px**，controls 最大底边 **842.796875 < 844**。覆盖 direct、实际 Step 2→3 入口、全部相位、reduced-motion 和双语四宽抽屉。Step 2 回归 `.bot/out/ml54-step3-step2-regression/report-s2.json` 为 **13 entries、90 stage states＋8 deep states、`failures=[]`**。`.bot/out/ml54-step3-negative/report-s3.json` 得到 **566** 条预期失败，覆盖改名、移动、读取、图片特征、路线和越界内容。
+- **硬门**：最终 `ready:false` 树上 build **161 页**；transcript **3 steps、0 flags**，双跑同 SHA-256 `7ae2dab369592fbe3693c801abfc295dce28855a183cade802a9531530466e2b`；Step 3 readability **0**；英文章节与中文 Step 3 三宽 mobile、`BOOK=ml-sys node scripts/deep-check.mjs 54`、`zh-check` 和 `git diff --check` 全过。
+- **证据边界与剩余**：代表图 `.bot/out/ml54-step3-audit/s3-direct-en-1440-p8.png`、`s3-direct-zh-390-p8.png`、`s3-previous-zh-390-p8.png` 和 `s3-deep-zh-390.png` 已生成；当前模型和 reviewer 不支持图像输入，PNG 目检未运行，呈现结论来自实际 DOM、相位、计算样式和几何探针。真实儿童冷读、真实模型／checkpoint／图片推理／kernel／GPU、辅助技术和全站回归未运行。下一单元按规划接 Step 4 的吞吐与延迟证据，不在本轮开始。
+- **复看**：`http://localhost:5129/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=3`；检查使用本树 5129 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | 中间显示洞 |
+|---|---|---:|---:|---:|---:|---:|
+| Step 3 | 加载器把三张权重卡合在一起，给另一个权重改名，再让图片编码器读取它们。 | 12 | 24 | 0 | 0 | 0 |
+| Step 2→3 | 第 2 步讲完 Phi-4，第 3 步换用新的 Gemma-3 图片例子装入权重。 | 12 | 24 | 0 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.54 Step 3，用九相演示 Gemma-3 vision 权重从 54 个 skip prefix 到图片特征。
+reviewer 两轮指出的来源、概念、动画和颜色问题已修，终审本步与 Step 2→3 均 scoped GO：12/12、24/24，三类洞均 0。
+build 161 页，transcript 双跑同 SHA；101 舞台状态、8 抽屉状态与目标硬门全过，Step 2 回归全过，负控 566 条预期失败。
+截图 `.bot/out/ml54-step3-audit/s3-direct-zh-390-p8.png`；PNG 目检、真实儿童冷读和真实 checkpoint／图片推理／GPU 未运行。
+本地页 `http://localhost:5129/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/?step=3`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-23 · Omni Ch.40 Step 5：第 2 帧排队，THINK 写出 72 和 75
 

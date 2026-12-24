@@ -2,14 +2,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const STEP = Number(process.env.STEP || 1);
-const BASE = process.env.BASE || 'http://localhost:5128/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/';
-const PREVIOUS = process.env.PREVIOUS || 'http://localhost:5128/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
+const BASE = process.env.BASE || 'http://localhost:5129/learning-sglang/ml-sys/ch/54-unsloth-dynamic-loading/';
+const PREVIOUS = process.env.PREVIOUS || 'http://localhost:5129/learning-sglang/ml-sys/ch/53-bitsandbytes-loading/';
 const OUT = (process.env.OUT || new URL(`../.bot/out/ml54-step${STEP}-audit/`, import.meta.url).pathname).replace(/\/?$/, '/');
 const NEGATIVE = process.env.NEGATIVE === '1';
-const TOTAL = 2;
+const TOTAL = 3;
 const COUNTER = `0${STEP} / 0${TOTAL}`;
 const PAGE = `${BASE}?step=${STEP}`;
-const FINAL_PHASE = 7;
+const FINAL_PHASE = STEP === 3 ? 8 : 7;
 mkdirSync(OUT, { recursive: true });
 let browser = await launch({ port: 0 });
 const failures = [];
@@ -91,6 +91,15 @@ const stateExpression = `(() => {
     visibleText: texts.map((r) => r.text).join(' | '), minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     overflow, overlaps, undefinedVars, mechanism, roadmap, accentPaint, wrongPaint, loopVisible,
     rowIds: [...svg.querySelectorAll('[data-packed-row]')].map((el) => +el.getAttribute('data-packed-row')),
+    qkvParts: [...svg.querySelectorAll('[data-qkv-part]')].map((el) => ({
+      id: el.getAttribute('data-qkv-part'), transform: getComputedStyle(el).transform,
+      x: el.querySelector('rect')?.getBoundingClientRect().left,
+    })),
+    renameWeight: (() => { const el = svg.querySelector('[data-rename-weight]'); return el ? { text: el.textContent.trim(), x: el.getBoundingClientRect().left } : null; })(),
+    pixelToken: (() => { const el = svg.querySelector('[data-pixel-token]'); return el ? { x: el.getBoundingClientRect().left, attributeX: el.getAttribute('x') } : null; })(),
+    weightRead: svg.querySelector('[data-weight-read]')?.textContent.trim() || null,
+    featureState: svg.querySelector('[data-feature-state]')?.textContent.trim() || null,
+    towerConstruction: svg.querySelector('[data-tower-construction]')?.textContent.trim() || null,
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
@@ -124,6 +133,22 @@ function checkState(scope, state, lang, width) {
     }
     if (record.at > state.finalPhase) fail(scope, `${record.id} at ${record.at} exceeds final ${state.finalPhase}`);
   }
+  if (STEP === 3) {
+    for (const part of state.qkvParts) {
+      const joined = part.transform !== 'none' && !/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(part.transform);
+      if (state.phase < 4 && joined) fail(scope, `${part.id} joined before phase 4: ${part.transform}`);
+      if (state.phase >= 4 && !joined) fail(scope, `${part.id} did not join in phase 4: ${part.transform}`);
+    }
+    if (state.qkvParts.length !== 3) fail(scope, `QKV card count=${state.qkvParts.length}`);
+    if (state.phase < 5 && state.renameWeight?.text !== 'name = out_proj' && state.renameWeight?.text !== 'out_proj.weight') fail(scope, `wrong early weight name ${state.renameWeight?.text}`);
+    if (state.phase >= 5 && state.renameWeight?.text !== 'name = proj' && state.renameWeight?.text !== 'proj.weight') fail(scope, `weight did not rename ${state.renameWeight?.text}`);
+    const expectedPixelX = state.phase >= 6 ? (width < 600 ? 160 : 166) : (width < 600 ? 20 : 36);
+    if (state.pixelToken?.attributeX !== String(expectedPixelX)) fail(scope, `pixel x=${state.pixelToken?.attributeX}, expected ${expectedPixelX}`);
+    if (state.phase >= 7 && state.weightRead !== 'VisionAttention: READ qkv_proj + proj') fail(scope, `weight-read state=${state.weightRead}`);
+    if (state.phase < 7 && state.weightRead !== 'VisionAttention: waiting') fail(scope, `early weight-read state=${state.weightRead}`);
+    if (state.phase < 8 && state.featureState) fail(scope, `features leaked early=${state.featureState}`);
+    if (state.phase >= 8 && (!state.featureState || !/image features|图片特征/i.test(state.featureState))) fail(scope, `features missing=${state.featureState}`);
+  }
   if (state.phase === state.finalPhase) {
     if (state.mechanism.some((record) => record.highlighted)) fail(scope, 'stale final highlight');
     if (STEP === 1) {
@@ -145,7 +170,7 @@ function checkState(scope, state, lang, width) {
         const actual = state.mechanism.find((record) => record.id === id)?.rectWidth;
         if (Math.abs(actual - expected) > 0.001) fail(scope, `${id} width=${actual}, expected ${expected}`);
       }
-    } else {
+    } else if (STEP === 2) {
       const oldGate = state.mechanism.find((record) => record.id === 'old-gate');
       const oldUp = state.mechanism.find((record) => record.id === 'old-up');
       const expectedOldGate = 'rule=logical-as-packed;call=1;sourceOwner=gate;sourceStart=0;sourceSize=4;destinationStart=0;destinationSize=4';
@@ -174,6 +199,27 @@ function checkState(scope, state, lang, width) {
         const actual = state.mechanism.find((record) => record.id === id)?.rectWidth;
         if (Math.abs(actual - expected) > 0.001) fail(scope, `${id} width=${actual}, expected ${expected}`);
       }
+    } else {
+      const values = [`checkpoint=${'unsloth/gemma-3-4b-it-unsloth-bnb-4bit'}`,
+        'revision=316726ca0bd24aa323bfaf86e8a379ee1176d1fe', 'shape=1152,1152', 'dtype=BF16', 'constructed=false',
+        'tower=SiglipVisionModel', 'quantConfigForwarded=true', 'prefix=vision_tower', 'visionLayers=27',
+        'selfAttnSkipPrefixes=27', 'mlpSkipPrefixes=27', 'visionSkipPrefixes=54', 'blanketTowerSkip=false',
+        'method=UnquantizedLinearMethod', 'covers=qkv_proj,proj,fc1,fc2', 'destination=qkv_proj',
+        'destinationShape=3456,1152', 'rowArithmetic=3×1152=3456', 'motion=three-existing-cards-join', 'lookup=params_dict',
+        'loader=default_weight_loader', 'consumer=VisionAttention.proj', 'motion=same-name-object-changes', 'input=raw pixels',
+        'motion=one-pixel-moves', 'weightsRead=qkv_proj,proj', 'reader=VisionAttention', 'state=READ',
+        'producer=SigLIP', 'output=image features', 'laterModules=not-expanded'];
+      for (const required of values) if (!state.mechanism.some((record) => record.value?.includes(required))) fail(scope, `missing final value ${required}`);
+      const requiredText = ['1152,1152', '3456,1152', '27 self_attn + 27 MLP = 54', 'UnquantizedLinearMethod',
+        'qkv_proj', 'out_proj', 'default_weight_loader', 'VisionAttention',
+        lang === 'zh' ? '图片特征' : width < 600 ? 'image features' : 'IMAGE FEATURES',
+        lang === 'zh' ? '原始像素' : width < 600 ? 'raw pixels' : 'RAW PIXELS'];
+      for (const required of requiredText) if (!state.visibleText.includes(required)) fail(scope, `missing final text ${required}`);
+      for (const outOfScope of ['multi_modal_projector', 'input_embeds', 'Gemma3ForCausalLM', 'mm_input_projection_weight']) {
+        if (state.visibleText.includes(outOfScope)) fail(scope, `out-of-scope consumer leaked ${outOfScope}`);
+      }
+      if (!state.mechanism.find((record) => record.id === 'gemma-features')?.hasSummaryMarker) fail(scope, 'Gemma features have no accent marker');
+      if (state.visibleText.includes(lang === 'zh' ? '3 图片 → 数字 · 待做' : '3 IMAGE → numbers · planned')) fail(scope, 'stale planned Step 3');
     }
     if (width >= 600) {
       for (let i = 1; i <= 5; i++) {
@@ -182,10 +228,15 @@ function checkState(scope, state, lang, width) {
         if (actual !== expected) fail(scope, `roadmap-${i} state=${actual}, expected ${expected}`);
       }
     } else {
-      const summary = lang === 'zh' ? '地图 · 下一步：图片 → 数字 · 5 步' : 'MAP · NEXT: IMAGE → NUMBERS · 5 STEPS';
+      const summary = STEP === 3
+        ? (lang === 'zh' ? '地图 · 第 4 步速度待做 · 不假定图片负载' : 'MAP · STEP 4 SPEED PLANNED · no image claim')
+        : STEP === 2
+          ? (lang === 'zh' ? '地图 · 下一步：GEMMA-3 新图片例子' : 'MAP · NEXT: GEMMA-3 · NEW IMAGE EXAMPLE')
+          : (lang === 'zh' ? '地图 · 下一步：图片 → 数字 · 5 步' : 'MAP · NEXT: IMAGE → NUMBERS · 5 STEPS');
       if (!state.visibleText.includes(summary)) fail(scope, `missing phone roadmap ${summary}`);
     }
-    for (const forbidden of ['Gemma-3', 'SigLIP', 'MMLU']) if (state.visibleText.includes(forbidden)) fail(scope, `unexplained roadmap term ${forbidden}`);
+    const forbiddenTerms = STEP === 3 ? ['MMLU'] : ['Gemma-3', 'SigLIP', 'MMLU'];
+    for (const forbidden of forbiddenTerms) if (state.visibleText.includes(forbidden)) fail(scope, `unexplained roadmap term ${forbidden}`);
   }
 }
 
@@ -201,7 +252,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
     await page.goto(BASE);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
     if (entry === 'previous') {
-      const previousCounter = STEP === 1 ? '06 / 06' : '01 / 02';
+      const previousCounter = STEP === 1 ? '06 / 06' : `${String(STEP - 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
       await page.goto(STEP === 1 ? `${PREVIOUS}?step=6` : `${BASE}?step=${STEP - 1}`);
       await waitFor(page, `document.querySelector('.counter')?.textContent.includes('${previousCounter}') && document.querySelector('figure.viz')?.dataset.animationStep === '${STEP === 1 ? 5 : STEP - 2}'`);
       await sleep(400);
@@ -226,6 +277,15 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             return !!record.textContent.trim() && (!animated || +getComputedStyle(animated).opacity >= 0.95);
           });
         })()`);
+        if (STEP === 3 && settlingPhase >= 4) await waitFor(page, `(() => {
+          const parts = [...document.querySelectorAll('[data-qkv-part]')];
+          return parts.length === 3 && parts.every((el) => {
+            const target = Number(el.getAttribute('transform').slice(10, -2));
+            const tr = getComputedStyle(el).transform;
+            const x = tr === 'none' ? 0 : new DOMMatrix(tr).m41;
+            return Math.abs(x - target) < 0.5;
+          });
+        })()`);
         state = await page.evaluate(stateExpression);
       }
       if (state.mechanism.some((record) => record.highlighted && !record.text)) {
@@ -238,10 +298,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       }
       if (NEGATIVE && state.phase === FINAL_PHASE) {
         for (const record of state.mechanism) record.value = 'broken';
-        const handoff = state.mechanism.find((item) => item.id === (STEP === 1 ? 'cost-handoff' : 'gateup-apply'));
+        const handoffId = STEP === 1 ? 'cost-handoff' : STEP === 2 ? 'gateup-apply' : 'gemma-features';
+        const handoff = state.mechanism.find((item) => item.id === handoffId);
         if (handoff) handoff.hasSummaryMarker = false;
         const roadmap = state.roadmap.find((item) => item.id === `roadmap-${STEP + 1}`);
-        if (roadmap) roadmap.state = STEP === 1 ? 'implemented' : 'planned';
+        if (roadmap) roadmap.state = 'implemented';
         if (state.reducedMotion) state.loopVisible = true;
         if (STEP === 1) {
           state.visibleText = state.visibleText.replaceAll('model.layers.1.mlp', '').replaceAll('other linear layers', 'all layers')
@@ -249,7 +310,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             .replace(lang === 'zh' ? '规划第 2 步' : 'Planned Step 2', lang === 'zh' ? '下一步' : 'Next');
           const original = state.mechanism.find((item) => item.id === 'memory-original');
           if (original) original.rectWidth = 1;
-        } else {
+        } else if (STEP === 2) {
           state.visibleText = state.visibleText.replaceAll('[0:8]', '[0:9]').replace('out[:,0:8]', 'out[:,0:9]')
             .replace('EMPTY', 'FILLED').replace('SiluAndMul', 'MissingConsumer')
             .replace(lang === 'zh' ? '当前规则' : 'CURRENT', 'Gemma-3 · SigLIP · MMLU');
@@ -258,6 +319,16 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (gate) gate.rectWidth = 1;
           const oldUp = state.mechanism.find((item) => item.id === 'old-up');
           if (oldUp) oldUp.rectStroke = state.accentPaint;
+        } else {
+          state.visibleText = state.visibleText.replace('3456,1152', '3456,999')
+            .replace('UnquantizedLinearMethod', 'BitsAndBytesLinearMethod')
+            .replace('multi_modal_projector', 'MissingProjector').replace('Gemma3ForCausalLM', 'MissingConsumer');
+          for (const part of state.qkvParts) part.transform = 'none';
+          if (state.renameWeight) state.renameWeight.text = 'name = out_proj';
+          if (state.pixelToken) state.pixelToken.attributeX = '0';
+          state.weightRead = 'VisionAttention: waiting';
+          state.featureState = null;
+          state.visibleText += ' multi_modal_projector input_embeds';
         }
       }
       if (!seen.has(state.phase)) {
@@ -324,9 +395,13 @@ async function deepEntry(lang, width, height) {
       ? (lang === 'zh'
         ? ['56.40%', '第 2 步的打包行 offset 计算', '四个跳过名称分成两行完整保留', '其他 linear 层 → BNB', '不在本步深入展开']
         : ['56.40%', "Step 2's packed-row offset calculation", 'all four baseline skip identities on two lines', 'other linear layers → BNB', 'Not expanded in this deep dive'])
-      : (lang === 'zh'
-        ? ['16 个打包行 ÷ 8 个逻辑输出行 = 2', '[0:8]', '[8:16]', '旧规则的来源到目标复制', '一次矩阵乘法', 'SiluAndMul', 'linear.py:166-178', '不在本步深入展开']
-        : ['16 packed rows ÷ 8 logical output rows = 2', '[0:8]', '[8:16]', 'old source-to-destination copies', 'One matmul', 'SiluAndMul', 'linear.py:166-178', 'Not expanded in this deep dive']);
+      : STEP === 2
+        ? (lang === 'zh'
+          ? ['16 个打包行 ÷ 8 个逻辑输出行 = 2', '[0:8]', '[8:16]', '旧规则的来源到目标复制', '一次矩阵乘法', 'SiluAndMul', 'linear.py:166-178', '不在本步深入展开']
+          : ['16 packed rows ÷ 8 logical output rows = 2', '[0:8]', '[8:16]', 'old source-to-destination copies', 'One matmul', 'SiluAndMul', 'linear.py:166-178', 'Not expanded in this deep dive'])
+        : (lang === 'zh'
+          ? ['27 self_attn + 27 MLP = 54', '[3456,1152]', 'out_proj', '图片特征', '尚未实现', 'gemma3_mm.py:170-184', '不在本步深入展开']
+          : ['27 self_attn + 27 MLP = 54', '[3456,1152]', 'out_proj', 'image features', 'planned and not implemented', 'gemma3_mm.py:170-184', 'Not expanded in this deep dive']);
     for (const text of required) if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     if (record.text.includes('56.41%')) fail(scope, 'stale exact percentage 56.41%');
     await page.press('Tab');
